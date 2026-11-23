@@ -526,6 +526,87 @@ describe("job cancel command", () => {
     expect(stdout).toContain("Skipped v-missing999:");
   });
 
+  it("cancels every active job under an address-scope", async () => {
+    await createRunningJob("v-scope001");
+    await createRunningJob("v-scope002");
+    const jobManager = new JobManager(projectDir);
+    await jobManager.createJob({
+      address: "video:shot.02.motion",
+      variantId: "v-scope003",
+      resolvedDeps: {},
+      backendKind: "comfy",
+    });
+
+    const { stdout } = await runCapture(["job", "cancel", "video:shot.01", "--yes"], projectDir);
+
+    expect(stdout).toContain("Generation job v-scope001 cancelled.");
+    expect(stdout).toContain("Generation job v-scope002 cancelled.");
+    expect((await jobManager.getJob("v-scope003")).status).not.toBe("cancelled");
+  });
+
+  it("narrows to jobs not yet submitted with --queued", async () => {
+    await createRunningJob("v-queue001");
+    const jobManager = new JobManager(projectDir);
+    await jobManager.createJob({
+      address,
+      variantId: "v-queue002",
+      resolvedDeps: {},
+      backendKind: "comfy",
+    });
+
+    const { stdout } = await runCapture(["job", "cancel", "--queued", "--yes"], projectDir);
+
+    expect(stdout).toContain("Generation job v-queue002 cancelled.");
+    expect((await jobManager.getJob("v-queue001")).status).toBe("running");
+  });
+
+  it("leaves a named job that is no longer queued out of a --queued confirmation", async () => {
+    await createRunningJob("v-queue003");
+    const { stdout } = await runCapture(["job", "cancel", "v-queue003", "--queued"], projectDir);
+    expect(stdout).toContain('Skipped v-queue003: "running", not queued');
+    expect((await new JobManager(projectDir).getJob("v-queue003")).status).toBe("running");
+  });
+
+  it("tells a cancelled stranded submit to check the backend", async () => {
+    await createRunningJob("v-strand09");
+    await new JobManager(projectDir).updateJob("v-strand09", {
+      submissionStartedAt: new Date().toISOString(),
+      lease: null,
+    });
+
+    const { stdout } = await runCapture(["job", "cancel", "v-strand09", "--yes"], projectDir);
+
+    expect(stdout).toContain("died before saving a backend job id");
+  });
+
+  it("leaves a queued job whose submit already began out of --queued", async () => {
+    const jobManager = new JobManager(projectDir);
+    await jobManager.createJob({
+      address,
+      variantId: "v-queue004",
+      resolvedDeps: {},
+      backendKind: "comfy",
+    });
+    await jobManager.updateJob("v-queue004", { submissionStartedAt: new Date().toISOString() });
+
+    const { stdout } = await runCapture(["job", "cancel", "--queued", "--yes"], projectDir);
+
+    expect(stdout).toContain("No queued job in this video.");
+    expect((await jobManager.getJob("v-queue004")).status).toBe("queued");
+  });
+
+  it("reports a scope with no active job without failing", async () => {
+    const { stdout } = await runCapture(["job", "cancel", "video:shot.01", "--yes"], projectDir);
+    expect(stdout).toContain("No active job under video:shot.01.");
+  });
+
+  it("refuses with no target and no --queued", async () => {
+    const err = (await run(["job", "cancel", "--yes"], projectDir).catch((e) => e)) as {
+      code: number;
+    };
+    expect(err.code).not.toBe(0);
+  });
+
   it("does not resurrect a pruned asset's state when cancelling its job", async () => {
     // A job whose asset was already pruned has no state entry; cancel must not re-create one.
     await createRunningJob("v-cancel006");

@@ -850,13 +850,23 @@ export class JobManager {
     });
   }
 
-  // Null when the job had already settled.
-  async cancel(id: string): Promise<JobRecord | null> {
+  // A job gone, or refused by `accept`, maps to null.
+  async cancelWhere(
+    ids: string[],
+    accept: (job: JobRecord) => boolean,
+  ): Promise<Map<string, { before: JobRecord; after: JobRecord } | null>> {
     const now = new Date().toISOString();
-    return this.updateIfNotTerminal(id, {
-      status: "cancelled",
-      completedAt: now,
-      reportedAt: now,
+    const update: JobUpdate = { status: "cancelled", completedAt: now, reportedAt: now };
+    return this.transaction(() => {
+      const results = new Map<string, { before: JobRecord; after: JobRecord } | null>();
+      for (const id of ids) {
+        const job = this.read(id);
+        results.set(
+          id,
+          job && accept(job) ? { before: job, after: this.apply(job, update) } : null,
+        );
+      }
+      return results;
     });
   }
 

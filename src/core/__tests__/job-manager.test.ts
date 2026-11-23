@@ -443,6 +443,31 @@ describe("beginSubmission", () => {
   });
 });
 
+describe("cancelWhere", () => {
+  it("cancels only the jobs the predicate passes", async () => {
+    for (const variantId of ["v-only0001", "v-only0002"]) {
+      await manager.createJob({
+        address: "video:shot.01.motion",
+        variantId,
+        resolvedDeps: {},
+        backendKind: "comfy",
+      });
+    }
+    await manager.updateJob("v-only0001", { status: "running" });
+
+    const results = await manager.cancelWhere(
+      ["v-only0001", "v-only0002", "v-missing1"],
+      (job) => job.status === "queued",
+    );
+
+    expect(results.get("v-only0001")).toBeNull();
+    expect(results.get("v-only0002")?.before.status).toBe("queued");
+    expect(results.get("v-only0002")?.after.status).toBe("cancelled");
+    expect(results.get("v-missing1")).toBeNull();
+    expect((await manager.getJob("v-only0001")).status).toBe("running");
+  });
+});
+
 describe("ensureComfyNodeActivateJob", () => {
   const ARGS = { dependsOnJobs: ["cni-a", "cni-b"], cnrIds: ["pack-a", "pack-b"] };
 
