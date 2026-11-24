@@ -11,6 +11,7 @@ export type {
   Delivery,
   DeliveryUpscaleFn,
   DeliveryUpscaleInput,
+  Rendition,
   ShotJoin,
   ShotFunction,
 } from "../types/definition.js";

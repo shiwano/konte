@@ -4139,6 +4139,26 @@ declare const VideoFormatSchema: z.ZodObject<
   }
 >;
 export type VideoFormat = z.infer<typeof VideoFormatSchema>;
+declare const RenditionSchema: z.ZodObject<
+  {
+    name: z.ZodString;
+    maxMegabytes: z.ZodNumber;
+    height: z.ZodOptional<z.ZodNumber>;
+  },
+  "strip",
+  z.ZodTypeAny,
+  {
+    name: string;
+    maxMegabytes: number;
+    height?: number | undefined;
+  },
+  {
+    name: string;
+    maxMegabytes: number;
+    height?: number | undefined;
+  }
+>;
+export type Rendition = z.infer<typeof RenditionSchema>;
 declare const ExportSchema: z.ZodObject<
   {
     delivery: z.ZodOptional<
@@ -4213,6 +4233,30 @@ declare const ExportSchema: z.ZodObject<
         }
       >
     >;
+    renditions: z.ZodOptional<
+      z.ZodArray<
+        z.ZodObject<
+          {
+            name: z.ZodString;
+            maxMegabytes: z.ZodNumber;
+            height: z.ZodOptional<z.ZodNumber>;
+          },
+          "strip",
+          z.ZodTypeAny,
+          {
+            name: string;
+            maxMegabytes: number;
+            height?: number | undefined;
+          },
+          {
+            name: string;
+            maxMegabytes: number;
+            height?: number | undefined;
+          }
+        >,
+        "many"
+      >
+    >;
   },
   "strip",
   z.ZodTypeAny,
@@ -4233,6 +4277,13 @@ declare const ExportSchema: z.ZodObject<
             | undefined;
         }
       | undefined;
+    renditions?:
+      | {
+          name: string;
+          maxMegabytes: number;
+          height?: number | undefined;
+        }[]
+      | undefined;
   },
   {
     delivery?:
@@ -4250,6 +4301,13 @@ declare const ExportSchema: z.ZodObject<
               }
             | undefined;
         }
+      | undefined;
+    renditions?:
+      | {
+          name: string;
+          maxMegabytes: number;
+          height?: number | undefined;
+        }[]
       | undefined;
   }
 >;
@@ -5579,6 +5637,30 @@ declare const VideoDefinitionSchema: z.ZodObject<
               }
             >
           >;
+          renditions: z.ZodOptional<
+            z.ZodArray<
+              z.ZodObject<
+                {
+                  name: z.ZodString;
+                  maxMegabytes: z.ZodNumber;
+                  height: z.ZodOptional<z.ZodNumber>;
+                },
+                "strip",
+                z.ZodTypeAny,
+                {
+                  name: string;
+                  maxMegabytes: number;
+                  height?: number | undefined;
+                },
+                {
+                  name: string;
+                  maxMegabytes: number;
+                  height?: number | undefined;
+                }
+              >,
+              "many"
+            >
+          >;
         },
         "strip",
         z.ZodTypeAny,
@@ -5599,6 +5681,13 @@ declare const VideoDefinitionSchema: z.ZodObject<
                   | undefined;
               }
             | undefined;
+          renditions?:
+            | {
+                name: string;
+                maxMegabytes: number;
+                height?: number | undefined;
+              }[]
+            | undefined;
         },
         {
           delivery?:
@@ -5616,6 +5705,13 @@ declare const VideoDefinitionSchema: z.ZodObject<
                     }
                   | undefined;
               }
+            | undefined;
+          renditions?:
+            | {
+                name: string;
+                maxMegabytes: number;
+                height?: number | undefined;
+              }[]
             | undefined;
         }
       >
@@ -5893,6 +5989,13 @@ declare const VideoDefinitionSchema: z.ZodObject<
                   | undefined;
               }
             | undefined;
+          renditions?:
+            | {
+                name: string;
+                maxMegabytes: number;
+                height?: number | undefined;
+              }[]
+            | undefined;
         }
       | undefined;
     thumbnail?: ThumbnailDefinition | null | undefined;
@@ -6163,6 +6266,13 @@ declare const VideoDefinitionSchema: z.ZodObject<
                     }
                   | undefined;
               }
+            | undefined;
+          renditions?:
+            | {
+                name: string;
+                maxMegabytes: number;
+                height?: number | undefined;
+              }[]
             | undefined;
         }
       | undefined;
@@ -8826,6 +8936,7 @@ export interface DefineVideoExport {
       frame?: DeliveryUpscaleFn;
     };
   };
+  renditions?: readonly Rendition[];
 }
 export interface DefineVideoOptions<D = unknown, Ids extends string = string> {
   export?: DefineVideoExport;

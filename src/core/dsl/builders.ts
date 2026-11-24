@@ -5,6 +5,7 @@ import type { ShotSongOf } from "./animatic-builders.js";
 import type {
   DeliveryUpscaleFn,
   Export,
+  Rendition,
   StageDefinition,
   VideoDefinition,
   VideoFormat,
@@ -22,7 +23,8 @@ import type {
 } from "./stage-chain.js";
 import type { StageTimelineReturn } from "./animatic-builders.js";
 import { defineStage, openStage } from "./stage-define.js";
-import { validateAssetName } from "./validate-identifier.js";
+import { isIdentifier, validateAssetName } from "./validate-identifier.js";
+import { DELIVERABLE_NAME } from "../rendition.js";
 import { assertAudioGain } from "../audio-gain.js";
 import { assertDuck } from "../audio-duck.js";
 import type { BuildFinding } from "../types/stage-build.js";
@@ -150,6 +152,7 @@ export interface ThumbnailSpec<TIds extends string = string> {
  */
 interface DefineVideoExport {
   delivery?: { upscale: { video?: DeliveryUpscaleFn; frame?: DeliveryUpscaleFn } };
+  renditions?: readonly Rendition[];
 }
 
 export interface DefineVideoOptions<D = unknown, Ids extends string = string> {
@@ -188,8 +191,15 @@ export function defineVideo<const D, Ids extends string = string>(
   const deliverySize = index.format.size.delivery;
   const upscale = opts.export?.delivery?.upscale;
   const hasUpscaler = !!(upscale && (upscale.video || upscale.frame));
+  const renditions = opts.export?.renditions ?? [];
+  assertRenditions(renditions);
   const exportDef: Export | undefined =
-    deliverySize || hasUpscaler ? { delivery: { size: deliverySize, upscale } } : undefined;
+    deliverySize || hasUpscaler || renditions.length > 0
+      ? {
+          ...(deliverySize || hasUpscaler ? { delivery: { size: deliverySize, upscale } } : {}),
+          ...(renditions.length > 0 ? { renditions: [...renditions] } : {}),
+        }
+      : undefined;
 
   const { definition, thumbnail } = defineStage({
     stage: "video",
@@ -215,4 +225,48 @@ export function defineVideo<const D, Ids extends string = string>(
   };
   assertHeardStemsHeard(video);
   return video;
+}
+
+const WINDOWS_DEVICE_NAME = /^(con|prn|aux|nul|com[0-9]|lpt[0-9])$/;
+
+function assertRenditions(renditions: readonly Rendition[]): void {
+  const seen = new Set<string>();
+  for (const { name, maxMegabytes, height } of renditions) {
+    if (!isIdentifier(name)) {
+      throw new KonteError(
+        "VALIDATION_FAILED",
+        `Invalid rendition name "${name}": must contain only alphanumeric characters, hyphens, and underscores (a-z, A-Z, 0-9, -, _)`,
+      );
+    }
+    const key = name.toLowerCase();
+    if (WINDOWS_DEVICE_NAME.test(key)) {
+      throw new KonteError(
+        "VALIDATION_FAILED",
+        `Rendition name "${name}" is a Windows device name, which no file can take.`,
+      );
+    }
+    if (key === DELIVERABLE_NAME) {
+      throw new KonteError("VALIDATION_FAILED", `Rendition name "${name}" is reserved.`);
+    }
+    // A case-insensitive filesystem writes both to one file.
+    if (seen.has(key)) {
+      throw new KonteError(
+        "VALIDATION_FAILED",
+        `Rendition name "${name}" is declared twice (names are compared ignoring case).`,
+      );
+    }
+    seen.add(key);
+    if (!(Number.isFinite(maxMegabytes) && maxMegabytes > 0)) {
+      throw new KonteError(
+        "VALIDATION_FAILED",
+        `Rendition "${name}": maxMegabytes must be a positive number, got ${maxMegabytes}.`,
+      );
+    }
+    if (height !== undefined && !(Number.isInteger(height) && height > 0 && height % 2 === 0)) {
+      throw new KonteError(
+        "VALIDATION_FAILED",
+        `Rendition "${name}": height must be a positive even integer, got ${height}.`,
+      );
+    }
+  }
 }

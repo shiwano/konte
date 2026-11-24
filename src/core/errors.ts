@@ -114,6 +114,8 @@ export type KonteErrorCode =
   | "PENDING_SHOTS"
   // `konte export video` while video.tsx leaves `thumbnail` out.
   | "THUMBNAIL_UNDECIDED"
+  // A rendition's `maxMegabytes` cannot hold the cut, or no pass fit under it.
+  | "RENDITION_TOO_SMALL"
   | "INVALID_TIMECODE"
   | "HYPERFRAMES_NOT_FOUND"
   | "HYPERFRAMES_ERROR"

@@ -382,6 +382,63 @@ export async function tagDeliverable(options: {
 }
 
 /**
+ * Two-pass H.264 encode of `inputFile` at an average bitrate, scaled to `size`. Audio is re-encoded
+ * at `audioKbps`, or dropped when null.
+ */
+export async function encodeAtBitrate(options: {
+  inputFile: string;
+  outputFile: string;
+  videoKbps: number;
+  audioKbps: number | null;
+  size: { width: number; height: number };
+}): Promise<void> {
+  const { inputFile, outputFile, videoKbps, audioKbps, size } = options;
+
+  const tmpDir = await makeWorkTmpDir("konte-rendition-");
+  try {
+    const common = [
+      "-vf",
+      `scale=${size.width}:${size.height}:flags=lanczos`,
+      "-c:v",
+      "libx264",
+      "-preset",
+      "slow",
+      "-b:v",
+      `${videoKbps}k`,
+      "-pix_fmt",
+      "yuv420p",
+      "-passlogfile",
+      path.join(tmpDir, "x264"),
+    ];
+    await runFfmpeg(
+      ["-y", "-i", inputFile, ...common, "-pass", "1", "-an", "-f", "null", "-"],
+      "ffmpeg encodeAtBitrate pass 1 failed",
+      { cwd: tmpDir },
+    );
+    await writeAtomically(outputFile, async (tmpFile) => {
+      await runFfmpeg(
+        [
+          "-y",
+          "-i",
+          inputFile,
+          ...common,
+          "-pass",
+          "2",
+          ...(audioKbps !== null ? [...AAC_STEREO_ARGS, "-b:a", `${audioKbps}k`] : ["-an"]),
+          "-movflags",
+          "+faststart",
+          tmpFile,
+        ],
+        "ffmpeg encodeAtBitrate pass 2 failed",
+        { cwd: tmpDir },
+      );
+    });
+  } finally {
+    await fs.rm(tmpDir, { recursive: true, force: true });
+  }
+}
+
+/**
  * Write a copy of `inputFile` with `lead` seconds of its own first frame held in front of it,
  * picture only. Preview-only; see `preview-preroll.ts`.
  *

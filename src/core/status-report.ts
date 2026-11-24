@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { starvedRenditions } from "./rendition-starved.js";
 import * as path from "node:path";
 import { acceptedVariant } from "./accepted-variant.js";
 import { holdsHumanVerdict } from "./accept-cascade.js";
@@ -560,6 +561,7 @@ async function buildStatusReport(
   if (videoDef && videoLine) {
     videoLine.deliveryUpscalerMissing = deliveryUpscalerMissing(videoDef);
     videoLine.thumbnailUndecided = videoDef.thumbnail === undefined;
+    videoLine.renditionsStarved = starvedRenditions(videoDef);
     videoLine.leavesUnsigned = [
       ...listCompositionAddresses(videoDef),
       ...listStemAddresses(videoDef),

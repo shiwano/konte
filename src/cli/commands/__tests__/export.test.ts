@@ -367,6 +367,42 @@ describe("export video", () => {
     });
   });
 
+  it("names each rendition on the registered export", async () => {
+    projectDir = await initProject({
+      video: VIDEO_TSX.replace(
+        "  thumbnail: false,\n",
+        '  thumbnail: false,\n  export: { renditions: [{ name: "discord", maxMegabytes: 10 }] },\n',
+      ),
+    });
+    await acceptDirection(projectDir);
+    await seedAcceptedCut(projectDir);
+
+    const { stdout } = await run(["export", "video"], projectDir);
+    expect(stdout).toContain("Renditions: discord.mp4 (≤10MB)");
+  });
+
+  it("refuses a rendition too small to hold the cut, and status names the cap first", async () => {
+    projectDir = await initProject({
+      video: VIDEO_TSX.replace(
+        "  thumbnail: false,\n",
+        '  thumbnail: false,\n  export: { renditions: [{ name: "tiny", maxMegabytes: 0.001 }] },\n',
+      ),
+    });
+    await acceptDirection(projectDir);
+    await seedAcceptedCut(projectDir);
+
+    const { stdout } = await run(["status"], projectDir);
+    expect(stdout).not.toContain("ready to export");
+    expect(stdout).toContain("rendition cap too small: tiny");
+    expect(stdout).toMatch(/Raise export\.renditions maxMegabytes: tiny to at least/);
+    expect(stdout).not.toContain("konte export video");
+
+    await expect(run(["export", "video"], projectDir)).rejects.toMatchObject({
+      stderr: expect.stringMatching(/RENDITION_TOO_SMALL[\s\S]*tiny: at least/),
+    });
+    expect(await new JobManager(projectDir).listJobs()).toHaveLength(0);
+  });
+
   it("refuses a video that leaves its thumbnail undecided, and status asks the human first", async () => {
     projectDir = await initProject({ video: VIDEO_TSX.replace("  thumbnail: false,\n", "") });
     await acceptDirection(projectDir);

@@ -431,6 +431,14 @@ function suggestExport(
     });
     return;
   }
+  if (video.renditionsStarved.length > 0) {
+    actions.push({
+      command: null,
+      label: `edit ${STAGE_ENTRY_FILE.video}`,
+      detail: `Raise export.renditions maxMegabytes: ${video.renditionsStarved.map((r) => `${r.name} to at least ${r.minMegabytes}`).join(", ")}`,
+    });
+    return;
+  }
   actions.push({ command: "konte export video" });
 }
 

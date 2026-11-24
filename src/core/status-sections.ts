@@ -1,4 +1,5 @@
 import { acceptedVariantId } from "./accepted-variant.js";
+import type { StarvedRendition } from "./rendition-starved.js";
 import {
   type Stage,
   formatAddressSuffix,
@@ -229,6 +230,11 @@ export interface ExportReadiness {
    * status builder; computeExportReadiness leaves it false.
    */
   thumbnailUndecided: boolean;
+  /**
+   * The renditions whose `maxMegabytes` cannot hold the cut — export refuses with
+   * RENDITION_TOO_SMALL. Populated by the status builder; computeExportReadiness leaves it empty.
+   */
+  renditionsStarved: StarvedRendition[];
   /**
    * A video composition, stem or overlay is not signed off at its live definition — export refuses
    * with UNACCEPTED_ASSETS. Populated by the status builder; computeExportReadiness leaves it false.
@@ -886,6 +892,7 @@ export function computeExportReadiness(
       unacceptedCast: [],
       deliveryUpscalerMissing: false,
       thumbnailUndecided: false,
+      renditionsStarved: [],
       leavesUnsigned: false,
       refsUnaccepted: 0,
       reel: reelByStage?.[label as Stage] ?? null,

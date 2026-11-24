@@ -21,6 +21,7 @@ import { formatBytes } from "../../../core/format-bytes.js";
 import { requireVideoRoot } from "../../context.js";
 import { stageEntryPath } from "../../../core/roots.js";
 import { formatSeconds } from "../../../core/format-duration.js";
+import { BYTES_PER_MEGABYTE } from "../../../core/rendition.js";
 
 interface ExportProbeTarget {
   outputFile: string;
@@ -216,6 +217,9 @@ Examples:
         }`,
       );
       console.log(`  thumbnail   ${formatThumbnail(manifest, path.dirname(fileAbs))}`);
+      for (const line of await formatRenditions(manifest, path.dirname(fileAbs))) {
+        console.log(`  rendition   ${line}`);
+      }
       console.log(
         `  manifest    ${found?.path ?? "(none)"}${idMismatch ? "   [does not describe this file]" : ""}`,
       );
@@ -247,4 +251,21 @@ function formatThumbnail(manifest: ExportManifest | null, dir: string): string {
   if (!manifest.thumbnail) return "none — video.tsx declares no `thumbnail`";
   const file = path.join(dir, manifest.thumbnail);
   return existsSync(file) ? file : `${file}   [missing]`;
+}
+
+async function formatRenditions(manifest: ExportManifest | null, dir: string): Promise<string[]> {
+  if (!manifest) return [];
+  return Promise.all(
+    manifest.renditions.map(async (r) => {
+      const file = path.join(dir, r.file);
+      const bytes = await fs
+        .stat(file)
+        .then((st) => st.size)
+        .catch(() => null);
+      if (bytes === null) return `${file}   [missing]`;
+      const mb = (bytes / BYTES_PER_MEGABYTE).toFixed(2);
+      const over = bytes > r.maxMegabytes * BYTES_PER_MEGABYTE ? "   [over its cap]" : "";
+      return `${file}  ${mb} MB of ${r.maxMegabytes} MB, ${r.size.width}×${r.size.height}${over}`;
+    }),
+  );
 }

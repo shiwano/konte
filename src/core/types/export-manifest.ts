@@ -21,6 +21,17 @@ const ManifestVariantSchema = z.object({
 });
 export type ManifestVariant = z.infer<typeof ManifestVariantSchema>;
 
+// A rendition written beside the deliverable, re-encoded from it under `maxMegabytes`.
+const ManifestRenditionSchema = z.object({
+  name: z.string(),
+  file: z.string(),
+  maxMegabytes: z.number(),
+  bytes: z.number(),
+  size: z.object({ width: z.number(), height: z.number() }),
+  videoKbps: z.number(),
+  audioKbps: z.number().nullable(),
+});
+
 const ManifestShotSchema = z.object({
   shotId: z.string(),
   duration: z.number(),
@@ -49,6 +60,8 @@ export const ExportManifestSchema = z.object({
   deliveryUpscale: z.enum(["video", "frame"]).nullable(),
   // The thumbnail written beside the MP4, by file name; null when the video declares none.
   thumbnail: z.string().nullable(),
+  // SUNSET(0.6.0): a manifest written before renditions carries none.
+  renditions: z.array(ManifestRenditionSchema).default([]),
   // Every address this render resolved, across all three stages, plus the `#delivery` derivatives
   // it upscaled through — a resolution snapshot, not a claim about which bytes reached the MP4. A
   // per-layer upscale swaps the picture while the mux keeps the source audio, so "consumed" has no

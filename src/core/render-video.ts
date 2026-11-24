@@ -1,6 +1,8 @@
 import type { SoundtrackEntry } from "./types/soundtrack.js";
 import { exportThumbnail, type RederiveLocal } from "./export-thumbnail.js";
 import { mixedSoundtracks } from "./song-bed.js";
+import { writeRenditions, type EncodedRendition } from "./rendition-encode.js";
+import { DELIVERABLE_NAME } from "./rendition.js";
 import { existsSync } from "node:fs";
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
@@ -445,7 +447,7 @@ async function renderFramePicture(
     });
   }
   await ensureFfmpeg();
-  const finalOutput = path.join(outputDir, "video.mp4");
+  const finalOutput = path.join(outputDir, `${DELIVERABLE_NAME}.mp4`);
   await fs.mkdir(path.dirname(finalOutput), { recursive: true });
   // Composites come from arbitrary upscalers — re-encode to a uniform codec when stitching, and
   // conform to format.fps (upscalers may change the source rate). A lone composite is copied as-is
@@ -540,7 +542,7 @@ async function renderLayeredPicture(
   );
   const shotOutputFiles = renderResults.map((r) => r.shotOutputFile);
 
-  const finalOutput = path.join(outputDir, "video.mp4");
+  const finalOutput = path.join(outputDir, `${DELIVERABLE_NAME}.mp4`);
 
   if (shotOutputFiles.length > 1) {
     await concatenateShots({ inputFiles: shotOutputFiles, outputFile: finalOutput });
@@ -605,25 +607,32 @@ async function finishExport(
     warnings.push(`non-accepted: ${allUnacceptedParts.join(", ")}`);
   }
 
-  await commitManifest(
-    buildManifest(plan, {
-      allWarnings: warnings,
-      allowUnaccepted,
-      exportSignature,
-      size: deliverySize ?? plan.format.size,
-      deliveryUpscale: picture.deliveryUpscale,
-      canvas: video.format.size,
-      resolved: ctx.resolvedForManifest,
-      derivedFromOf: (address, variantId) =>
-        manager.getState().assets[address]?.variants?.[variantId]?.derivedFrom ?? null,
-      deliverySubstitutions,
-      frameDeliveryVariants: picture.frameDeliveryVariants,
-    }),
-    outputDir,
-    finalOutput,
-    warnings,
-    thumbnailFile,
-  );
+  const manifest = buildManifest(plan, {
+    allWarnings: warnings,
+    allowUnaccepted,
+    exportSignature,
+    size: deliverySize ?? plan.format.size,
+    deliveryUpscale: picture.deliveryUpscale,
+    canvas: video.format.size,
+    resolved: ctx.resolvedForManifest,
+    derivedFromOf: (address, variantId) =>
+      manager.getState().assets[address]?.variants?.[variantId]?.derivedFrom ?? null,
+    deliverySubstitutions,
+    frameDeliveryVariants: picture.frameDeliveryVariants,
+  });
+
+  // A working-size check render is no deliverable to hand on.
+  const renditions = noDelivery
+    ? []
+    : await writeRenditions({
+        deliverable: finalOutput,
+        outputDir,
+        renditions: video.export?.renditions ?? [],
+        tags: manifestTags(manifest),
+        warnings,
+      });
+
+  await commitManifest(manifest, outputDir, finalOutput, warnings, thumbnailFile, renditions);
 
   // Per-shot files are intermediates only used to build video.mp4; drop them after concatenation.
   await fs.rm(path.join(outputDir, "shots"), { recursive: true, force: true });
@@ -1067,28 +1076,41 @@ async function renderShotPlan(
   });
 }
 
+// konte's provenance, burned into the deliverable and each rendition (see tagDeliverable).
+function manifestTags(manifest: ExportManifest): Record<string, string> {
+  return {
+    konte_version: manifest.konteVersion,
+    konte_manifest: manifest.id,
+    ...(manifest.exportSignature ? { konte_export_signature: manifest.exportSignature } : {}),
+  };
+}
+
 // Write the manifest and burn its identity into the deliverable beside it. A failed tag pass costs
-// the burned-in link, never the MP4, so it is a warning rather than a throw.
+// the burned-in link, never the MP4, so it is a warning rather than a throw. The renditions were
+// tagged as they were encoded.
 async function commitManifest(
   manifest: ExportManifest,
   outputDir: string,
   finalOutput: string,
   warnings: string[],
   thumbnailFile: string | null,
+  renditions: readonly EncodedRendition[],
 ): Promise<void> {
   if (thumbnailFile) manifest.thumbnail = path.basename(thumbnailFile);
   try {
-    await tagDeliverable({
-      file: finalOutput,
-      tags: {
-        konte_version: manifest.konteVersion,
-        konte_manifest: manifest.id,
-        ...(manifest.exportSignature ? { konte_export_signature: manifest.exportSignature } : {}),
-      },
-    });
+    await tagDeliverable({ file: finalOutput, tags: manifestTags(manifest) });
   } catch (err) {
     warnings.push(`could not tag the deliverable with its manifest id: ${errorMessage(err)}`);
   }
+  manifest.renditions = renditions.map(({ rendition, file, encoding, bytes }) => ({
+    name: rendition.name,
+    file: path.basename(file),
+    maxMegabytes: rendition.maxMegabytes,
+    bytes,
+    size: encoding.size,
+    videoKbps: encoding.videoKbps,
+    audioKbps: encoding.audioKbps,
+  }));
   await fs.mkdir(outputDir, { recursive: true });
   await fs.writeFile(
     path.join(outputDir, EXPORT_MANIFEST_FILE),
@@ -1175,6 +1197,7 @@ export function buildManifest(
     canvas,
     deliveryUpscale,
     thumbnail: null,
+    renditions: [],
     variants: Object.fromEntries([...variants].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))),
     shots: plan.shots.map((shotPlan) => ({
       shotId: shotPlan.shotId,

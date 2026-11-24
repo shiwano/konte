@@ -18,10 +18,14 @@ konte export video
 ```
 
 - Async — registers a render job and returns; `konte job run` renders it.
-- Output — `video.mp4` + `manifest.json` (+ `thumbnail.jpg`) into `dist/video/<timestamp>/`. When it completes, run `konte probe export` to read the deliverable's real resolution/duration/fps/audio — report those and the path.
+- Output — `video.mp4` + `manifest.json` (+ `thumbnail.jpg`, + one `<name>.mp4` per rendition) into `dist/video/<timestamp>/`. When it completes, run `konte probe export` to read the deliverable's real resolution/duration/fps/audio — report those and the path.
 - Then offer `konte clean`; add `--delete-undecided` only once the human calls the video finished.
 - Once the human calls the video finished, tell them the `konte-house-rules` skill can turn this video's review comments into house rules for the next piece.
 - `--allow-unaccepted` renders unaccepted variants — only when the human explicitly asks for a rough-cut file.
+
+## Renditions (size-capped copies)
+
+- A file-size cap the human names (an upload limit) → `export.renditions: [{ name, maxMegabytes, height? }]` in `video.tsx`; each is re-encoded from `video.mp4` as `<name>.mp4`, 1 MB = 1,000,000 bytes, at the deliverable's frame. `height` scales it down — only when the human names one.
 
 ## Delivery (upscale at export time)
 

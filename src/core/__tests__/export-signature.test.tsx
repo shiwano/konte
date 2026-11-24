@@ -84,6 +84,44 @@ describe("computeExportSignature", () => {
     } as unknown as Partial<VideoDefinition>);
     expect(computeExportSignature(a)).not.toBe(computeExportSignature(b));
   });
+
+  it("changes when a rendition's cap changes", () => {
+    const at = (maxMegabytes: number) =>
+      makeVideo({
+        export: { renditions: [{ name: "discord", maxMegabytes }] },
+      } as unknown as Partial<VideoDefinition>);
+    expect(computeExportSignature(at(10))).not.toBe(computeExportSignature(at(8)));
+  });
+
+  it("rejects a rendition named after the deliverable, or named twice", () => {
+    const withRenditions =
+      (renditions: Array<{ name: string; maxMegabytes: number; height?: number }>) => () =>
+        defineVideo(direction, {
+          export: { renditions },
+          timeline: ({ graphicShot }) => ({
+            shots: graphicShot("01", () => <Composition />),
+          }),
+        });
+    expect(withRenditions([{ name: "video", maxMegabytes: 10 }])).toThrow(/reserved/);
+    expect(
+      withRenditions([
+        { name: "a", maxMegabytes: 10 },
+        { name: "a", maxMegabytes: 20 },
+      ]),
+    ).toThrow(/declared twice/);
+    expect(withRenditions([{ name: "Video", maxMegabytes: 10 }])).toThrow(/reserved/);
+    expect(
+      withRenditions([
+        { name: "Discord", maxMegabytes: 10 },
+        { name: "discord", maxMegabytes: 20 },
+      ]),
+    ).toThrow(/ignoring case/);
+    expect(withRenditions([{ name: "NUL", maxMegabytes: 10 }])).toThrow(/Windows device name/);
+    expect(withRenditions([{ name: "com1", maxMegabytes: 10 }])).toThrow(/Windows device name/);
+    expect(withRenditions([{ name: "a.b", maxMegabytes: 10 }])).toThrow(/Invalid rendition name/);
+    expect(withRenditions([{ name: "a", maxMegabytes: 0 }])).toThrow(/positive/);
+    expect(withRenditions([{ name: "a", maxMegabytes: 10, height: 721 }])).toThrow(/even integer/);
+  });
 });
 
 describe("computeExportPlanDigest", () => {

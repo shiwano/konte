@@ -32,6 +32,7 @@ function readinessFor(
     unacceptedCast: [],
     deliveryUpscalerMissing: false,
     thumbnailUndecided: false,
+    renditionsStarved: [],
     leavesUnsigned: false,
     refsUnaccepted: 0,
     reel: null,

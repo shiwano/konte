@@ -145,6 +145,7 @@ export type {
   Delivery,
   DeliveryUpscaleFn,
   DeliveryUpscaleInput,
+  Rendition,
   ShotJoin,
 } from "../types/definition.js";
 export {

@@ -21,6 +21,7 @@ import type { VideoDefinition } from "./types/index.js";
 //     they're authored).
 //   - overlay: the overlay's structural hash.
 //   - delivery: the video's delivery resolution + upscale fns.
+//   - renditions: the size-capped copies written beside the deliverable.
 //
 // Must be computed from the SAME definition the export actually renders — see run-export-job.ts,
 // which reloads video.tsx at render time and stamps this then (not at submit), so an edit between
@@ -54,12 +55,14 @@ export function computeExportSignature(video: VideoDefinition): string {
       }
     : null;
   const overlay = video.overlay ? overlayDefinitionHash(video) : null;
+  const renditions = video.export?.renditions ?? [];
   return shortHash({
     render,
     leaves,
     soundtracks,
     delivery: deliverySig,
     ...(overlay ? { overlay } : {}),
+    ...(renditions.length > 0 ? { renditions } : {}),
   });
 }
 

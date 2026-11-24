@@ -14,15 +14,16 @@ How a video's optional `export.delivery` turns the working graph into a higher-r
 
 ## Modes
 
-- `upscale.video` (per-layer) — each video layer is upscaled, then the composition is re-rendered at delivery resolution (text/overlays render native). konte ffprobes each source so the injected `width`/`height` are its real size × `scale` (AR-preserving). For AR-preserving scale-based upscalers.
-- `upscale.frame` (whole composited shot) — each shot's composite is rendered at working size, upscaled whole, then the upscaled shots are stitched (text is upscaled with the frame). Works with any upscaler incl. resolution-preset ones; injected `width`/`height` = the delivery size. Cached on the composition's identity (definition + upstream fingerprints), so an unchanged shot is never re-upscaled.
+- `upscale.video` (per-layer) — each video layer is upscaled, then the composition is re-rendered at delivery resolution (text/overlays render native). konte ffprobes each source so the injected `width`/`height` are its real size × `scale` (AR-preserving).
+- `upscale.frame` (whole composited shot) — each shot's composite is rendered at working size, upscaled whole, then the upscaled shots are stitched (text is upscaled with the frame). Works with any upscaler incl. resolution-preset ones; injected `width`/`height` = the delivery size. Cached on the composition's identity (definition + upstream fingerprints).
 
 ## Export job
 
-- `konte export video` is async like `generate`: it registers an `export` job (a leaf render job, no address of its own) and returns.
+- `konte export video` is async like `generate`: it registers an `export` job (a leaf render job, no address) and returns.
 - Each upscale runs as a normal generation job at a reserved `#delivery` address — `video:shot.01.motion#delivery` (per-layer) or `video:shot.01#composition#delivery` (frame) — with its own staleness cache; the export job depends on those and assembles when ready.
 - `#delivery` targets are ordinary visible assets — `status`/`clean` see them; a stale source re-upscales only on the next export.
 - The export render runs locally in the worker under the run lease (`arch-jobs-guide`).
+- `export.renditions` re-encodes `video.mp4` to each `<name>.mp4` under `maxMegabytes` (at `height` if named) before tagging (`rendition.ts`); export refuses a cap too small for the cut.
 
 ## Thumbnail
 
@@ -40,7 +41,7 @@ Each render writes `manifest.json` beside its `video.mp4` (`ExportManifestSchema
 - `variants` maps address → `{ variantId, accepted }`. What a variant was made from is read from the project's TypeScript and its `definition.json` sidecar; nothing recoverable from either is copied in, and no paths. The exception is `derivedFrom` on a patch variant, naming `patches/<derivedFrom>.ts` — that lineage lives only in state.
 - It covers every address the three definitions declare plus the `#delivery` derivatives the graph does not list — a resolution snapshot.
 - `size` is the delivered frame and `canvas` the working canvas it was covered and cropped from; `probe export` prints the scale and crop between them. `deliveryUpscale` names only the upscale model path.
-- `exportSignature` is the job's, stamped here too so a deliverable outliving its job can still be called out of date. `probe export` `safeParse`s the file, reporting one it cannot read as absent.
+- `exportSignature` is the job's, stamped here too. `probe export` reports a manifest it cannot parse as absent.
 - The manifest's `id` (`mf-…`, fresh per render — a reclaimed job renders into its own directory) is burned into the MP4's container with `konte_version` and the signature by a final stream-copy pass (`tagDeliverable`).
   - A custom key needs `-movflags use_metadata_tags` — the mov muxer otherwise drops it silently.
   - A later concat discards the tags, so the pass runs last, after the stitch and the mux; a failure there is a warning, never a failed render.

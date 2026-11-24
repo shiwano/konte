@@ -22,6 +22,7 @@ export {
   type DeliveryUpscaleFn,
   type DeliveryUpscaleInput,
   type Export,
+  type Rendition,
   type Typography,
   type VideoFormat,
   type ComfyModelDeclaration,

@@ -26,9 +26,11 @@ import { loadCheckContext } from "../../core/check-context.js";
 import { requireShotStages } from "../../core/select-definition.js";
 import { planDelivery } from "./render-delivery.js";
 import { requireVideoRoots } from "../context.js";
-import type { VideoRoots } from "../../core/roots.js";
+import { STAGE_ENTRY_FILE, type VideoRoots } from "../../core/roots.js";
 import { applyResolutionDefinitions } from "../../core/definition-hashes.js";
 import { printNextSteps } from "../next-steps.js";
+import { renditionFileName } from "../../core/rendition.js";
+import { starvedRenditions } from "../../core/rendition-starved.js";
 
 // Registered, not rendered — nothing pushes the render's outcome, so both paths name `konte job run`.
 const EXPORT_NEXT_ACTIONS = [{ command: "konte job run" }, { command: "konte probe export" }];
@@ -143,6 +145,16 @@ async function registerVideoExport(opts: {
     );
   }
 
+  const renditions = noDelivery ? [] : (video.export?.renditions ?? []);
+  const starved = renditions.length > 0 ? starvedRenditions(video) : [];
+  if (starved.length > 0) {
+    throw new KonteError(
+      "RENDITION_TOO_SMALL",
+      `Cannot export: ${starved.length} rendition(s) in ${STAGE_ENTRY_FILE.video} cannot hold the cut — raise maxMegabytes`,
+      starved.map((r) => `  ${r.name}: at least ${r.minMegabytes}`),
+    );
+  }
+
   const jobManager = new JobManager(videoRoot);
 
   // Submit delivery upscales (if any) and collect what the render depends on.
@@ -199,6 +211,11 @@ async function registerVideoExport(opts: {
       `Delivery upscales: ${deliverySubmitted} submitted, ${deliveryInProgress} already running.`,
     );
   }
+  if (renditions.length > 0) {
+    console.log(
+      `Renditions: ${renditions.map((r) => `${renditionFileName(r)} (≤${r.maxMegabytes}MB${r.height ? `, ${r.height}p` : ""})`).join(", ")}`,
+    );
+  }
   printNextSteps(EXPORT_NEXT_ACTIONS);
 }
 
@@ -217,8 +234,9 @@ export function registerExportCommand(program: Command): void {
 Registers an async render job. When the video has a
 delivery config, the per-shot upscales are submitted first and the render waits on them.
 Pass --no-delivery to skip the upscales and render a quick working-size composite check
-instead; its output lands in a *_no_delivery dir. --allow-unaccepted implies it. Only the
-video stage is exportable.
+instead; its output lands in a *_no_delivery dir. --allow-unaccepted implies it. Each
+export.renditions entry is re-encoded from the deliverable beside it as <name>.mp4, under its
+maxMegabytes, at its height or the deliverable's; a check render writes none. Only the video stage is exportable.
 
 Examples:
   konte export video                   Render the final deliverable (runs delivery upscales)

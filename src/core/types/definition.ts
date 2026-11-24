@@ -403,8 +403,20 @@ export type VideoFormat = z.infer<typeof VideoFormatSchema>;
 /**
  * Export-time settings (delivery/upscale), read only when writing the final deliverable.
  */
+/**
+ * A copy of the deliverable re-encoded to fit `maxMegabytes` (1 MB = 1,000,000 bytes), written
+ * beside `video.mp4` as `<name>.mp4` — at the deliverable's frame, or scaled down to `height`.
+ */
+const RenditionSchema = z.object({
+  name: z.string(),
+  maxMegabytes: z.number(),
+  height: z.number().optional(),
+});
+export type Rendition = z.infer<typeof RenditionSchema>;
+
 const ExportSchema = z.object({
   delivery: DeliverySchema.optional(),
+  renditions: z.array(RenditionSchema).optional(),
 });
 export type Export = z.infer<typeof ExportSchema>;
 

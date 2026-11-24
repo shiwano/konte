@@ -26,6 +26,7 @@ import * as fsPromises from "node:fs/promises";
 import { ffmpegBin, ffprobeBin } from "../ffmpeg-binary.js";
 import {
   concatenateShots,
+  encodeAtBitrate,
   ensureFfmpeg,
   ensureFfprobe,
   tagDeliverable,
@@ -203,5 +204,46 @@ describe("tagDeliverable", () => {
     expect(args).toContain("konte_manifest=mf-Ab12Cd34");
     // Every stream, stream-copied: tagging must never re-encode the deliverable.
     expect(args.join(" ")).toContain("-map 0 -c copy");
+  });
+});
+
+describe("encodeAtBitrate", () => {
+  function ffmpegCalls(): string[][] {
+    return execFileMock.mock.calls
+      .filter((c: unknown[]) => c[0] === "ffmpeg")
+      .map((c: unknown[]) => c[1] as string[]);
+  }
+
+  it("runs two passes at the bitrate, sharing one pass log, the first silent", async () => {
+    await encodeAtBitrate({
+      inputFile: "/out/video.mp4",
+      outputFile: "/out/discord.mp4",
+      videoKbps: 1100,
+      audioKbps: 96,
+      size: { width: 1280, height: 720 },
+    });
+
+    const [first, second] = ffmpegCalls();
+    expect(first!.join(" ")).toContain("-b:v 1100k");
+    expect(first!.join(" ")).toContain("-pass 1 -an -f null -");
+    expect(second!.join(" ")).toContain("-pass 2");
+    expect(second!.join(" ")).toContain("-b:a 96k");
+    expect(second!.join(" ")).toContain("scale=1280:720");
+    const log = (args: string[]) => args[args.indexOf("-passlogfile") + 1];
+    expect(log(first!)).toBe(log(second!));
+  });
+
+  it("drops the sound when there is none to keep", async () => {
+    await encodeAtBitrate({
+      inputFile: "/out/video.mp4",
+      outputFile: "/out/discord.mp4",
+      videoKbps: 1100,
+      audioKbps: null,
+      size: { width: 1280, height: 720 },
+    });
+
+    const second = ffmpegCalls()[1]!;
+    expect(second).toContain("-an");
+    expect(second).not.toContain("aac");
   });
 });

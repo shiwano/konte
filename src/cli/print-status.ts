@@ -151,7 +151,8 @@ export function printStatusReport(
             !r.leavesUnsigned &&
             r.refsUnaccepted === 0 &&
             !r.deliveryUpscalerMissing &&
-            !r.thumbnailUndecided;
+            !r.thumbnailUndecided &&
+            r.renditionsStarved.length === 0;
           parts.push(
             `all ${acceptTotal}${unit} accepted${ready ? " — ready to export" : ""}${staleSuffix}`,
           );
@@ -176,6 +177,9 @@ export function printStatusReport(
       }
       if (r.deliveryUpscalerMissing) parts.push("no delivery upscaler");
       if (r.thumbnailUndecided) parts.push("thumbnail undecided");
+      if (r.renditionsStarved.length > 0) {
+        parts.push(`rendition cap too small: ${r.renditionsStarved.map((x) => x.name).join(", ")}`);
+      }
       console.log(`  ${r.label}: ${parts.join(", ")}`);
     }
   }
