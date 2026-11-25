@@ -434,7 +434,6 @@ const DEV_JOURNEYS = [
 const ADAPTER_BUDGETS: Record<string, number> = {
   audioAceStep15XlTurbo: 450,
   audioDrama3Tts: 650,
-  audioMinimaxH3R2a: 3_400,
   audioStableAudio3Medium: 400,
   audioYue2: 450,
   audioZonos2VoiceClone: 1_150,

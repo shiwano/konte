@@ -1,8 +1,6 @@
 {
   "adapters/comfy/audio_ace_step1_5_xl_turbo.json": "0.1.1",
   "adapters/comfy/audio_ace_step1_5_xl_turbo.ts": "0.1.1",
-  "adapters/comfy/audio_minimax_h3_r2a.json": "0.1.1",
-  "adapters/comfy/audio_minimax_h3_r2a.ts": "0.1.1",
   "adapters/comfy/audio_stable_audio_3_medium.json": "0.1.1",
   "adapters/comfy/audio_stable_audio_3_medium.ts": "0.1.1",
   "adapters/comfy/audio_yue2.json": "0.1.3",

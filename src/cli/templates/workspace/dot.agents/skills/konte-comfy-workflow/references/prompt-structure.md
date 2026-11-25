@@ -52,7 +52,7 @@ prompt: {
 - Type a closed set as a union or tuple — task types, a shot count (`[string] | [string, Cut]`). The validator check it replaces can go.
 - Leave prose as `string` — reference tags (`<Picture N>`), dialogue marks (`<d>…</d>`), descriptions. Those stay with `promptReferenceTags`, `spokenTextPattern` and the model's validator.
 - A label another field cites stays written by the author — `<Subject 1>` is written into its own line, never numbered by `render`, so adding or reordering a line keeps every citation.
-- Two shapes of one prompt (H3 R2A with or without a reference) — declare every field of both, none `required` but the shared ones, and let a validator refuse a mix.
+- Two shapes of one prompt — declare every field of both, none `required` but the shared ones, and let a validator refuse a mix.
 
 ## Pitfalls
 

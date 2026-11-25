@@ -66,7 +66,6 @@ const GIT_SOURCES: ReadonlyArray<GitSource> = [
 const LOCAL_DIR = "konte";
 const LOCAL_WORKFLOWS: ReadonlyArray<string> = [
   "image_minimax_h3_r2i",
-  "audio_minimax_h3_r2a",
   "audio_zonos2_voice_clone",
   "audio_drama3_tts",
 ];

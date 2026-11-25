@@ -115,7 +115,6 @@ export const ${name} = defineComfyAsset({
       "videoMinimaxH3R2v",
       ["minimax-h3.md", "minimax-h3-picture.md", "minimax-h3-sound.md", "minimax-h3-r2v.md"],
     ],
-    ["audioMinimaxH3R2a", ["minimax-h3.md", "minimax-h3-sound.md", "minimax-h3-r2a.md"]],
   ])("points %s at its konte-managed guides, in order", async (adapter, guides) => {
     const { stdout } = await runCapture(["adapter", "show", adapter], workspaceDir);
     const guideLines = stdout.split("\n").filter((line) => line.startsWith("guide   "));

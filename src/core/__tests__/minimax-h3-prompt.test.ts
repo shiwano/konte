@@ -3,6 +3,7 @@ import { minimaxH3CutSource, minimaxH3Prompt } from "../dsl/validators/minimax-h
 import { LANGUAGE_NAMES } from "../typography.js";
 
 const r2i = minimaxH3Prompt({ mode: "r2i", prompt: "prompt", length: "length" });
+// SUNSET(0.6.0): audioMinimaxH3R2a
 const r2a = minimaxH3Prompt({
   mode: "r2a",
   prompt: "prompt",

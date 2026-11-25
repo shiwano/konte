@@ -6,6 +6,7 @@ import type { AdapterValidator } from "./validator.js";
  * Which decode the adapter runs. R2V and R2I always take the six sections; R2A takes them only when
  * a reference is wired, and three named fields when none is.
  */
+// SUNSET(0.6.0): audioMinimaxH3R2a
 export type MinimaxH3Mode = "r2i" | "r2a" | "r2v";
 
 export interface MinimaxH3PromptSpec {
@@ -15,6 +16,7 @@ export interface MinimaxH3PromptSpec {
   // The input holding the take's frame count, read at 24fps to bound the cut times. Omit it to
   // leave them unbounded.
   length?: string;
+  // SUNSET(0.6.0): audioMinimaxH3R2a
   // Every reference slot, for R2A to tell which of its two shapes applies. Ignored on the others.
   references?: readonly string[];
 }
@@ -28,6 +30,7 @@ const SIX_SECTIONS = [
   "non_diegetic_music",
 ] as const;
 
+// SUNSET(0.6.0): audioMinimaxH3R2a
 const THREE_SECTIONS = [
   "integrated_multimodal_description",
   "overall_soundscape",
@@ -152,6 +155,7 @@ interface RetentionLine {
   marker: string;
 }
 
+// SUNSET(0.6.0): audioMinimaxH3R2a
 // R2A is the one mode whose shape is not fixed by the adapter, so a shape rejection there says
 // which half it landed in and what moves it to the other.
 function expectedSections(

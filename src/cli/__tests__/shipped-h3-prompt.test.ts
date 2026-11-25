@@ -17,7 +17,6 @@ const REFERENCE_TSX = (body: string) => `import { defineReference, asset, adapte
 import { imageMinimaxH3ImageEdit } from "konte/workspace/adapters/comfy/image_minimax_h3_image_edit.js";
 import { imageMinimaxH3R2i } from "konte/workspace/adapters/comfy/image_minimax_h3_r2i.js";
 import { videoMinimaxH3R2v } from "konte/workspace/adapters/comfy/video_minimax_h3_r2v.js";
-import { audioMinimaxH3R2a } from "konte/workspace/adapters/comfy/audio_minimax_h3_r2a.js";
 import direction from "./direction";
 
 export default defineReference(direction, { references: () => {
@@ -60,31 +59,7 @@ const ASSETS = `
       nonDiegeticMusic: "N/A",
     },
   });
-  const cast = asset("cast", audioMinimaxH3R2a, {
-    prompt: {
-      integratedMultimodalDescription: {
-        style: "live-action.",
-        shots: ["A close, dry room; she says, <d>[English] Hello there.</d>"],
-      },
-      overallSoundscape: "A faint room tone.",
-      nonDiegeticMusic: "N/A",
-    },
-  });
-  const line = asset("line", audioMinimaxH3R2a, {
-    audio1: bgm,
-    prompt: {
-      subjectDefinitions: ["<Audio 1> is the voice-timbre reference for <Subject 1> (S1).", "<Subject 1> is the creator."],
-      summary: { tasks: ["reference generation", "audio reference"], text: "She greets the room." },
-      retentionAnalysis: ["<Audio 1>: weak_reference - her timbre.", "<Subject 1>: fully_preserved - her voice."],
-      detailedDescription: {
-        style: "live-action.",
-        shots: ["She says, <d>[English] Hello there, it has been a long and quiet morning in the studio.</d>"],
-      },
-      overallSoundscape: "A faint room tone.",
-      nonDiegeticMusic: "N/A",
-    },
-  });
-  return { character, bgm, still, motion, cast, line };`;
+  return { character, bgm, still, motion };`;
 
 // R2I draws a shot's keyframes alone, so its calls sit in the fixture's board: 02 cuts from 01.
 const ANIMATIC_TSX = (
@@ -171,18 +146,6 @@ describe("shipped MiniMax H3 prompts", () => {
         "overall_soundscape: A quiet room.",
         "non_diegetic_music: N/A",
       ].join("\n\n"),
-    );
-
-    // With no reference wired R2A takes three fields, and its style follows `[Shot 1]`.
-    expect((await promptOf(video, "cast")).inputs["10.prompt"]).toBe(
-      [
-        "integrated_multimodal_description: [Shot 1] live-action. A close, dry room; she says, <d>[English] Hello there.</d>",
-        "overall_soundscape: A faint room tone.",
-        "non_diegetic_music: N/A",
-      ].join("\n\n"),
-    );
-    expect((await promptOf(video, "line")).inputs["10.prompt"]).toMatch(
-      /^subject_definitions: [\s\S]*\n\ndetailed_description: live-action\. \[Shot 1\] She says,/,
     );
   });
 
@@ -295,39 +258,6 @@ describe("shipped MiniMax H3 prompts", () => {
     ]);
   });
 
-  it("derives R2A's length from the <d> words of the assembled prompt", async () => {
-    const { video } = await initWorkspace(path.join(ctx.dir, "q"));
-    await fs.writeFile(path.join(video, "reference.tsx"), REFERENCE_TSX(ASSETS));
-
-    const short = (await promptOf(video, "cast")).inputs["10.length"] as number;
-    const long = (await promptOf(video, "line")).inputs["10.length"] as number;
-    expect(short).not.toBe(120);
-    expect((short - 5) % 17).toBe(0);
-    expect(long).toBeGreaterThan(short);
-  });
-
-  it("refuses R2A's reference shape with no reference wired", async () => {
-    const { video } = await initWorkspace(path.join(ctx.dir, "r"));
-    await fs.writeFile(
-      path.join(video, "reference.tsx"),
-      REFERENCE_TSX(`
-  const line = asset("line", audioMinimaxH3R2a, {
-    prompt: {
-      subjectDefinitions: ["<Subject 1> is the creator."],
-      summary: { tasks: ["reference generation"], text: "She greets the room." },
-      retentionAnalysis: ["<Subject 1>: fully_preserved - her voice."],
-      detailedDescription: { style: "live-action.", shots: ["She says, <d>[English] Hello.</d>"] },
-      overallSoundscape: "N/A",
-      nonDiegeticMusic: "N/A",
-    },
-  });
-  return { character, bgm, line };`),
-    );
-    await expect(run(["inspect", "reference:line"], video)).rejects.toMatchObject({
-      stderr: expect.stringContaining("while no reference is wired"),
-    });
-  });
-
   // Each refused call is marked `@ts-expect-error`, so the check fails if any of them type-checks.
   it("refuses by type what each adapter's grammar does not take", async () => {
     const { video } = await initWorkspace(path.join(ctx.dir, "s"));
@@ -345,8 +275,6 @@ describe("shipped MiniMax H3 prompts", () => {
   asset("d", videoMinimaxH3R2v, { image1: character, prompt: { ${ok}, summary: { tasks: ["keyframe completion"], text: "x" }, detailedDescription: { style: "s", shots: [{ at: 0, text: "a" }] }, overallSoundscape: "N/A", nonDiegeticMusic: "N/A" } });
   // @ts-expect-error R2V writes its sound sections out
   asset("e", videoMinimaxH3R2v, { image1: character, prompt: { ${ok}, summary: { tasks: ["keyframe completion"], text: "x" }, detailedDescription: { style: "s", shots: ["a"] } } });
-  // @ts-expect-error R2A takes no clip task
-  asset("f", audioMinimaxH3R2a, { audio1: bgm, prompt: { ${ok}, summary: { tasks: ["video editing"], text: "x" }, detailedDescription: { style: "s", shots: ["a"] }, overallSoundscape: "N/A", nonDiegeticMusic: "N/A" } });
   // @ts-expect-error a structured prompt takes no string
   asset("g", videoMinimaxH3R2v, { image1: character, prompt: "summary: [keyframe completion] x" });
   return { character, bgm };`),
@@ -405,15 +333,9 @@ describe("shipped MiniMax H3 prompts", () => {
     overallSoundscape: "A quiet room.",
     nonDiegeticMusic: "N/A",
   } as const;
-  const LINE = {
-    integratedMultimodalDescription: { style: "live-action.", shots: ["She says, <d>[English] Hello there.</d>"] },
-    overallSoundscape: "A faint room tone.",
-    nonDiegeticMusic: "N/A",
-  } as const;
   const still = asset("still", imageMinimaxH3ImageEdit, { image1: character, prompt: STILL });
   const motion = asset("motion", videoMinimaxH3R2v, { image1: character, prompt: MOTION });
-  const line = asset("line", audioMinimaxH3R2a, { prompt: LINE });
-  return { character, bgm, still, motion, line };`),
+  return { character, bgm, still, motion };`),
     );
 
     const typeCheck = (await doctorChecks(video)).find((check) => check.name === "type check");
