@@ -85,6 +85,7 @@ export interface FalAssetConfig<
   validators?: AdapterValidator | readonly AdapterValidator[];
   promptExemptions?: readonly RegExp[];
   spokenTextPattern?: RegExp;
+  spokenCuePattern?: RegExp;
   allowedIn: AllowedSites;
 }
 
@@ -207,6 +208,7 @@ export function defineFalAsset<
       ...(config.guide ? { guide: config.guide } : {}),
       ...(config.promptExemptions ? { promptExemptions: config.promptExemptions } : {}),
       ...(config.spokenTextPattern ? { spokenTextPattern: config.spokenTextPattern } : {}),
+      ...(config.spokenCuePattern ? { spokenCuePattern: config.spokenCuePattern } : {}),
       allowedIn: config.allowedIn,
       ...(validatorsReadPrevPanel(config.validators) ? { readsPrevPanel: true } : {}),
     },

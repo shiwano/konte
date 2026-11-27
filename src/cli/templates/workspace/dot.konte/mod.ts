@@ -6509,6 +6509,7 @@ export interface AdapterMeta {
   allowedIn: AllowedSites;
   promptExemptions?: readonly RegExp[];
   spokenTextPattern?: RegExp;
+  spokenCuePattern?: RegExp;
   readsPrevPanel?: true;
   minPixels?: number;
   models?: readonly ComfyModelDeclaration[];
@@ -9333,6 +9334,7 @@ export interface ComfyAssetConfig<
   validators?: AdapterValidator | readonly AdapterValidator[];
   promptExemptions?: readonly RegExp[];
   spokenTextPattern?: RegExp;
+  spokenCuePattern?: RegExp;
   allowedIn: AllowedSites;
   minPixels?: number;
 }
@@ -9497,6 +9499,7 @@ export interface FalAssetConfig<
   validators?: AdapterValidator | readonly AdapterValidator[];
   promptExemptions?: readonly RegExp[];
   spokenTextPattern?: RegExp;
+  spokenCuePattern?: RegExp;
   allowedIn: AllowedSites;
 }
 export type FalInputTSType<T extends FalInputDef> = T extends {

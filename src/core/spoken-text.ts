@@ -3,6 +3,7 @@ import type { CueKind } from "./audio-level.js";
 import { type DirectionIndex } from "./dsl/direction.js";
 import { framedCharacterIds } from "./dsl/direction-timeline.js";
 import { platesOf } from "./definition-addresses.js";
+import { spokenWordsIn } from "./dsl/spoken-cues.js";
 import { KonteError } from "./errors.js";
 import { extractRefs } from "./graph.js";
 import type { AssetDefinition, StageDefinition } from "./types/index.js";
@@ -20,7 +21,7 @@ import { spellingsOf } from "./dsl/respell.js";
 export function spokenTextsUnder(definition: StageDefinition, refs: readonly string[]): string[] {
   const byAddress = new Map<string, string[]>();
   for (const p of definition.prompts ?? []) {
-    const words = p.spoken ? [p.value] : (p.spokenWithin ?? []);
+    const words = spokenWordsIn(p);
     if (words.length === 0) continue;
     byAddress.set(p.address, [...(byAddress.get(p.address) ?? []), ...words]);
   }
@@ -48,6 +49,11 @@ export function spokenTextsUnder(definition: StageDefinition, refs: readonly str
     if (entry) stack.push(...extractRefs(entry));
   }
   return out;
+}
+
+export function saysNothing(definition: StageDefinition, address: string): boolean {
+  const spoken = (definition.prompts ?? []).filter((p) => p.address === address && p.spoken);
+  return spoken.length > 0 && spoken.every((p) => spokenWordsIn(p).length === 0);
 }
 
 // The longest spelling of a line that the words carry, or null for none — a `respell()` may be

@@ -14,6 +14,7 @@ import type { ScriptLine } from "../dsl/direction.js";
 import { directionDefaults } from "./helpers/direction.js";
 import type { AnimaticDefinition } from "../types/index.js";
 import { ASSET_SITES } from "../dsl/adapter.js";
+import { spokenLinesAt } from "../prompt-check.js";
 
 const image = defineComfyAsset({
   allowedIn: ASSET_SITES,
@@ -29,6 +30,15 @@ const tts = defineComfyAsset({
   description: "test speech adapter",
   inputs: { script: { nodeId: "1", field: "text", type: "spokenText" } },
   outputs: { result: { nodeId: "9", type: "audio" } },
+});
+
+const cued = defineComfyAsset({
+  allowedIn: ASSET_SITES,
+  workflow: "cued-tts.json",
+  description: "test speech adapter with inline cues",
+  inputs: { script: { nodeId: "1", field: "text", type: "spokenText" } },
+  outputs: { result: { nodeId: "9", type: "audio" } },
+  spokenCuePattern: /\[[^\]\n]*\]|<\/?[A-Za-z][^<>\n]*>/g,
 });
 
 // An audio processor: its `prompt` describes the treatment, not the words. Reading it as words
@@ -193,6 +203,61 @@ describe("a shot's lines are voiced per line", () => {
         }),
       ),
     ).toBe("");
+  });
+});
+
+describe("a model directed inline with its lines answers for the words alone", () => {
+  it("takes a line with a cue written into the middle of it", () => {
+    expect(
+      unvoiced(
+        board(() => {
+          asset("vo", cued, { script: "[甘えるように]かあちゃん、[ため息]飴だまちょうだい。" });
+          asset("vo2", cued, { script: "<whisper>あたしにも。</whisper>" });
+        }),
+      ),
+    ).toBe("");
+  });
+
+  it("reads the same cue as words on an adapter that marks none", () => {
+    expect(
+      unvoiced(
+        board(() => {
+          asset("vo", tts, { script: "かあちゃん、[ため息]飴だまちょうだい。" });
+          asset("vo2", tts, { script: LINES[1].text });
+        }),
+      ),
+    ).toMatch(/never voices the line/);
+  });
+
+  it("keeps the model's own value, cues included", () => {
+    const definition = board(() => {
+      asset("vo", cued, { script: "かあちゃん、[ため息]飴だまちょうだい。" });
+      asset("vo2", cued, { script: LINES[1].text });
+    })();
+    const vo = definition.prompts?.find((p) => p.address === "animatic:shot.01.vo");
+    expect(vo?.value).toBe("かあちゃん、[ため息]飴だまちょうだい。");
+    expect(vo?.spokenWithin).toEqual([LINES[0].text]);
+  });
+
+  it("still asks for the line beside a take that is only a cue", () => {
+    expect(
+      unvoiced(
+        board(() => {
+          asset("vo", cued, { script: "[ため息]" });
+          asset("vo2", cued, { script: LINES[1].text });
+        }),
+      ),
+    ).toMatch(/never voices the line/);
+  });
+
+  it("reads no words in a script that is only a cue", () => {
+    const definition = board(() => {
+      asset("vo", cued, { script: "[ため息]" });
+      asset("vo2", cued, { script: LINES[1].text });
+    })();
+    const vo = definition.prompts?.find((p) => p.address === "animatic:shot.01.vo");
+    expect(vo?.spokenWithin).toEqual([]);
+    expect(spokenLinesAt(definition.prompts ?? [], "animatic:shot.01.vo")).toEqual([]);
   });
 });
 

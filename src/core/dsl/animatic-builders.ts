@@ -31,6 +31,7 @@ import {
   attachCueKinds,
   splitHeardStems,
   saysLine,
+  saysNothing,
   spokenTextsUnder,
 } from "../spoken-text.js";
 import type { BuildFinding } from "../types/stage-build.js";
@@ -587,7 +588,9 @@ function scriptFindings(
     // holds nor how many, so ONE of them drops the whole shot back to the whole-shot rule. Counting
     // opaque cues as one line each instead refuses a single recording of a two-hander, and this is a
     // load error with no waiver to answer it.
-    const perCue = (shot.stemRefs ?? []).map((ref) => spokenTextsUnder(definition, [ref]));
+    const perCue = (shot.stemRefs ?? [])
+      .filter((ref) => !saysNothing(definition, ref))
+      .map((ref) => spokenTextsUnder(definition, [ref]));
     if (perCue.some((texts) => texts.length === 0)) continue;
     const voiced = perCue.flat();
     // Either spelling answers for the line: the words the direction wrote, or one a `respell()`

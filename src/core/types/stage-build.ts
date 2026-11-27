@@ -3,7 +3,8 @@
 // third, collected for listing but never checked. `exemptions` are the declaring adapter's
 // (`promptExemptions`); `script` is the direction's spoken lines, a line quoted verbatim cut out
 // before the value is read. `spokenWithin` holds the words a `"prompt"` value carries for a model
-// that takes its lines there (`spokenTextPattern`) — the value stays a prompt and is checked as one.
+// that takes its lines there (`spokenTextPattern`) — the value stays a prompt and is checked as one —
+// and, on a `spoken` one, the value with the model's inline directions cut (`spokenCuePattern`).
 export type PromptOccurrence = {
   address: string;
   input: string;

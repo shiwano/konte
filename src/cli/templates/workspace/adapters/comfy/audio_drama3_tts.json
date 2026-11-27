@@ -1,0 +1,111 @@
+{
+  "1": {
+    "class_type": "Drama3Loader",
+    "inputs": {
+      "model_name": "drama3_w4a8experts_bf16.safetensors",
+      "experts": "in RAM",
+      "expert_cache_gb": 0,
+      "second_gpu": "none",
+      "split_layer": 0
+    }
+  },
+  "2": {
+    "class_type": "Drama3CodecLoader",
+    "inputs": {
+      "codec_name": "drama3_codec.safetensors"
+    }
+  },
+  "3": {
+    "class_type": "Qwen3ASRLoader",
+    "inputs": {
+      "model_name": "qwen3_asr_1.7b_bf16.safetensors"
+    }
+  },
+  "4": {
+    "class_type": "LoadAudio",
+    "inputs": {
+      "audio": "example.mp3"
+    }
+  },
+  "5": {
+    "class_type": "Qwen3ASRTranscribe",
+    "inputs": {
+      "language": "auto",
+      "context": "",
+      "max_new_tokens": 4096,
+      "model": [
+        "3",
+        0
+      ],
+      "audio": [
+        "4",
+        0
+      ]
+    }
+  },
+  "6": {
+    "class_type": "Drama3EncodeVoice",
+    "inputs": {
+      "codec": [
+        "2",
+        0
+      ],
+      "audio": [
+        "4",
+        0
+      ],
+      "transcript": [
+        "5",
+        0
+      ]
+    }
+  },
+  "7": {
+    "class_type": "Drama3Generate",
+    "inputs": {
+      "text": "Hello, this is a cloned voice.",
+      "seed": 0,
+      "temperature": 1,
+      "top_p": 0.9,
+      "top_k": 0,
+      "max_frames": 0,
+      "split_long_text": true,
+      "speakers": "one take per line",
+      "voice_guidance": 0,
+      "model": [
+        "1",
+        0
+      ],
+      "voices.voice0": [
+        "6",
+        0
+      ]
+    }
+  },
+  "8": {
+    "class_type": "Drama3Decode",
+    "inputs": {
+      "shorten_long_pauses": true,
+      "codec": [
+        "2",
+        0
+      ],
+      "codes": [
+        "7",
+        0
+      ]
+    }
+  },
+  "9": {
+    "class_type": "SaveAudioAdvanced",
+    "inputs": {
+      "filename_prefix": "audio/ComfyUI",
+      "format": "mp3",
+      "format.quality": "V0",
+      "audio": [
+        "8",
+        0
+      ]
+    }
+  }
+}

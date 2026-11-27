@@ -3,6 +3,7 @@ import type { ReferenceDefinition } from "../types/reference.js";
 import { makeMediaAsset } from "./media-asset.js";
 import { endPinCollection } from "./pin-collect.js";
 import { beginPromptCollection, endPromptCollection } from "./prompt-collect.js";
+import { spokenWordsIn } from "./spoken-cues.js";
 import { beginRespellCollection, endRespellCollection } from "./respell.js";
 import { KonteError } from "../errors.js";
 import type { AssetDefinition, Respelling, VideoFormat } from "../types/definition.js";
@@ -330,9 +331,7 @@ function assertLyricsSung(
     }
   }
   const address = `reference:${song}`;
-  const words = prompts
-    .filter((p) => p.address === address)
-    .flatMap((p) => (p.spoken ? [p.value] : (p.spokenWithin ?? [])));
+  const words = prompts.filter((p) => p.address === address).flatMap((p) => spokenWordsIn(p));
   if (words.length === 0) return;
   const missing = [...new Set(lines)].filter((line) => {
     const spellings = [line, ...respellings.filter((r) => r.line === line).map((r) => r.as)];

@@ -2,6 +2,7 @@ import type { AdapterMeta } from "./adapter.js";
 import { beginClipLengthCollection } from "./clip-length-collect.js";
 import { beginImageInputCollection } from "./image-input-collect.js";
 import { beginPinCollection } from "./pin-collect.js";
+import { cutSpokenCues } from "./spoken-cues.js";
 import { beginStemInputCollection } from "./stem-input-collect.js";
 import type { PromptOccurrence } from "../types/stage-build.js";
 
@@ -91,10 +92,16 @@ export function recordPromptInputs(
     const key = `${address}\0${name}\0${value}`;
     if (seen?.has(key)) continue;
     seen?.add(key);
-    const within =
+    const cues = meta.spokenCuePattern;
+    const marked =
       def.type === "prompt" && meta.spokenTextPattern
         ? spokenWithin(meta.spokenTextPattern, value)
         : { words: [], marks: [] };
+    const cut = cues && def.type === "spokenText" ? cutSpokenCues(cues, value) : undefined;
+    const words =
+      cut === undefined
+        ? marked.words.map((said) => cutSpokenCues(cues, said))
+        : [cut].filter((said) => said !== "");
     sink.push({
       address,
       input: name,
@@ -102,7 +109,8 @@ export function recordPromptInputs(
       media: meta.mediaType,
       ...(def.type === "negativePrompt" ? { negative: true as const } : {}),
       ...(def.type === "spokenText" ? { spoken: true as const } : {}),
-      ...(within.words.length > 0 ? { spokenWithin: within.words, spokenMarks: within.marks } : {}),
+      ...(cut !== undefined || words.length > 0 ? { spokenWithin: words } : {}),
+      ...(marked.marks.length > 0 ? { spokenMarks: marked.marks } : {}),
       ...(meta.promptExemptions ? { exemptions: meta.promptExemptions } : {}),
       ...(script.length > 0 ? { script } : {}),
     });

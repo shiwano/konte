@@ -210,6 +210,19 @@ describe("checkPrompts script", () => {
     ]);
   });
 
+  it("cuts a line its span carries a cue inside", () => {
+    const mark = "<d>[English] I don't <whisper>want to</whisper>.</d>";
+    expect(
+      phrases([
+        {
+          ...spoken(`She says, ${mark} while the rain falls.`, ["I don't want to."]),
+          spokenWithin: ["I don't want to."],
+          spokenMarks: [mark],
+        },
+      ]),
+    ).toEqual([]);
+  });
+
   it("cuts a short line inside the marked span and nowhere else in the same prompt", () => {
     expect(phrases([spoken("says <d>[English] no</d>, and no rain falling", ["no"])])).toEqual([
       "and no rain falling",

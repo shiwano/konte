@@ -9,6 +9,7 @@ import { workflowContentHash } from "../workflow-content-hash.js";
 import { getActiveFormat, getShotContext, seed, type BuildFormat } from "./shot-context.js";
 import { panelInputs } from "./panel-collect.js";
 import { estimateSpeechSec } from "../speech-duration.js";
+import { cutSpokenCues } from "./spoken-cues.js";
 import { GRID_HOLD_OVERRUN, OVERFLOW_FLOOR, recordClipLength } from "./clip-length-collect.js";
 import {
   assertAllowedIn,
@@ -170,6 +171,7 @@ export interface ComfyAssetConfig<
   validators?: AdapterValidator | readonly AdapterValidator[];
   promptExemptions?: readonly RegExp[];
   spokenTextPattern?: RegExp;
+  spokenCuePattern?: RegExp;
   allowedIn: AllowedSites;
   // See `AdapterMeta.minPixels`. Needs one `width` and one `height` input.
   minPixels?: number;
@@ -414,6 +416,7 @@ export function defineComfyAsset<
       ...(config.guide ? { guide: config.guide } : {}),
       ...(config.promptExemptions ? { promptExemptions: config.promptExemptions } : {}),
       ...(config.spokenTextPattern ? { spokenTextPattern: config.spokenTextPattern } : {}),
+      ...(config.spokenCuePattern ? { spokenCuePattern: config.spokenCuePattern } : {}),
       allowedIn: config.allowedIn,
       ...(validatorsReadPrevPanel(config.validators) ? { readsPrevPanel: true } : {}),
       ...(config.minPixels !== undefined ? { minPixels: config.minPixels } : {}),
@@ -780,7 +783,11 @@ function assertSpeechFill(config: {
 // The words one call hands the model: its `"spokenText"` inputs, else the lines marked inside its
 // prompt (`spokenTextPattern`). Joined, because a call carrying two lines says both in one take.
 function spokenWordsOf(
-  config: { inputs: Record<string, AdapterInputDef>; spokenTextPattern?: RegExp },
+  config: {
+    inputs: Record<string, AdapterInputDef>;
+    spokenTextPattern?: RegExp;
+    spokenCuePattern?: RegExp;
+  },
   userInputs: Record<string, unknown>,
   resolveDefault: (d: AdapterInputDefault | undefined) => string | number | boolean | undefined,
 ): string {
@@ -792,7 +799,7 @@ function spokenWordsOf(
     .filter(([, def]) => def.type === "spokenText")
     .map(([key, def]) => valueOf(key, def))
     .filter((v) => v !== "");
-  if (spoken.length > 0) return spoken.join(" ");
+  if (spoken.length > 0) return cutSpokenCues(config.spokenCuePattern, spoken.join(" "));
 
   const pattern = config.spokenTextPattern;
   if (!pattern) return "";
@@ -805,7 +812,7 @@ function spokenWordsOf(
       if (line !== "") said.push(line);
     }
   }
-  return said.join(" ");
+  return cutSpokenCues(config.spokenCuePattern, said.join(" "));
 }
 
 // The `width` and `height` inputs `minPixels` raises, or undefined where the adapter declares none.

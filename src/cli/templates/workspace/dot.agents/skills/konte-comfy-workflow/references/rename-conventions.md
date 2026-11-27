@@ -18,6 +18,7 @@
 - A switch trading motion fidelity for speed and cost (a turbo LoRA, a distilled schedule) → `turbo: true`: a boolean with a literal default, one per adapter.
 - The voiced words → `"spokenText"`: a TTS `text`/`script`, a `lyrics` sheet.
 - Words embedded in a `"prompt"` → `spokenTextPattern`: declare this adapter-level regex with capture group 1 matching the spoken words in the model's syntax.
+- Directions written inline with the words (`[sighs]`, `<whisper>`) → `spokenCuePattern`: this adapter-level regex matches each one; konte cuts them before reading the words.
 - Canvas size / frame rate → `"width"` / `"height"` / `"fps"`: the importer emits them as `"number"`; retyped, konte fills each from the video's `format` when the author omits it. An upscaler's _target_ width/height (delivery-driven) stays `"number"`.
 - A generated clip's frame count → `"frames"`: konte fills it from the shot's duration. Add `clock: <fps>` when the model samples on its own rate — without it the count follows `format.fps`. A length in seconds → `"seconds"`, with no clock. A `default` is the fallback outside a shot. Leave batch limits, duration ceilings and model-picked lengths as `"number"`.
 - A speech model's length → `fill: "speech"`: requires a `"spokenText"` input or `spokenTextPattern`; a `"frames"` input also requires `clock`. For example, `type: "frames", clock: 24, fill: "speech"`. Music models fill the shot instead.

@@ -5,6 +5,7 @@
 // of any DSL/runtime import (like direction-check.ts) so the gate, status and unit tests can pull
 // it in standalone. English only.
 
+import { spokenWordsIn } from "./dsl/spoken-cues.js";
 import type { PromptOccurrence } from "./types/stage-build.js";
 import type { Finding, SourceFile } from "./finding.js";
 
@@ -31,8 +32,7 @@ export function spokenLinesAt(occurrences: readonly PromptOccurrence[], address:
   const out: string[] = [];
   for (const p of occurrences) {
     if (p.address !== address) continue;
-    if (p.spoken) out.push(p.value);
-    else out.push(...(p.spokenWithin ?? []));
+    out.push(...spokenWordsIn(p));
   }
   return out;
 }
@@ -96,13 +96,17 @@ function cutScript(occurrence: PromptOccurrence): string {
   const script = occurrence.script ?? [];
   if (marks.length === 0 || script.length === 0) return occurrence.value;
   let out = occurrence.value;
-  for (const mark of marks) {
+  marks.forEach((mark, i) => {
+    // A cue written inside a line (`spokenCuePattern`) breaks the quotation, so such a span is
+    // matched as the words it carries.
+    const said = occurrence.spokenWithin?.[i];
+    const span = said === undefined || mark.includes(said) ? mark : said;
     const cleaned = script.reduce((text, line) => {
       const pattern = linePattern(line);
       return pattern ? text.replace(pattern, " ") : text;
-    }, mark);
-    if (cleaned !== mark) out = out.split(mark).join(cleaned);
-  }
+    }, span);
+    if (cleaned !== span) out = out.split(mark).join(cleaned);
+  });
   return out;
 }
 

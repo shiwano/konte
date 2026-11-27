@@ -135,6 +135,10 @@ export interface AdapterMeta {
   // per-line `script-unvoiced` rule falls back to the whole-shot one, and the prompt check reads a
   // quoted line as prompt text.
   spokenTextPattern?: RegExp;
+  // The directions a model takes inline with its lines (Drama 3's `[sighs]`, `<whisper>`), wherever
+  // the words are written — a `"spokenText"` value or a `spokenTextPattern` span. Every span it
+  // matches is cut before the words are read as the line a take says or timed as speech.
+  spokenCuePattern?: RegExp;
   // The model reads the previous shot's last panel, passed to one of its image inputs, as the frame
   // a cut comes from (H3's `[Shot 1]`) — derived from `promptReferenceTags({ prevPanel })`.
   // `panel-unlinked` asks only such an adapter for that panel.
