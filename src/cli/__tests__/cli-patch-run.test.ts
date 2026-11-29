@@ -229,16 +229,18 @@ describe("patch command", () => {
 
   describe("prompt gate", () => {
     const negatedPatch = `import { asset, definePatch } from "konte";
-import { imageQwenImageEdit21Inpaint } from "konte/workspace/adapters/comfy/image_qwen_image_edit_2_1_inpaint.js";
+import { imageMinimaxH3ImageEdit } from "konte/workspace/adapters/comfy/image_minimax_h3_image_edit.js";
 
 export default definePatch<"image">(({ source }) =>
-  asset("patched", imageQwenImageEdit21Inpaint, {
+  asset("patched", imageMinimaxH3ImageEdit, {
     image1: source,
-    left: 0.25,
-    top: 0.1,
-    right: 0.4,
-    bottom: 0.6,
-    prompt: "redraw the cup, no chip",
+    prompt: {
+      references: {
+        subjects: [{ definition: "<Subject 1> is the room in <Picture 1>.", relation: "fully preserved" }],
+        target: "shows the room with the cup redrawn.",
+      },
+      details: "redraw the cup, no chip",
+    },
   }),
 );
 `;

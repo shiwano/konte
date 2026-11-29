@@ -442,7 +442,6 @@ const ADAPTER_BUDGETS: Record<string, number> = {
   imageMinimaxH3R2i: 2_800,
   imageMossImageT2i: 500,
   imageQwenImageEdit21: 800,
-  imageQwenImageEdit21Inpaint: 300,
   videoMinimaxH3R2v: 5_400,
   videoSeedvr2Upscale: 550,
   falMinimaxH3MaxI2v: 800,

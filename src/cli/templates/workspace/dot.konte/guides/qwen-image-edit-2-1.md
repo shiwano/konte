@@ -39,7 +39,6 @@ Describe only the change. Name what stays by its role, in one blanket clause; re
 
 - For a conversion or a keyframe, set `width` and `height` to `image1`'s size; for a new pose or view, to the reference's own shape. Defaults follow the video's canvas.
 - Before accepting, compare a conversion or a keyframe with `image1` for identity, silhouette, proportions, pose, placement and framing; a new pose or view for identity alone.
-- A local correction is `imageQwenImageEdit21Inpaint` in a patch.
 
 ## Cost ladder
 

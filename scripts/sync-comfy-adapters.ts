@@ -34,9 +34,8 @@ type GitSource = {
   gitUrl: string;
   license: string;
   // Path in the repo → output name, which is also the vendored filename. The sparse-checkout is
-  // derived from the keys. A list derives several adapters from one template, vendored once under
-  // the first name.
-  map: Record<string, string | readonly [string, ...string[]]>;
+  // derived from the keys.
+  map: Record<string, string>;
 };
 
 const GIT_SOURCES: ReadonlyArray<GitSource> = [
@@ -48,10 +47,7 @@ const GIT_SOURCES: ReadonlyArray<GitSource> = [
       "templates/image_moss_image_t2i.json": "image_moss_image_t2i",
       "templates/video_minimax_h3_r2v.json": "video_minimax_h3_r2v",
       "templates/image_minimax_h3_image_edit.json": "image_minimax_h3_image_edit",
-      "templates/image_qwen_image_2_1_image_edit.json": [
-        "image_qwen_image_edit_2_1",
-        "image_qwen_image_edit_2_1_inpaint",
-      ],
+      "templates/image_qwen_image_2_1_image_edit.json": "image_qwen_image_edit_2_1",
       "templates/image_krea2_turbo_t2i_int8.json": "image_krea2_turbo_t2i",
       "templates/utility_seedvr2_video_upscale.json": "video_seedvr2_upscale",
       "templates/audio_ace_step1_5_xl_turbo.json": "audio_ace_step1_5_xl_turbo",
@@ -104,12 +100,6 @@ const PATCHES: Record<string, (workflow: ComfyUIWorkflow) => void> = {
     // can be a 4K still; 1024 bounds every one near the canvas.
     useLiteralPromptText(workflow, "TextEncodeQwenImage21", "prompt");
     useLiteralInputs(workflow, "TextEncodeQwenImage21", { resolution: 1024 });
-    pruneUnreachable(workflow);
-  },
-  image_qwen_image_edit_2_1_inpaint: (workflow) => {
-    addQwenImage21Reference(workflow);
-    useInpaintCropAndStitch(workflow);
-    useLiteralPromptText(workflow, "TextEncodeQwenImage21", "prompt");
     pruneUnreachable(workflow);
   },
   // YuE2 plays its ABC score at the score's Q: tempo and takes no bpm of its own, so the score is
@@ -377,129 +367,6 @@ function addQwenImage21Reference(workflow: ComfyUIWorkflow): void {
   encoders[0]!.inputs["images.image_3"] = [id, 0];
 }
 
-// Redraw a ~1MP crop and composite it at source size; pixels beyond the feathered margin stay exact.
-//
-// The crop is the region plus a thin margin: the model composes for the whole crop it is shown, so a
-// wide neighbourhood sizes a new element past the mask, and the margin's held latent anchors the
-// redrawn tone at the seam. The feather falls off inside that margin — GrowMask and ImageBlur both
-// read past the crop's edge as more of the edge, so a feather reaching it never gets to zero.
-function useInpaintCropAndStitch(workflow: ComfyUIWorkflow): void {
-  const only = (classType: string): [string, ComfyUINode] => {
-    const found = Object.entries(workflow).filter(([, node]) => node.class_type === classType);
-    if (found.length !== 1) {
-      throw new Error(`Expected exactly one ${classType}, found ${found.length}`);
-    }
-    return found[0]!;
-  };
-  const add = (class_type: string, inputs: ComfyUINode["inputs"]): [string, number] => {
-    const id = freeNodeId(workflow);
-    workflow[id] = { class_type, inputs };
-    return [id, 0];
-  };
-  const math = (
-    expression: string,
-    values: Record<string, [string, number] | number>,
-  ): [string, number] => {
-    const [id] = add("ComfyMathExpression", {
-      expression,
-      ...Object.fromEntries(Object.entries(values).map(([k, v]) => [`values.${k}`, v])),
-    });
-    // ComfyMathExpression outputs FLOAT, INT, BOOLEAN.
-    return [id, 1];
-  };
-
-  const [, encoder] = only("TextEncodeQwenImage21");
-  const source = encoder.inputs["images.image_1"] as [string, number];
-  add("VAEEncode", { pixels: source, vae: encoder.inputs.vae });
-  const [encodeId, encode] = only("VAEEncode");
-  const [, sampler] = only("KSampler");
-  const [decodeId] = only("VAEDecode");
-  const [, save] = only("SaveImageAdvanced");
-
-  const size = add("GetImageSize", { image: source });
-  const imageW: [string, number] = [size[0], 0];
-  const imageH: [string, number] = [size[0], 1];
-  // The region's edges as fractions of image 1.
-  const left = add("PrimitiveFloat", { value: 0.25 });
-  const top = add("PrimitiveFloat", { value: 0.25 });
-  const right = add("PrimitiveFloat", { value: 0.75 });
-  const bottom = add("PrimitiveFloat", { value: 0.75 });
-  // A fraction that lands on a whole pixel comes back a hair above it in floating point, so a ceil
-  // would widen the region by a pixel.
-  const x = math("round(a * e)", { a: left, e: imageW });
-  const y = math("round(a * e)", { a: top, e: imageH });
-  const w = math("max(1, round(b * e) - round(a * e))", { a: left, b: right, e: imageW });
-  const h = math("max(1, round(b * e) - round(a * e))", { a: top, b: bottom, e: imageH });
-
-  const margin = math("max(16, ceil(min(a, b) * 0.12))", { a: w, b: h });
-  const cropX = math("max(0, a - m)", { a: x, m: margin });
-  const cropY = math("max(0, a - m)", { a: y, m: margin });
-  const cropW = math("min(e, a + c + m) - max(0, a - m)", { a: x, c: w, e: imageW, m: margin });
-  const cropH = math("min(e, a + c + m) - max(0, a - m)", { a: y, c: h, e: imageH, m: margin });
-  // Sized so the grow and the blur's tail fall off within the margin.
-  const sigma = math("max(1, min(10, a / 3.5))", { a: margin });
-  const sigmaFloat: [string, number] = [sigma[0], 0];
-  // Match the encoder's reference grid; 2.1 reads this pre-scaled crop with resolution 0.
-  const workW = math("round(a * sqrt(1048576 / (a * b)) / 32) * 32", {
-    a: cropW,
-    b: cropH,
-  });
-  const workH = math("round(b * sqrt(1048576 / (a * b)) / 32) * 32", {
-    a: cropW,
-    b: cropH,
-  });
-  const maskX = math("a - b", { a: x, b: cropX });
-  const maskY = math("a - b", { a: y, b: cropY });
-
-  const rect = add("MaskComposite", {
-    destination: add("SolidMask", { value: 0, width: cropW, height: cropH }),
-    source: add("SolidMask", { value: 1, width: w, height: h }),
-    x: maskX,
-    y: maskY,
-    operation: "add",
-  });
-  const grown = add("GrowMask", {
-    mask: rect,
-    expand: math("ceil(a)", { a: sigmaFloat }),
-    tapered_corners: true,
-  });
-  const blurred = add("ImageBlur", {
-    image: add("MaskToImage", { mask: grown }),
-    blur_radius: math("min(31, ceil(a * 3))", { a: sigmaFloat }),
-    sigma: sigmaFloat,
-  });
-  const mask = add("ImageToMask", { image: blurred, channel: "red" });
-
-  const crop = add("ImageCrop", { image: source, width: cropW, height: cropH, x: cropX, y: cropY });
-  const work = add("ImageScale", {
-    image: crop,
-    upscale_method: "lanczos",
-    width: workW,
-    height: workH,
-    crop: "disabled",
-  });
-  encoder.inputs["images.image_1"] = work;
-  encoder.inputs.resolution = 0;
-
-  encode.inputs.pixels = work;
-  sampler.inputs.latent_image = add("SetLatentNoiseMask", { samples: [encodeId, 0], mask });
-  const restored = add("ImageScale", {
-    image: [decodeId, 0],
-    upscale_method: "lanczos",
-    width: cropW,
-    height: cropH,
-    crop: "disabled",
-  });
-  save.inputs.images = add("ImageCompositeMasked", {
-    destination: source,
-    source: restored,
-    x: cropX,
-    y: cropY,
-    resize_source: false,
-    mask,
-  });
-}
-
 const LOAD_IMAGE = { classType: "LoadImage", field: "image", value: "example.png" } as const;
 const LOAD_AUDIO = { classType: "LoadAudio", field: "audio", value: "example.mp3" } as const;
 // A clip's soundtrack, on a loader of its own so the picture can be passed without it. ComfyUI's
@@ -685,14 +552,13 @@ function vendorGitSource(source: GitSource): VendoredWorkflow[] {
   fs.mkdirSync(path.join(WORKFLOW_DIR, source.dir), { recursive: true });
   copyLicense(source, cloneDir, label);
 
-  return Object.entries(source.map).flatMap(([sourcePath, outputs]) => {
-    const outputNames = typeof outputs === "string" ? [outputs] : outputs;
+  return Object.entries(source.map).map(([sourcePath, outputName]) => {
     const from = path.join(cloneDir, sourcePath);
     if (!fs.existsSync(from)) {
       console.error(`  Source not found: ${label} / ${sourcePath}`);
       process.exit(1);
     }
-    const file = path.join(source.dir, `${outputNames[0]}.json`);
+    const file = path.join(source.dir, `${outputName}.json`);
     const to = path.join(WORKFLOW_DIR, file);
     const content = fs.readFileSync(from, "utf-8");
     if (
@@ -705,7 +571,7 @@ function vendorGitSource(source: GitSource): VendoredWorkflow[] {
       console.log(`  ${file}: vendored`);
     }
     const provenance = `${label} / ${sourcePath} (${source.license})`;
-    return outputNames.map((outputName) => ({ outputName, file, provenance }));
+    return { outputName, file, provenance };
   });
 }
 
