@@ -327,3 +327,14 @@ button.link {
 button.link:hover {
   color: var(--red);
 }
+
+.locale-select {
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 3px 6px;
+  cursor: pointer;
+}

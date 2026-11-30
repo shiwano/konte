@@ -67,7 +67,6 @@ import {
   continuedFrames,
   directionHasShots,
   frameKey,
-  frameLabel,
   joinBoundaries,
   setupView,
   shotFrames,
@@ -97,6 +96,7 @@ import type { KonteState } from "./types/index.js";
 import { scriptOf } from "./typography.js";
 import { KonteError } from "./errors.js";
 import { formatSeconds } from "./format-duration.js";
+import { say } from "./finding-text.js";
 import type { Finding } from "./finding.js";
 import type { Accepted } from "./sign-off.js";
 import {
@@ -326,7 +326,7 @@ function checkTypesetting(direction: Direction): DirectionFinding[] {
   return [
     {
       code: "fonts-undeclared",
-      message: `policy.lang is "${lang}" (${script} script) but policy.fonts names no family`,
+      ...say("fontsUndeclared", { lang, script }),
     },
   ];
 }
@@ -350,7 +350,7 @@ function checkSong(
     return [
       {
         code: "song-unreferenced",
-        message: `policy.song is "${id}", but reference.tsx exposes no reference:${id}`,
+        ...say("songUnreferenced", { id }),
       },
     ];
   }
@@ -362,9 +362,12 @@ function checkSong(
     findings.push({
       code: "lyric-unplaced",
       subject: line.key,
-      message:
-        `lyric line ${line.key} ("${line.text}") is not clearly sung anywhere in ${variant.address} ` +
-        `${variant.variantId}`,
+      ...say("lyricUnplaced", {
+        line: line.key,
+        text: line.text,
+        address: variant.address,
+        variantId: variant.variantId,
+      }),
     });
   }
   return findings;
@@ -381,9 +384,12 @@ function checkSongOverrun(direction: Direction, song: SongVariantState): Directi
   return [
     {
       code: "song-overrun",
-      message:
-        `the timeline runs ${formatSeconds(end, 2)}, past the end of ${variant.address} ${variant.variantId} ` +
-        `(${formatSeconds(durationSec, 2)})`,
+      ...say("songOverrun", {
+        end: formatSeconds(end, 2),
+        address: variant.address,
+        variantId: variant.variantId,
+        duration: formatSeconds(durationSec, 2),
+      }),
     },
   ];
 }
@@ -461,7 +467,7 @@ function checkFusedShots(direction: Direction): DirectionFinding[] {
       findings.push({
         code: "multi-sentence-action",
         subject: s.id,
-        message: `shot ${s.id}'s action reads as ${breaks + 1} sentences`,
+        ...say("multiSentenceAction", { id: s.id, sentences: breaks + 1 }),
       });
     }
   }
@@ -483,13 +489,13 @@ function checkDurations(direction: Direction): DirectionFinding[] {
         findings.push({
           code: "off-grid-duration",
           subject: s.id,
-          message: `shot ${s.id} runs ${s.beats} beats`,
+          ...say("shotBeats", { id: s.id, beats: s.beats }),
         });
       } else if (!Number.isInteger(s.beats)) {
         findings.push({
           code: "off-beat-cut",
           subject: s.id,
-          message: `shot ${s.id} runs ${s.beats} beats`,
+          ...say("shotBeats", { id: s.id, beats: s.beats }),
         });
       }
     }
@@ -500,7 +506,7 @@ function checkDurations(direction: Direction): DirectionFinding[] {
     findings.push({
       code: "off-grid-duration",
       subject: s.id,
-      message: `aside ${s.id} runs ${s.duration}s`,
+      ...say("asideDuration", { id: s.id, duration: s.duration }),
     });
   }
   for (const s of collectArcShots(direction)) {
@@ -510,7 +516,7 @@ function checkDurations(direction: Direction): DirectionFinding[] {
       findings.push({
         code: "off-grid-duration",
         subject: s.id,
-        message: `shot ${s.id} runs ${s.duration}s, off its ${DURATION_GRID}s grid`,
+        ...say("shotOffGrid", { id: s.id, duration: s.duration, grid: DURATION_GRID }),
       });
     }
   }
@@ -653,7 +659,7 @@ function checkPassers(
         findings.push({
           code: "passer-unconsumed",
           subject,
-          message: `${frameLabel(frame)} passes "${id}" but a video take's input chain does not reach reference:${id}`,
+          ...say("passerUnconsumed", { frame: { shotId: frame.shotId, lane: frame.lane }, id }),
           judgedBy: unreached.map((take) => take.take),
         });
       }
@@ -668,7 +674,11 @@ function checkPassers(
         findings.push({
           code: "passer-unnamed",
           subject,
-          message: `${frameLabel(frame)} passes "${id}" but a video take's positive prompts do not contain "${depiction}"`,
+          ...say("passerUnnamed", {
+            frame: { shotId: frame.shotId, lane: frame.lane },
+            id,
+            depiction: depiction ?? "",
+          }),
           judgedBy: unnamed.map((take) => take.take),
         });
       }

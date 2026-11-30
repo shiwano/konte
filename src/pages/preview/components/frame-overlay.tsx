@@ -2,6 +2,9 @@ import type React from "react";
 import type { VariantInfo } from "../../../core/types/review-state.js";
 import { FitIcon, InfoIcon } from "./icons.js";
 import { VariantSummaryLabel } from "./variant-summary-button.js";
+import { t } from "../../shared/locale.js";
+
+const m = t.preview.reel.frame;
 
 /**
  * Name badge + the frame's icon-only actions (variant list, asset info, enlarge), overlaid on a
@@ -13,7 +16,7 @@ export function FrameOverlay({
   onOpenGallery,
   onOpenInfo,
   onEnlarge,
-  enlargeTitle = "Enlarge",
+  enlargeTitle = m.enlarge,
 }: {
   assetName: string;
   variants?: VariantInfo[];
@@ -36,7 +39,7 @@ export function FrameOverlay({
                 e.stopPropagation();
                 onOpenGallery();
               }}
-              title="Take list"
+              title={m.takeList}
             >
               <VariantSummaryLabel variants={variants} />
             </button>
@@ -49,8 +52,8 @@ export function FrameOverlay({
                 e.stopPropagation();
                 onOpenInfo();
               }}
-              title="Prompt and inputs"
-              aria-label="Prompt and inputs"
+              title={m.promptAndInputs}
+              aria-label={m.promptAndInputs}
             >
               <InfoIcon size={15} />
             </button>

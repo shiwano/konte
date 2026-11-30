@@ -23,6 +23,9 @@ import type { SongLineEdit, SongReadingInfo } from "../../../core/types/review-s
 import { FitIcon, PauseIcon, PlayIcon, SkipToStartIcon, VolumeIcon } from "./icons.js";
 import { PlayheadLine } from "./scrub-preview.js";
 import { formatSeconds, formatSecondsRange } from "../../../core/format-duration.js";
+import { t } from "../../shared/locale.js";
+
+const m = t.preview.reel;
 
 // The lines the reviewer has placed on the song's takes this session, sent with the review. Absent
 // where the page has no review to send them with, and the track is then read-only.
@@ -79,9 +82,9 @@ export function SongSummary({
         <VolumeIcon size={32} />
       </span>
       <span className="song-summary-count">
-        {lines.length - unplaced} of {lines.length} lines placed
-        {unplaced > 0 && <span className="song-summary-unplaced"> · {unplaced} unplaced</span>}
-        {changed > 0 && <span className="song-summary-changed"> · {changed} changed</span>}
+        {m.song.linesPlaced(lines.length - unplaced, lines.length)}
+        {unplaced > 0 && <span className="song-summary-unplaced">{m.song.unplaced(unplaced)}</span>}
+        {changed > 0 && <span className="song-summary-changed">{m.song.changed(changed)}</span>}
       </span>
       <button
         type="button"
@@ -91,7 +94,7 @@ export function SongSummary({
           onOpen();
         }}
       >
-        Open the song
+        {m.song.open}
       </button>
     </div>
   );
@@ -395,9 +398,7 @@ export function SongTrack({
   const per = song.beatsPerBar;
   const beatNow = Math.floor(songBeatAt(grid, now) + 1e-6);
   const position =
-    beatNow < 0
-      ? "before the first bar"
-      : `bar ${Math.floor(beatNow / per) + 1} · beat ${(beatNow % per) + 1}`;
+    beatNow < 0 ? null : { bar: Math.floor(beatNow / per) + 1, beat: (beatNow % per) + 1 };
   const beatZeroSec = gridBeats.find((b) => b.beat === 0)?.sec ?? null;
 
   const bars = gridBeats.filter((b) => b.beat >= 0 && b.beat % per === 0);
@@ -429,8 +430,8 @@ export function SongTrack({
           type="button"
           className="ctrl-btn"
           onClick={() => seek(0)}
-          title="Back to start"
-          aria-label="Back to start"
+          title={m.player.backToStart}
+          aria-label={m.player.backToStart}
         >
           <SkipToStartIcon size={14} />
         </button>
@@ -438,20 +439,19 @@ export function SongTrack({
           type="button"
           className="ctrl-btn ctrl-btn--primary"
           onClick={playPause}
-          title={isPlaying ? "Pause (Space)" : "Play (Space)"}
-          aria-label={isPlaying ? "Pause" : "Play"}
+          title={isPlaying ? m.player.pauseKey : m.player.playKey}
+          aria-label={isPlaying ? m.player.pause : m.player.play}
         >
           {isPlaying ? <PauseIcon size={15} /> : <PlayIcon size={15} />}
         </button>
         <span className="song-track-now">
           <span className="song-track-reading">
-            {position} · {formatSongTempo(songTempo(grid))} · {per}/bar
-            {beatZeroSec !== null && (
-              <>
-                {" "}
-                · bar 1 at {formatSeconds(beatZeroSec, 2)}
-                {firstBeatSet !== null && " (set by hand)"}
-              </>
+            {m.song.reading(
+              position,
+              formatSongTempo(songTempo(grid)),
+              per,
+              beatZeroSec === null ? null : formatSeconds(beatZeroSec, 2),
+              firstBeatSet !== null,
             )}
           </span>
           <span className="song-track-now-line">
@@ -470,18 +470,15 @@ export function SongTrack({
       </div>
       {editing && (
         <div className="song-track-hint-row">
-          <p className="song-track-hint">
-            Drag each line by its ⠿ grip to where it is sung, and its edges to its first and last
-            word. Click a line to hear it.
-          </p>
+          <p className="song-track-hint">{m.song.hint}</p>
           <button
             type="button"
             className="ctrl-btn"
             disabled={!lines.some((l) => l.pending)}
-            title="Undo every change made to this take's lines in this review"
+            title={m.song.resetTitle}
             onClick={() => editing.reset(song.variantId)}
           >
-            Reset
+            {m.song.reset}
           </button>
         </div>
       )}
@@ -505,7 +502,7 @@ export function SongTrack({
             </div>
             <div className="rt-row">
               <div className="rt-label">
-                <span className="rt-label-text">Bar</span>
+                <span className="rt-label-text">{m.song.tracks.bar}</span>
               </div>
               <div className="rt-track song-track-bars" style={{ width: timelineWidth }}>
                 {bars.map((b) => (
@@ -520,11 +517,11 @@ export function SongTrack({
             </div>
             <div className="rt-row">
               <div className="rt-label">
-                <span className="rt-label-text">Vocal</span>
+                <span className="rt-label-text">{m.song.tracks.vocal}</span>
               </div>
               <div className="rt-track song-track-vocal" style={{ width: timelineWidth }}>
                 {song.phrases === null ? (
-                  <span className="song-track-none">no vocal track could be separated</span>
+                  <span className="song-track-none">{m.song.noVocal}</span>
                 ) : (
                   song.phrases.map((p) => (
                     <span
@@ -538,7 +535,8 @@ export function SongTrack({
             </div>
             <div className="rt-row">
               <div className="rt-label">
-                <VolumeIcon size={13} /> <span className="rt-label-text">Lyrics</span>
+                <VolumeIcon size={13} />{" "}
+                <span className="rt-label-text">{m.song.tracks.lyrics}</span>
               </div>
               <div
                 className="rt-track song-track-lines"
@@ -589,7 +587,7 @@ export function SongTrack({
                       {editing && (
                         <span
                           className="song-track-line-grip"
-                          title="Drag to where the line is sung"
+                          title={m.song.gripTitle}
                           onPointerDown={(e) => grab(e, line, "move")}
                         >
                           ⠿
@@ -601,7 +599,7 @@ export function SongTrack({
                         <button
                           type="button"
                           className="song-track-line-undo"
-                          title="Undo this change"
+                          title={m.song.undoChange}
                           onPointerDown={(e) => e.stopPropagation()}
                           onClick={() => editing.discard(song.variantId, line.key)}
                         >
@@ -612,7 +610,7 @@ export function SongTrack({
                         <button
                           type="button"
                           className="song-track-line-undo"
-                          title="Leave this line to konte's reading again"
+                          title={m.song.leaveToKonte}
                           onPointerDown={(e) => e.stopPropagation()}
                           onClick={() =>
                             editing.place({ variantId: song.variantId, key: line.key, span: null })
@@ -644,7 +642,7 @@ export function SongTrack({
           <button
             type="button"
             className="ctrl-btn"
-            title="Zoom out (-)"
+            title={m.timeline.zoomOutKey}
             onClick={() => zoomBy(1 / ZOOM_STEP)}
           >
             −
@@ -652,8 +650,8 @@ export function SongTrack({
           <button
             type="button"
             className="ctrl-btn ctrl-btn--icon"
-            title="Fit to width (=)"
-            aria-label="Fit to width"
+            title={m.timeline.fitKey}
+            aria-label={t.preview.review.common.fitToWidth}
             onClick={resetZoom}
           >
             <FitIcon size={13} />
@@ -661,7 +659,7 @@ export function SongTrack({
           <button
             type="button"
             className="ctrl-btn"
-            title="Zoom in (+)"
+            title={m.timeline.zoomInKey}
             onClick={() => zoomBy(ZOOM_STEP)}
           >
             +
@@ -671,7 +669,7 @@ export function SongTrack({
       {tray.length > 0 && (
         <div className="song-track-tray">
           <span className="song-track-tray-label">
-            {editing ? "Not placed. Drag onto the Lyrics track where it is sung" : "Not placed"}
+            {editing ? m.song.notPlacedDrag : m.song.notPlaced}
           </span>
           {tray.map((line) => (
             <span
@@ -685,7 +683,7 @@ export function SongTrack({
                 <button
                   type="button"
                   className="song-track-line-undo"
-                  title="Undo this change"
+                  title={m.song.undoChange}
                   onPointerDown={(e) => e.stopPropagation()}
                   onClick={() => editing.discard(song.variantId, line.key)}
                 >

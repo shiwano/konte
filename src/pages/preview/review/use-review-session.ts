@@ -1,3 +1,4 @@
+import { dropLeaveGuards } from "../../shared/leave-guard.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FeedbackPatchBody } from "../../../core/review-submit.js";
 import { closePage } from "../../shared/http.js";
@@ -217,6 +218,7 @@ export function useReviewSession(opts: { hasExtraChanges?: boolean } = {}) {
           overallComment: overallComment.trim(),
         });
         closePage().catch(() => {});
+        dropLeaveGuards();
         window.close();
         setSubmitted(true);
       } catch (err) {
@@ -233,6 +235,7 @@ export function useReviewSession(opts: { hasExtraChanges?: boolean } = {}) {
           setFeedbackPatches([]);
           setSubmitted(true);
           closePage().catch(() => {});
+          dropLeaveGuards();
           window.close();
         } else {
           isSubmittingRef.current = false;

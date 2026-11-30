@@ -9,6 +9,9 @@ import type { RegenerateMark } from "../review/keep-or-regenerate.js";
 import { RegenerateBadge } from "./regenerate-badge.js";
 import { StatusBadge } from "./status-badge.js";
 import { standInLabel, standInTitle } from "../review/stand-in-label.js";
+import { t } from "../../shared/locale.js";
+
+const m = t.preview.reel;
 
 export function ShotList({
   shots,
@@ -62,22 +65,24 @@ export function ShotList({
   return (
     <div className="shot-list">
       <div className="panel-title-row">
-        <h3 className="panel-title">Shots</h3>
+        <h3 className="panel-title">{m.shotList.title}</h3>
         {titleAction}
       </div>
       {progress.total > 0 && (
         <div className="shot-list-progress">
           <div className="shot-list-progress-label">
-            <span>
-              {progress.accepted} of {progress.total} accepted
-            </span>
+            <span>{m.shotList.acceptedOf(progress.accepted, progress.total)}</span>
             <span>{Math.round((progress.accepted / progress.total) * 100)}%</span>
           </div>
-          <progress value={progress.accepted} max={progress.total} aria-label="Accepted shots" />
+          <progress
+            value={progress.accepted}
+            max={progress.total}
+            aria-label={m.shotList.progressLabel}
+          />
         </div>
       )}
       <div className="shot-list-items" ref={listRef}>
-        {shots.length === 0 && <p className="shot-list-empty">No shots need review.</p>}
+        {shots.length === 0 && <p className="shot-list-empty">{m.shotList.empty}</p>}
         {shots.map((shot) => {
           // Accept is a toggle: an accepted shot shows "Accepted" and clicking it
           // un-accepts. A dashed border marks an unsaved override of the persisted
@@ -98,7 +103,7 @@ export function ShotList({
               tabIndex={0}
               className={`vp-shot-item${focused ? " vp-shot-item--focused" : ""}${accepted ? " vp-shot-item--accepted" : ""}`}
               aria-current={focused ? "true" : undefined}
-              aria-label={`Shot ${shot.shotId}: ${shot.action}`}
+              aria-label={m.labels.shotWithDetail(shot.shotId, shot.action)}
               onClick={() => onJumpToShot(shot)}
               // Enter only, not Space: a click leaves the card focused, and Space is the
               // review's play/pause — activating the card on it would re-seek to the shot's
@@ -109,24 +114,24 @@ export function ShotList({
                   onJumpToShot(shot);
                 }
               }}
-              title="Jump to this shot"
+              title={m.shotList.jump}
             >
               <div className="vp-shot-item-top">
-                <span className="shot-list-item-id">Shot {shot.shotId}</span>
+                <span className="shot-list-item-id">{m.labels.shot(shot.shotId)}</span>
                 {noteCount > 0 && (
                   <span className="vp-shot-item-notes">
                     <CommentIcon size={12} /> {noteCount}
                   </span>
                 )}
-                {shot.pending && <StatusBadge status="pending" label="Pending" />}
+                {shot.pending && <StatusBadge status="pending" label={m.badges.pending} />}
                 {/* Not work waiting to be done — a shot the board deliberately does not draw. */}
-                {shot.aside && <StatusBadge status="pending" label="Aside" />}
+                {shot.aside && <StatusBadge status="pending" label={m.badges.aside} />}
                 {/* The cuts inside this take were asked for, so they read as no fault. */}
                 {shot.coverage && (
                   <StatusBadge
                     status="coverage"
-                    label="Coverage"
-                    title="One take the model cuts inside, from the opening panel"
+                    label={m.badges.coverage}
+                    title={m.badges.coverageTitle}
                   />
                 )}
                 {/* The one thing a reviewer cannot see for themselves: this shot is standing in
@@ -135,9 +140,9 @@ export function ShotList({
                   <StatusBadge status="animatic" label={standInLabel(shot.standInCause)} />
                 )}
                 {shot.notReady && !shot.showingStandIn && (
-                  <StatusBadge status="not-ready" label="Not ready" />
+                  <StatusBadge status="not-ready" label={m.badges.notReady} />
                 )}
-                {changed && <StatusBadge status="changed" label="Changed" />}
+                {changed && <StatusBadge status="changed" label={m.badges.changed} />}
                 {regenerate?.[shot.shotId] && (
                   <RegenerateBadge
                     mark={regenerate[shot.shotId]!}
@@ -161,16 +166,16 @@ export function ShotList({
                   disabled={!shotAcceptable(shot)}
                   title={
                     shot.aside && !shot.hasComposition
-                      ? "An aside is not boarded here. It is signed off on the video, where its picture is"
+                      ? m.shotList.asideNotBoarded
                       : shot.pending
-                        ? "An undeveloped shot has nothing to accept. Develop it first"
+                        ? m.shotList.undeveloped
                         : shot.showingStandIn
                           ? standInTitle(shot.standInCause)
                           : shot.notReady
-                            ? "A track this shot plays is not generated yet. Generate it first"
+                            ? m.shotList.trackNotGenerated
                             : accepted
-                              ? "Click to unaccept"
-                              : "Accept this shot"
+                              ? t.preview.review.common.clickToUnaccept
+                              : m.shotList.accept
                   }
                   onClick={() => onToggleDecision(shot.shotId)}
                 />

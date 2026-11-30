@@ -1,6 +1,7 @@
 import type React from "react";
 import { useEffect, useId, useRef } from "react";
 import { useDialogFocus } from "../review/use-dialog-focus.js";
+import { t } from "../../shared/locale.js";
 import { XIcon } from "./icons.js";
 
 /**
@@ -13,7 +14,7 @@ export function Modal({
   className,
   title,
   actions,
-  closeLabel = "Close",
+  closeLabel = t.preview.review.common.close,
   escape = "always",
   onClose,
   after,

@@ -27,31 +27,25 @@ import { isNarrow } from "../review/narrow.js";
 import { ShotScript } from "./direction/script.js";
 import { DirectionWaivers } from "./direction/waivers.js";
 import { MenuIcon } from "./icons.js";
+import { t } from "../../shared/locale.js";
 import { type ResetAction, ResetButton, ReviewHeaderActions } from "./review-header-actions.js";
 
+const m = t.preview.direction;
+
 const SHORTCUTS: ShortcutRows = [
-  [["J", "K"], "Next / previous shot"],
-  [["N", "P"], "Next / previous part to review"],
-  [["A"], "Accept / un-accept the direction"],
-  [["Esc"], "Close the side panel"],
-  [["S"], "Toggle hide-stale notes"],
-  [["?"], "Toggle this shortcuts panel"],
-  [["⌘/Ctrl", "⏎"], "Submit review"],
+  [["J", "K"], m.shortcuts.stepShot],
+  [["N", "P"], m.shortcuts.stepStop],
+  [["A"], m.shortcuts.toggleAccept],
+  [["Esc"], m.shortcuts.closePanel],
+  [["S"], t.preview.review.common.toggleHideStale],
+  [["?"], t.preview.review.common.toggleShortcuts],
+  [["⌘/Ctrl", "⏎"], t.preview.review.common.submitReview],
 ];
 
 // A group of parts on the page: a section the Accept signs, or the brief, which takes notes only.
 type PageSection = DirectionSection | "brief";
 
-const SECTION_LABELS: Record<PageSection, string> = {
-  brief: "Brief",
-  policy: "Policy",
-  lyrics: "Lyrics",
-  characters: "Characters",
-  props: "Props",
-  locations: "Locations & Setups",
-  shots: "Flow & Shots",
-  waivers: "Rules the author chose to break",
-};
+const SECTION_LABELS: Record<PageSection, string> = m.sections;
 
 // The sections under the script, in page order. The roster's three live in the index.
 const BELOW_SECTIONS = ["lyrics", "brief", "policy", "waivers"] as const;
@@ -421,7 +415,7 @@ export function DirectionPreview({ state }: { state: DirectionPreviewState }): R
       trimmed: section !== "brief" && trimmed.has(section),
     },
     ...(section === "brief" && source
-      ? [{ target: source.address, label: "Source", parts: [source], trimmed: false }]
+      ? [{ target: source.address, label: m.sections.source, parts: [source], trimmed: false }]
       : []),
   ]);
 
@@ -434,10 +428,7 @@ export function DirectionPreview({ state }: { state: DirectionPreviewState }): R
     waivers:
       state.waivers.length > 0 ? (
         <>
-          <p className="direction-section-lede">
-            The checker raised each of these and the author overruled it. Generation is not blocked
-            by them. If you disagree with an argument below, say so.
-          </p>
+          <p className="direction-section-lede">{m.page.waiversLede}</p>
           <DirectionWaivers waivers={state.waivers} renderNotes={renderNotes} />
         </>
       ) : (
@@ -449,7 +440,7 @@ export function DirectionPreview({ state }: { state: DirectionPreviewState }): R
 
   const resetAction: ResetAction = {
     disabled: !session.hasPendingChanges,
-    discards: "the accept mark and every draft note",
+    discards: m.page.resetDiscards,
     onClick: () => {
       setAccept(undefined);
       session.reset();
@@ -468,12 +459,12 @@ export function DirectionPreview({ state }: { state: DirectionPreviewState }): R
         <ReviewHeaderActions
           next={{
             count: stops.length,
-            title: "Jump to the next part changed since your accept or carrying a handoff note (N)",
+            title: m.page.nextTitle,
             onClick: () => stepStop(1),
           }}
           acceptCurrent={{
             accepted,
-            what: "The direction",
+            what: m.subject,
             disabled: !available,
             onClick: toggleAccept,
           }}
@@ -482,11 +473,11 @@ export function DirectionPreview({ state }: { state: DirectionPreviewState }): R
       }
       submitting={session.submitting}
       submitted={session.submitted}
-      submittedTitle="Direction Review Submitted"
+      submittedTitle={m.page.submittedTitle}
       canSubmit={session.hasPendingChanges}
-      submitHint="Nothing to submit yet. Accept the direction, leave a note, or write an overall comment above."
+      submitHint={m.page.submitHint}
       onSubmit={session.openSubmit}
-      undecided={accepted || commented.size > 0 ? [] : ["The direction"]}
+      undecided={accepted || commented.size > 0 ? [] : [m.subject]}
       submitOpen={session.submitOpen}
       overallComment={session.overallComment}
       onOverallCommentChange={session.setOverallComment}
@@ -500,15 +491,19 @@ export function DirectionPreview({ state }: { state: DirectionPreviewState }): R
             className="dir-icon-btn dir-rail-toggle"
             onClick={toggleRail}
             aria-expanded={railOpen}
-            aria-label={railOpen ? "Close the index" : "Open the index"}
-            title={railOpen ? "Close the index" : "Open the index"}
+            aria-label={
+              railOpen ? t.preview.review.common.closeIndex : t.preview.review.common.openIndex
+            }
+            title={
+              railOpen ? t.preview.review.common.closeIndex : t.preview.review.common.openIndex
+            }
           >
             <MenuIcon size={16} />
           </button>
           <button
             type="button"
             className="dir-scrim"
-            aria-label="Close the index"
+            aria-label={t.preview.review.common.closeIndex}
             tabIndex={-1}
             onClick={toggleRail}
           />
@@ -526,10 +521,11 @@ export function DirectionPreview({ state }: { state: DirectionPreviewState }): R
                 <label className="review-toggle">
                   <input
                     type="checkbox"
+                    aria-label={t.preview.review.common.hideStaleNotes}
                     checked={session.hideStale}
                     onChange={() => session.setHideStale(!session.hideStale)}
                   />
-                  Hide stale notes
+                  {t.preview.review.common.hideStaleNotes}
                 </label>
                 <ResetButton reset={resetAction} />
               </>
@@ -593,16 +589,13 @@ export function DirectionPreview({ state }: { state: DirectionPreviewState }): R
 }
 
 const CUT_SECTION_TEXT: Record<"lyrics" | "waivers", string> = {
-  lyrics: "The lyrics you accepted have been removed. This piece declares no song words.",
-  waivers:
-    "The waivers you accepted have been withdrawn. The author no longer overrules the checker.",
+  lyrics: m.page.lyricsCut,
+  waivers: m.page.waiversCut,
 };
 
 // A section a part was removed from since it was accepted.
 function TrimmedNote(): React.ReactElement {
-  return (
-    <p className="direction-section-cut">Something you accepted here has been removed since.</p>
-  );
+  return <p className="direction-section-cut">{m.page.trimmed}</p>;
 }
 
 function CutSectionNote({ what }: { what: "lyrics" | "waivers" }): React.ReactElement {

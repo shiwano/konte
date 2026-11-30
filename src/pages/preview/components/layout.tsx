@@ -1,5 +1,8 @@
 import type React from "react";
 import type { PreviewState } from "../../../core/types/review-state.js";
+import { t } from "../../shared/locale.js";
+
+const m = t.preview.review.layout;
 
 export function Layout({
   state,
@@ -11,14 +14,14 @@ export function Layout({
   // The stage alone — the whole app is a review, so saying so in every title is noise.
   const title =
     state?.mode === "video-preview"
-      ? "Video"
+      ? m.titles.video
       : state?.mode === "animatic-preview"
-        ? "Animatic"
+        ? m.titles.animatic
         : state?.mode === "reference-preview"
-          ? "Reference"
+          ? m.titles.reference
           : state?.mode === "direction-preview"
-            ? "Direction"
-            : "Preview";
+            ? m.titles.direction
+            : m.titles.preview;
 
   return (
     <div className="app">

@@ -1,7 +1,10 @@
 import type React from "react";
 
 import type { DirectionPolicyFieldInfo } from "../../../../core/types/review-state.js";
+import { t } from "../../../shared/locale.js";
 import { DirTable, type NotesRenderer } from "./dir-table.js";
+
+const m = t.preview.direction.policy;
 
 // The value cell for one policy field, rendered from its structured shape. Each pairs a plain
 // value with a gloss a reviewer can take a position on — "any backend allowed", not a bare "all".
@@ -30,17 +33,15 @@ function policyValue(field: DirectionPolicyFieldInfo): React.ReactElement {
       if (field.fonts.length === 0) {
         return (
           <>
-            None
-            <span className="direction-policy-gloss">
-              text falls to the rendering machine&apos;s own faces
-            </span>
+            {m.noFonts}
+            <span className="direction-policy-gloss">{m.noFontsGloss}</span>
           </>
         );
       }
       return (
         <>
           {field.fonts.join(", ")}
-          <span className="direction-policy-gloss">fallback order, resolved per character</span>
+          <span className="direction-policy-gloss">{m.fontsGloss}</span>
         </>
       );
     }
@@ -48,9 +49,7 @@ function policyValue(field: DirectionPolicyFieldInfo): React.ReactElement {
       return (
         <>
           reference:{field.song}
-          <span className="direction-policy-gloss">
-            the piece is cut to it; every shot is counted in its beats
-          </span>
+          <span className="direction-policy-gloss">{m.songGloss}</span>
         </>
       );
   }
@@ -60,19 +59,16 @@ function policyValue(field: DirectionPolicyFieldInfo): React.ReactElement {
 // runtime cannot name it.
 function languageName(tag: string): string | null {
   try {
-    const name = new Intl.DisplayNames(["en"], { type: "language" }).of(tag);
+    const name = new Intl.DisplayNames([t.preview.direction.intlLocale], { type: "language" }).of(
+      tag,
+    );
     return name && name !== tag ? name : null;
   } catch {
     return null;
   }
 }
 
-const POLICY_FIELD_LABELS: Record<DirectionPolicyFieldInfo["field"], string> = {
-  format: "Format",
-  lang: "Language",
-  fonts: "Fonts",
-  song: "Song",
-};
+const POLICY_FIELD_LABELS: Record<DirectionPolicyFieldInfo["field"], string> = m.fields;
 
 // The machine-checked constraints the piece renders under — canvas, language, fonts, song. Each is a
 // deliberate choice in the acceptance hash (editing one re-blocks the direction), so each is reviewed
@@ -86,7 +82,7 @@ export function DirectionPolicy({
 }): React.ReactElement {
   return (
     <DirTable
-      headers={["Field", "Value"]}
+      headers={[m.field, m.value]}
       rows={fields.map((f) => ({
         key: f.field,
         name: POLICY_FIELD_LABELS[f.field],

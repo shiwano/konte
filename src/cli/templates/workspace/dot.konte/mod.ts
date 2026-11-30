@@ -6817,6 +6817,11 @@ export interface AnimaticShotRef extends ShotHandle {
 export interface AnimaticRef {
   shot(id: string): AnimaticShotRef;
 }
+/** A finding's message as its dictionary key and parts. */
+export type FindingText = {
+  key: string;
+  params: unknown;
+};
 export type SpendCommand = "generate" | "reroll" | "patch" | "export";
 export type SpendReach = "stage" | "stage+downstream" | "downstream" | "edge";
 export type FindingTraits = {
@@ -6992,6 +6997,7 @@ export type DirectionFindingFields = {
   path?: readonly string[];
   covers?: readonly string[];
   message: string;
+  text?: FindingText;
 };
 export type DirectionFinding =
   | (DirectionFindingFields & {

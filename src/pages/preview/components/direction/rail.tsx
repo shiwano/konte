@@ -10,7 +10,11 @@ import type {
   DirectionShotInfo,
 } from "../../../../core/types/review-state.js";
 import { ChevronRightIcon, CommentIcon, JumpIcon, PanelRightIcon } from "../icons.js";
+import { t } from "../../../shared/locale.js";
 import { PartMarkTag, PartMarksContext } from "./marks.js";
+
+const d = t.preview.direction;
+const m = d.rail;
 
 // A place under the script the index jumps to: a section, or one part of one.
 export interface RailLink {
@@ -83,16 +87,16 @@ export function DirectionRail({
   return (
     <nav
       className={`dir-rail${open ? " dir-rail--open" : ""}`}
-      aria-label="Direction index"
+      aria-label={m.label}
       aria-hidden={!open}
       inert={!open}
     >
       <div className="dir-rail-scroll dir-scroll">
-        <RailGroup title="Flow">
+        <RailGroup title={m.flow}>
           <EntryRow
             part={state.sequence}
-            name="Whole piece"
-            meta={`${shots.length} shots${total === null ? "" : ` · ${formatTimecode(total)}`}`}
+            name={d.wholePiece}
+            meta={m.wholePieceMeta(shots.length, total === null ? null : formatTimecode(total))}
             ctx={ctx}
           />
           {(state.sequences ?? []).map((seq) => (
@@ -102,11 +106,11 @@ export function DirectionRail({
         </RailGroup>
 
         {(state.characters.length > 0 || state.narrator || cut.has("characters")) && (
-          <RailGroup title="Cast" section="characters">
+          <RailGroup title={m.cast} section="characters">
             {cut.has("characters") ? (
-              <CutNote>The cast you accepted has been removed.</CutNote>
+              <CutNote>{m.castCut}</CutNote>
             ) : (
-              trimmed.has("characters") && <CutNote>{TRIMMED_TEXT}</CutNote>
+              trimmed.has("characters") && <CutNote>{m.entryTrimmed}</CutNote>
             )}
             {state.characters.map((c) => (
               <EntryRow
@@ -117,16 +121,16 @@ export function DirectionRail({
                 ctx={ctx}
               />
             ))}
-            {state.narrator && <EntryRow part={state.narrator} name="Narrator" ctx={ctx} />}
+            {state.narrator && <EntryRow part={state.narrator} name={d.narrator} ctx={ctx} />}
           </RailGroup>
         )}
 
         {(state.props.length > 0 || cut.has("props")) && (
-          <RailGroup title="Props" section="props">
+          <RailGroup title={m.props} section="props">
             {cut.has("props") ? (
-              <CutNote>The props you accepted have been removed.</CutNote>
+              <CutNote>{m.propsCut}</CutNote>
             ) : (
-              trimmed.has("props") && <CutNote>{TRIMMED_TEXT}</CutNote>
+              trimmed.has("props") && <CutNote>{m.entryTrimmed}</CutNote>
             )}
             {state.props.map((p) => (
               <EntryRow key={p.id} part={p} name={p.name} ctx={ctx} />
@@ -135,11 +139,11 @@ export function DirectionRail({
         )}
 
         {(state.locations.length > 0 || strays.length > 0 || cut.has("locations")) && (
-          <RailGroup title="Places" section="locations">
+          <RailGroup title={m.places} section="locations">
             {cut.has("locations") ? (
-              <CutNote>The places and setups you accepted have been removed.</CutNote>
+              <CutNote>{m.placesCut}</CutNote>
             ) : (
-              trimmed.has("locations") && <CutNote>{TRIMMED_TEXT}</CutNote>
+              trimmed.has("locations") && <CutNote>{m.entryTrimmed}</CutNote>
             )}
             {state.locations.map((l) => {
               const setups = state.setups.filter((s) => s.locationId === l.id);
@@ -165,7 +169,7 @@ export function DirectionRail({
             })}
             {strays.length > 0 && (
               <>
-                <span className="dir-rail-sub">Set in no declared place</span>
+                <span className="dir-rail-sub">{m.strays}</span>
                 {strays.map(setupRow)}
               </>
             )}
@@ -173,7 +177,7 @@ export function DirectionRail({
         )}
 
         {links.length > 0 && (
-          <RailGroup title="More">
+          <RailGroup title={m.more}>
             {links.map((link) => (
               <SectionLink key={link.target} link={link} ctx={ctx} />
             ))}
@@ -181,15 +185,13 @@ export function DirectionRail({
         )}
 
         <section className="dir-rail-group dir-rail-tools">
-          <h2 className="dir-rail-title">Review</h2>
+          <h2 className="dir-rail-title">{m.review}</h2>
           <div className="dir-rail-tools-body">{tools}</div>
         </section>
       </div>
     </nav>
   );
 }
-
-const TRIMMED_TEXT = "An entry you accepted has been removed since.";
 
 function RailGroup({
   title,
@@ -233,7 +235,7 @@ function Act({
             type="button"
             className="dir-rail-fold"
             aria-expanded={unfolded}
-            aria-label={`${unfolded ? "Hide" : "Show"} the shots in ${sequence.id}`}
+            aria-label={m.toggleShots(unfolded, sequence.id)}
             onClick={() => setUnfolded((v) => !v)}
           >
             <ChevronRightIcon size={12} />
@@ -291,10 +293,7 @@ function ShotIndex({
 // What a row does, shown as it is pointed at: opens the side panel, or moves the page.
 function Hint({ kind }: { kind: "peek" | "jump" }): React.ReactElement {
   return (
-    <span
-      className="dir-rail-hint"
-      title={kind === "peek" ? "Opens beside the page" : "Jumps to it"}
-    >
+    <span className="dir-rail-hint" title={kind === "peek" ? m.hintPeek : m.hintJump}>
       {kind === "peek" ? <PanelRightIcon size={13} /> : <JumpIcon size={13} />}
     </span>
   );
@@ -302,7 +301,7 @@ function Hint({ kind }: { kind: "peek" | "jump" }): React.ReactElement {
 
 function NoteDot(): React.ReactElement {
   return (
-    <span className="dir-rail-noted" title="Has notes">
+    <span className="dir-rail-noted" title={t.preview.review.common.hasNotes}>
       <CommentIcon size={11} />
     </span>
   );
@@ -345,7 +344,7 @@ function EntryRow({
           type="button"
           className="dir-rail-fold"
           aria-expanded={fold.open}
-          aria-label={`${fold.open ? "Hide" : "Show"} the setups in ${name}`}
+          aria-label={m.toggleSetups(fold.open, name)}
           onClick={fold.onToggle}
         >
           <ChevronRightIcon size={12} />
@@ -375,7 +374,7 @@ function SectionLink({ link, ctx }: { link: RailLink; ctx: RailContext }): React
     <button type="button" className="dir-rail-row" onClick={() => ctx.onJumpPart(link.target)}>
       <span className="dir-rail-name">{link.label}</span>
       {(marked > 0 || link.trimmed) && (
-        <span className="dir-mark dir-mark--changed">{marked > 0 ? marked : "cut"}</span>
+        <span className="dir-mark dir-mark--changed">{marked > 0 ? marked : m.cut}</span>
       )}
       {link.parts.some(ctx.hasNotes) && <NoteDot />}
       <Hint kind="jump" />

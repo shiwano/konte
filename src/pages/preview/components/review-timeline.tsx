@@ -30,6 +30,9 @@ import { PlayheadLine, ScrubPreview } from "./scrub-preview.js";
 import { StatusBadge } from "./status-badge.js";
 import { VariantSummaryLabel } from "./variant-summary-button.js";
 import { formatSeconds } from "../../../core/format-duration.js";
+import { t } from "../../shared/locale.js";
+
+const m = t.preview.reel;
 
 const LABEL_W = 84;
 // Height of one sub-row on the clip tracks — matched to the shot track so every clip reads as
@@ -62,8 +65,8 @@ function InfoButton({ assetName, onOpen }: { assetName: string; onOpen: () => vo
     <button
       type="button"
       className="rt-clip-open rt-clip-info"
-      title={`${assetName}: prompt and inputs`}
-      aria-label={`${assetName}: prompt and inputs`}
+      title={m.timeline.promptAndInputs(assetName)}
+      aria-label={m.timeline.promptAndInputs(assetName)}
       onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => {
         e.stopPropagation();
@@ -92,7 +95,7 @@ function VariantsButton({
     <button
       type="button"
       className="rt-clip-open"
-      title={`${assetName}: open takes`}
+      title={m.timeline.openTakes(assetName)}
       onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => {
         e.stopPropagation();
@@ -364,7 +367,7 @@ export function ReviewTimeline({
           {...(isBed && onFocusSoundtrack ? { onClick: onFocusSoundtrack } : {})}
           title={
             notReady
-              ? `${asset.assetName}: not generated yet`
+              ? m.timeline.notGenerated(asset.assetName)
               : `${asset.assetName} · ${formatTimecode(cue.start)}–${formatTimecode(cue.end)}`
           }
         >
@@ -375,7 +378,7 @@ export function ReviewTimeline({
             onOpen={() => onOpenGallery(asset.address)}
           />
           {openInfo && <InfoButton assetName={asset.assetName} onOpen={openInfo} />}
-          {notReady && cueIdx === 0 && <StatusBadge status="not-ready" label="Not ready" />}
+          {notReady && cueIdx === 0 && <StatusBadge status="not-ready" label={m.badges.notReady} />}
         </div>
       );
     });
@@ -421,7 +424,7 @@ export function ReviewTimeline({
               height: SUBROW_H - 4,
             }}
             title={
-              notReady ? `${clip.assetName ?? kind}: not generated yet` : (clip.assetName ?? kind)
+              notReady ? m.timeline.notGenerated(clip.assetName ?? kind) : (clip.assetName ?? kind)
             }
           >
             <span className="rt-clip-name">{clip.assetName ?? kind}</span>
@@ -433,7 +436,7 @@ export function ReviewTimeline({
               />
             )}
             {openInfo && asset && <InfoButton assetName={asset.assetName} onOpen={openInfo} />}
-            {notReady && <StatusBadge status="not-ready" label="Not ready" />}
+            {notReady && <StatusBadge status="not-ready" label={m.badges.notReady} />}
           </div>
         );
       });
@@ -480,7 +483,7 @@ export function ReviewTimeline({
               video content below. Click seeks; an accepted shot reads as a green fill. */}
           <div className="rt-row rt-row--shot">
             <div className="rt-label">
-              <GridIcon size={13} /> <span className="rt-label-text">Shot</span>
+              <GridIcon size={13} /> <span className="rt-label-text">{m.timeline.tracks.shot}</span>
             </div>
             <div className="rt-track" style={{ width: timelineWidth }}>
               {shots.map((shot, i) => {
@@ -501,16 +504,16 @@ export function ReviewTimeline({
                       left: shot.startTime * effectivePxPerSec,
                       width: shot.duration * effectivePxPerSec,
                     }}
-                    title={`Shot ${shot.shotId}: ${formatSeconds(shot.duration)}`}
+                    title={m.labels.shotWithDetail(shot.shotId, formatSeconds(shot.duration))}
                   >
                     <div className="rt-shot-head">
                       <span className="rt-shot-id">{shot.shotId}</span>
                       <span className="rt-shot-duration">{formatSeconds(shot.duration)}</span>
-                      {shot.pending && <StatusBadge status="pending" label="Pending" />}
+                      {shot.pending && <StatusBadge status="pending" label={m.badges.pending} />}
                       {shot.notReady && !shot.showingStandIn && (
-                        <StatusBadge status="not-ready" label="Not ready" />
+                        <StatusBadge status="not-ready" label={m.badges.notReady} />
                       )}
-                      {changed && <StatusBadge status="changed" label="Changed" />}
+                      {changed && <StatusBadge status="changed" label={m.badges.changed} />}
                     </div>
                   </div>
                 );
@@ -522,7 +525,7 @@ export function ReviewTimeline({
           <VisualTrack
             rowClass="rt-row--video"
             icon={<FilmIcon size={13} />}
-            label="Video"
+            label={m.timeline.tracks.video}
             width={timelineWidth}
             {...renderVisualClips("video")}
           />
@@ -531,7 +534,7 @@ export function ReviewTimeline({
           <VisualTrack
             rowClass="rt-row--image"
             icon={<ImageIcon size={13} />}
-            label="Image"
+            label={m.timeline.tracks.image}
             width={timelineWidth}
             {...renderVisualClips("image")}
           />
@@ -544,7 +547,8 @@ export function ReviewTimeline({
                 <div className="rt-label">
                   {laneIdx === 0 && (
                     <>
-                      <VolumeIcon size={13} /> <span className="rt-label-text">Audio</span>
+                      <VolumeIcon size={13} />{" "}
+                      <span className="rt-label-text">{m.timeline.tracks.audio}</span>
                     </>
                   )}
                 </div>
@@ -570,7 +574,7 @@ export function ReviewTimeline({
         <button
           type="button"
           className="ctrl-btn"
-          title="Zoom out"
+          title={t.preview.review.common.zoomOut}
           onClick={() => zoomBy(1 / ZOOM_STEP)}
         >
           −
@@ -578,8 +582,8 @@ export function ReviewTimeline({
         <button
           type="button"
           className="ctrl-btn ctrl-btn--icon"
-          title="Fit to width"
-          aria-label="Fit to width"
+          title={t.preview.review.common.fitToWidth}
+          aria-label={t.preview.review.common.fitToWidth}
           onClick={resetZoom}
         >
           <FitIcon size={13} />
@@ -587,7 +591,7 @@ export function ReviewTimeline({
         <button
           type="button"
           className="ctrl-btn"
-          title="Zoom in"
+          title={t.preview.review.common.zoomIn}
           onClick={() => zoomBy(ZOOM_STEP)}
         >
           +

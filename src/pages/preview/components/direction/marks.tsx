@@ -2,6 +2,7 @@ import type React from "react";
 import { createContext, useContext } from "react";
 
 import type { DirectionPartInfo } from "../../../../core/types/review-state.js";
+import { t } from "../../../shared/locale.js";
 
 // What sets a part apart on a direction some of which is signed off: reworded since, or never read.
 type PartMark = "changed" | "new";
@@ -36,5 +37,7 @@ export function PartMarkTag({
   inner?: readonly string[];
 }): React.ReactElement | null {
   const mark = rowMark(useContext(PartMarksContext), address, inner);
-  return mark ? <span className={`dir-mark dir-mark--${mark}`}>{mark}</span> : null;
+  return mark ? (
+    <span className={`dir-mark dir-mark--${mark}`}>{t.preview.direction.marks[mark]}</span>
+  ) : null;
 }

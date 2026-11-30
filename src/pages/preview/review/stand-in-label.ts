@@ -1,25 +1,26 @@
 import type { StandInCause } from "../../../core/types/review-state.js";
+import { t } from "../../shared/locale.js";
+
+const m = t.preview.reel.standIn;
 
 export function standInLabel(cause: StandInCause | null): string {
   switch (cause) {
     case "generating":
-      return "Animatic: generating";
+      return m.label.generating;
     case "stale":
-      return "Animatic: out of date";
+      return m.label.stale;
     default:
-      return "Animatic: not made yet";
+      return m.label.missing;
   }
 }
 
 export function standInTitle(cause: StandInCause | null): string {
-  const lead = "Standing in with the board: ";
-  const tail = ", so there is nothing here to sign off";
   switch (cause) {
     case "generating":
-      return `${lead}this shot's picture is still being generated${tail}`;
+      return m.title.generating;
     case "stale":
-      return `${lead}this shot's picture was made from inputs that have since changed and waits to be remade${tail}`;
+      return m.title.stale;
     default:
-      return `${lead}this shot's picture is not made yet${tail}`;
+      return m.title.missing;
   }
 }

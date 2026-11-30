@@ -356,6 +356,7 @@ function waiverViews(
       code: f.code,
       subject: f.subject ?? null,
       message: f.message,
+      text: f.text ?? null,
       reason: vc.direction.waivers?.[key] ?? "",
       ...vc.partView(formatDirectionWaiverAddress(key)),
     };

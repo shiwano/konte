@@ -1,4 +1,5 @@
 import type { ErrorResponseBody, KonteErrorCode } from "../../core/errors.js";
+import { t } from "./locale.js";
 
 /** A page server's non-2xx answer: its status, and the code and message its body carried. */
 export class PageRequestError extends Error {
@@ -17,7 +18,7 @@ async function requestError(res: Response): Promise<PageRequestError> {
   return new PageRequestError(
     res.status,
     body?.code ?? null,
-    body?.error ?? `Request failed: ${res.status}`,
+    body?.error ?? t.preview.review.common.requestFailed(res.status),
   );
 }
 

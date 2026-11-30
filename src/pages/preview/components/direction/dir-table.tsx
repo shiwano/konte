@@ -1,6 +1,7 @@
 import type React from "react";
 
 import type { DirectionPartInfo } from "../../../../core/types/review-state.js";
+import { t } from "../../../shared/locale.js";
 import { PartMarkTag } from "./marks.js";
 
 export type NotesRenderer = (part: DirectionPartInfo) => React.ReactElement;
@@ -27,7 +28,7 @@ export function DirTable({
         <tr>
           <th className="dir-col-name">{nameHeader}</th>
           <th className="dir-col-syn">{valueHeader}</th>
-          <th className="dir-col-notes">Notes</th>
+          <th className="dir-col-notes">{t.preview.direction.notes}</th>
         </tr>
       </thead>
       <tbody>

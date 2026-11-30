@@ -9,11 +9,9 @@ export interface CredentialEntry {
   isSet: boolean;
   /** A real environment variable of this name is in effect, and overrides the stored one. */
   fromEnvironment: boolean;
-  /** konte ships a label, a source and help for this key. */
+  /** konte ships a source for this key, and a label and help in the dictionary. */
   known: boolean;
-  label?: string;
   obtainUrl?: string;
-  help?: string;
   backend?: BackendKind;
 }
 

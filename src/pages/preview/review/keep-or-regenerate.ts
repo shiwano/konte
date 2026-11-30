@@ -1,5 +1,6 @@
 import { keptViaMarker, parseKeptVia } from "../../../core/kept-via.js";
 import type { KeepGraphInfo } from "../../../core/types/review-state.js";
+import { t } from "../../shared/locale.js";
 
 // The Keep-or-regenerate model: which accepted takes an accept on this page leaves standing against
 // the upstream it changes, and what the reviewer answered for each.
@@ -437,7 +438,9 @@ function variantNames(unit: string, variants: readonly KeepVariant[]): string[] 
 function unitLabel(graph: KeepGraphInfo, unit: string, from: KeepStage): string {
   const info = graph.units[unit];
   if (!info) return unit;
-  return info.stage === from ? info.label : `${info.label} (${info.stage})`;
+  return info.stage === from
+    ? info.label
+    : t.preview.assets.keepOrRegenerate.unitInStage(info.label, info.stage);
 }
 
 /** One row of the prompt, as shown. */

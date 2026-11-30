@@ -7,11 +7,9 @@ import type {
   KeepStage,
 } from "../review/keep-or-regenerate.js";
 import { Modal } from "./modal.js";
+import { t } from "../../shared/locale.js";
 
-function names(labels: readonly string[]): string {
-  if (labels.length <= 2) return labels.join(" and ");
-  return `${labels.slice(0, -1).join(", ")} and ${labels[labels.length - 1]}`;
-}
+const m = t.preview.assets.keepOrRegenerate;
 
 /**
  * The one question an accept that moves an upstream asks, one row per accepted unit made from what
@@ -49,34 +47,23 @@ export function KeepOrRegenerateModal({
 
   // What the row's current answer means beyond itself, given the answers around it.
   const consequence = (row: KeepPromptRow, stage: KeepStage): string | null => {
-    const regenerated = row.madeFrom.filter((m) => decisionOf(m.unit) === "regenerate");
+    const regenerated = row.madeFrom.filter((from) => decisionOf(from.unit) === "regenerate");
     if (decisionOf(row.unit) === "keep") {
-      return regenerated.length > 0
-        ? `Asked again once the new ${names(regenerated.map((m) => m.label))} is accepted.`
-        : null;
+      return regenerated.length > 0 ? m.keptNote(regenerated.map((from) => from.label)) : null;
     }
-    const parts: string[] = [];
-    if (row.follows.length > 0) {
-      parts.push(`Also regenerates ${names(row.follows)}, made from it.`);
-    }
-    const across = regenerated.filter((m) => m.stage !== stage);
-    if (across.length > 0) {
-      parts.push(`Made once the new ${names(across.map((m) => m.label))} is accepted.`);
-    }
-    return parts.length > 0 ? parts.join(" ") : null;
+    const across = regenerated.filter((from) => from.stage !== stage);
+    return row.follows.length > 0 || across.length > 0
+      ? m.regeneratedNote(
+          row.follows,
+          across.map((from) => from.label),
+        )
+      : null;
   };
 
   const origin = prompt.origins.length === 1 ? prompt.origins[0]! : null;
   return (
-    <Modal className="keep-modal" title="Keep or regenerate" onClose={cancel}>
-      <p className="keep-modal-note">
-        Accepting{" "}
-        {prompt.origins.length <= 3 ? names(prompt.origins) : `${prompt.origins.length} targets`}{" "}
-        replaces {prompt.origins.length === 1 ? "a take" : "takes"} that {total} accepted{" "}
-        {total === 1 ? "target was" : "targets were"} made from. Keep leaves a target as it is.
-        Regenerate makes it again from the new take after this review; its current take stays in the
-        gallery.
-      </p>
+    <Modal className="keep-modal" title={m.title} onClose={cancel}>
+      <p className="keep-modal-note">{m.note(prompt.origins, total)}</p>
       <ul className="keep-modal-stages">
         {prompt.stages.map((s) => (
           <li key={s.stage}>
@@ -94,7 +81,7 @@ export function KeepOrRegenerateModal({
                       )
                     }
                   >
-                    Keep all
+                    {m.keepAll}
                   </button>
                   <button
                     type="button"
@@ -106,7 +93,7 @@ export function KeepOrRegenerateModal({
                       )
                     }
                   >
-                    Regenerate all
+                    {m.regenerateAll}
                   </button>
                 </span>
               )}
@@ -126,11 +113,7 @@ export function KeepOrRegenerateModal({
                       </span>
                       {note && <span className="keep-modal-row-note">{note}</span>}
                     </div>
-                    <div
-                      className="keep-seg"
-                      role="radiogroup"
-                      aria-label={`${row.label}: keep or regenerate`}
-                    >
+                    <div className="keep-seg" role="radiogroup" aria-label={m.rowChoice(row.label)}>
                       <button
                         type="button"
                         role="radio"
@@ -138,7 +121,7 @@ export function KeepOrRegenerateModal({
                         className={`keep-seg-btn keep-seg-btn--keep ${decision === "keep" ? "keep-seg-btn--on" : ""}`}
                         onClick={() => setAll([row.unit], "keep")}
                       >
-                        Keep
+                        {m.keep}
                       </button>
                       <button
                         type="button"
@@ -147,7 +130,7 @@ export function KeepOrRegenerateModal({
                         className={`keep-seg-btn keep-seg-btn--regenerate ${decision === "regenerate" ? "keep-seg-btn--on" : ""}`}
                         onClick={() => setAll([row.unit], "regenerate")}
                       >
-                        Regenerate
+                        {m.regenerate}
                       </button>
                     </div>
                   </li>
@@ -159,10 +142,10 @@ export function KeepOrRegenerateModal({
       </ul>
       <div className="keep-modal-actions">
         <span className="keep-modal-tally">
-          {regenerating === 0 ? "Everything kept." : `${regenerating} of ${total} to regenerate.`}
+          {regenerating === 0 ? m.everythingKept : m.toRegenerate(regenerating, total)}
         </span>
         <button type="button" className="ctrl-btn" onClick={cancel}>
-          Cancel <kbd>Esc</kbd>
+          {t.preview.review.common.cancel} <kbd>Esc</kbd>
         </button>
         <button
           type="button"
@@ -173,7 +156,7 @@ export function KeepOrRegenerateModal({
           }
           ref={confirmRef}
         >
-          {accepting === 1 && origin ? `Accept ${origin}` : "Accept all"}
+          {accepting === 1 && origin ? m.acceptOne(origin) : t.preview.review.common.acceptAll}
         </button>
       </div>
     </Modal>

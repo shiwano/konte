@@ -7,26 +7,16 @@ import type {
   DirectionBriefFieldInfo,
   DirectionBriefListField,
 } from "../../../../core/types/review-state.js";
+import { t } from "../../../shared/locale.js";
 import { DirTable, type NotesRenderer } from "./dir-table.js";
 
-const BRIEF_FIELD_LABELS: Record<DirectionBriefField, string> = {
-  logline: "Logline",
-  hook: "Hook",
-  audience: "Audience",
-  tone: "Tone",
-  look: "Look",
-  outOfScope: "Out of scope",
-  tolerances: "Tolerances",
-  references: "References",
-  source: "Adapted from",
-};
+const m = t.preview.direction.brief;
+
+const BRIEF_FIELD_LABELS: Record<DirectionBriefField, string> = m.fields;
 
 // An empty list field still gets a row — "the piece bans nothing", "the piece tolerates nothing" is
 // a position, and the reviewer's note on it is how an entry gets added.
-const BRIEF_EMPTY_LIST_TEXT: Record<DirectionBriefListField, string> = {
-  outOfScope: "Nothing excluded",
-  tolerances: "Nothing tolerated",
-};
+const BRIEF_EMPTY_LIST_TEXT: Record<DirectionBriefListField, string> = m.empty;
 
 function BriefReference({ reference }: { reference: BriefReferenceInfo }): React.ReactElement {
   const clip = reference.clip.split("/").at(-1) ?? reference.clip;
@@ -34,10 +24,10 @@ function BriefReference({ reference }: { reference: BriefReferenceInfo }): React
     <div className="direction-brief-ref">
       <div className="direction-brief-ref-text">
         <div>
-          <span className="dir-inline-label">Take</span> {reference.variant}
+          <span className="dir-inline-label">{m.take}</span> {reference.variant}
         </div>
         <div>
-          <span className="dir-inline-label">Avoid</span> {reference.avoid}
+          <span className="dir-inline-label">{m.avoid}</span> {reference.avoid}
         </div>
         <div className="direction-brief-ref-source">
           {clip}
@@ -81,8 +71,8 @@ function BriefSource({ source }: { source: BriefSourceInfo }): React.ReactElemen
   return (
     <div className="direction-brief-source">
       <div className="dir-source-span">{source.span}</div>
-      {list("Keep", "must come through on screen", source.keep)}
-      {list("Drop", "left out of the piece", source.drop)}
+      {list(m.keep, m.keepGloss, source.keep)}
+      {list(m.drop, m.dropGloss, source.drop)}
     </div>
   );
 }
@@ -115,7 +105,7 @@ export function DirectionBrief({
 }): React.ReactElement {
   return (
     <DirTable
-      headers={["Field", "Value"]}
+      headers={[m.field, m.value]}
       rows={fields.map((f) => ({
         key: f.field,
         name: BRIEF_FIELD_LABELS[f.field],

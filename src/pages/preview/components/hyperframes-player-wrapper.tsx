@@ -1,5 +1,8 @@
 import type React from "react";
 import { useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { t } from "../../shared/locale.js";
+
+const m = t.preview.reel.player;
 
 // The embedded hyperframes runtime emits and consumes frame numbers on a fixed
 // internal clock (its canonicalFps), independent of the project's fps. Frame <-> time
@@ -182,10 +185,10 @@ export function HyperFramesPlayerWrapper({
           transform: scale !== 1 ? `scale(${scale})` : undefined,
         }}
         sandbox="allow-scripts allow-same-origin"
-        title="Composition Preview"
+        title={m.compositionTitle}
       />
       {(!isReady || outdated) && compositionHtml && (
-        <div className="player-loading">Loading composition...</div>
+        <div className="player-loading">{m.loadingComposition}</div>
       )}
     </div>
   );

@@ -48,6 +48,8 @@ import { adapterGuides, GUIDE_SPECIFIER_PREFIX } from "../src/core/dsl/adapter.j
 // passed. A cut is logged the same way and drops that journey's older entries.
 //
 // Budget log:
+// - dev-render 10,900 → 11,000: the pages' languages — a page string as a dictionary entry, a
+//   direction finding's message composed from it.
 // - konte-prompt-critic 4,050 → 4,150: `turbo-misfit` — the take's turbo side against the conditions
 //   its adapter guide sets.
 // - adaptation 36,400 → 36,450, persuasion 35,650 → 35,700 (agreed by a human): an element on both
@@ -337,7 +339,7 @@ const DEV_JOURNEYS = [
   // the same render plan chooses between per shot.
   {
     name: "dev-render",
-    budget: 10_900,
+    budget: 11_000,
     files: [
       ...DEV_ALWAYS,
       `${DEV}/arch-delivery-guide/SKILL.md`,

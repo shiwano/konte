@@ -1,7 +1,10 @@
 import type React from "react";
 
 import type { DirectionLyricsInfo } from "../../../../core/types/review-state.js";
+import { t } from "../../../shared/locale.js";
 import { DirTable, type NotesRenderer } from "./dir-table.js";
+
+const m = t.preview.direction.lyrics;
 
 // The song's words as one part: the box takes one note and one Accept.
 export function DirectionLyrics({
@@ -13,7 +16,7 @@ export function DirectionLyrics({
 }): React.ReactElement {
   return (
     <DirTable
-      headers={["Sung by", "Lines"]}
+      headers={[m.singers, m.lines]}
       rows={[
         {
           key: "lyrics",
@@ -30,7 +33,7 @@ export function DirectionLyrics({
                         {line.text}
                         {line.singer !== null && (
                           <span className="direction-policy-gloss">
-                            sung by {line.singer.join(", ")}
+                            {m.sungBy(line.singer.join(", "))}
                           </span>
                         )}
                       </li>

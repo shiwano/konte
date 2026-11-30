@@ -6957,3 +6957,14 @@ body:has(.dir-peek--open:not(.dir-peek--wide)) .fab-submit-wrap {
   font-size: 0.75rem;
   color: var(--text-secondary);
 }
+
+.locale-select {
+  font-family: inherit;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 3px 6px;
+  cursor: pointer;
+}

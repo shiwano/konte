@@ -56,7 +56,7 @@ describe("referenceSections", () => {
   const rows = sections.flatMap((s) => s.subjects.flatMap((subject) => subject.rows));
 
   it("orders the page by section, the cast first and the materials last", () => {
-    expect(sections.map((s) => s.title)).toEqual(["Cast", "Places", "Materials"]);
+    expect(sections.map((s) => s.title)).toEqual(["Cast", "Locations", "Materials"]);
   });
 
   it("gives a sample cast twice a row of its own in each subject", () => {

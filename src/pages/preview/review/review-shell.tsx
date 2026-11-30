@@ -3,8 +3,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChangesBanner } from "../components/changes-banner.js";
 import { HelpIcon, XIcon } from "../components/icons.js";
+import { LocaleSelect, Rich, t } from "../../shared/locale.js";
 import type { RegenerateSummary } from "./keep-or-regenerate.js";
 import { useDialogFocus } from "./use-dialog-focus.js";
+
+const m = t.preview.review.shell;
+const shortcutText = t.preview.review.shortcuts;
+const common = t.preview.review.common;
 
 export type ShortcutRows = Array<[string[], string]>;
 
@@ -88,6 +93,7 @@ export function ReviewShell({
   const submitDialogRef = useRef<HTMLDivElement>(null);
   useDialogFocus(submitDialogRef, !!submitOpen);
   const isMac = useMemo(() => /Mac|iPhone|iPad|iPod/.test(navigator.userAgent), []);
+  const submitKeys = `${isMac ? "⌘" : "Ctrl"}+⏎`;
 
   // Close the shortcuts popover on Escape or a click outside it.
   useEffect(() => {
@@ -161,12 +167,12 @@ export function ReviewShell({
         <h2>{submittedTitle}</h2>
         {error ? (
           <>
-            <p>Your review has been saved, but not every decision landed:</p>
+            <p>{m.savedWithSkips}</p>
             <pre className="submit-skipped">{error}</pre>
-            <p>Fix what it names, then review those targets again. You can close this window.</p>
+            <p>{m.fixSkipped}</p>
           </>
         ) : (
-          <p>Your review has been saved. You can close this window.</p>
+          <p>{m.saved}</p>
         )}
       </div>
     );
@@ -181,7 +187,7 @@ export function ReviewShell({
             type="button"
             className="error-banner-dismiss"
             onClick={onDismissError}
-            aria-label="Dismiss"
+            aria-label={m.dismissError}
           >
             <XIcon size={14} />
           </button>
@@ -194,12 +200,12 @@ export function ReviewShell({
             {onToggleChangedOnly && (
               <label className="review-toggle">
                 <input type="checkbox" checked={!!showChangedOnly} onChange={onToggleChangedOnly} />
-                Needs review
+                {t.preview.review.common.needsReviewFilter}
               </label>
             )}
             <label className="review-toggle">
               <input type="checkbox" checked={hideStale} onChange={onToggleHideStale} />
-              Hide stale notes
+              {t.preview.review.common.hideStaleNotes}
             </label>
             {shortcuts && (
               <div className="review-shortcuts-wrap">
@@ -207,17 +213,15 @@ export function ReviewShell({
                   type="button"
                   className={`ctrl-btn ctrl-btn--icon${showShortcuts ? " ctrl-btn--active" : ""}`}
                   onClick={() => setShowShortcuts((v) => !v)}
-                  title="Keyboard shortcuts (?)"
-                  aria-label="Keyboard shortcuts"
+                  title={shortcutText.buttonTitle}
+                  aria-label={shortcutText.title}
                 >
                   <HelpIcon size={15} />
                 </button>
                 {showShortcuts && (
                   <div className="shortcuts-panel">
-                    <div className="shortcuts-panel-title">Keyboard shortcuts</div>
-                    <p className="shortcuts-panel-note">
-                      These keys work anywhere in the review (except while typing in a text field).
-                    </p>
+                    <div className="shortcuts-panel-title">{shortcutText.title}</div>
+                    <p className="shortcuts-panel-note">{shortcutText.note}</p>
                     {shortcuts.map(([keys, label]) => (
                       <div key={label} className="shortcut-row">
                         <span className="shortcut-keys">
@@ -232,6 +236,7 @@ export function ReviewShell({
                 )}
               </div>
             )}
+            <LocaleSelect label={common.language} />
             {/* Where the bar breaks when it is too narrow to read as one row: the toggles state
                 what the page shows, the buttons below them decide it. */}
             <div className="header-actions-break" aria-hidden="true" />
@@ -246,17 +251,21 @@ export function ReviewShell({
             className="fab-submit"
             onClick={onSubmit}
             disabled={submitting}
-            title={`Submit review (${isMac ? "⌘" : "Ctrl"}+⏎)`}
+            title={m.submitTitle(submitKeys)}
           >
             {submitting ? (
-              "Submitting..."
+              m.submitting
             ) : (
               <>
                 {/* The stylesheet drops "Review" where the button is too narrow to hold it. */}
                 <span>
-                  Submit<span className="fab-submit-word"> Review</span>
+                  <Rich
+                    parts={m.submitButton((word) => (
+                      <span className="fab-submit-word">{word}</span>
+                    ))}
+                  />
                 </span>
-                <kbd>{isMac ? "⌘" : "Ctrl"}+⏎</kbd>
+                <kbd>{submitKeys}</kbd>
               </>
             )}
           </button>
@@ -273,15 +282,12 @@ export function ReviewShell({
             className="submit-dialog"
             role="dialog"
             aria-modal="true"
-            aria-label="Submit review"
+            aria-label={t.preview.review.common.submitReview}
           >
-            <h2 className="submit-dialog-title">Submit review</h2>
+            <h2 className="submit-dialog-title">{t.preview.review.common.submitReview}</h2>
             {undecided && undecided.length > 0 && (
               <>
-                <p className="submit-dialog-note">
-                  {undecided.length} {undecided.length === 1 ? "target was" : "targets were"}{" "}
-                  neither accepted nor commented on.
-                </p>
+                <p className="submit-dialog-note">{m.undecided(undecided.length)}</p>
                 <ul className="submit-dialog-list">
                   {undecided.map((label) => (
                     <li key={label}>{label}</li>
@@ -292,10 +298,7 @@ export function ReviewShell({
             {regenerate && regenerate.length > 0 && (
               <>
                 <p className="submit-dialog-note">
-                  {(() => {
-                    const n = regenerate.reduce((sum, r) => sum + 1 + r.with.length, 0);
-                    return `${n} accepted ${n === 1 ? "target" : "targets"} will be regenerated after this review.`;
-                  })()}
+                  {m.regenerated(regenerate.reduce((sum, r) => sum + 1 + r.with.length, 0))}
                 </p>
                 <ul className="submit-dialog-list">
                   {regenerate.map((row) => (
@@ -308,7 +311,7 @@ export function ReviewShell({
                       </span>
                       {row.with.map((f) => (
                         <span key={f.label} className="submit-dialog-with">
-                          with {f.label}
+                          {m.regeneratedWith(f.label)}
                           {f.variants.length > 0 && (
                             <span className="submit-dialog-detail"> {f.variants.join(", ")}</span>
                           )}
@@ -320,29 +323,29 @@ export function ReviewShell({
               </>
             )}
             <label className="submit-dialog-field">
-              <span className="submit-dialog-label">Overall comment</span>
+              <span className="submit-dialog-label">{m.overallComment}</span>
               <textarea
                 ref={overallCommentRef}
                 className="submit-dialog-textarea"
                 value={overallComment}
                 onChange={(e) => onOverallCommentChange?.(e.target.value)}
-                placeholder="What this pass is about, beyond any one target."
+                placeholder={m.overallCommentPlaceholder}
                 rows={4}
               />
             </label>
             {!canSubmit && submitHint && <p className="submit-dialog-blocked">{submitHint}</p>}
             <div className="submit-dialog-actions">
               <button type="button" className="ctrl-btn" onClick={onCancelSubmit}>
-                Go back <kbd>Esc</kbd>
+                {m.goBack} <kbd>Esc</kbd>
               </button>
               <button
                 type="button"
                 className="fab-submit"
                 onClick={onConfirmSubmit}
                 disabled={!canSubmit || submitting}
-                title={`Submit review (${isMac ? "⌘" : "Ctrl"}+⏎)`}
+                title={m.submitTitle(submitKeys)}
               >
-                Submit Review <kbd>{isMac ? "⌘" : "Ctrl"}+⏎</kbd>
+                {m.submitConfirm} <kbd>{submitKeys}</kbd>
               </button>
             </div>
           </div>

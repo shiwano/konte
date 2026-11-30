@@ -1,7 +1,11 @@
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
+import { t } from "../../shared/locale.js";
 import { CheckIcon, ResetIcon } from "./icons.js";
 import { Modal } from "./modal.js";
+
+const m = t.preview.review.headerActions;
+const common = t.preview.review.common;
 
 // "Next" with the count of what still needs a verdict — the same progress signal on every review
 // page (remaining, not a fraction). Un-accepting raises it.
@@ -15,11 +19,9 @@ export function NextUnreviewedButton(next: NextToReview): React.ReactElement {
       className="ctrl-btn vp-next-unreviewed"
       onClick={onClick}
       disabled={count === 0}
-      title={
-        "title" in next ? next.title : `Jump to the next ${next.noun} you haven't accepted yet (N)`
-      }
+      title={"title" in next ? next.title : m.nextTitle(next.noun)}
     >
-      Next to review
+      {m.nextToReview}
       {count > 0 && <span className="vp-shots-action-count">{count}</span>}
     </button>
   );
@@ -57,9 +59,9 @@ export function ReviewHeaderActions({
           type="button"
           className={`ctrl-btn${acceptAll.done ? " ctrl-btn--accepted" : ""}`}
           onClick={acceptAll.onClick}
-          title={`Mark ${acceptAll.what} to accept. Nothing persists until Submit; un-accept any that need work`}
+          title={m.acceptAllTitle(acceptAll.what)}
         >
-          <CheckIcon size={13} /> {acceptAll.done ? "All accepted" : "Accept all"}
+          <CheckIcon size={13} /> {acceptAll.done ? common.allAccepted : common.acceptAll}
         </button>
       )}
       <ResetButton reset={reset} />
@@ -71,13 +73,13 @@ export function ReviewHeaderActions({
           disabled={acceptCurrent.disabled}
           title={
             acceptCurrent.disabled
-              ? (acceptCurrent.disabledTitle ?? `${acceptCurrent.what}: nothing to accept`)
+              ? (acceptCurrent.disabledTitle ?? m.nothingToAccept(acceptCurrent.what))
               : acceptCurrent.accepted
-                ? `${acceptCurrent.what}: marked to accept (click to clear)`
-                : `Mark ${acceptCurrent.what} to accept (A)`
+                ? m.markedToAccept(acceptCurrent.what)
+                : m.acceptTitle(acceptCurrent.what)
           }
         >
-          <CheckIcon size={13} /> {acceptCurrent.accepted ? "Accepted" : "Accept"}
+          <CheckIcon size={13} /> {acceptCurrent.accepted ? common.accepted : common.accept}
         </button>
       )}
     </>
@@ -92,7 +94,7 @@ export interface ResetAction {
 
 export function ResetButton({ reset }: { reset: ResetAction }): React.ReactElement {
   const [confirming, setConfirming] = useState(false);
-  const discards = reset.discards ?? "every accept mark, take switch, and draft note";
+  const discards = reset.discards ?? m.resetDiscards;
   return (
     <>
       <button
@@ -100,9 +102,9 @@ export function ResetButton({ reset }: { reset: ResetAction }): React.ReactEleme
         className="ctrl-btn vp-reset"
         onClick={() => setConfirming(true)}
         disabled={reset.disabled}
-        title={`Discard ${discards}: back to how this review opened`}
+        title={m.resetTitle(discards)}
       >
-        <ResetIcon size={13} /> Reset
+        <ResetIcon size={13} /> {common.reset}
       </button>
       {confirming && (
         <ResetConfirmModal
@@ -130,11 +132,11 @@ function ResetConfirmModal({
   const confirmRef = useRef<HTMLButtonElement>(null);
   useEffect(() => confirmRef.current?.focus(), []);
   return (
-    <Modal className="reset-modal" title="Reset this review?" onClose={onCancel}>
-      <p className="keep-modal-note">Discards {discards}: back to how this review opened.</p>
+    <Modal className="reset-modal" title={m.resetConfirmTitle} onClose={onCancel}>
+      <p className="keep-modal-note">{m.resetConfirmNote(discards)}</p>
       <div className="keep-modal-actions">
         <button type="button" className="ctrl-btn" onClick={onCancel}>
-          Cancel <kbd>Esc</kbd>
+          {common.cancel} <kbd>Esc</kbd>
         </button>
         <button
           type="button"
@@ -142,7 +144,7 @@ function ResetConfirmModal({
           onClick={onConfirm}
           ref={confirmRef}
         >
-          <ResetIcon size={13} /> Reset
+          <ResetIcon size={13} /> {common.reset}
         </button>
       </div>
     </Modal>

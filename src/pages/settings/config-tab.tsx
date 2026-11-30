@@ -8,7 +8,11 @@ import {
 } from "../../core/types/config.js";
 import { fetchConfig, saveConfig } from "./api.js";
 import { closePage } from "../shared/http.js";
+import { useLeaveGuard } from "../shared/leave-guard.js";
 import { Field, Row, Section, Toggle } from "./form.js";
+import { Rich, t } from "../shared/locale.js";
+
+const m = t.settings.config;
 
 // Rows, not a record: a header being renamed passes through states with a duplicate or empty
 // name, which a record would silently collapse mid-keystroke.
@@ -55,7 +59,7 @@ function integer(label: string, raw: string): number | undefined {
   const trimmed = raw.trim();
   if (trimmed === "") return undefined;
   const parsed = Number(trimmed);
-  if (!Number.isInteger(parsed)) throw new DraftError(`${label} must be a whole number`);
+  if (!Number.isInteger(parsed)) throw new DraftError(m.wholeNumber(label));
   return parsed;
 }
 
@@ -78,10 +82,10 @@ function headers(rows: HeaderRow[]): Record<string, string> | undefined {
     const name = row.name.trim();
     const value = row.value.trim();
     if (name === "" && value === "") continue;
-    if (name === "") throw new DraftError("A header needs a name");
+    if (name === "") throw new DraftError(m.headerNeedsName);
     // Case-insensitive: two spellings of one field name would be joined into one value.
     if (Object.keys(out).some((k) => k.toLowerCase() === name.toLowerCase())) {
-      throw new DraftError(`"${name}" is set twice (header names are case-insensitive)`);
+      throw new DraftError(m.headerSetTwice(name));
     }
     const issue = comfyHeaderIssue(name, value);
     if (issue) throw new DraftError(issue);
@@ -116,7 +120,10 @@ function fromDraft(draft: Draft, base: KonteConfig): KonteConfig {
         autoInstallModels: draft.autoInstallModels,
         autoInstallNodes: draft.autoInstallNodes,
         autoRebootAfterNodeInstall: draft.autoRebootAfterNodeInstall,
-        unreachableTimeoutMinutes: integer("Unreachable timeout", draft.unreachableTimeoutMinutes),
+        unreachableTimeoutMinutes: integer(
+          m.comfy.unreachableTimeout,
+          draft.unreachableTimeoutMinutes,
+        ),
       },
     },
     local: section({
@@ -140,25 +147,25 @@ function HeaderRows(props: { rows: HeaderRow[]; onChange: (rows: HeaderRow[]) =>
 
   return (
     <div className="field">
-      <span className="field-label">Request headers</span>
+      <span className="field-label">{m.comfy.headers}</span>
       <span className="field-note">
-        Sent on every request to this server, for a ComfyUI behind an auth front. Write the value as{" "}
-        <code>{"${VAR}"}</code> and set the variable under Credentials; konte.config.json is not
-        gitignored.
+        <Rich parts={m.comfy.headersNote(<code>{"${VAR}"}</code>)} />
       </span>
       {props.rows.map((row, index) => (
         // Positional key: one derived from the name would remount the input on every keystroke.
         <Row key={index}>
           <Field
-            label="Name"
+            label={t.settings.name}
             value={row.name}
             placeholder="Authorization"
             onChange={(v) => update(index, { name: v })}
           />
           <Field
-            label="Value"
+            label={t.settings.value}
             value={row.value}
-            placeholder={isSecretHeader(row.name) ? "${COMFYUI_TOKEN}" : "value or ${VAR}"}
+            placeholder={
+              isSecretHeader(row.name) ? "${COMFYUI_TOKEN}" : m.comfy.headerValuePlaceholder
+            }
             onChange={(v) => update(index, { value: v })}
           />
           <button
@@ -166,7 +173,7 @@ function HeaderRows(props: { rows: HeaderRow[]; onChange: (rows: HeaderRow[]) =>
             className="link"
             onClick={() => props.onChange(props.rows.filter((_, i) => i !== index))}
           >
-            Remove
+            {t.settings.remove}
           </button>
         </Row>
       ))}
@@ -176,7 +183,7 @@ function HeaderRows(props: { rows: HeaderRow[]; onChange: (rows: HeaderRow[]) =>
           className="link"
           onClick={() => props.onChange([...props.rows, { name: "", value: "" }])}
         >
-          Add header
+          {m.comfy.addHeader}
         </button>
       </div>
     </div>
@@ -198,6 +205,8 @@ export function ConfigTab() {
       .catch((err: Error) => setStatus({ kind: "error", text: err.message }));
   }, []);
 
+  useLeaveGuard(draft !== null && JSON.stringify(draft) !== JSON.stringify(toDraft(base)));
+
   if (!draft) {
     return (
       <div className="tab-body">
@@ -217,7 +226,7 @@ export function ConfigTab() {
       const saved = await saveConfig(fromDraft(draft, base));
       setBase(saved);
       setDraft(toDraft(saved));
-      setStatus({ kind: "saved", text: "Saved to konte.config.json" });
+      setStatus({ kind: "saved", text: t.settings.savedTo("konte.config.json") });
       if (closeAfterSave) await closePage();
     } catch (err) {
       setStatus({ kind: "error", text: (err as Error).message });
@@ -228,75 +237,66 @@ export function ConfigTab() {
 
   return (
     <div className="tab-body">
-      <Section
-        title="ComfyUI"
-        note="A server URL is what lets a comfy adapter route to comfyui. Comfy API (Comfy Cloud and your own deployments) is turned on by COMFY_API_KEY under Credentials; which adapter goes where is comfy.adapters in konte.config.json."
-      >
+      <Section title="ComfyUI" note={m.comfy.note}>
         <Field
-          label="Server URL"
+          label={m.comfy.serverUrl}
           value={draft.comfyUrl}
           placeholder="http://127.0.0.1:8188"
           onChange={(v) => set("comfyUrl", v)}
         />
         <HeaderRows rows={draft.comfyHeaders} onChange={(rows) => set("comfyHeaders", rows)} />
         <Toggle
-          label="Install missing models automatically"
+          label={m.comfy.autoInstallModels}
           checked={draft.autoInstallModels}
           onChange={(v) => set("autoInstallModels", v)}
         />
         <Toggle
-          label="Install missing custom node packs automatically"
+          label={m.comfy.autoInstallNodes}
           checked={draft.autoInstallNodes}
           onChange={(v) => set("autoInstallNodes", v)}
         />
         <Toggle
-          label="Reboot ComfyUI after installing a node pack"
-          note="A newly installed pack only loads on restart."
+          label={m.comfy.autoReboot}
+          note={m.comfy.autoRebootNote}
           checked={draft.autoRebootAfterNodeInstall}
           onChange={(v) => set("autoRebootAfterNodeInstall", v)}
         />
         <Field
-          label="Unreachable timeout (minutes)"
+          label={m.comfy.unreachableTimeoutLabel}
           type="number"
           value={draft.unreachableTimeoutMinutes}
           placeholder="15"
-          note="How long a job keeps polling a ComfyUI it cannot reach. 0 waits forever: right for a remote server, wrong for a local one."
+          note={m.comfy.unreachableTimeoutNote}
           onChange={(v) => set("unreachableTimeoutMinutes", v)}
         />
       </Section>
 
-      <Section
-        title="Local tools"
-        note="Leave blank to use the ffmpeg/ffprobe konte manages under .konte/tools/."
-      >
+      <Section title={m.local.title} note={m.local.note}>
         <Field
-          label="ffmpeg path"
+          label={m.local.ffmpegPath}
           value={draft.ffmpegPath}
           onChange={(v) => set("ffmpegPath", v)}
         />
         <Field
-          label="ffprobe path"
+          label={m.local.ffprobePath}
           value={draft.ffprobePath}
           onChange={(v) => set("ffprobePath", v)}
         />
       </Section>
 
-      <Section
-        title="Preview access"
-        note="Every route that is not loopback asks for a 4-digit PIN, printed when the preview starts. konte.config.json is not gitignored, so these travel with the repo."
-      >
+      <Section title={m.preview.title} note={m.preview.note}>
         <Field
-          label="Bind address"
+          label={m.preview.host}
           value={draft.previewHost}
           placeholder="127.0.0.1"
-          note="0.0.0.0 also listens on your local network, which is how a phone reaches the preview. The private addresses it listens on are admitted with it."
+          note={m.preview.hostNote}
           onChange={(v) => set("previewHost", v)}
         />
         <Field
-          label="Allowed hosts"
+          label={m.preview.allowedHosts}
           value={draft.previewAllowedHosts}
           placeholder="review.example.com"
-          note="Host names admitted on top of those, comma-separated, for a proxy you front the server with yourself. Such a proxy must pass the original Host through. A tunnel needs nothing here: it names its own host. * stands for one label, and a bare * admits any name."
+          note={m.preview.allowedHostsNote}
           onChange={(v) => set("previewAllowedHosts", v)}
         />
       </Section>
@@ -304,10 +304,10 @@ export function ConfigTab() {
       <footer className="tab-footer">
         {status && <span className={`status status-${status.kind}`}>{status.text}</span>}
         <button type="button" className="primary" disabled={saving} onClick={() => save()}>
-          {saving ? "Saving…" : "Save config"}
+          {saving ? t.settings.saving : m.save}
         </button>
         <button type="button" className="primary" disabled={saving} onClick={() => save(true)}>
-          Save and close
+          {t.settings.saveAndClose}
         </button>
       </footer>
     </div>

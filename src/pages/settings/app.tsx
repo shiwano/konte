@@ -2,12 +2,10 @@ import { useEffect, useState } from "react";
 import { ConfigTab } from "./config-tab.js";
 import { CredentialsTab } from "./credentials-tab.js";
 import { SESSION_LOST_EVENT, type SessionState } from "./session.js";
+import { LocaleSelect, Rich, t } from "../shared/locale.js";
 import { SETTINGS_TABS, type SettingsTab } from "./types.js";
 
-const TAB_LABELS: Record<SettingsTab, string> = {
-  config: "Config",
-  credentials: "Credentials",
-};
+const m = t.settings;
 
 const TAB_FILES: Record<SettingsTab, string> = {
   config: "konte.config.json",
@@ -38,8 +36,8 @@ export function App({ initialSession }: { initialSession: SessionState }) {
   if (ended) {
     return (
       <div className="app">
-        <h1>Settings closed</h1>
-        <p>You can close this tab.</p>
+        <h1>{m.session.closedTitle}</h1>
+        <p>{m.session.closedBody}</p>
       </div>
     );
   }
@@ -47,8 +45,8 @@ export function App({ initialSession }: { initialSession: SessionState }) {
   if (session === "unreachable") {
     return (
       <div className="app">
-        <h1>Settings did not answer</h1>
-        <p>Reload this page to try again.</p>
+        <h1>{m.session.unreachableTitle}</h1>
+        <p>{m.session.unreachableBody}</p>
       </div>
     );
   }
@@ -56,10 +54,9 @@ export function App({ initialSession }: { initialSession: SessionState }) {
   if (session === "expired") {
     return (
       <div className="app">
-        <h1>Settings link expired</h1>
+        <h1>{m.session.expiredTitle}</h1>
         <p>
-          This link has already been used, or belongs to another run. Run{" "}
-          <code>konte settings</code> again to open a new one.
+          <Rich parts={m.session.expiredBody(<code>konte settings</code>)} />
         </p>
       </div>
     );
@@ -68,7 +65,7 @@ export function App({ initialSession }: { initialSession: SessionState }) {
   return (
     <div className="app">
       <header className="app-header">
-        <h1>konte settings</h1>
+        <h1>{m.title}</h1>
         <nav className="tabs">
           {SETTINGS_TABS.map((name) => (
             <button
@@ -77,11 +74,12 @@ export function App({ initialSession }: { initialSession: SessionState }) {
               className={name === tab ? "tab tab-active" : "tab"}
               onClick={() => setTab(name)}
             >
-              {TAB_LABELS[name]}
+              {m.tabs[name]}
             </button>
           ))}
         </nav>
         <code className="app-file">{TAB_FILES[tab]}</code>
+        <LocaleSelect label={m.language} />
       </header>
       {tab === "config" ? <ConfigTab /> : <CredentialsTab />}
     </div>

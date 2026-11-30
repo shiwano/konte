@@ -1,3 +1,4 @@
+import type { FindingText } from "../finding-text.js";
 import type { RoleFunction } from "../direction-check.js";
 import type { DirectionPartStatus, DirectionSectionStatus } from "../direction-acceptance.js";
 import type { PanelRole } from "../direction-frames.js";
@@ -771,6 +772,7 @@ export interface DirectionWaiverInfo extends DirectionPartInfo {
   code: string;
   subject: string | null;
   message: string;
+  text: FindingText | null;
   reason: string;
 }
 

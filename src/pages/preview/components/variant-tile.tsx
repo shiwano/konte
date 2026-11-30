@@ -5,15 +5,15 @@ import type { MediaKind, VariantInfo } from "../../../core/types/review-state.js
 import { isNewVariant } from "../review/new-variant.js";
 import { AuditionAudio } from "./audition-audio.js";
 import { CheckIcon, InfoIcon, VolumeIcon } from "./icons.js";
+import { t } from "../../shared/locale.js";
+
+const m = t.preview.assets.variant;
 
 // Touch/pen devices have no hover, so a hover-gated <video> would never play
 // there (tablet review). On those devices fall back to "play while on-screen";
 // mouse devices keep the hover gate so idle cost stays ≈ an image grid.
 const CANNOT_HOVER =
   typeof window !== "undefined" && !!window.matchMedia?.("(hover: none)").matches;
-
-// Badge text where the state's name is not what a reviewer should read on a tile.
-const BADGE_LABELS: Record<string, string> = { dismissed: "not used" };
 
 /**
  * One variant in the gallery grid. Animatic variants render as a static image;
@@ -102,7 +102,7 @@ export function VariantTile({
       <button
         type="button"
         className={`variant-tile-media${isAudio ? " variant-tile-media--audio" : ""}`}
-        title={`Open ${variant.variantId}`}
+        title={m.open(variant.variantId)}
         onClick={onOpen}
       >
         {isAudio ? (
@@ -128,12 +128,12 @@ export function VariantTile({
         )}
         {badge && (
           <span className={`animatic-variant-thumb-badge animatic-variant-thumb-badge--${badge}`}>
-            {BADGE_LABELS[badge] ?? badge}
+            {badge === "dismissed" ? m.tileDismissed : m.badge[badge]}
           </span>
         )}
         {selected && (
           <span className="variant-tile-using">
-            <CheckIcon size={10} /> Using
+            <CheckIcon size={10} /> {m.using}
           </span>
         )}
       </button>
@@ -150,7 +150,7 @@ export function VariantTile({
         <button
           type="button"
           className="variant-tile-id"
-          title={`Copy ${variant.variantId}`}
+          title={m.copyId(variant.variantId)}
           onClick={() => {
             void navigator.clipboard?.writeText(variant.variantId).then(() => {
               setCopied(true);
@@ -158,21 +158,19 @@ export function VariantTile({
             });
           }}
         >
-          {copied ? "copied" : variant.variantId}
+          {copied ? m.copied : variant.variantId}
         </button>
         {before && (
           <button
             type="button"
             className={`variant-tile-before${viewingBefore ? " variant-tile-before--on" : ""}`}
             title={
-              viewingBefore
-                ? `Showing ${before.variantId} (before the patch)`
-                : `Show ${before.variantId} (before the patch)`
+              viewingBefore ? m.showingBefore(before.variantId) : m.showBefore(before.variantId)
             }
             aria-pressed={viewingBefore}
             onClick={() => setShowBefore((v) => !v)}
           >
-            before
+            {m.before}
           </button>
         )}
         {variant.createdAt && (
@@ -184,8 +182,8 @@ export function VariantTile({
           <button
             type="button"
             className="variant-tile-info"
-            title="What this take was generated from: prompt and inputs"
-            aria-label="Asset info"
+            title={m.infoTitle}
+            aria-label={m.info}
             onClick={onOpenInfo}
           >
             <InfoIcon size={13} />
@@ -194,12 +192,12 @@ export function VariantTile({
         <button
           type="button"
           className={`variant-tile-use${selected ? " variant-tile-use--on" : ""}`}
-          title={selected ? `Already using ${variant.variantId}` : `Use ${variant.variantId}`}
+          title={selected ? m.alreadyUsing(variant.variantId) : m.useId(variant.variantId)}
           aria-pressed={selected}
           disabled={selected}
           onClick={onUse}
         >
-          {selected ? "Using" : "Use"}
+          {selected ? m.using : m.use}
         </button>
       </div>
     </div>

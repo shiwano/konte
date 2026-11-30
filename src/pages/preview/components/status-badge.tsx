@@ -1,11 +1,7 @@
 import type React from "react";
+import { t } from "../../shared/locale.js";
 
-const STATUS_LABELS: Record<string, string> = {
-  none: "Pending",
-  accepted: "Accepted",
-  stale: "Stale",
-  changed: "Changed",
-};
+const STATUS_LABELS: Record<string, string> = t.preview.assets.status;
 
 export function StatusBadge({
   status,

@@ -2,6 +2,9 @@ import type React from "react";
 import type { VariantInfo } from "../../../core/types/review-state.js";
 import { isNewVariant } from "../review/new-variant.js";
 import { CheckIcon, GridIcon } from "./icons.js";
+import { t } from "../../shared/locale.js";
+
+const m = t.preview.assets.variant;
 
 /**
  * Visual-only label: the variant count plus new/accepted signals at a
@@ -28,20 +31,17 @@ export function VariantSummaryLabel({
       </span>
       <span
         className="variant-summary-count"
-        title={compact ? `${variants.length} takes` : undefined}
+        title={compact ? m.takeTotal(variants.length) : undefined}
       >
-        {compact ? variants.length : `${variants.length} take${variants.length === 1 ? "" : "s"}`}
+        {compact ? variants.length : m.takeCount(variants.length)}
       </span>
       {newCount > 0 && (
-        <span
-          className="variant-summary-tag variant-summary-tag--new"
-          title="Not yet accepted or dismissed"
-        >
-          {newCount} new
+        <span className="variant-summary-tag variant-summary-tag--new" title={m.undecidedTitle}>
+          {m.newCount(newCount)}
         </span>
       )}
       {accepted && (
-        <span className="variant-summary-tag variant-summary-tag--accepted" title="accepted">
+        <span className="variant-summary-tag variant-summary-tag--accepted" title={m.acceptedTitle}>
           <CheckIcon size={11} />
         </span>
       )}

@@ -3,6 +3,7 @@ import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 
 import { CommentIcon } from "../components/icons.js";
 import { NoteInput } from "../components/note-input.js";
+import { t } from "../../shared/locale.js";
 import {
   type MarkRange,
   type Quote,
@@ -17,6 +18,8 @@ import {
 // Quotable text is a `data-quote-field` (its index within its kind) under a `data-quote-address`
 // scope, tagged `data-quote-kind` unless its quotes go untagged. A scope belongs to the `QuoteTip`
 // of its nearest `data-quote-root`.
+
+const m = t.preview.review;
 
 const QUOTE_PANEL_WIDTH = 360;
 
@@ -104,7 +107,7 @@ export function useQuoteComposer(
       <NoteInput
         key={state.key}
         insert={state.insert}
-        placeholder="Comment on the quoted words…"
+        placeholder={m.comments.quotePlaceholder}
         onTextChange={(text) => {
           draft.current = text;
         }}
@@ -143,7 +146,7 @@ function selectedQuotes(scope: HTMLElement, range: Range): QuoteSpan[] {
     texts.set(kind, group);
   }
   const fields = new Map(
-    [...texts].map(([kind, group]) => [kind, Array.from(group, (t) => t ?? "")]),
+    [...texts].map(([kind, group]) => [kind, Array.from(group, (text) => text ?? "")]),
   );
   return els.flatMap((el) => {
     if (!range.intersectsNode(el)) return [];
@@ -258,7 +261,7 @@ export function QuoteTip({
         setTip(null);
       }}
     >
-      <CommentIcon size={13} /> Comment
+      <CommentIcon size={13} /> {m.common.comment}
     </button>
   );
 }

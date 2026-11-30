@@ -1,6 +1,9 @@
 import type React from "react";
 import type { RegenerateMark } from "../review/keep-or-regenerate.js";
 import { XIcon } from "./icons.js";
+import { t } from "../../shared/locale.js";
+
+const m = t.preview.assets.regenerateBadge;
 
 /**
  * The Regenerate mark on a list item, and the way back from it. A row's mark is a chip with an x:
@@ -16,20 +19,19 @@ export function RegenerateBadge({
   onKeep: () => void;
   onJumpToRow: (id: string) => void;
 }): React.ReactElement {
-  const variants = mark.variants.length > 0 ? ` (${mark.variants.join(", ")})` : "";
   if (mark.follows) {
     const { id, label } = mark.follows;
     return (
       <button
         type="button"
         className="status-badge status-badge--regenerate status-badge--action"
-        title={`Made from ${label}, which regenerates, so this regenerates with it${variants}. Keep ${label} to keep this too. Click to go to ${label}`}
+        title={m.followsTitle(label, mark.variants)}
         onClick={(e) => {
           e.stopPropagation();
           onJumpToRow(id);
         }}
       >
-        Regenerate
+        {m.label}
       </button>
     );
   }
@@ -37,13 +39,13 @@ export function RegenerateBadge({
     <button
       type="button"
       className="status-badge status-badge--regenerate status-badge--action"
-      title={`Regenerated after this review, since ${mark.origin} changed${variants}. Click to keep it instead`}
+      title={m.originTitle(mark.origin, mark.variants)}
       onClick={(e) => {
         e.stopPropagation();
         onKeep();
       }}
     >
-      Regenerate <XIcon size={10} />
+      {m.label} <XIcon size={10} />
     </button>
   );
 }

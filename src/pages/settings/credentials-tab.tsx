@@ -1,9 +1,16 @@
 import { useEffect, useState } from "react";
 import { fetchCredentials, saveCredentials } from "./api.js";
 import { closePage } from "../shared/http.js";
+import { useLeaveGuard } from "../shared/leave-guard.js";
 import { Field, Section } from "./form.js";
-import type { CredentialsPatch } from "../../core/types/credentials.js";
+import type { CredentialsPatch, KnownCredentialKey } from "../../core/types/credentials.js";
+import { t } from "../shared/locale.js";
 import type { CredentialEntry } from "./types.js";
+
+const m = t.settings.credentials;
+
+const KNOWN: Record<KnownCredentialKey, { label: string; help: string }> = m.known;
+const KNOWN_TEXT: Record<string, { label: string; help: string }> = KNOWN;
 
 const KEY_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
@@ -15,13 +22,14 @@ function CredentialRow(props: {
   cleared: boolean;
 }) {
   const { entry } = props;
+  const known = Object.hasOwn(KNOWN_TEXT, entry.key) ? KNOWN_TEXT[entry.key] : undefined;
   const state = props.cleared
-    ? { className: "badge badge-muted", text: "will be removed" }
+    ? { className: "badge badge-muted", text: m.state.cleared }
     : entry.fromEnvironment
-      ? { className: "badge badge-warn", text: "set in environment" }
+      ? { className: "badge badge-warn", text: m.state.fromEnvironment }
       : entry.isSet
-        ? { className: "badge badge-ok", text: "set" }
-        : { className: "badge badge-muted", text: "not set" };
+        ? { className: "badge badge-ok", text: m.state.set }
+        : { className: "badge badge-muted", text: m.state.unset };
 
   return (
     <div className="credential">
@@ -29,17 +37,17 @@ function CredentialRow(props: {
         <code>{entry.key}</code>
         <span className={state.className}>{state.text}</span>
       </div>
-      {entry.label && <p className="credential-label">{entry.label}</p>}
+      {known && <p className="credential-label">{known.label}</p>}
       <Field
-        label={entry.isSet ? "Replace value" : "Value"}
+        label={entry.isSet ? m.replaceValue : t.settings.value}
         type="password"
         value={props.value ?? ""}
-        placeholder={entry.isSet ? "•••••••• (leave blank to keep)" : ""}
+        placeholder={entry.isSet ? m.keepPlaceholder : ""}
         autoComplete="new-password"
         onChange={props.onChange}
         note={
           <>
-            {entry.help}
+            {known?.help}
             {entry.obtainUrl && (
               <>
                 {" "}
@@ -48,14 +56,13 @@ function CredentialRow(props: {
                 </a>
               </>
             )}
-            {entry.fromEnvironment &&
-              " An environment variable of this name is set and takes precedence over the stored value."}
+            {entry.fromEnvironment && ` ${m.environmentWins}`}
           </>
         }
       />
       {entry.isSet && !props.cleared && (
         <button type="button" className="link" onClick={props.onClear}>
-          Remove stored value
+          {m.removeStored}
         </button>
       )}
     </div>
@@ -79,6 +86,13 @@ export function CredentialsTab() {
   useEffect(() => {
     void load();
   }, []);
+
+  useLeaveGuard(
+    cleared.length > 0 ||
+      newKey.trim() !== "" ||
+      newValue !== "" ||
+      Object.values(values).some((value) => value !== ""),
+  );
 
   if (!entries) {
     return (
@@ -106,7 +120,7 @@ export function CredentialsTab() {
       if (!KEY_PATTERN.test(key)) {
         setStatus({
           kind: "error",
-          text: `"${key}" is not an environment variable name: letters, digits and underscores, not starting with a digit.`,
+          text: m.invalidKey(key),
         });
         return;
       }
@@ -117,7 +131,7 @@ export function CredentialsTab() {
     try {
       const res = await saveCredentials(patch);
       reset(res.entries);
-      setStatus({ kind: "saved", text: "Saved to konte.credentials.json" });
+      setStatus({ kind: "saved", text: t.settings.savedTo("konte.credentials.json") });
       if (closeAfterSave) await closePage();
     } catch (err) {
       setStatus({ kind: "error", text: (err as Error).message });
@@ -131,12 +145,9 @@ export function CredentialsTab() {
 
   return (
     <div className="tab-body">
-      <p className="section-note">
-        A stored value is never shown here, only whether it is set. konte loads these into the
-        environment on every run, so a variable you export yourself always wins over the file.
-      </p>
+      <p className="section-note">{m.intro}</p>
 
-      <Section title="Backends and model hosts">
+      <Section title={m.backends}>
         {known.map((entry) => (
           <CredentialRow
             key={entry.key}
@@ -153,10 +164,7 @@ export function CredentialsTab() {
       </Section>
 
       {custom.length > 0 && (
-        <Section
-          title="Other keys"
-          note="Keys this workspace holds that konte does not ship: an adapter's own ${VAR}."
-        >
+        <Section title={m.otherKeys} note={m.otherKeysNote}>
           {custom.map((entry) => (
             <CredentialRow
               key={entry.key}
@@ -173,13 +181,10 @@ export function CredentialsTab() {
         </Section>
       )}
 
-      <Section
-        title="Add a key"
-        note="A custom adapter can name any variable in a model URL's ${VAR}."
-      >
-        <Field label="Name" value={newKey} placeholder="MY_TOKEN" onChange={setNewKey} />
+      <Section title={m.addKey} note={m.addKeyNote}>
+        <Field label={t.settings.name} value={newKey} placeholder="MY_TOKEN" onChange={setNewKey} />
         <Field
-          label="Value"
+          label={t.settings.value}
           type="password"
           value={newValue}
           autoComplete="new-password"
@@ -190,10 +195,10 @@ export function CredentialsTab() {
       <footer className="tab-footer">
         {status && <span className={`status status-${status.kind}`}>{status.text}</span>}
         <button type="button" className="primary" disabled={saving} onClick={() => save()}>
-          {saving ? "Saving…" : "Save credentials"}
+          {saving ? t.settings.saving : m.save}
         </button>
         <button type="button" className="primary" disabled={saving} onClick={() => save(true)}>
-          Save and close
+          {t.settings.saveAndClose}
         </button>
       </footer>
     </div>

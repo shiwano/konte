@@ -7,6 +7,8 @@
 
 import { formatCompositionAddress, formatPlateAddress, formatShotAddress } from "./address.js";
 import { formatSeconds, formatSecondsRange } from "./format-duration.js";
+import { type FindingText, say } from "./finding-text.js";
+import type { EntityKind } from "../i18n/en.js";
 import type { AcceptJudgedCode } from "./finding.js";
 import type { DirectionFindingCode } from "./direction-findings.js";
 import type { PanelLane, ShotJoin } from "./types/definition.js";
@@ -62,6 +64,7 @@ type DirectionFindingFields = {
   // What a waiver of it lets through under the one key, where that can grow without the key moving.
   covers?: readonly string[];
   message: string;
+  text?: FindingText;
 };
 
 export type DirectionFinding =
@@ -109,7 +112,7 @@ export function checkArc<Role extends string>(
       findings.push({
         code: "missing-role",
         subject: decl.role,
-        message: `${lens.name} has no ${decl.role} ${noun}`,
+        ...say("missingRole", { lens: lens.name, role: decl.role, noun }),
       });
     }
   }
@@ -117,7 +120,7 @@ export function checkArc<Role extends string>(
   if (!presentRoles.has(lens.payoff)) {
     findings.push({
       code: "no-payoff",
-      message: `${lens.name} marks no "${lens.payoff}" ${noun}`,
+      ...say("noPayoff", { lens: lens.name, payoff: lens.payoff, noun }),
     });
   }
 
@@ -126,7 +129,7 @@ export function checkArc<Role extends string>(
       findings.push({
         code: "lens-role-mismatch",
         subject: it.id,
-        message: `${noun}.${it.id} uses role "${it.role}", but lens is "${lens.name}"`,
+        ...say("lensRoleMismatch", { noun, id: it.id, role: it.role, lens: lens.name }),
       });
     }
   }
@@ -145,7 +148,7 @@ export function checkArc<Role extends string>(
         findings.push({
           code: "role-out-of-order",
           subject: maxRole,
-          message: `${maxRole} appears before ${it.role}`,
+          ...say("roleOutOfOrder", { early: maxRole, late: it.role }),
         });
       }
     } else if (idx > maxIdx) {
@@ -172,7 +175,7 @@ export function checkArc<Role extends string>(
       findings.push({
         code: "too-few-consecutive",
         subject: decl.role,
-        message: `"${decl.role}" needs a run of at least ${decl.minConsecutive} but the longest is ${run}`,
+        ...say("tooFewConsecutive", { role: decl.role, min: decl.minConsecutive, run }),
       });
     }
   }
@@ -182,7 +185,7 @@ export function checkArc<Role extends string>(
       findings.push({
         code: "empty-synopsis",
         subject: it.id,
-        message: `${noun}.${it.id} has an empty ${textLabel}`,
+        ...say("emptySynopsis", { noun, id: it.id, textLabel }),
       });
     }
   }
@@ -201,7 +204,7 @@ export function checkArc<Role extends string>(
       findings.push({
         code: "unearned-payoff",
         subject: lens.payoff,
-        message: `${noun}.${items[payoffIdx]!.id} lands the "${lens.payoff}" payoff with no ${noun} grounding or building toward it first`,
+        ...say("unearnedPayoff", { noun, id: items[payoffIdx]!.id, payoff: lens.payoff }),
       });
     }
   }
@@ -225,14 +228,22 @@ export function checkArc<Role extends string>(
           findings.push({
             code: "role-overweight",
             subject: decl.role,
-            message: `"${decl.role}" holds ${pct(share)}% of the runtime, over its ${pct(decl.maxShare)}% budget`,
+            ...say("roleOverweight", {
+              role: decl.role,
+              share: pct(share),
+              budget: pct(decl.maxShare),
+            }),
           });
         }
         if (decl.minShare !== undefined && share < decl.minShare) {
           findings.push({
             code: "role-underweight",
             subject: decl.role,
-            message: `"${decl.role}" holds only ${pct(share)}% of the runtime, under its ${pct(decl.minShare)}% minimum`,
+            ...say("roleUnderweight", {
+              role: decl.role,
+              share: pct(share),
+              min: pct(decl.minShare),
+            }),
           });
         }
       }
@@ -310,10 +321,8 @@ function checkAnchoredEntities(
   codes: {
     unreferenced: Exclude<DirectionFindingCode, AcceptJudgedCode>;
     unused: Exclude<DirectionFindingCode, AcceptJudgedCode>;
-    // How the entity is "used" — woven into the `unused` message.
-    usedBy: string;
   },
-  noun: string,
+  kind: EntityKind,
 ): DirectionFinding[] {
   const findings: DirectionFinding[] = [];
   const referenced = new Set(referenceAssetNames);
@@ -322,7 +331,7 @@ function checkAnchoredEntities(
       findings.push({
         code: codes.unreferenced,
         subject: e.id,
-        message: `${noun} "${e.id}" has no reference asset`,
+        ...say("entityUnreferenced", { kind, id: e.id }),
       });
     }
   }
@@ -331,7 +340,7 @@ function checkAnchoredEntities(
       findings.push({
         code: codes.unused,
         subject: e.id,
-        message: `${noun} "${e.name}" is ${codes.usedBy}`,
+        ...say("entityUnused", { kind, name: e.name }),
       });
     }
   }
@@ -352,7 +361,6 @@ export function checkCharacters(
     {
       unreferenced: "character-unreferenced",
       unused: "unused-character",
-      usedBy: "in no frame and speaks and sings no line",
     },
     "character",
   ).filter((f) => f.code !== "character-unreferenced" || framedCharacterIds.has(f.subject ?? ""));
@@ -370,7 +378,6 @@ export function checkProps(
     {
       unreferenced: "prop-unreferenced",
       unused: "unused-prop",
-      usedBy: "in no frame's `props`",
     },
     "prop",
   );
@@ -403,7 +410,7 @@ export function checkCharacterVoices(
         findings.push({
           code: "character-voice-missing",
           subject: c.id,
-          message: `character "${c.name}" speaks but has no voice`,
+          ...say("voiceMissing", { name: c.name }),
         });
       }
       continue;
@@ -412,14 +419,14 @@ export function checkCharacterVoices(
       findings.push({
         code: "character-voice-unreferenced",
         subject: c.id,
-        message: `character "${c.id}" casts voice "${c.voiceAssetId}", which has no reference asset`,
+        ...say("voiceUnreferenced", { id: c.id, voice: c.voiceAssetId }),
       });
     }
     if (!c.speaks) {
       findings.push({
         code: "unused-character-voice",
         subject: c.id,
-        message: `character "${c.name}" has a voice but no script line`,
+        ...say("voiceUnused", { name: c.name }),
       });
     }
   }
@@ -438,7 +445,7 @@ export function checkNarrator(
       ? [
           {
             code: "narrator-missing",
-            message: "the direction declares narration lines but casts no narrator",
+            ...say("narratorMissing"),
           },
         ]
       : [];
@@ -447,13 +454,13 @@ export function checkNarrator(
   if (!referenceAssetNames.includes(voiceAssetId)) {
     findings.push({
       code: "narrator-unreferenced",
-      message: `the narrator's voice "${voiceAssetId}" has no reference asset`,
+      ...say("narratorUnreferenced", { voice: voiceAssetId }),
     });
   }
   if (!hasNarration) {
     findings.push({
       code: "unused-narrator",
-      message: "a narrator is cast but no shot declares a narration line",
+      ...say("narratorUnused"),
     });
   }
   return findings;
@@ -472,7 +479,6 @@ export function checkLocations(
     {
       unreferenced: "location-unreferenced",
       unused: "unused-location",
-      usedBy: "the location of no setup",
     },
     "location",
   );
@@ -493,7 +499,7 @@ export function checkViewImages(
       .map((view) => ({
         code: "view-unrealized" as const,
         subject: `${id}.${view}`,
-        message: `"${id}" declares the view "${view}", which has no image`,
+        ...say("viewUnrealized", { location: id, view }),
       })),
   );
 }
@@ -557,13 +563,10 @@ function checkAxisCuts(
     // No generated shot on either end has a frame to hold.
     if (cut.pair.every((id) => generated(id) === 0)) continue;
     seen.add(subject);
-    const owed = missing.map((id) => `"${id}"`).join(", ");
     findings.push({
       code: "axis-unrealized",
       subject,
-      message:
-        `${owed} ${missing.length === 1 ? "has" : "have"} no plate on the axis of setups ` +
-        `"${cut.pair[0]}" and "${cut.pair[1]}"`,
+      ...say("axisUnrealized", { missing, pair: cut.pair }),
       judgedBy: cut.pair.flatMap(judgedBy),
     });
   }
@@ -593,9 +596,7 @@ function checkUnowedPlates(
     findings.push({
       code: "plate-unowed",
       subject: id,
-      message:
-        `setup "${id}" has a plate and ${generated === 1 ? "one generated shot" : "no generated shot"} ` +
-        `— build from \`${placeRefOf(setup)}\``,
+      ...say("plateUnowed", { setup: id, generated, placeRef: placeRefOf(setup) }),
     });
   }
   return findings;
@@ -651,9 +652,13 @@ function checkAtomizedSetups(
     findings.push({
       code: "setup-atomized",
       subject: location,
-      message:
-        `location "${location}" holds ${shots} shots across ${frames} setups, ${onShared} of them ` +
-        `on a shared frame — ${Math.ceil(shots / 2)} needed`,
+      ...say("setupAtomized", {
+        location,
+        shots,
+        setups: frames,
+        onShared,
+        needed: Math.ceil(shots / 2),
+      }),
       judgedBy: panels,
     });
   }
@@ -744,7 +749,7 @@ export function checkSetups(
         findings.push({
           code: "unused-setup",
           subject: setup.id,
-          message: `setup "${setup.id}" is the setup of no shot, nor the \`within\` of one`,
+          ...say("unusedSetup", { setup: setup.id }),
         });
       }
       continue;
@@ -756,7 +761,7 @@ export function checkSetups(
       findings.push({
         code: "setup-unrealized",
         subject: setup.id,
-        message: `setup "${setup.id}" is shared by ${generated} generated shots but has no plate`,
+        ...say("setupUnrealized", { setup: setup.id, generated }),
         judgedBy: judgedBy!(setup.id),
       });
       continue;
@@ -766,18 +771,19 @@ export function checkSetups(
       findings.push({
         code: "plate-unanchored",
         subject: setup.id,
-        message:
-          `the plate for setup "${setup.id}" is built from no location reference — take ` +
-          `\`${placeRef(setup)}\``,
+        ...say("plateUnanchored", { setup: setup.id, placeRef: placeRef(setup) }),
       });
     }
     if (plated && hasOwnView(setup) && unviewed!.has(setup.id)) {
       findings.push({
         code: "plate-unviewed",
         subject: setup.id,
-        message:
-          `the plate for setup "${setup.id}" faces "${setup.view}" but stands on another view of ` +
-          `"${setup.location}" — build from \`${placeRef(setup)}\``,
+        ...say("plateUnviewed", {
+          setup: setup.id,
+          view: String(setup.view),
+          location: setup.location,
+          placeRef: placeRef(setup),
+        }),
       });
     }
     const unviewedShots = plated ? [] : (animatic!.unviewedBy.get(setup.id) ?? []);
@@ -785,38 +791,36 @@ export function checkSetups(
       findings.push({
         code: "plate-unviewed",
         subject: setup.id,
-        message:
-          `shot ${unviewedShots.map((id) => `"${id}"`).join(", ")} sits on setup "${setup.id}", ` +
-          `which faces "${setup.view}", but its keyframe stands on another view of ` +
-          `"${setup.location}" — build from \`${placeRef(setup)}\``,
+        ...say("keyframeUnviewed", {
+          shots: unviewedShots,
+          setup: setup.id,
+          view: String(setup.view),
+          location: setup.location,
+          placeRef: placeRef(setup),
+        }),
       });
     }
     if (plated && setup.within && unnested!.has(setup.id)) {
       findings.push({
         code: "plate-unnested",
         subject: setup.id,
-        message:
-          `setup "${setup.id}" is within "${setup.within}", but its plate is neither a cut from ` +
-          `\`plates.${setup.within}.image\` nor a window inside it`,
+        ...say("plateUnnested", { setup: setup.id, within: setup.within }),
       });
     }
     const ignoring = plated || hasReference ? (animatic!.unconsumedBy.get(setup.id) ?? []) : [];
     if (ignoring.length > 0) {
-      const shotList = ignoring.map((id) => `"${id}"`).join(", ");
       findings.push({
         code: "setup-unconsumed",
         subject: setup.id,
         covers: ignoring,
-        message: plated
-          ? `shot ${shotList} sits on setup "${setup.id}" but no keyframe is built from its plate — ` +
-            `take \`plates.${setup.id}\``
-          : `shot ${shotList} sits on setup "${setup.id}", which has no plate, but no keyframe is ` +
-            `built from its location — take \`${placeRef(setup)}\`` +
-            // One frame sees the place, so the reference can be that frame.
-            (shotsPerLocation.get(setup.location) === 1
-              ? `, or regenerate \`reference.${setup.location}\` to hold what the shot needs and ` +
-                `show it as the keyframe`
-              : ""),
+        ...(plated
+          ? say("plateUnconsumed", { shots: ignoring, setup: setup.id })
+          : say("locationUnconsumed", {
+              shots: ignoring,
+              setup: setup.id,
+              placeRef: placeRef(setup),
+              soleLocation: shotsPerLocation.get(setup.location) === 1 ? setup.location : null,
+            })),
         judgedBy: [...(animatic!.unconsumedPanels.get(setup.id) ?? [])],
       });
     }
@@ -846,9 +850,7 @@ export function checkViewAnchors(
       {
         code: "view-unanchored" as const,
         subject: key,
-        message:
-          `the view image \`reference.view.${location}.${view}\` is built from no ` +
-          `\`reference.${location}\``,
+        ...say("viewUnanchored", { location, view }),
       },
     ];
   });
@@ -885,8 +887,7 @@ type FrameRef = Pick<LineupShot, "shotId" | "lane">;
 // `<shotId>.cutin`, so a waiver written for one never silences the other.
 export const frameSubject = (frame: FrameRef): string =>
   frame.lane === "cutin" ? `${frame.shotId}.cutin` : frame.shotId;
-const frameName = (frame: FrameRef): string =>
-  frame.lane === "cutin" ? `the cutin over shot ${frame.shotId}` : `shot ${frame.shotId}`;
+const frameOf = (frame: FrameRef): FrameRef => ({ shotId: frame.shotId, lane: frame.lane });
 
 /**
  * Where the composition plays a pinned take: `opensAt`/`closesAt` on the shot's clock, `from`/`to`
@@ -1069,10 +1070,6 @@ function skippedBetween(state: PairState, lineup: readonly string[]): string[] {
 const sameOrder = (a: readonly string[], b: readonly string[]): boolean =>
   a.length === b.length && a.every((id, i) => id === b[i]);
 
-// A frame, for a message. An empty one is a real frame — it holds nobody — so it is named.
-const formatFrame = (lineup: readonly string[]): string =>
-  lineup.length === 0 ? "a frame holding no one" : lineup.join(", ");
-
 // A jump in either frame moves story time for the whole shot, so the places empty before its first
 // frame is read.
 function opensJump(shots: readonly LineupShot[], index: number): boolean {
@@ -1240,9 +1237,7 @@ export function checkLineups(
         findings.push({
           code: "lineup-inconsistent",
           subject: frameSubject(last),
-          message:
-            `after ${frameName(last)} the order in "${location}" cannot be laid out on a line: ` +
-            `${cycle.join(" → ")} → ${cycle[0]}`,
+          ...say("lineupInconsistent", { frame: frameOf(last), location, cycle }),
         });
         // Restart the place from the order these frames leave, so later shots do not report the
         // same ring again.
@@ -1260,7 +1255,7 @@ export function checkLineups(
     if (opensJump(shots, index)) byLocation.clear();
 
     const subject = frameSubject(shot);
-    const name = frameName(shot);
+    const frame = frameOf(shot);
 
     // Read the previous frame's exit the way every other check does (`lineupTo ?? lineup`), so a
     // frame that ends where it began is not asked to restate it. The frame before it IN ITS OWN
@@ -1275,9 +1270,12 @@ export function checkLineups(
         findings.push({
           code: "join-lineup-mismatch",
           subject,
-          message:
-            `${name} runs on from ${frameName(previous)} in one take, but ${previous.shotId} leaves ` +
-            `${formatFrame(seam)} and ${shot.shotId} opens on ${formatFrame(shot.lineup)}`,
+          ...say("joinLineupMismatch", {
+            frame,
+            previous: frameOf(previous),
+            leaves: seam,
+            opens: shot.lineup,
+          }),
         });
       }
     }
@@ -1286,7 +1284,7 @@ export function checkLineups(
       findings.push({
         code: "lineup-vacuous",
         subject,
-        message: `${name} declares a \`lineupTo\` identical to its \`lineup\``,
+        ...say("lineupVacuous", { frame }),
       });
     }
 
@@ -1312,9 +1310,12 @@ export function checkLineups(
         code: "lineup-flipped",
         subject,
         covers: flipped.map((f) => `${f.a}<${f.b}`),
-        message:
-          `${name} puts ${flipped.map((f) => `${f.a} left of ${f.b}`).join(", ")} in ` +
-          `"${shot.location}", the other way round from ${[...new Set(flipped.map((f) => `shot ${f.source}`))].join(", ")}`,
+        ...say("lineupFlipped", {
+          frame,
+          pairs: flipped.map((f) => ({ a: f.a, b: f.b })),
+          location,
+          shots: [...new Set(flipped.map((f) => f.source))],
+        }),
       });
     }
 
@@ -1325,9 +1326,13 @@ export function checkLineups(
       findings.push({
         code: "lineup-gap",
         subject,
-        message:
-          `${name} frames ${shot.lineup[0]} to ${shot.lineup[shot.lineup.length - 1]}, but ` +
-          `"${shot.location}" puts ${skipped.join(", ")} between them`,
+        ...say("lineupGap", {
+          frame,
+          first: shot.lineup[0]!,
+          last: shot.lineup[shot.lineup.length - 1]!,
+          location,
+          skipped,
+        }),
       });
     }
 
@@ -1387,9 +1392,12 @@ export function checkRoutes(shots: readonly LineupShot[]): DirectionFinding[] {
           findings.push({
             code: "location-backtrack",
             subject: `${frameSubject(shot)}.${id}`,
-            message:
-              `${frameName(shot)} puts ${id} back in "${shot.location}", which they left after ` +
-              `shot ${leftAfter}`,
+            ...say("locationBacktrack", {
+              frame: frameOf(shot),
+              id,
+              location: shot.location,
+              leftAfter,
+            }),
           });
         }
         route.left.set(route.at, route.lastShot);
@@ -1443,17 +1451,16 @@ export function checkJoinPins(
     const pinned = before.pins.find((p) => p.pin === "end");
     // The frame behind a wrapper declared in video.tsx, where there is one.
     const pinnedFrame = pinned?.reaches.find((a) => !a.startsWith("video:")) ?? pinned?.reaches[0];
-    const takes = shot.lane === "cutin" ? "cutin takes" : "takes";
     findings.push({
       code: "join-unpinned",
       subject: frameSubject(shot),
-      message:
-        `${frameName(previous)} and ${frameName(shot)} are one take, and the ${takes} of ` +
-        `${formatShotAddress("video", previous.shotId)} ` +
-        (pinnedFrame === undefined
-          ? `pins nothing at its end`
-          : `pins its end to another frame (${pinnedFrame})`) +
-        ` — pin it to \`${seam}\``,
+      ...say("joinUnpinned", {
+        previous: frameOf(previous),
+        frame: frameOf(shot),
+        shotAddress: formatShotAddress("video", previous.shotId),
+        pinnedTo: pinnedFrame ?? null,
+        seam,
+      }),
       judgedBy,
     });
   }
@@ -1478,14 +1485,15 @@ export function checkKeyPins(
       .get(`${shot.shotId}/${shot.lane}`)
       ?.pins.filter((p) => p.pin === "start" && p.referable && p.reaches.includes(key));
     if (!opening || opening.length === 0) continue;
-    const inputs = [...new Set(opening.flatMap((p) => (p.input ? [`\`${p.input}\``] : [])))];
-    const takes = shot.lane === "cutin" ? "cutin take" : "take";
     findings.push({
       code: "opening-key",
       subject: frameSubject(shot),
-      message:
-        `the ${takes} of ${formatShotAddress("video", shot.shotId)} opens on ${frameName(shot)}'s key \`${key}\`` +
-        `${inputs.length > 0 ? ` (${inputs.join(", ")})` : ""}`,
+      ...say("openingKey", {
+        frame: frameOf(shot),
+        shotAddress: formatShotAddress("video", shot.shotId),
+        key,
+        inputs: [...new Set(opening.flatMap((p) => (p.input ? [p.input] : [])))],
+      }),
       judgedBy: opening.map((p) => p.take),
     });
   }
@@ -1520,15 +1528,17 @@ function checkSeamWindows(
         code: "join-unshown",
         subject: frameSubject(shot),
         judgedBy,
-        message:
-          `${frameName(previous)} and ${frameName(shot)} are one take, and ${landing.address} lands ` +
-          `on the seam \`${seam}\` ${formatSeconds(landing.landsAt, 2)} in — but ${frameName(previous)} plays ` +
-          `${formatSecondsRange(landing.from, landing.to, 2)} of it` +
-          (endsShot
-            ? ""
-            : `, ending ${formatSeconds(landing.shotSec - landing.closesAt, 2)} before the shot does`) +
-          ` — play it with \`mediaStart={${Number(start.toFixed(3))}}\` for the ` +
-          `${formatSeconds(played, 2)} window`,
+        ...say("joinUnshownLanding", {
+          previous: frameOf(previous),
+          frame: frameOf(shot),
+          take: landing.address,
+          seam,
+          landsAt: formatSeconds(landing.landsAt, 2),
+          plays: formatSecondsRange(landing.from, landing.to, 2),
+          endsEarlyBy: endsShot ? null : formatSeconds(landing.shotSec - landing.closesAt, 2),
+          mediaStart: Number(start.toFixed(3)),
+          window: formatSeconds(played, 2),
+        }),
       });
     }
   }
@@ -1541,12 +1551,14 @@ function checkSeamWindows(
         code: "join-unshown",
         subject: frameSubject(shot),
         judgedBy,
-        message:
-          `${frameName(previous)} and ${frameName(shot)} are one take, and ${opening.address} opens on ` +
-          `the seam \`${seam}\` at its first frame — but ${frameName(shot)} ` +
-          (opening.from > tol
-            ? `starts it ${formatSeconds(opening.from, 2)} in (\`mediaStart\`)`
-            : `does not start it until ${formatSeconds(opening.opensAt, 2)}`),
+        ...say("joinUnshownOpening", {
+          previous: frameOf(previous),
+          frame: frameOf(shot),
+          take: opening.address,
+          seam,
+          startsIn: opening.from > tol ? formatSeconds(opening.from, 2) : null,
+          opensAt: formatSeconds(opening.opensAt, 2),
+        }),
       });
     }
   }
@@ -1623,9 +1635,11 @@ function checkSubjectNaming(
       findings.push({
         code: "subject-unnamed",
         subject: `${frameSubject(shot)}.${id}`,
-        message:
-          `${frameName(shot)} frames "${id}" but no prompt behind the keyframe holding them contains ` +
-          `"${promptDepictions.get(id)}"`,
+        ...say("subjectUnnamed", {
+          frame: frameOf(shot),
+          id,
+          depiction: promptDepictions.get(id) ?? "",
+        }),
         judgedBy: panels,
       });
     }
@@ -1662,9 +1676,11 @@ export function checkPropNaming(
       findings.push({
         code: "prop-unnamed",
         subject: `${frameSubject(frame)}.${prop.id}`,
-        message:
-          `${frameName(frame)} shows "${prop.name}" but no prompt behind its keyframes contains ` +
-          `"${prop.promptDepiction}"`,
+        ...say("propUnnamed", {
+          frame: frameOf(frame),
+          name: prop.name,
+          depiction: prop.promptDepiction,
+        }),
         judgedBy: panels.map((p) => p.panel),
       });
     }
@@ -1713,13 +1729,15 @@ function checkSeamLinks(
 ): DirectionFinding[] {
   return seams.flatMap((seam) => {
     if (seam.linked.includes(seam.fromPanel)) return [];
-    const frame = seam.lane === "cutin" ? `the cutin over shot ${seam.id}` : `shot ${seam.id}`;
-    const took = seam.linked.length === 0 ? "takes no frame" : "cuts from another frame";
     return [
       {
         code,
         subject: `${seam.from}.${seam.id}${seam.lane === "cutin" ? ".cutin" : ""}`,
-        message: `${frame}'s opening keyframe ${took} — pass \`${seam.fromPanel}\``,
+        ...say("seamUnlinked", {
+          frame: { shotId: seam.id, lane: seam.lane },
+          linked: seam.linked.length > 0,
+          fromPanel: seam.fromPanel,
+        }),
         judgedBy: [seam.opening],
       },
     ];
@@ -1763,9 +1781,7 @@ export function checkPlateNaming(namings: readonly PlateNaming[]): DirectionFind
       findings.push({
         code: "plate-unnamed",
         subject: `${naming.setupId}.${landmark.id}`,
-        message:
-          `the prompt plate "${naming.setupId}" is generated with does not say ` +
-          `"${landmark.promptDepiction}", which its \`holds\` declares the frame carries`,
+        ...say("plateUnnamed", { setup: naming.setupId, depiction: landmark.promptDepiction }),
         judgedBy: [formatPlateAddress(naming.setupId)],
       });
     }
@@ -1795,10 +1811,12 @@ export function checkViewNaming(namings: readonly ViewNaming[]): DirectionFindin
       findings.push({
         code: "view-unnamed",
         subject: `${naming.location}.${naming.view}.${landmark.id}`,
-        message:
-          `the prompt \`${naming.image}\` is generated with does not say ` +
-          `"${landmark.promptDepiction}", which "${naming.location}"'s ` +
-          `\`views.${naming.view}.holds\` declares`,
+        ...say("viewUnnamed", {
+          image: naming.image,
+          depiction: landmark.promptDepiction,
+          location: naming.location,
+          view: naming.view,
+        }),
         judgedBy: [naming.image],
       });
     }
@@ -1838,9 +1856,11 @@ export function checkLandmarkNaming(
       findings.push({
         code: "landmark-unnamed",
         subject: `${frameSubject(frame)}.${landmark.id}`,
-        message:
-          `${frameName(frame)} holds "${landmark.id}" but a keyframe drawing it has no prompt ` +
-          `containing "${landmark.promptDepiction}"`,
+        ...say("landmarkUnnamed", {
+          frame: frameOf(frame),
+          id: landmark.id,
+          depiction: landmark.promptDepiction,
+        }),
         judgedBy: lacking.map((panel) => panel.panel),
       });
     }
@@ -1881,9 +1901,12 @@ export function checkLandmarkOrder(setups: readonly HoldsSetupRef[]): DirectionF
       findings.push({
         code: "landmark-flipped",
         subject: setup.id,
-        message:
-          `setup "${setup.id}" holds ${flipped.map((f) => `${f.a} left of ${f.b}`).join(", ")} in ` +
-          `"${setup.location}", the other way round from ${[...new Set(flipped.map((f) => `setup "${f.source}"`))].join(", ")}`,
+        ...say("landmarkFlipped", {
+          setup: setup.id,
+          pairs: flipped.map((f) => ({ a: f.a, b: f.b })),
+          location: setup.location,
+          setups: [...new Set(flipped.map((f) => f.source))],
+        }),
       });
     }
     // The first frame to state a pair fixes the place's axis and nothing rewrites it — a landmark
@@ -1920,15 +1943,16 @@ function checkPlateRecrops(
   }
   return [...byFrame].map(([subject, [first, ...rest]]) => {
     const all = [first!, ...rest];
-    const panels = all.map((r) => `\`${r.panel}\``).join(", ");
     const setupId = first!.setupId;
     return {
       code: "plate-recropped" as const,
       subject,
-      message:
-        `${frameName(first!)} crops plate "${setupId}" in ` +
-        `${panels} — its own setup stands on a crop of ` +
-        `\`${placeRefs.get(setupId) ?? "reference.<location>"}\``,
+      ...say("plateRecropped", {
+        frame: frameOf(first!),
+        setup: setupId,
+        panels: all.map((r) => r.panel),
+        placeRef: placeRefs.get(setupId) ?? null,
+      }),
       judgedBy: all.map((r) => r.panel),
     };
   });
@@ -1969,13 +1993,14 @@ function checkSlotOrder(
     findings.push({
       code: "slot-order-mismatch",
       subject: frameSubject(shot),
-      message: mismatches
-        .map(
-          (m) =>
-            `${m.panel.panel} passes its reference images as ${m.slots.join(", ")}, but ` +
-            `${frameName(shot)} declares the frame as ${m.expected.join(", ")} left to right`,
-        )
-        .join("; "),
+      ...say("slotOrderMismatch", {
+        frame: frameOf(shot),
+        panels: mismatches.map((m) => ({
+          panel: m.panel.panel,
+          slots: m.slots,
+          expected: m.expected,
+        })),
+      }),
       judgedBy: mismatches.map((m) => m.panel.panel),
     });
   }
@@ -2022,9 +2047,7 @@ function checkCharacterAnchors(
       findings.push({
         code: "character-unconsumed",
         subject: `${frameSubject(shot)}.${id}`,
-        message:
-          `${frameName(shot)} frames "${id}" but the keyframe holding them is built from no reference ` +
-          `to them`,
+        ...say("characterUnconsumed", { frame: frameOf(shot), id }),
         judgedBy: panels,
       });
     }

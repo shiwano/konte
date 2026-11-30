@@ -4,7 +4,11 @@ import {
   updateCredentials,
 } from "../../../core/credentials.js";
 import type { CredentialsPatch, KonteCredentials } from "../../../core/types/credentials.js";
-import { KNOWN_CREDENTIALS, knownCredential } from "../../../core/types/credentials.js";
+import {
+  KNOWN_CREDENTIALS,
+  type KnownCredential,
+  knownCredential,
+} from "../../../core/types/credentials.js";
 import type { CredentialEntry } from "../../../pages/settings/types.js";
 
 /**
@@ -13,11 +17,9 @@ import type { CredentialEntry } from "../../../pages/settings/types.js";
  */
 export async function credentialEntries(workspaceRoot: string): Promise<CredentialEntry[]> {
   const stored = await loadCredentials(workspaceRoot);
-  const entries: CredentialEntry[] = KNOWN_CREDENTIALS.map((known) => ({
+  const entries: CredentialEntry[] = KNOWN_CREDENTIALS.map((known: KnownCredential) => ({
     key: known.key,
-    label: known.label,
     obtainUrl: known.obtainUrl,
-    help: known.help,
     backend: known.backend,
     isSet: (stored[known.key] ?? "") !== "",
     // A real environment variable wins over the file, so the page must say so.

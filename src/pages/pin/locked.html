@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{lang}}">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>konte review</title>
+  <title>{{title}}</title>
   <style>
     /* The gate's palette, for the page the gate closes on. */
     :root {
@@ -79,7 +79,7 @@
   </style>
   <div class="card">
     <span class="brand">konte</span>
-    <span class="title">Too many wrong PINs</span>
-    <p>This review is closed to the network. Restart <code>konte preview</code>.</p>
+    <span class="title">{{lockedTitle}}</span>
+    <p>{{lockedBody}}</p>
   </div>
 </html>

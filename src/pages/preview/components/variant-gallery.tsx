@@ -6,6 +6,9 @@ import { Modal } from "./modal.js";
 import { VariantDetail } from "./variant-detail.js";
 import { VariantSummaryLabel } from "./variant-summary-button.js";
 import { VariantTile } from "./variant-tile.js";
+import { t } from "../../shared/locale.js";
+
+const m = t.preview.assets.variant;
 
 export interface GalleryTab {
   address: string;
@@ -61,15 +64,7 @@ export function VariantGallery({
       className="variant-gallery"
       escape={detail || infoOpen ? "off" : "always"}
       onClose={onClose}
-      title={
-        tabs ? (
-          subject
-        ) : (
-          <>
-            {label} · {variants.length} takes
-          </>
-        )
-      }
+      title={tabs ? subject : m.galleryTitle(label, variants.length)}
       after={
         detail && (
           <VariantDetail
@@ -171,7 +166,7 @@ function GalleryTabs({
         <button
           type="button"
           className="variant-gallery-tabs-scroll variant-gallery-tabs-scroll--start"
-          aria-label="Scroll tabs left"
+          aria-label={m.scrollTabsLeft}
           onClick={() => scroll(-1)}
         >
           <ChevronLeftIcon size={14} />
@@ -181,7 +176,7 @@ function GalleryTabs({
         <button
           type="button"
           className="variant-gallery-tabs-scroll variant-gallery-tabs-scroll--end"
-          aria-label="Scroll tabs right"
+          aria-label={m.scrollTabsRight}
           onClick={() => scroll(1)}
         >
           <ChevronRightIcon size={14} />

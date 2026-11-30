@@ -8,12 +8,11 @@ import type {
   VariantInfo,
 } from "../../../core/types/review-state.js";
 import { Modal } from "./modal.js";
+import { Rich, t } from "../../shared/locale.js";
 
-const PROMPT_LABEL: Record<AssetPromptInfo["kind"], string> = {
-  prompt: "prompt",
-  negative: "negative",
-  spoken: "spoken",
-};
+const m = t.preview.assets.info;
+
+const PROMPT_LABEL: Record<AssetPromptInfo["kind"], string> = m.promptKind;
 
 // Past this a value is collapsed to its head, so one long prompt does not push every other input
 // off screen.
@@ -28,7 +27,7 @@ function CopyButton({ text }: { text: string }): React.ReactElement {
     <button
       type="button"
       className="asset-info-copy"
-      title="Copy to clipboard"
+      title={m.copyTitle}
       onClick={() => {
         void navigator.clipboard?.writeText(text).then(() => {
           setCopied(true);
@@ -36,7 +35,7 @@ function CopyButton({ text }: { text: string }): React.ReactElement {
         });
       }}
     >
-      {copied ? "copied" : "copy"}
+      {copied ? m.copied : m.copy}
     </button>
   );
 }
@@ -55,7 +54,7 @@ function Value({ text }: { text: string }): React.ReactElement {
           onClick={() => setExpanded((v) => !v)}
           aria-expanded={expanded}
         >
-          {expanded ? "show less" : `show all (${text.length} chars)`}
+          {expanded ? m.showLess : m.showAll(text.length)}
         </button>
       )}
     </>
@@ -92,7 +91,7 @@ function Refs({
             <button
               type="button"
               className="asset-info-ref-open"
-              aria-label={`Enlarge ${ref.address}`}
+              aria-label={m.enlarge(ref.address)}
               onClick={() => onOpen(ref)}
             >
               <img className="asset-info-ref-thumb" src={ref.imageUrl} alt="" />
@@ -122,8 +121,8 @@ function GenerationDetails({
         </span>
         <code className="asset-info-ref-id">{info.ref}</code>
         {info.deterministic && (
-          <span className="asset-info-flag" title="One outcome for one input: no reroll">
-            deterministic
+          <span className="asset-info-flag" title={m.deterministicTitle}>
+            {m.deterministic}
           </span>
         )}
       </div>
@@ -150,7 +149,7 @@ function GenerationDetails({
 
       {info.inputs.length > 0 && (
         <div className="asset-info-section">
-          <h4 className="asset-info-heading">Inputs</h4>
+          <h4 className="asset-info-heading">{m.inputs}</h4>
           {info.inputs.map((input) => {
             // The chip already carries the address and its still, so the text line is dropped.
             const bareRef = input.refs.length === 1 && input.value === input.refs[0]?.address;
@@ -185,7 +184,7 @@ function GenerationDetails({
       )}
 
       {info.prompts.length === 0 && info.inputs.length === 0 && (
-        <p className="asset-info-empty">This asset declares no inputs.</p>
+        <p className="asset-info-empty">{m.noInputs}</p>
       )}
     </>
   );
@@ -224,7 +223,7 @@ export function AssetInfoPanel({
         enlarged?.imageUrl && (
           <Modal
             className="asset-info-image"
-            closeLabel="Back to asset info"
+            closeLabel={m.backToInfo}
             onClose={() => setEnlarged(null)}
             title={<code className="asset-info-address">{enlarged.address}</code>}
           >
@@ -240,8 +239,13 @@ export function AssetInfoPanel({
           <>
             <div className="asset-info-part">
               <h4 className="asset-info-heading">
-                Patch{" "}
-                <code className="asset-info-address">patches/{info.patch.sourceVariantId}.ts</code>
+                <Rich
+                  parts={m.patchHeading(
+                    <code className="asset-info-address">
+                      patches/{info.patch.sourceVariantId}.ts
+                    </code>,
+                  )}
+                />
               </h4>
               {info.patch.steps.map((step) => (
                 <div key={step.address} className="asset-info-step">
@@ -252,20 +256,20 @@ export function AssetInfoPanel({
                   <GenerationDetails info={step} onOpen={setEnlarged} />
                 </div>
               ))}
-              {info.patch.steps.length === 0 && (
-                <p className="asset-info-empty">
-                  The chain steps that produced this take are no longer in state.
-                </p>
-              )}
+              {info.patch.steps.length === 0 && <p className="asset-info-empty">{m.stepsGone}</p>}
             </div>
             <div className="asset-info-part">
               <h4 className="asset-info-heading">
-                Source <code className="asset-info-address">{info.patch.sourceVariantId}</code>
+                <Rich
+                  parts={m.sourceHeading(
+                    <code className="asset-info-address">{info.patch.sourceVariantId}</code>,
+                  )}
+                />
               </h4>
               {info.patch.source ? (
                 <GenerationDetails info={info.patch.source} onOpen={setEnlarged} />
               ) : (
-                <p className="asset-info-empty">The source take has no recorded declaration.</p>
+                <p className="asset-info-empty">{m.sourceUnrecorded}</p>
               )}
             </div>
           </>

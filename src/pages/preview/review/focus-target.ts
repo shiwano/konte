@@ -1,4 +1,7 @@
 import type { ReelPreviewState, ShotInfo } from "../../../core/types/review-state.js";
+import { t } from "../../shared/locale.js";
+
+const m = t.preview.review.focus;
 
 type OverlayInfo = NonNullable<ReelPreviewState["overlay"]>;
 type ThumbnailInfo = NonNullable<ReelPreviewState["thumbnail"]>;
@@ -8,9 +11,9 @@ type ThumbnailInfo = NonNullable<ReelPreviewState["thumbnail"]>;
 // shot at the playhead.
 export type FocusTarget =
   | { kind: "shot"; shot: ShotInfo | undefined }
-  | { kind: "soundtrack"; address: string; label: "Soundtrack" }
-  | { kind: "overlay"; address: string; label: "Overlay"; overlay: OverlayInfo }
-  | { kind: "thumbnail"; address: string; label: "Thumbnail"; thumbnail: ThumbnailInfo };
+  | { kind: "soundtrack"; address: string; label: string }
+  | { kind: "overlay"; address: string; label: string; overlay: OverlayInfo }
+  | { kind: "thumbnail"; address: string; label: string; thumbnail: ThumbnailInfo };
 
 export type FocusPick = FocusTarget["kind"];
 
@@ -20,7 +23,7 @@ export function focusTargetOf(
   focusedShot: ShotInfo | undefined,
 ): FocusTarget {
   if (pick === "soundtrack" && state.timelineStem) {
-    return { kind: "soundtrack", address: state.timelineStem.address, label: "Soundtrack" };
+    return { kind: "soundtrack", address: state.timelineStem.address, label: m.soundtrack };
   }
   // The overlay is a target only while it is offered on its own: every shot accept stands and it
   // changed after them.
@@ -28,7 +31,7 @@ export function focusTargetOf(
     return {
       kind: "overlay",
       address: state.overlay.address,
-      label: "Overlay",
+      label: m.overlay,
       overlay: state.overlay,
     };
   }
@@ -36,7 +39,7 @@ export function focusTargetOf(
     return {
       kind: "thumbnail",
       address: state.thumbnail.target,
-      label: "Thumbnail",
+      label: m.thumbnail,
       thumbnail: state.thumbnail,
     };
   }

@@ -14,6 +14,9 @@ import type {
 } from "../../../core/types/review-state.js";
 import { CommentIcon, FitIcon } from "./icons.js";
 import { formatSeconds } from "../../../core/format-duration.js";
+import { t } from "../../shared/locale.js";
+
+const m = t.preview.direction.map;
 
 const LABEL_W = 76;
 const ARC_H = 52;
@@ -56,11 +59,11 @@ function runValues(fns: readonly (RoleFunction | null)[]): number[] {
 // Mirrors ROLE_FUNCTION_LABEL (core/lenses.ts) — the five words this page is allowed to spend on
 // structure, chosen so a reviewer can dispute them without knowing the craft vocabulary behind them.
 const FUNCTION_LABELS: Array<[RoleFunction, string]> = [
-  ["ground", "opening"],
-  ["build", "rising"],
-  ["turn", "turning point"],
-  ["payoff", "payoff"],
-  ["settle", "closing"],
+  ["ground", m.functions.ground],
+  ["build", m.functions.build],
+  ["turn", m.functions.turn],
+  ["payoff", m.functions.payoff],
+  ["settle", m.functions.settle],
 ];
 
 interface FlatShot {
@@ -93,7 +96,7 @@ function shotLength(shot: DirectionShotInfo): number {
 }
 
 function shotLengthLabel(shot: DirectionShotInfo): string {
-  return shot.duration !== null ? formatSeconds(shot.duration) : `${shot.beats ?? 0} beats`;
+  return shot.duration !== null ? formatSeconds(shot.duration) : m.beats(shot.beats ?? 0);
 }
 
 function nodeDuration(node: DirectionSequenceInfo): number {
@@ -313,10 +316,9 @@ export function DirectionMap({
   return (
     <div className="direction-map">
       <div className="direction-map-header">
-        <span className="direction-map-title">Pacing</span>
+        <span className="direction-map-title">{m.title}</span>
         <span className="direction-map-total">
-          {flatShots.length} shot{flatShots.length === 1 ? "" : "s"} ·{" "}
-          {formatTimecode(totalDuration)}
+          {m.total(flatShots.length, formatTimecode(totalDuration))}
         </span>
         <span className="direction-map-legend">
           {FUNCTION_LABELS.map(([fn, label]) => (
@@ -346,7 +348,7 @@ export function DirectionMap({
               acts and shots below are how it is built. */}
           <div className="direction-map-row">
             <div className="direction-map-label">
-              <span className="direction-map-label-text">Arc</span>
+              <span className="direction-map-label-text">{m.arc}</span>
             </div>
             <svg
               className="direction-map-arc"
@@ -375,7 +377,7 @@ export function DirectionMap({
           {bands.length > 0 && (
             <div className="direction-map-row">
               <div className="direction-map-label">
-                <span className="direction-map-label-text">Acts</span>
+                <span className="direction-map-label-text">{m.acts}</span>
               </div>
               <div
                 className="direction-map-acts"
@@ -406,7 +408,7 @@ export function DirectionMap({
 
           <div className="direction-map-row">
             <div className="direction-map-label">
-              <span className="direction-map-label-text">Shots</span>
+              <span className="direction-map-label-text">{m.shots}</span>
             </div>
             <div
               className={`direction-map-track${bands.length > 0 ? " direction-map-track--under-acts" : ""}`}
@@ -465,7 +467,7 @@ export function DirectionMap({
         <button
           type="button"
           className="ctrl-btn"
-          title="Zoom out"
+          title={t.preview.review.common.zoomOut}
           onClick={() => zoomBy(1 / ZOOM_STEP)}
         >
           −
@@ -473,8 +475,8 @@ export function DirectionMap({
         <button
           type="button"
           className="ctrl-btn ctrl-btn--icon"
-          title="Fit to width"
-          aria-label="Fit to width"
+          title={t.preview.review.common.fitToWidth}
+          aria-label={t.preview.review.common.fitToWidth}
           onClick={resetZoom}
         >
           <FitIcon size={13} />
@@ -482,7 +484,7 @@ export function DirectionMap({
         <button
           type="button"
           className="ctrl-btn"
-          title="Zoom in"
+          title={t.preview.review.common.zoomIn}
           onClick={() => zoomBy(ZOOM_STEP)}
         >
           +

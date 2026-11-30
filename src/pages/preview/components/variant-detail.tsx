@@ -7,8 +7,11 @@ import { AuditionAudio } from "./audition-audio.js";
 import { CheckIcon, VolumeIcon } from "./icons.js";
 import { Modal } from "./modal.js";
 import { SongTrack } from "./song-track.js";
+import { t } from "../../shared/locale.js";
 
-function badgeOf(v: VariantInfo): string | null {
+const m = t.preview.assets.variant;
+
+function badgeOf(v: VariantInfo): keyof typeof m.badge | null {
   if (v.variantStatus === "accepted") return "accepted";
   if (v.stale) return "stale";
   if (v.dismissed) return "dismissed";
@@ -48,13 +51,15 @@ export function VariantDetail({
   return (
     <Modal
       className={`variant-detail${kind === "audio" && variant.song ? " variant-detail--song" : ""}`}
-      closeLabel="Back to gallery"
+      closeLabel={m.backToGallery}
       onClose={onClose}
       title={
         <>
           {label} · <span className="variant-detail-id">{shownId}</span>
           {badge && (
-            <span className={`variant-detail-badge variant-detail-badge--${badge}`}>{badge}</span>
+            <span className={`variant-detail-badge variant-detail-badge--${badge}`}>
+              {m.badge[badge]}
+            </span>
           )}
           {variant.createdAt && (
             <span className="variant-detail-age" title={variant.createdAt}>
@@ -69,11 +74,11 @@ export function VariantDetail({
             <button
               type="button"
               className={`ctrl-btn${viewingBefore ? " ctrl-btn--active" : ""}`}
-              title={`Show ${before.variantId} (before the patch)`}
+              title={m.showBefore(before.variantId)}
               aria-pressed={viewingBefore}
               onClick={() => setShowBefore((v) => !v)}
             >
-              before
+              {m.before}
             </button>
           )}
           <button
@@ -82,7 +87,7 @@ export function VariantDetail({
             onClick={onUse}
             disabled={selected}
           >
-            <CheckIcon size={13} /> {selected ? "Using" : "Use this"}
+            <CheckIcon size={13} /> {selected ? m.using : m.useThis}
           </button>
         </>
       }

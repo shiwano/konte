@@ -61,14 +61,18 @@ import { AssetInfoPanel, type InfoVariant, variantInfo } from "./asset-info-pane
 import { VariantGallery } from "./variant-gallery.js";
 import { KeepOrRegenerateModal } from "./keep-or-regenerate-modal.js";
 import { RegenerateBadge } from "./regenerate-badge.js";
+import { t } from "../../shared/locale.js";
+
+const a = t.preview.assets;
+const m = a.reference;
 
 const SHORTCUTS: ShortcutRows = [
-  [["J", "K"], "Previous / next asset"],
-  [["A"], "Accept / un-accept the focused asset"],
-  [["N"], "Jump to next unreviewed asset"],
-  [["S"], "Toggle hide-stale notes"],
-  [["?"], "Toggle this shortcuts panel"],
-  [["⌘/Ctrl", "⏎"], "Submit review"],
+  [["J", "K"], m.shortcuts.previousNext],
+  [["A"], m.shortcuts.accept],
+  [["N"], m.shortcuts.nextUnreviewed],
+  [["S"], t.preview.review.common.toggleHideStale],
+  [["?"], t.preview.review.common.toggleShortcuts],
+  [["⌘/Ctrl", "⏎"], t.preview.review.common.submitReview],
 ];
 
 // An all-`file` reference stage has no accept decision, so the keys that drive one are gone too.
@@ -383,14 +387,18 @@ export function ReferencePreview({ state }: { state: ReferencePreviewState }): R
         <ReviewHeaderActions
           next={
             hasReviewableAssets
-              ? { count: unacceptedAddresses.size, noun: "asset", onClick: handleJumpToUnreviewed }
+              ? {
+                  count: unacceptedAddresses.size,
+                  title: m.nextTitle,
+                  onClick: handleJumpToUnreviewed,
+                }
               : undefined
           }
           acceptAll={
             hasReviewableAssets
               ? {
                   done: everythingAccepted,
-                  what: "every reviewable asset",
+                  what: m.acceptAllWhat,
                   onClick: () => acceptMany(state.assets),
                 }
               : undefined
@@ -400,13 +408,9 @@ export function ReferencePreview({ state }: { state: ReferencePreviewState }): R
       }
       submitting={session.submitting}
       submitted={session.submitted}
-      submittedTitle="Review Submitted"
+      submittedTitle={t.preview.review.common.reviewSubmitted}
       canSubmit={session.hasPendingChanges}
-      submitHint={
-        hasReviewableAssets
-          ? "Nothing to submit yet. Accept an asset, leave a note, or write an overall comment above."
-          : "No asset here takes an accept. Leave a note, or write an overall comment above."
-      }
+      submitHint={hasReviewableAssets ? m.submitHint : m.submitHintNoAccept}
       onSubmit={handleSubmit}
       undecided={undecided}
       regenerate={regenerateSummary(keepGraph, keepChoices, "reference")}
@@ -426,15 +430,19 @@ export function ReferencePreview({ state }: { state: ReferencePreviewState }): R
             className="dir-icon-btn dir-rail-toggle"
             onClick={toggleRail}
             aria-expanded={railOpen}
-            aria-label={railOpen ? "Close the index" : "Open the index"}
-            title={railOpen ? "Close the index" : "Open the index"}
+            aria-label={
+              railOpen ? t.preview.review.common.closeIndex : t.preview.review.common.openIndex
+            }
+            title={
+              railOpen ? t.preview.review.common.closeIndex : t.preview.review.common.openIndex
+            }
           >
             <MenuIcon size={16} />
           </button>
           <button
             type="button"
             className="dir-scrim"
-            aria-label="Close the index"
+            aria-label={t.preview.review.common.closeIndex}
             tabIndex={-1}
             onClick={toggleRail}
           />
@@ -448,7 +456,7 @@ export function ReferencePreview({ state }: { state: ReferencePreviewState }): R
                     checked={session.showChangedOnly}
                     onChange={() => session.setShowChangedOnly(!session.showChangedOnly)}
                   />
-                  Needs review
+                  {t.preview.review.common.needsReviewFilter}
                 </label>
                 <label className="review-toggle">
                   <input
@@ -456,7 +464,7 @@ export function ReferencePreview({ state }: { state: ReferencePreviewState }): R
                     checked={session.hideStale}
                     onChange={() => session.setHideStale(!session.hideStale)}
                   />
-                  Hide stale notes
+                  {t.preview.review.common.hideStaleNotes}
                 </label>
                 <ResetButton reset={resetAction} />
               </>
@@ -481,17 +489,17 @@ export function ReferencePreview({ state }: { state: ReferencePreviewState }): R
                         <h3 className="ref-subject-name">{group.name}</h3>
                         {decidable.length > 1 && (
                           <span className="ref-subject-progress">
-                            {decidable.length - left.length}/{decidable.length} accepted
+                            {m.progress(decidable.length - left.length, decidable.length)}
                           </span>
                         )}
                         {decidable.length > 1 && left.length > 0 && (
                           <button
                             type="button"
                             className="ctrl-btn"
-                            title={`Accept every asset of ${group.name}`}
+                            title={m.acceptGroupTitle(group.name)}
                             onClick={() => acceptMany(decidable.map((r) => r.asset))}
                           >
-                            <CheckIcon size={13} /> Accept all
+                            <CheckIcon size={13} /> {t.preview.review.common.acceptAll}
                           </button>
                         )}
                       </header>
@@ -675,7 +683,7 @@ function ReferenceImageMedia({
           decoding="async"
         />
       ) : (
-        <span className="reference-card-empty">No media</span>
+        <span className="reference-card-empty">{m.noMedia}</span>
       )}
       <PinLayer
         pins={pins}
@@ -758,7 +766,7 @@ function ReferenceMedia({
           decoding="async"
         />
       ) : (
-        <span className="reference-card-empty">No media</span>
+        <span className="reference-card-empty">{m.noMedia}</span>
       )}
       {overlay}
     </div>
@@ -798,7 +806,7 @@ function ReferenceRail({
   return (
     <nav
       className={`dir-rail${open ? " dir-rail--open" : ""}`}
-      aria-label="Reference index"
+      aria-label={m.index}
       aria-hidden={!open}
       inert={!open}
     >
@@ -819,17 +827,17 @@ function ReferenceRail({
                 >
                   <span className="dir-rail-name">{group.name}</span>
                   {rows.some((r) => commented.has(r.asset.address)) && (
-                    <span className="dir-rail-noted" title="Has notes">
+                    <span className="dir-rail-noted" title={t.preview.review.common.hasNotes}>
                       <CommentIcon size={11} />
                     </span>
                   )}
                   {left > 0 ? (
-                    <span className="ref-rail-left" title={`${left} to review`}>
+                    <span className="ref-rail-left" title={m.toReview(left)}>
                       {left}
                     </span>
                   ) : (
                     rows.some((r) => r.asset.variantId !== null) && (
-                      <span className="ref-rail-done" title="Accepted">
+                      <span className="ref-rail-done" title={t.preview.review.common.accepted}>
                         <CheckIcon size={12} />
                       </span>
                     )
@@ -840,7 +848,7 @@ function ReferenceRail({
           </section>
         ))}
         <section className="dir-rail-group dir-rail-tools">
-          <h2 className="dir-rail-title">Review</h2>
+          <h2 className="dir-rail-title">{m.review}</h2>
           <div className="dir-rail-tools-body">{tools}</div>
         </section>
       </div>
@@ -862,7 +870,7 @@ function VoiceLinesCard({
       <span className="comment-card-body">
         {shown.map((line, i) => (
           <span key={i} className="comment-move-row">
-            <span className="comment-move-label">{i === 0 ? "Lines" : ""}</span>
+            <span className="comment-move-label">{i === 0 ? m.lines : ""}</span>
             <span className="comment-move-text">
               {line.text}
               {line.acting && <span className="ref-line-acting"> ({line.acting})</span>}
@@ -873,7 +881,7 @@ function VoiceLinesCard({
           <span className="comment-move-row">
             <span className="comment-move-label" />
             <span className="comment-move-text ref-line-acting">
-              and {lines.length - shown.length} more
+              {m.moreLines(lines.length - shown.length)}
             </span>
           </span>
         )}
@@ -1015,11 +1023,7 @@ function ReferenceRow({
             ) : undefined
           }
           handoffNotes={asset.handoffNote ? [asset.handoffNote] : undefined}
-          emptyHint={
-            isImage
-              ? "No notes on this asset yet. Add one below, or click the frame to pin one."
-              : "No notes on this asset yet. Add one below."
-          }
+          emptyHint={isImage ? m.emptyHintImage : m.emptyHint}
           pinIndexById={pinIndexById}
           highlightedId={highlightedFeedbackId}
           onHighlightPin={onHighlightPin}
@@ -1030,7 +1034,7 @@ function ReferenceRow({
       {/* The decision gets its own column rather than an overlay on the media, so the accept
           control reads the same here as in the animatic review's panel list. */}
       <div className="ref-row-accept review-col-accept">
-        {undecidedBesideAccepted && <StatusBadge status="changed" label="Changed" />}
+        {undecidedBesideAccepted && <StatusBadge status="changed" label={a.status.changed} />}
         {regenerate && (
           <RegenerateBadge mark={regenerate} onKeep={onKeepAfterAll} onJumpToRow={onJumpToUnit} />
         )}
@@ -1041,8 +1045,8 @@ function ReferenceRow({
             disabled={effectiveStatus !== "accepted" && acceptBlocked !== null}
             title={
               effectiveStatus === "accepted"
-                ? "Click to unaccept"
-                : (acceptBlocked ?? "Accept this take")
+                ? t.preview.review.common.clickToUnaccept
+                : (acceptBlocked ?? m.acceptTake)
             }
             onClick={() => onAccept(selectedVariantId)}
           />
@@ -1122,12 +1126,15 @@ function ReferenceDetailModal({
               title={effectiveStatus !== "accepted" ? (acceptBlocked ?? undefined) : undefined}
               onClick={() => onAccept(selectedVariantId)}
             >
-              <CheckIcon size={13} /> {effectiveStatus === "accepted" ? "Accepted" : "Accept"}
+              <CheckIcon size={13} />{" "}
+              {effectiveStatus === "accepted"
+                ? t.preview.review.common.accepted
+                : t.preview.review.common.accept}
             </button>
           )}
           {asset.variants.length > 1 && (
             <button type="button" className="ctrl-btn" onClick={onOpenGallery}>
-              <GridIcon size={14} /> Takes
+              <GridIcon size={14} /> {a.variant.takes}
             </button>
           )}
         </>
@@ -1150,7 +1157,7 @@ function ReferenceDetailModal({
               onPinClick={onHighlightPin}
             />
           ) : !shown.fileUrl ? (
-            <span className="reference-card-empty">No media</span>
+            <span className="reference-card-empty">{m.noMedia}</span>
           ) : asset.mediaKind === "audio" && shown.song ? (
             <SongTrack fileUrl={shown.fileUrl} song={shown.song} />
           ) : asset.mediaKind === "audio" ? (

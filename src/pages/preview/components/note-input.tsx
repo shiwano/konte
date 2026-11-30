@@ -1,6 +1,10 @@
+import { useLeaveGuard } from "../../shared/leave-guard.js";
 import type React from "react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { t } from "../../shared/locale.js";
 import { CheckIcon, XIcon } from "./icons.js";
+
+const m = t.preview.review;
 
 export function NoteInput({
   initialText,
@@ -19,6 +23,7 @@ export function NoteInput({
   onCancel: () => void;
 }): React.ReactElement {
   const [text, setText] = useState(initialText ?? "");
+  useLeaveGuard(text.trim() !== (initialText ?? "").trim());
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const insertedNonce = useRef<number | null>(null);
   const cursorToEnd = useRef(false);
@@ -73,15 +78,15 @@ export function NoteInput({
         value={text}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={handleKeyDown}
-        placeholder={placeholder ?? "Add a note..."}
+        placeholder={placeholder ?? m.comments.notePlaceholder}
       />
       <button
         type="button"
         className="note-input-btn note-input-btn--save"
         onClick={() => text.trim() && onSave(text.trim())}
         disabled={!text.trim()}
-        title="Save"
-        aria-label="Save"
+        title={m.common.save}
+        aria-label={m.common.save}
       >
         <CheckIcon size={14} />
       </button>
@@ -89,8 +94,8 @@ export function NoteInput({
         type="button"
         className="note-input-btn note-input-btn--cancel"
         onClick={onCancel}
-        title="Cancel"
-        aria-label="Cancel"
+        title={m.common.cancel}
+        aria-label={m.common.cancel}
       >
         <XIcon size={14} />
       </button>

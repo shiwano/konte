@@ -13,6 +13,7 @@ import type {
   DirectionShotRoster,
 } from "../../../../core/types/review-state.js";
 import { ChevronRightIcon, ForwardIcon, RewindIcon } from "../icons.js";
+import { Rich, t } from "../../../shared/locale.js";
 import type { NotesRenderer } from "./dir-table.js";
 import { PartMarkTag } from "./marks.js";
 
@@ -28,11 +29,10 @@ type RosterOpener = (
 // The meter a span is read in bars by — null on a piece with no song, whose spans are seconds.
 const SongMeterContext = createContext<{ beatsPerBar: number | null } | null>(null);
 
-const JOIN_LABEL: Record<NonNullable<DirectionShotInfo["join"]>, string> = {
-  continuous: "continuous",
-  "jump-back": "time jumps back",
-  "jump-forward": "time jumps forward",
-};
+const d = t.preview.direction;
+const m = d.script;
+
+const JOIN_LABEL: Record<NonNullable<DirectionShotInfo["join"]>, string> = m.joins;
 
 interface ScriptContext {
   focusedShotId: string | null;
@@ -240,7 +240,7 @@ function ScriptShot({
               type="button"
               className={`dir-sc-staging-btn dir-sc-unquotable${open ? " dir-sc-staging-btn--open" : ""}`}
               aria-expanded={open}
-              aria-label={`Staging of shot ${shot.id}`}
+              aria-label={m.stagingOf(shot.id)}
               onClick={() => ctx.onToggleStaging(shot.id)}
             >
               <ChevronRightIcon size={18} />
@@ -276,7 +276,7 @@ function ScriptShot({
           ))}
           {shot.telop.map((text, j) => (
             <p key={j} className="dir-sc-aside-line">
-              <span className="dir-sc-label dir-sc-unquotable">Telop</span>
+              <span className="dir-sc-label dir-sc-unquotable">{m.telop}</span>
               <span data-quote-field={1 + shot.script.length * 2 + j}>
                 <Marked text={text} ranges={marksAt(1 + shot.script.length * 2 + j)} />
               </span>
@@ -284,7 +284,7 @@ function ScriptShot({
           ))}
           {shot.cutin && (
             <p className="dir-sc-aside-line dir-sc-unquotable">
-              <span className="dir-sc-label">Cutin</span>
+              <span className="dir-sc-label">{m.cutin}</span>
               {[shot.cutin.setup, ...shot.cutin.lineup].join(" · ")}
             </p>
           )}
@@ -322,49 +322,49 @@ function ShotStaging({
     <dl className="dir-sc-staging dir-sc-unquotable">
       {(shot.roleFunctionLabel || shot.aside) && (
         <>
-          <dt>Does</dt>
+          <dt>{m.does}</dt>
           <dd>{shot.aside ? "aside" : shot.roleFunctionLabel}</dd>
         </>
       )}
-      <dt>Where</dt>
+      <dt>{m.where}</dt>
       <dd>
         {shot.graphic ? (
           <span className="dir-framing dir-framing--graphic">graphic</span>
         ) : (
           <Frame framing={shot.framing} {...frameOf(shot.location, shot.setup)} />
         )}
-        {shot.coverage && (
-          <span className="dir-coverage">coverage · the model cuts after this frame</span>
-        )}
+        {shot.coverage && <span className="dir-coverage">{m.coverage}</span>}
       </dd>
       {/* The jumps head the shot in the script; an unbroken take into it is only told here. */}
       {shot.join === "continuous" && (
         <>
-          <dt>Join</dt>
-          <dd>continuous from the shot before</dd>
+          <dt>{m.join}</dt>
+          <dd>{m.continuousJoin}</dd>
         </>
       )}
       {hasLineup && (
         <>
-          <dt>Lineup (L→R)</dt>
+          <dt>{m.lineup}</dt>
           <dd>
             {shot.lineup.length > 0 && <Lineup names={names("characters", shot.lineup)} />}
             {shot.lineupTo.length > 0 && <Lineup names={names("characters", shot.lineupTo)} exit />}
             {shot.passing.length > 0 && (
-              <span className="dir-sc-names">passing: {names("characters", shot.passing)}</span>
+              <span className="dir-sc-names">
+                <Rich parts={m.passing(names("characters", shot.passing))} />
+              </span>
             )}
           </dd>
         </>
       )}
       {shot.props.length > 0 && (
         <>
-          <dt>Props</dt>
+          <dt>{m.props}</dt>
           <dd className="dir-sc-names">{names("props", shot.props)}</dd>
         </>
       )}
       {shot.cutin && (
         <>
-          <dt>Cutin{shot.cutin.join ? ` · ${JOIN_LABEL[shot.cutin.join]}` : ""}</dt>
+          <dt>{shot.cutin.join ? m.cutinWith(JOIN_LABEL[shot.cutin.join]) : m.cutin}</dt>
           <dd>
             <Frame
               framing={shot.cutin.framing}
@@ -378,11 +378,13 @@ function ShotStaging({
             )}
             {shot.cutin.passing.length > 0 && (
               <span className="dir-sc-names">
-                passing: {names("characters", shot.cutin.passing)}
+                <Rich parts={m.passing(names("characters", shot.cutin.passing))} />
               </span>
             )}
             {shot.cutin.props.length > 0 && (
-              <span className="dir-sc-names">props: {names("props", shot.cutin.props)}</span>
+              <span className="dir-sc-names">
+                <Rich parts={m.cutinProps(names("props", shot.cutin.props))} />
+              </span>
             )}
           </dd>
         </>
@@ -404,9 +406,7 @@ function Span({
   const sec = seconds === null ? null : formatSeconds(seconds, 2);
   if (beats === null || song === null) return <>{sec}</>;
   const bars = song.beatsPerBar === null ? null : Number((beats / song.beatsPerBar).toFixed(2));
-  const gloss = [bars === null ? null : `${bars} bar${bars === 1 ? "" : "s"}`, sec].filter(
-    (part) => part !== null,
-  );
+  const gloss = [bars === null ? null : m.bars(bars), sec].filter((part) => part !== null);
   return (
     <>
       {beats}
@@ -496,7 +496,7 @@ function SequenceSummary({
       <span className="dir-col-syn">{sequence.synopsis}</span>
       {/* Trails the synopsis: what the act *is* reads before what it is chasing. */}
       <span className={`dir-seq-pleasure${shifts ? " dir-seq-pleasure--shift" : ""}`}>
-        <span className="dir-inline-label">{shifts ? "Shifts to" : "Aiming for"}</span>
+        <span className="dir-inline-label">{shifts ? m.shiftsTo : d.aimingFor}</span>
         {sequence.pleasure.name}
         {shifts && <span className="dir-seq-pleasure-gloss">{sequence.pleasure.gloss}</span>}
       </span>

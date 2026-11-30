@@ -19,6 +19,7 @@ import {
 import { referenceBulkAccept, referenceEffectiveStatus } from "./reference-decisions.js";
 import type { useKeepChoices } from "./use-keep-choices.js";
 import type { useReviewSession } from "./use-review-session.js";
+import { t } from "../../shared/locale.js";
 
 // Every accept mark this session holds, by address, on the variant it was set on.
 export type ReferenceMarks = Record<string, { variantId: string; status: VariantStatus }>;
@@ -66,9 +67,7 @@ export function useReferenceDecisions({
     (asset: ReferenceAssetInfo, variantId: string | null): string | null => {
       const song = asset.variants.find((v) => v.variantId === variantId)?.song;
       const unplaced = song ? unplacedLineCount(song, songLines) : 0;
-      return unplaced > 0
-        ? `${unplaced} lyric line(s) are not placed. Open the song and drag them onto the track`
-        : null;
+      return unplaced > 0 ? t.preview.assets.reference.unplacedLyrics(unplaced) : null;
     },
     [songLines],
   );

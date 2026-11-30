@@ -9,6 +9,7 @@ import type {
   SkippedDecision,
 } from "../../core/review-submit.js";
 import { jsonBody, request, requestJson } from "../shared/http.js";
+import { t } from "../shared/locale.js";
 import type { PreviewState } from "../../core/types/review-state.js";
 
 export function fetchState(signal?: AbortSignal): Promise<PreviewState> {
@@ -58,7 +59,7 @@ export class ReviewSkippedError extends Error {
     readonly skipped: readonly SkippedDecision[],
   ) {
     super(
-      `${saved ? "Review saved" : "Review not saved"}. ${skipped.length} target(s) could not be settled:\n${skipped
+      `${t.preview.review.submit.skipped(saved, skipped.length)}\n${skipped
         // A reason carries its own detail lines (which input held a leaf back, the command that
         // clears it); indented under the address, as the review record prints them.
         .map((s) =>

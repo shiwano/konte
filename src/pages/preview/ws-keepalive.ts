@@ -1,4 +1,5 @@
 import { request } from "../shared/http.js";
+import { t } from "../shared/locale.js";
 import type { PreviewSocketMessage } from "../../core/types/review-state.js";
 
 const RECONNECT_DELAY_MS = 1000;
@@ -71,7 +72,7 @@ export function connectKeepAlive(): void {
         } else if (data.type === "error") {
           window.dispatchEvent(
             new CustomEvent("konte:error", {
-              detail: { error: data.payload?.error ?? "Unknown error" },
+              detail: { error: data.payload?.error ?? t.preview.review.common.unknownError },
             }),
           );
         }

@@ -5,11 +5,14 @@ import { VideoPreview } from "./components/video-preview.js";
 import { DirectionPreview } from "./components/direction-preview.js";
 import { Layout } from "./components/layout.js";
 import { ReferencePreview } from "./components/reference-preview.js";
+import { t } from "../shared/locale.js";
 import type {
   DirectionPreviewState,
   PreviewState,
   ReferencePreviewState,
 } from "../../core/types/review-state.js";
+
+const m = t.preview.review;
 
 type BannerInfo = { type: "reload" | "error" | "update" | "ended"; message: string };
 
@@ -42,7 +45,7 @@ export function App(): React.ReactElement {
   useEffect(() => {
     function handleReload() {
       loadState();
-      setBanner({ type: "reload", message: "✓ Definition reloaded" });
+      setBanner({ type: "reload", message: m.app.definitionReloaded });
     }
 
     function handleError(e: Event) {
@@ -53,7 +56,7 @@ export function App(): React.ReactElement {
     // The window closes itself on this; the banner is what a browser that refuses to close shows
     // instead, so the page is not left looking live over a server that has gone.
     function handleSessionEnded() {
-      setBanner({ type: "ended", message: "Preview session ended. you can close this window" });
+      setBanner({ type: "ended", message: m.app.sessionEnded });
     }
 
     window.addEventListener("konte:reload", handleReload);
@@ -80,7 +83,7 @@ export function App(): React.ReactElement {
     }
     function handleStateChanged() {
       if (submittingRef.current) return;
-      setBanner({ type: "update", message: "New takes available" });
+      setBanner({ type: "update", message: m.app.newTakes });
     }
     window.addEventListener("konte:submitting", handleSubmitting);
     window.addEventListener("konte:submit-failed", handleSubmitFailed);
@@ -116,7 +119,7 @@ export function App(): React.ReactElement {
   if (!state) {
     return (
       <Layout state={null}>
-        <div className="loading">Loading...</div>
+        <div className="loading">{m.common.loading}</div>
       </Layout>
     );
   }
@@ -142,7 +145,7 @@ export function App(): React.ReactElement {
           {banner.type === "update" && (
             <div className="hot-reload-banner-actions">
               <button className="hot-reload-banner-action" onClick={applyStateUpdate}>
-                Reload
+                {m.common.reload}
               </button>
               <button className="hot-reload-banner-dismiss" onClick={() => setBanner(null)}>
                 ✕

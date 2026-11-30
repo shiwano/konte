@@ -12,6 +12,7 @@ import type {
 } from "../../../../core/types/review-state.js";
 import { DirectionMap } from "../direction-map.js";
 import { ChevronsRightIcon } from "../icons.js";
+import { t } from "../../../shared/locale.js";
 import type { NotesRenderer } from "./dir-table.js";
 import { PartMarkTag } from "./marks.js";
 
@@ -23,14 +24,10 @@ type Peeked =
   | { kind: "location"; part: DirectionLocationInfo }
   | { kind: "setup"; part: DirectionSetupInfo };
 
-const KIND_LABEL: Record<Peeked["kind"], string> = {
-  flow: "Flow",
-  character: "Character",
-  narrator: "Voice",
-  prop: "Prop",
-  location: "Place",
-  setup: "Setup",
-};
+const d = t.preview.direction;
+const m = d.peek;
+
+const KIND_LABEL: Record<Peeked["kind"], string> = m.kinds;
 
 function peekedOf(state: DirectionPreviewState, address: string): Peeked | null {
   if (state.sequence.address === address) return { kind: "flow", part: state.sequence };
@@ -73,9 +70,9 @@ export function DirectionPeek({
   if (!peeked) return <aside className="dir-peek" aria-hidden="true" />;
   const title =
     peeked.kind === "flow"
-      ? "Whole piece"
+      ? d.wholePiece
       : peeked.kind === "narrator"
-        ? "Narrator"
+        ? d.narrator
         : peeked.part.name;
   return (
     <aside
@@ -91,8 +88,8 @@ export function DirectionPeek({
           type="button"
           className="dir-icon-btn"
           onClick={onClose}
-          aria-label="Close the panel"
-          title="Close (Esc)"
+          aria-label={m.closePanel}
+          title={m.closeTitle}
         >
           <ChevronsRightIcon size={16} />
         </button>
@@ -103,7 +100,7 @@ export function DirectionPeek({
           {title} <PartMarkTag address={peeked.part.address} />
         </h2>
         <PeekBody peeked={peeked} ctx={ctx} />
-        <Section title="Notes">{ctx.renderNotes(peeked.part)}</Section>
+        <Section title={d.notes}>{ctx.renderNotes(peeked.part)}</Section>
       </div>
     </aside>
   );
@@ -120,11 +117,11 @@ function PeekBody({ peeked, ctx }: { peeked: Peeked; ctx: PeekContext }): React.
       return (
         <>
           <dl className="dir-peek-props">
-            <Property label="Aiming for">
+            <Property label={d.aimingFor}>
               {state.pleasure.name}: {state.pleasure.gloss}
             </Property>
-            <Property label="Shots">{ctx.shots.length}</Property>
-            {total !== null && <Property label="Runs">{formatTimecode(total)}</Property>}
+            <Property label={m.shots}>{ctx.shots.length}</Property>
+            {total !== null && <Property label={m.runs}>{formatTimecode(total)}</Property>}
           </dl>
           <DirectionMap
             kind={state.kind}
@@ -134,7 +131,7 @@ function PeekBody({ peeked, ctx }: { peeked: Peeked; ctx: PeekContext }): React.
             onSelectShot={ctx.onJumpShot}
           />
           {(state.sequences ?? []).length > 0 && (
-            <Section title="Acts">
+            <Section title={m.acts}>
               {(state.sequences ?? []).map((seq) => (
                 <ActLink key={seq.id} sequence={seq} depth={0} ctx={ctx} />
               ))}
@@ -154,7 +151,7 @@ function PeekBody({ peeked, ctx }: { peeked: Peeked; ctx: PeekContext }): React.
             <Section
               title={
                 <>
-                  Voice <PartMarkTag address={voice.address} />
+                  {m.voice} <PartMarkTag address={voice.address} />
                 </>
               }
             >
@@ -180,7 +177,7 @@ function PeekBody({ peeked, ctx }: { peeked: Peeked; ctx: PeekContext }): React.
         <>
           <p className="dir-peek-text">{location.description}</p>
           {location.landmarks.length > 0 && (
-            <Section title="Landmarks">
+            <Section title={m.landmarks}>
               <dl className="dir-peek-list">
                 {location.landmarks.map((m) => (
                   <div key={m.id}>
@@ -192,19 +189,19 @@ function PeekBody({ peeked, ctx }: { peeked: Peeked; ctx: PeekContext }): React.
             </Section>
           )}
           {location.views.length > 1 && (
-            <Section title="Views">
+            <Section title={m.views}>
               <dl className="dir-peek-list">
                 {location.views.map((v) => (
                   <div key={v.view}>
                     <dt>{v.view}</dt>
-                    <dd>{v.holds.join(" · ") || "nothing declared"}</dd>
+                    <dd>{v.holds.join(" · ") || m.nothingDeclared}</dd>
                   </div>
                 ))}
               </dl>
             </Section>
           )}
           {setups.length > 0 && (
-            <Section title="Setups">
+            <Section title={m.setups}>
               {setups.map((s) => (
                 <button
                   key={s.id}
@@ -235,10 +232,10 @@ function PeekBody({ peeked, ctx }: { peeked: Peeked; ctx: PeekContext }): React.
       return (
         <>
           <dl className="dir-peek-props">
-            <Property label="Size">
+            <Property label={m.size}>
               <span className={`dir-framing dir-framing--${setup.framing}`}>{setup.framing}</span>
             </Property>
-            <Property label="Place">
+            <Property label={m.place}>
               {location ? (
                 <button
                   type="button"
@@ -251,11 +248,13 @@ function PeekBody({ peeked, ctx }: { peeked: Peeked; ctx: PeekContext }): React.
                 setup.location
               )}
             </Property>
-            {setup.holds.length > 0 && <Property label="Holds">{setup.holds.join(" | ")}</Property>}
+            {setup.holds.length > 0 && (
+              <Property label={m.holds}>{setup.holds.join(" | ")}</Property>
+            )}
             {setup.within !== undefined && (
-              <Property label="Within">
+              <Property label={m.within}>
                 {setup.within === null ? (
-                  "root"
+                  m.withinRoot
                 ) : parent ? (
                   <button
                     type="button"
@@ -269,7 +268,7 @@ function PeekBody({ peeked, ctx }: { peeked: Peeked; ctx: PeekContext }): React.
                 )}
               </Property>
             )}
-            {setup.view && <Property label="View">{setup.view}</Property>}
+            {setup.view && <Property label={m.view}>{setup.view}</Property>}
           </dl>
           <p className="dir-peek-text">{setup.description}</p>
           <Appearances part={setup} ctx={ctx} />
@@ -319,7 +318,7 @@ function Appearances({
   const shotIds = ctx.appearances.get(part.address) ?? [];
   if (shotIds.length === 0) return null;
   return (
-    <Section title={`In ${shotIds.length} ${shotIds.length === 1 ? "shot" : "shots"}`}>
+    <Section title={m.inShots(shotIds.length)}>
       <div className="dir-peek-shots">
         {shotIds.map((id) => (
           <button

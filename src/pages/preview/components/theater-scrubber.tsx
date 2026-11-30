@@ -5,6 +5,7 @@ import type { Playhead } from "../review/playhead.js";
 import { useScrubPreview } from "../review/use-scrub-preview.js";
 import type { ShotInfo, TimelineNote } from "../../../core/types/review-state.js";
 import { PlayheadLine, ScrubPreview } from "./scrub-preview.js";
+import { t } from "../../shared/locale.js";
 
 /**
  * The theater's stand-in for the review timeline: one slim bar under the frame carrying the
@@ -62,7 +63,10 @@ export function TheaterScrubber({
               continues ? " ts-shot--continues" : ""
             }${continued ? " ts-shot--continued" : ""}`}
             style={{ left: `${pct(shot.startTime)}%`, width: `${pct(shot.duration)}%` }}
-            title={`Shot ${shot.shotId}: ${formatTimecode(shot.startTime)}`}
+            title={t.preview.reel.labels.shotWithDetail(
+              shot.shotId,
+              formatTimecode(shot.startTime),
+            )}
           >
             <span className="ts-shot-id">{shot.shotId}</span>
           </div>

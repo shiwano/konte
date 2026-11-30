@@ -32,6 +32,10 @@ import {
 import { Marked, QuoteTip } from "../review/quote-composer.js";
 import type { CommentThreadBinding } from "../review/use-review-session.js";
 import { NoteInput } from "./note-input.js";
+import { t } from "../../shared/locale.js";
+
+const m = t.preview.review.comments;
+const common = t.preview.review.common;
 
 // The ranges the quotes on a target mark in its context cards, by kind and field.
 type QuoteMarks = ReadonlyMap<QuoteKind | null, readonly (readonly MarkRange[])[]>;
@@ -50,7 +54,7 @@ export function spokenSpan(
   [start, end]: MarkRange,
 ): [number, number] | null {
   const times = (heard?.timeAt.slice(start, Math.max(end, start + 1)) ?? []).filter(
-    (t): t is number => t !== null,
+    (time): time is number => time !== null,
   );
   return times.length > 0 ? [Math.min(...times), Math.max(...times)] : null;
 }
@@ -71,7 +75,7 @@ export function ScriptCard({
   // Plays a span of the reel.
   onPlay?: (time: readonly [number, number]) => void;
 }): React.ReactElement {
-  const heardOf = (i: number) => lineMarks.find((m) => m.line === i + 1);
+  const heardOf = (i: number) => lineMarks.find((heard) => heard.line === i + 1);
   return (
     <div className="comment-card comment-card--move">
       <span className="comment-card-icon">
@@ -91,9 +95,9 @@ export function ScriptCard({
                 ranges={marksAt(marks, "script", i)}
                 heard={
                   onPlay
-                    ? (heardOf(i)?.marks ?? []).map((m) => ({
-                        range: m.range,
-                        onClick: () => onPlay(m.time),
+                    ? (heardOf(i)?.marks ?? []).map((mark) => ({
+                        range: mark.range,
+                        onClick: () => onPlay(mark.time),
                       }))
                     : []
                 }
@@ -120,13 +124,6 @@ export function ScriptCard({
     </div>
   );
 }
-
-const ROLE_TEXT: Record<PanelRole, string> = {
-  key: "Key: the shot's defining moment",
-  opening: "Opening: motion starts here",
-  landing: "Landing: motion ends here",
-  mid: "Mid: motion in progress",
-};
 
 // The movement carrying the previous keyframe to this panel, labelled per half. Pinned above the
 // comments — the claim the reviewer judges the pair of frames against. Under a quote scope, its halves
@@ -160,24 +157,24 @@ export function MoveCard({
       <span className="comment-card-body">
         {panel && (
           <span className="comment-move-row">
-            <span className="comment-move-label">{cutin ? "Cutin" : "Panel"}</span>
+            <span className="comment-move-label">{cutin ? m.cutin : m.panel}</span>
             <span className="comment-move-text">{panel}</span>
           </span>
         )}
         {role && (
           <span className="comment-move-row">
-            <span className="comment-move-label">Position</span>
-            <span className="comment-move-text">{ROLE_TEXT[role]}</span>
+            <span className="comment-move-label">{m.position}</span>
+            <span className="comment-move-text">{m.roles[role]}</span>
           </span>
         )}
         <span className="comment-move-row">
-          <span className="comment-move-label">Blocking</span>
+          <span className="comment-move-label">{m.blocking}</span>
           <span className="comment-move-text" data-quote-kind="blocking" data-quote-field={field}>
             <Marked text={blocking} ranges={marksAt(marks, "blocking", field)} />
           </span>
         </span>
         <span className="comment-move-row">
-          <span className="comment-move-label">Camera</span>
+          <span className="comment-move-label">{m.camera}</span>
           <span className="comment-move-text" data-quote-kind="camera" data-quote-field={field}>
             <Marked text={camera} ranges={marksAt(marks, "camera", field)} />
           </span>
@@ -186,14 +183,6 @@ export function MoveCard({
     </div>
   );
 }
-
-const ROSTER_LABEL: Record<DirectionRosterKind, string> = {
-  character: "Character",
-  "character-voice": "Voice",
-  "narrator-voice": "Narrator",
-  prop: "Prop",
-  location: "Location",
-};
 
 // The direction part a reference asset anchors — the words `direction.ts` uses for this
 // character/prop/location, or for the voice this sample casts. Read-only, pinned above the comments:
@@ -223,9 +212,9 @@ function RosterCard({
       </span>
       <span className="comment-card-body">
         <span className="comment-move-row">
-          <span className="comment-move-label">{ROSTER_LABEL[kind]}</span>
+          <span className="comment-move-label">{m.rosterKinds[kind]}</span>
           <span className="comment-move-text">{name}</span>
-          {needsReview && <span className="comment-roster-flag">needs review</span>}
+          {needsReview && <span className="comment-roster-flag">{common.needsReview}</span>}
         </span>
         <span className="comment-move-row">
           <span className="comment-move-text" data-quote-kind="roster" data-quote-field={field}>
@@ -261,11 +250,11 @@ export function WaiverCard({
       </span>
       <span className="comment-card-body">
         <span className="comment-move-row">
-          <span className="comment-move-label">Waived</span>
+          <span className="comment-move-label">{m.waived}</span>
           <span className="comment-move-text">
             {code} {subject}
           </span>
-          {needsReview && <span className="comment-roster-flag">needs review</span>}
+          {needsReview && <span className="comment-roster-flag">{common.needsReview}</span>}
         </span>
         <span className="comment-move-row">
           <span className="comment-move-text" data-quote-kind="waiver" data-quote-field={field}>
@@ -292,7 +281,7 @@ export function FrameCard({
       </span>
       <span className="comment-card-body">
         <span className="comment-move-row">
-          <span className="comment-move-label">Frame</span>
+          <span className="comment-move-label">{m.frame}</span>
           <span className="comment-move-text" data-quote-kind="frame" data-quote-field={0}>
             <Marked text={text} ranges={marksAt(marks, "frame", 0)} />
           </span>
@@ -389,8 +378,8 @@ export function CommentCard({
             <button
               type="button"
               className="note-action-btn"
-              title="Edit note"
-              aria-label="Edit note"
+              title={m.editNote}
+              aria-label={m.editNote}
               onClick={onEdit}
             >
               <PencilIcon size={13} />
@@ -400,8 +389,8 @@ export function CommentCard({
             <button
               type="button"
               className="note-action-btn note-action-btn--danger"
-              title={pending ? "Discard note" : "Delete note"}
-              aria-label={pending ? "Discard note" : "Delete note"}
+              title={pending ? m.discardNote : m.deleteNote}
+              aria-label={pending ? m.discardNote : m.deleteNote}
               onClick={onDelete}
             >
               <XIcon size={13} />
@@ -622,7 +611,7 @@ export function CommentThread({
         <NoteInput
           insert={insert}
           onTextChange={setDraftText}
-          placeholder="Describe what you see at this pin…"
+          placeholder={m.pinPlaceholder}
           onSave={handlePinSave}
           onCancel={handlePinCancel}
         />
@@ -635,7 +624,7 @@ export function CommentThread({
         />
       ) : (
         <button type="button" className="comment-add-btn" onClick={() => setIsAdding(true)}>
-          <PlusIcon size={13} /> Add note
+          <PlusIcon size={13} /> {t.preview.review.common.addNote}
         </button>
       )}
     </div>

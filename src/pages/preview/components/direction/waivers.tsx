@@ -1,6 +1,8 @@
 import type React from "react";
 
 import type { DirectionWaiverInfo } from "../../../../core/types/review-state.js";
+import { findingMessage } from "../../../../i18n/index.js";
+import { t } from "../../../shared/locale.js";
 import type { NotesRenderer } from "./dir-table.js";
 import { PartMarkTag } from "./marks.js";
 
@@ -20,16 +22,16 @@ export function DirectionWaivers({
     <table className="dir-table">
       <thead>
         <tr>
-          <th className="dir-col-syn">What was flagged</th>
-          <th className="dir-col-syn">The author&rsquo;s argument</th>
-          <th className="dir-col-notes">Notes</th>
+          <th className="dir-col-syn">{t.preview.direction.waivers.flagged}</th>
+          <th className="dir-col-syn">{t.preview.direction.waivers.argument}</th>
+          <th className="dir-col-notes">{t.preview.direction.notes}</th>
         </tr>
       </thead>
       <tbody>
         {waivers.map((w) => (
           <tr key={w.address} className="dir-row" data-part={w.address}>
             <td className="dir-col-syn">
-              {w.message} <PartMarkTag address={w.address} />
+              {findingMessage(t, w.text) ?? w.message} <PartMarkTag address={w.address} />
               <span className="dir-waiver-code">
                 {w.code}
                 {w.subject && `: ${w.subject}`}

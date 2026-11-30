@@ -1,5 +1,8 @@
 import type React from "react";
 import { CheckIcon } from "./icons.js";
+import { t } from "../../shared/locale.js";
+
+const m = t.preview.review.common;
 
 /**
  * The accept toggle on one target: "Accept" until marked, "Accepted" after, clicking again
@@ -31,7 +34,7 @@ export function AcceptButton({
         onClick();
       }}
     >
-      <CheckIcon size={13} /> {accepted ? "Accepted" : "Accept"}
+      <CheckIcon size={13} /> {accepted ? m.accepted : m.accept}
     </button>
   );
 }

@@ -4,6 +4,9 @@ import type {
   ReferenceGroupKind,
   ReferenceGroupMemberInfo,
 } from "../../../core/types/review-state.js";
+import { t } from "../../shared/locale.js";
+
+const m = t.preview.assets.reference;
 
 export interface ReferenceRowInfo {
   // Unique on the page: a sample cast twice is a row in each of its groups.
@@ -24,21 +27,14 @@ export interface ReferenceSection {
 }
 
 const SECTIONS: Array<{ title: string; kinds: ReferenceGroupKind[] }> = [
-  { title: "Cast", kinds: ["character", "narrator"] },
-  { title: "Props", kinds: ["prop"] },
-  { title: "Places", kinds: ["location"] },
-  { title: "Sound", kinds: ["song"] },
-  { title: "Materials", kinds: ["material"] },
+  { title: m.section.cast, kinds: ["character", "narrator"] },
+  { title: m.section.props, kinds: ["prop"] },
+  { title: m.section.places, kinds: ["location"] },
+  { title: m.section.sound, kinds: ["song"] },
+  { title: m.section.materials, kinds: ["material"] },
 ];
 
-export const GROUP_KIND_LABEL: Record<ReferenceGroupKind, string> = {
-  character: "Character",
-  narrator: "Narrator",
-  prop: "Prop",
-  location: "Place",
-  song: "Song",
-  material: "Material",
-};
+export const GROUP_KIND_LABEL: Record<ReferenceGroupKind, string> = m.groupKind;
 
 // The page's sections in review order, each subject with a row per asset it holds on the page.
 export function referenceSections(
@@ -65,13 +61,13 @@ export function referenceSections(
 export function referenceMemberLabel(member: ReferenceGroupMemberInfo): string | null {
   switch (member.role) {
     case "look":
-      return "Look";
+      return m.member.look;
     case "voice":
-      return "Voice";
+      return m.member.voice;
     case "master":
-      return "Master";
+      return m.member.master;
     case "view":
-      return `${(member.view ?? "").replace(/^./, (c) => c.toUpperCase())} view`;
+      return m.member.view(member.view ?? "");
     default:
       return null;
   }
@@ -81,5 +77,5 @@ export function referenceMemberLabel(member: ReferenceGroupMemberInfo): string |
 export function referenceRowLabel(row: ReferenceRowInfo): string {
   const label = referenceMemberLabel(row.member);
   if (row.group.kind === "material" || label === null) return row.asset.assetName;
-  return row.group.members.length > 1 ? `${row.group.name}: ${label}` : row.group.name;
+  return row.group.members.length > 1 ? m.rowLabel(row.group.name, label) : row.group.name;
 }

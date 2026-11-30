@@ -20,6 +20,9 @@ import {
 } from "./comment-thread.js";
 import { GridIcon, PlusIcon } from "./icons.js";
 import { NoteInput } from "./note-input.js";
+import { t } from "../../shared/locale.js";
+
+const m = t.preview.assets;
 
 // One comment as the panel displays it — saved feedback and drafts merged, already filtered
 // (stale/deleted) and ordered by the caller: saved comments as they were written, drafts last.
@@ -148,13 +151,13 @@ export function TargetPanel({
           <h3 className="panel-title">{subject}</h3>
           {variants && (
             <button type="button" className="target-panel-variants" onClick={variants.onOpen}>
-              <GridIcon size={12} /> Takes
+              <GridIcon size={12} /> {m.variant.takes}
               {variants.newCount > 0 && (
                 <span
                   className="variant-summary-tag variant-summary-tag--new"
-                  title="Not yet accepted or dismissed"
+                  title={m.variant.undecidedTitle}
                 >
-                  {variants.newCount} new
+                  {m.variant.newCount(variants.newCount)}
                 </span>
               )}
             </button>
@@ -228,7 +231,7 @@ export function TargetPanel({
       )}
 
       <div className="target-panel-comments-head">
-        <span className="target-panel-comments-label">Feedback</span>
+        <span className="target-panel-comments-label">{m.target.feedback}</span>
         {comments.length > 0 && (
           <span className="target-panel-comments-count">{comments.length}</span>
         )}
@@ -236,9 +239,7 @@ export function TargetPanel({
 
       {comments.length === 0 ? (
         <p className="target-panel-comments-empty">
-          {pinnable
-            ? "No notes on this shot yet. Add one below, or click the frame to pin one."
-            : `No notes on the ${subject?.toLowerCase() ?? "soundtrack"} yet. Add one below at the moment you mean.`}
+          {pinnable ? m.target.emptyPinnable : m.target.emptySpanning(subject)}
         </p>
       ) : (
         <div className="target-panel-comments-list">
@@ -278,15 +279,15 @@ export function TargetPanel({
           onTextChange={setDraftText}
           placeholder={
             draft.pin
-              ? `Describe what you see at this pin (${formatTimecode(draft.time)})…`
-              : `Add a note at ${formatTimecode(draft.time)}…`
+              ? m.target.pinPlaceholder(formatTimecode(draft.time))
+              : m.target.notePlaceholder(formatTimecode(draft.time))
           }
           onSave={onAddNote}
           onCancel={onCloseComposer}
         />
       ) : (
         <button type="button" className="comment-add-btn" onClick={onOpenComposer}>
-          <PlusIcon size={13} /> Add note
+          <PlusIcon size={13} /> {t.preview.review.common.addNote}
         </button>
       )}
     </div>

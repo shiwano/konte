@@ -65,25 +65,25 @@ import { AssetInfoPanel, type InfoVariant, variantInfo } from "./asset-info-pane
 import { type GalleryTab, VariantGallery } from "./variant-gallery.js";
 import { KeepOrRegenerateModal } from "./keep-or-regenerate-modal.js";
 import { standInLabel } from "../review/stand-in-label.js";
+import { t } from "../../shared/locale.js";
+
+const m = t.preview.reel;
 
 // Keyboard shortcuts, surfaced on demand from the header's "?" button.
-const REEL_NOT_CURRENT =
-  "The reel has not loaded the takes picked. Wait for it, or pick the take again if it failed.";
-
 const SHORTCUTS: ShortcutRows = [
-  [["Space"], "Play / pause"],
-  [["←", "→"], "Seek back / forward (hold to scrub smoothly)"],
-  [["J", "K"], "Previous / next shot"],
-  [[",", "."], "Step one frame"],
-  [["A"], "Accept the focused shot (or the soundtrack)"],
-  [["C"], "Add a note at the playhead"],
-  [["N"], "Jump to next unreviewed shot"],
-  [["S"], "Toggle hide-stale notes"],
-  [["F"], "Fullscreen the player (Esc to leave)"],
-  [["+", "-"], "Zoom the timeline in / out"],
-  [["="], "Reset the timeline zoom"],
-  [["?"], "Toggle this shortcuts panel"],
-  [["⌘/Ctrl", "⏎"], "Submit review"],
+  [["Space"], m.shortcuts.playPause],
+  [["←", "→"], m.shortcuts.seek],
+  [["J", "K"], m.shortcuts.previousNextShot],
+  [[",", "."], m.shortcuts.stepFrame],
+  [["A"], m.shortcuts.accept],
+  [["C"], m.shortcuts.addNote],
+  [["N"], m.shortcuts.nextUnreviewed],
+  [["S"], t.preview.review.common.toggleHideStale],
+  [["F"], m.shortcuts.fullscreen],
+  [["+", "-"], m.shortcuts.zoom],
+  [["="], m.shortcuts.resetZoom],
+  [["?"], t.preview.review.common.toggleShortcuts],
+  [["⌘/Ctrl", "⏎"], t.preview.review.common.submitReview],
 ];
 
 // Everything the variant gallery needs to render one asset, indexed by address — motion/
@@ -130,7 +130,7 @@ function ThumbnailCoverOverlay({
   if (Math.abs(time - anchor) > 1e-3) return null;
   return (
     <div className="vp-thumbnail-overlay">
-      <img src={imageUrl} alt="The video's thumbnail" />
+      <img src={imageUrl} alt={m.player.thumbnailAlt} />
     </div>
   );
 }
@@ -272,12 +272,15 @@ export function VideoPreview({ state }: { state: ReelPreviewState }): React.Reac
   // more than one shot opens among the shot the panel is pointed at.
   const galleryTargets = useMemo(() => {
     const shots = state.shots.map((s) => ({
-      subject: `Shot ${s.shotId}`,
+      subject: m.labels.shot(s.shotId),
       tabs: shotGalleryTabs(s, state.audioAssets),
     }));
-    const soundtrack = { subject: "Soundtrack", tabs: soundtrackGalleryTabs(state.audioAssets) };
+    const soundtrack = {
+      subject: m.labels.soundtrack,
+      tabs: soundtrackGalleryTabs(state.audioAssets),
+    };
     const thumbnail = state.thumbnail
-      ? { subject: "Thumbnail", tabs: state.thumbnail.assets.map((a) => a.address) }
+      ? { subject: m.labels.thumbnail, tabs: state.thumbnail.assets.map((a) => a.address) }
       : null;
     const focused = (() => {
       switch (focus.kind) {
@@ -633,7 +636,7 @@ export function VideoPreview({ state }: { state: ReelPreviewState }): React.Reac
       if (!shotAcceptable(s) || shotAccepted[s.shotId]) continue;
       if (commented.has(shotFeedbackAddress(s.shotId))) continue;
       if (regenerateUnits.has(shotFeedbackAddress(s.shotId))) continue;
-      out.push(`Shot ${s.shotId}`);
+      out.push(m.labels.shot(s.shotId));
     }
     const stem = state.timelineStem;
     if (
@@ -642,14 +645,14 @@ export function VideoPreview({ state }: { state: ReelPreviewState }): React.Reac
       !timelineStemAccepted &&
       !commented.has(stem.address)
     ) {
-      out.push("Soundtrack");
+      out.push(m.labels.soundtrack);
     }
     if (offeredOverlay && !overlayAccepted && !commented.has(offeredOverlay.address)) {
-      out.push("Overlay");
+      out.push(m.labels.overlay);
     }
     const thumbnail = state.thumbnail;
     if (thumbnail && !thumbnailAccepted && !commented.has(thumbnail.target)) {
-      out.push("Thumbnail");
+      out.push(m.labels.thumbnail);
     }
     return out;
   }, [
@@ -709,7 +712,7 @@ export function VideoPreview({ state }: { state: ReelPreviewState }): React.Reac
 
   const submitVideoReview = useCallback(
     async (input: SubmitInput) => {
-      if (!compositionCurrent) throw new Error(REEL_NOT_CURRENT);
+      if (!compositionCurrent) throw new Error(m.submit.reelNotCurrent);
       await submitReview(
         reelStage,
         buildReelSubmitPayload({ state, marks, keepChoices, effectiveVariants, input }),
@@ -791,15 +794,15 @@ export function VideoPreview({ state }: { state: ReelPreviewState }): React.Reac
   const focusedVerdict = ((): { accepted: boolean; what: string; disabled: boolean } => {
     switch (focus.kind) {
       case "soundtrack":
-        return { accepted: timelineStemAccepted, what: "soundtrack", disabled: false };
+        return { accepted: timelineStemAccepted, what: m.verdict.soundtrack, disabled: false };
       case "overlay":
-        return { accepted: overlayAccepted, what: "overlay", disabled: false };
+        return { accepted: overlayAccepted, what: m.verdict.overlay, disabled: false };
       case "thumbnail":
-        return { accepted: thumbnailAccepted, what: "thumbnail", disabled: false };
+        return { accepted: thumbnailAccepted, what: m.verdict.thumbnail, disabled: false };
       case "shot":
         return {
           accepted: !!focus.shot && !!shotAccepted[focus.shot.shotId],
-          what: `shot ${focus.shot?.shotId ?? ""}`,
+          what: m.verdict.shot(focus.shot?.shotId ?? ""),
           disabled: !(focus.shot && shotAcceptable(focus.shot)),
         };
     }
@@ -836,7 +839,7 @@ export function VideoPreview({ state }: { state: ReelPreviewState }): React.Reac
           acceptCurrent={fill ? { ...focusedVerdict, onClick: acceptFocused } : undefined}
           acceptAll={{
             done: everythingAccepted,
-            what: "every shot and all audio",
+            what: m.verdict.everything,
             onClick: acceptAll,
           }}
           reset={{
@@ -850,13 +853,9 @@ export function VideoPreview({ state }: { state: ReelPreviewState }): React.Reac
       }
       submitting={session.submitting}
       submitted={session.submitted}
-      submittedTitle="Review Submitted"
+      submittedTitle={t.preview.review.common.reviewSubmitted}
       canSubmit={session.hasPendingChanges && compositionCurrent}
-      submitHint={
-        session.hasPendingChanges
-          ? REEL_NOT_CURRENT
-          : "Nothing to submit yet. Accept something, leave a note, or write an overall comment above."
-      }
+      submitHint={session.hasPendingChanges ? m.submit.reelNotCurrent : m.submit.nothingToSubmit}
       onSubmit={handleSubmit}
       undecided={undecided}
       regenerate={regenerateSummary(keepGraph, keepChoices, reelStage)}
@@ -903,7 +902,7 @@ export function VideoPreview({ state }: { state: ReelPreviewState }): React.Reac
                 // action so the shot reads as a deliberate placeholder — the in-player twin of the
                 // animatic black tile.
                 <div className="vp-pending-overlay">
-                  <span className="status-badge status-badge--pending">Pending</span>
+                  <span className="status-badge status-badge--pending">{m.badges.pending}</span>
                   {focusedShot.action && (
                     <p className="vp-pending-overlay-caption">{focusedShot.action}</p>
                   )}
@@ -958,32 +957,32 @@ export function VideoPreview({ state }: { state: ReelPreviewState }): React.Reac
             <button
               className="ctrl-btn"
               onClick={() => handleSeek(0)}
-              title="Back to start"
-              aria-label="Back to start"
+              title={m.player.backToStart}
+              aria-label={m.player.backToStart}
             >
               <SkipToStartIcon size={14} />
             </button>
             <button
               className="ctrl-btn"
               onClick={() => handleStepFrame(-1)}
-              title="Previous frame (,)"
-              aria-label="Previous frame"
+              title={m.player.previousFrameKey}
+              aria-label={m.player.previousFrame}
             >
               <StepBackIcon size={14} />
             </button>
             <button
               className="ctrl-btn ctrl-btn--primary"
               onClick={handlePlayPause}
-              title={isPlaying ? "Pause (Space)" : "Play (Space)"}
-              aria-label={isPlaying ? "Pause" : "Play"}
+              title={isPlaying ? m.player.pauseKey : m.player.playKey}
+              aria-label={isPlaying ? m.player.pause : m.player.play}
             >
               {isPlaying ? <PauseIcon size={15} /> : <PlayIcon size={15} />}
             </button>
             <button
               className="ctrl-btn"
               onClick={() => handleStepFrame(1)}
-              title="Next frame (.)"
-              aria-label="Next frame"
+              title={m.player.nextFrameKey}
+              aria-label={m.player.nextFrame}
             >
               <StepForwardIcon size={14} />
             </button>
@@ -992,17 +991,17 @@ export function VideoPreview({ state }: { state: ReelPreviewState }): React.Reac
               onClick={() =>
                 setLoopMode((m) => (m === "off" ? "all" : m === "all" ? "shot" : "off"))
               }
-              title="Cycle loop: off → whole video → current shot"
-              aria-label={`Loop: ${loopMode === "off" ? "off" : loopMode === "all" ? "whole video" : "current shot"}`}
+              title={m.player.loopCycle}
+              aria-label={m.player.loop[loopMode]}
               aria-pressed={loopMode !== "off"}
             >
               <LoopIcon size={14} />
-              {loopMode === "shot" ? " shot" : loopMode === "all" ? " all" : ""}
+              {loopMode !== "off" && ` ${m.player.loopShort[loopMode]}`}
             </button>
-            <label className="ctrl-speed" title="Playback speed">
+            <label className="ctrl-speed" title={m.player.playbackSpeed}>
               <select
                 className="ctrl-speed-select"
-                aria-label="Playback speed"
+                aria-label={m.player.playbackSpeed}
                 value={playbackRate}
                 onChange={(e) => setPlaybackRate(Number(e.target.value))}
               >
@@ -1016,21 +1015,17 @@ export function VideoPreview({ state }: { state: ReelPreviewState }): React.Reac
             <button
               className={`ctrl-btn${showNotes ? " ctrl-btn--active" : ""}`}
               onClick={() => setShowNotes(!showNotes)}
-              title="Show this shot's notes on the frame"
+              title={m.player.notesTitle}
               aria-pressed={showNotes}
             >
-              <CommentIcon size={14} /> Notes
+              <CommentIcon size={14} /> {m.player.notes}
             </button>
             {!fill && (
               <button
                 className={`ctrl-btn${theater ? " ctrl-btn--active" : ""}`}
                 onClick={toggleTheater}
-                title={
-                  theater
-                    ? "Leave fullscreen (F or Esc)"
-                    : "Fill the window. The frame grows, the notes and shots stay with it (F)"
-                }
-                aria-label={theater ? "Leave fullscreen" : "Fullscreen"}
+                title={theater ? m.player.leaveFullscreenTitle : m.player.fullscreenTitle}
+                aria-label={theater ? m.player.leaveFullscreen : m.player.fullscreen}
               >
                 {theater ? <CollapseIcon size={14} /> : <ExpandIcon size={14} />}
               </button>
@@ -1064,10 +1059,17 @@ export function VideoPreview({ state }: { state: ReelPreviewState }): React.Reac
         <div className="vp-side">
           <div className="vp-col vp-col-target">
             <TargetPanel
-              subject={spanTarget ? spanTarget.label : panelShot && `Shot ${panelShot.shotId}`}
+              subject={
+                spanTarget
+                  ? m.labels[spanTarget.kind]
+                  : panelShot && m.labels.shot(panelShot.shotId)
+              }
               frame={
                 focusedThumbnail?.frame
-                  ? `shot ${focusedThumbnail.frame.shotId} at ${formatPlayerTime(focusedThumbnail.frame.shotTime)}`
+                  ? m.cards.thumbnailFrame(
+                      focusedThumbnail.frame.shotId,
+                      formatPlayerTime(focusedThumbnail.frame.shotTime),
+                    )
                   : undefined
               }
               address={
@@ -1126,32 +1128,31 @@ export function VideoPreview({ state }: { state: ReelPreviewState }): React.Reac
                     toggleThumbnailFocus();
                   }
                 }}
-                title={
-                  focusedThumbnail
-                    ? "Click to stop reviewing the thumbnail"
-                    : "Review the thumbnail: its notes, takes and accept"
-                }
+                title={focusedThumbnail ? m.cards.thumbnailStop : m.cards.thumbnailReview}
               >
                 <h3 className="panel-title">
-                  Thumbnail
+                  {m.labels.thumbnail}
                   {(addressNoteCounts[state.thumbnail.target] ?? 0) > 0 && (
                     <span className="vp-shot-item-notes">
                       <CommentIcon size={12} /> {addressNoteCounts[state.thumbnail.target]}
                     </span>
                   )}
                   {state.thumbnail.cover.hasUndecidedBesideAccepted && (
-                    <StatusBadge status="changed" label="Changed" />
+                    <StatusBadge status="changed" label={m.badges.changed} />
                   )}
                 </h3>
                 {thumbnailSwitchedTo.length > 0 && (
                   <p className="vp-thumbnail-note">
-                    The still shows another take of {thumbnailSwitchedTo.join(", ")}. Accepting
-                    takes the one picked, and the still is made again from it.
+                    {m.cards.thumbnailSwitched(thumbnailSwitchedTo)}
                   </p>
                 )}
                 <AcceptButton
                   accepted={thumbnailAccepted}
-                  title={thumbnailAccepted ? "Click to unaccept" : "Accept the video's thumbnail"}
+                  title={
+                    thumbnailAccepted
+                      ? t.preview.review.common.clickToUnaccept
+                      : m.cards.thumbnailAccept
+                  }
                   onClick={toggleThumbnail}
                 />
               </div>
@@ -1172,25 +1173,23 @@ export function VideoPreview({ state }: { state: ReelPreviewState }): React.Reac
                     toggleSoundtrackFocus();
                   }
                 }}
-                title={
-                  soundtrackFocused
-                    ? "Click to stop reviewing the soundtrack"
-                    : "Review the soundtrack: its notes and accept"
-                }
+                title={soundtrackFocused ? m.cards.soundtrackStop : m.cards.soundtrackReview}
               >
                 <h3 className="panel-title">
-                  Soundtrack
+                  {m.labels.soundtrack}
                   {soundtrackNoteCount > 0 && (
                     <span className="vp-shot-item-notes">
                       <CommentIcon size={12} /> {soundtrackNoteCount}
                     </span>
                   )}
-                  {timelineStemChanged && <StatusBadge status="changed" label="Changed" />}
+                  {timelineStemChanged && <StatusBadge status="changed" label={m.badges.changed} />}
                 </h3>
                 <AcceptButton
                   accepted={timelineStemAccepted}
                   title={
-                    timelineStemAccepted ? "Click to unaccept" : "Accept the video's soundtrack(s)"
+                    timelineStemAccepted
+                      ? t.preview.review.common.clickToUnaccept
+                      : m.cards.soundtrackAccept
                   }
                   onClick={toggleTimelineStem}
                 />
@@ -1212,27 +1211,23 @@ export function VideoPreview({ state }: { state: ReelPreviewState }): React.Reac
                     toggleOverlayFocus();
                   }
                 }}
-                title={
-                  focusedOverlay
-                    ? "Click to stop reviewing the overlay"
-                    : "Review the overlay, changed after every shot was accepted"
-                }
+                title={focusedOverlay ? m.cards.overlayStop : m.cards.overlayReview}
               >
                 <h3 className="panel-title">
-                  Overlay
+                  {m.labels.overlay}
                   {(addressNoteCounts[offeredOverlay.address] ?? 0) > 0 && (
                     <span className="vp-shot-item-notes">
                       <CommentIcon size={12} /> {addressNoteCounts[offeredOverlay.address]}
                     </span>
                   )}
-                  <StatusBadge status="changed" label="Changed" />
+                  <StatusBadge status="changed" label={m.badges.changed} />
                 </h3>
                 <AcceptButton
                   accepted={overlayAccepted}
                   title={
                     overlayAccepted
-                      ? "Click to unaccept"
-                      : "Accept the overlay over the whole video"
+                      ? t.preview.review.common.clickToUnaccept
+                      : m.cards.overlayAccept
                   }
                   onClick={toggleOverlay}
                 />

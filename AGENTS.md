@@ -78,6 +78,10 @@ Every take is review work, bar a `#delivery` upscale, which konte accepts on com
 
 Jobs run in the worker a `konte job run` elects, while it lasts. A spend command submits the ready jobs it registers before returning; everything else, an export included, is the run's.
 
+### Languages
+
+The human's pages speak the viewer's language; the CLI and what an agent reads stay English. A string a page shows is an entry in `src/i18n/en.ts` — its shape types `ja.ts`, and it imports nothing, since `mod.ts` is generated through it. A direction finding composes its message with `say` (`src/core/finding-text.ts`).
+
 ### Templates
 
 Templates live under `src/cli/templates/`. The workspace sync (`syncWorkspace`, only `workspace new|setup`) overwrites managed files and renders agent settings, preserving user values and leading `PATH` with `.konte/bin`; `HOUSE_RULES.md` is seed-only. Skills are authored under `workspace/dot.agents/skills/` (the `dot.claude/` twins are generated), subagents under `agents/<name>.md`; see `template-skills-guide`. A new DSL function or type is exported from both `src/core/dsl/index.ts` and `src/core/dsl/template-entry.ts`, the source of the generated `workspace/dot.konte/mod.ts`.

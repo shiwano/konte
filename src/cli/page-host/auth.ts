@@ -2,6 +2,7 @@ import { randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import { errorResponse, NativeResponse, type RequestVia } from "./http.js";
 import gateHtml from "../../pages/pin/gate.html" with { type: "text" };
 import lockedHtml from "../../pages/pin/locked.html" with { type: "text" };
+import { type Locale, matchLocale, messages } from "../../i18n/index.js";
 
 const SESSION_COOKIE = "konte_review_session";
 // On https the browser refuses a `__Host-` cookie set by any other host — a sibling quick tunnel
@@ -61,32 +62,36 @@ export function createPinGate(
     });
   }
 
-  function refused(status: number, message: string): Response {
+  function refused(req: Request, status: number): Response {
     recordGuess();
-    return locked ? lockedPage() : gatePage({ next: "/", error: message }, status);
+    const locale = requestLocale(req);
+    return locked
+      ? lockedPage(locale)
+      : gatePage(locale, { next: "/", error: messages(locale).pin.notThisForm }, status);
   }
 
   // Every exit from here counts once: an uncounted knock is one the teardown never sees.
   async function handleSubmit(req: Request): Promise<Response> {
     if (!(req.headers.get("content-type") ?? "").startsWith("application/x-www-form-urlencoded")) {
-      return refused(415, "That is not this form");
+      return refused(req, 415);
     }
     const body = await readCapped(req, MAX_SUBMIT_BYTES);
-    if (body === null) return refused(413, "That is not this form");
+    if (body === null) return refused(req, 413);
     const form = new URLSearchParams(body);
     // Re-checked after the body read: `guard` tested `locked` before awaiting, so a batch of
     // submissions fired at once are all already past that test and would each get a guess.
+    const locale = requestLocale(req);
     if (locked) {
       recordGuess();
-      return lockedPage();
+      return lockedPage(locale);
     }
     const next = safeNext(String(form.get("next") ?? "/"));
     if (!constantTimeEquals(String(form.get("pin") ?? ""), pin)) {
       recordGuess();
-      if (locked) return lockedPage();
-      const left = MAX_ATTEMPTS - attempts;
+      if (locked) return lockedPage(locale);
       return gatePage(
-        { next, error: `Wrong PIN: ${left} attempt${left === 1 ? "" : "s"} left` },
+        locale,
+        { next, error: messages(locale).pin.wrongPin(MAX_ATTEMPTS - attempts) },
         401,
       );
     }
@@ -112,7 +117,7 @@ export function createPinGate(
       if (via === "loopback") return null;
       if (locked) {
         if (url.pathname === PIN_SUBMIT_PATH && req.method === "POST") recordGuess();
-        return lockedPage();
+        return lockedPage(requestLocale(req));
       }
       if (authenticated(req)) return null;
       if (url.pathname === PIN_SUBMIT_PATH && req.method === "POST") return handleSubmit(req);
@@ -121,7 +126,7 @@ export function createPinGate(
       if (url.pathname.startsWith("/api/") || url.pathname === "/ws") {
         return errorResponse("PIN required", "PIN_REQUIRED", 401);
       }
-      return gatePage({ next: safeNext(url.pathname + url.search) }, 200);
+      return gatePage(requestLocale(req), { next: safeNext(url.pathname + url.search) }, 200);
     },
   };
 }
@@ -194,22 +199,59 @@ function escapeHtml(value: string): string {
   );
 }
 
-function html(source: string, status: number, slots: Record<string, string> = {}): Response {
-  const body = source.replace(/\{\{(\w+)\}\}/g, (_, name: string) => escapeHtml(slots[name] ?? ""));
+// The viewer's first language: the page is served before any script that could ask the browser.
+function requestLocale(req: Request): Locale {
+  return matchLocale(req.headers.get("accept-language")?.split(",")[0]?.trim());
+}
+
+// `markup` slots are konte's own HTML and go in as written; every other slot is escaped.
+function html(
+  source: string,
+  status: number,
+  slots: Record<string, string>,
+  markup: Record<string, string> = {},
+): Response {
+  const body = source.replace(
+    /\{\{(\w+)\}\}/g,
+    (_, name: string) => markup[name] ?? escapeHtml(slots[name] ?? ""),
+  );
   return new NativeResponse(body, {
     status,
     headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
   });
 }
 
-function gatePage(opts: { next: string; error?: string }, status: number): Response {
+function gatePage(
+  locale: Locale,
+  opts: { next: string; error?: string },
+  status: number,
+): Response {
+  const m = messages(locale).pin;
   return html(gateHtml, status, {
+    lang: locale,
+    title: m.title,
+    prompt: m.prompt,
+    open: m.open,
     action: PIN_SUBMIT_PATH,
     next: opts.next,
     error: opts.error ?? "",
   });
 }
 
-function lockedPage(): Response {
-  return html(lockedHtml, 403);
+function lockedPage(locale: Locale): Response {
+  const m = messages(locale).pin;
+  const body = m
+    .lockedBody({ code: "konte preview" })
+    .map((part) =>
+      typeof part === "string" ? escapeHtml(part) : `<code>${escapeHtml(part.code)}</code>`,
+    )
+    .join("");
+  return html(
+    lockedHtml,
+    403,
+    { lang: locale, title: m.title, lockedTitle: m.lockedTitle },
+    {
+      lockedBody: body,
+    },
+  );
 }
