@@ -646,8 +646,16 @@ describe("formatSuggestedActions", () => {
     expect(actions).not.toContainEqual({ command: "konte export video" });
   });
 
+  const acceptedReel = {
+    shots: 1,
+    acceptedShots: 1,
+    soundtrackUnsigned: false,
+    overlayUnsigned: false,
+    thumbnailUnsigned: false,
+  };
+
   it("offers no export while a video leaf awaits its accept", () => {
-    const accepted = { ...readinessFor("video", []), assets: 1, acceptedAssets: 1 };
+    const accepted = { ...readinessFor("video", []), reel: acceptedReel };
     const exportOf = (leavesUnsigned: boolean) =>
       suggestForStatus({
         state: makeState({}),
@@ -656,6 +664,26 @@ describe("formatSuggestedActions", () => {
       }).some((a) => a.command === "konte export video");
     expect(exportOf(false)).toBe(true);
     expect(exportOf(true)).toBe(false);
+  });
+
+  it("offers no export while an asset no shot accept reaches is unaccepted", () => {
+    const actions = suggestForStatus({
+      state: makeState({}),
+      pendingReviewAddresses: [],
+      readiness: [{ ...readinessFor("video", []), reel: acceptedReel, assets: 1 }],
+    });
+    expect(actions).not.toContainEqual({ command: "konte export video" });
+  });
+
+  it("offers no export of a video that develops no shot", () => {
+    const actions = suggestForStatus({
+      state: makeState({}),
+      pendingReviewAddresses: [],
+      readiness: [
+        { ...readinessFor("video", []), reel: { ...acceptedReel, shots: 0, acceptedShots: 0 } },
+      ],
+    });
+    expect(actions).not.toContainEqual({ command: "konte export video" });
   });
 
   it("formats commands bare — a command describes itself, so it carries no comment", () => {

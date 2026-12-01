@@ -399,19 +399,20 @@ function suggestExport(
     return;
   }
   const video = readiness.find((r) => r.label === "video");
-  if (!video || video.assets === 0 || stageBlocked("video")) return;
+  const reel = video?.reel;
+  if (!video || !reel || reel.shots === 0 || stageBlocked("video")) return;
   // An undeveloped shot carries no address, so it never shows in the ratio — but export refuses
   // while one remains.
   if (video.pendingShots > 0) return;
-  if (video.acceptedAssets !== video.assets || video.leavesUnsigned || video.refsUnaccepted > 0)
+  // Export refuses on any unaccepted asset, a timeline one no shot accept reaches included.
+  if (video.acceptedAssets !== video.assets || video.leavesUnsigned || video.refsUnaccepted > 0) {
     return;
-  const reel = video.reel;
+  }
   if (
-    reel &&
-    (reel.acceptedShots !== reel.shots ||
-      reel.soundtrackUnsigned ||
-      reel.overlayUnsigned ||
-      reel.thumbnailUnsigned)
+    reel.acceptedShots !== reel.shots ||
+    reel.soundtrackUnsigned ||
+    reel.overlayUnsigned ||
+    reel.thumbnailUnsigned
   ) {
     return;
   }
