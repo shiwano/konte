@@ -10,4 +10,3 @@
 ## Spoken lines
 
 - The video shot places each line the board voiced — `<Audio src={animatic.shot("01").audio("line1")} start={…} />` at the second the board's cue starts (a voice from the reference: `reference.<id>`); the take is a `<Video>` alone.
-- A mouth off its line → move that `<Audio start>` a frame at a time — the take's `mediaStart` is konte's; a reroll needs the move redone. A mouth nowhere near its line → `generation-loop-guide`.
