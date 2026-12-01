@@ -34,7 +34,7 @@ jq -r '.assets | to_entries[] | [(.value.variants | length), ([.value.variants[]
 
 - Taste — framing preference, acting, the feel of timing, a changed mind.
 - Defect — a take contradicting its own definition or the direction: a script line missing, a prop the setup `holds` absent, a wrong count, unwanted source audio, a continuity break with an adjacent shot, a broken generation.
-- **Every defect the human caught is a finding** — `generation-loop-guide`'s self-review or a `konte-*-critic` should have stopped it. In the transcript, before that preview:
+- **Every defect the human caught is a finding** — `generation-loop-playbook`'s self-review or a `konte-*-critic` should have stopped it. In the transcript, before that preview:
   - the agent never viewed the take nor spawned the critic → a procedure miss
   - it viewed and passed it → the check lacks that axis; name the axis
   - the defect was invisible to the agent (spoken words, motion between sampled frames) → a konte surface gap; name what konte would have to print or render

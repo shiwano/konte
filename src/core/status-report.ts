@@ -81,6 +81,7 @@ import {
   shotWaiversAwaitingAccept,
   songGateBlocking,
   summarizeDirectionAcceptance,
+  directionAcceptedWhole,
 } from "./direction-acceptance.js";
 import { directionPartHashes } from "./direction-hash.js";
 import { directionHasShots, leafSequenceShotIds } from "./direction-frames.js";
@@ -142,6 +143,7 @@ import {
   suggestForStatus,
   type SourceGaps,
 } from "./suggested-actions.js";
+import { type Playbook, playbooksForStatus } from "./playbook.js";
 import { ERROR_GLIMPSE_WIDTH, truncateSingleLine } from "./truncate.js";
 
 export interface StatusReport {
@@ -722,6 +724,7 @@ export async function loadNeedsReviewTargets(videoRoot: string, scope?: string) 
 type ProjectStatus = {
   report: StatusReport;
   suggestedActions: SuggestedAction[];
+  playbooks: Playbook[];
   directionAcceptance: DirectionAcceptanceSummary | null;
   directionEmpty: boolean;
   findings: Finding[];
@@ -895,11 +898,20 @@ export async function buildProjectStatus(videoRoot: string): Promise<ProjectStat
     ...(sourceGaps ? { sourceGaps } : {}),
     ...jobSignals,
     ...pendingShotSteps({ video, animatic, direction, manager }),
+    shotsLaidOut: directionEmpty || direction === null || video.shots.length > 0,
+  });
+  const playbooks = playbooksForStatus({
+    directionEmpty,
+    directionAccepted: directionAcceptedWhole(manager.getDirectionAcceptance()),
+    readiness: report.readiness,
+    lastExports: report.lastExports,
+    spendHeldStages,
   });
 
   return {
     report,
     suggestedActions,
+    playbooks,
     directionAcceptance,
     directionEmpty,
     findings,

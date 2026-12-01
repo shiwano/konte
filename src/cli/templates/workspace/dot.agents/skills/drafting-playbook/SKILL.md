@@ -1,6 +1,6 @@
 ---
-name: drafting-guide
-description: Shape a human's concept, script, or shot plan into an accepted direction.ts. Read before the first shaping question for a new video, and before adding, cutting, or restructuring an existing video's shots; laying out the stage files is layout-guide's.
+name: drafting-playbook
+description: Shape a human's concept, script, or shot plan into an accepted direction.ts.
 user-invocable: false
 ---
 
@@ -10,7 +10,7 @@ Translate what a human wants to make into the `direction.ts` every stage builds 
 
 - New piece → a new video, even when the workspace holds videos — never author one into an existing video's files; created at step 7, a source's at step 2. Ask when it isn't explicit.
 - Deriving from a sibling video → still a new video; a copied `direction.ts` is a draft — re-author it against `direction-guide` before editing it.
-- Revising an existing video → `konte status` (shot IDs, what's accepted), then step 7; steps 2–6 shape a new piece only.
+- A direction already written → resume where it stopped; steps 2–6 shape a new piece only.
 
 ## 2. Take in what they bring
 
@@ -63,15 +63,11 @@ Nothing is written to disk until the human has said yes to the treatment, in so 
 
 ## 7. Author the direction
 
-- Read `direction-guide` first — and `scenario-guide`, entering here on a revision.
+- Read `direction-guide` first.
 - New piece → `konte video new <name> --template blank` (a source's exists since step 2), then copy the material already in hand to its `assets/files/`, a studied clip to `studies/` (`brief.references`).
 - A piece derived from an existing one → `konte video copy <src> <dest> --through <stage>` — `--through direction` to revise the direction.
 - Cut to a song → [song-first.md](references/song-first.md) before writing any shot.
-- Write `direction.ts` — the `brief` is step 6's treatment (its hook is `hook`, step 3's refused direction is `outOfScope`); add rosters, `policy` and `sequence: { lens, pleasure, shots }`; clear `konte status`'s direction findings (fix or waive).
-- Then three passes the direction check can't make:
-  - split — every `action` against the one-action rule; a first-draft split that changes nothing is suspect — in a story, find the fused trigger-reaction pair.
-  - idiom — over the hinges and peaks: a key action staged as one take is a missed chain.
-  - continuity — walk the world-state ledger across every cut; inside a continuous-space stretch, every "how did it get there?" is a missing shot.
+- Write `direction.ts` — the `brief` is step 6's treatment (its hook is `hook`, step 3's refused direction is `outOfScope`); add rosters, `policy` and `sequence: { lens, pleasure, shots }`; clear `konte status`'s direction findings (fix or waive), then make `direction-guide`'s three passes.
 
 ## 8. Critique the cut
 
@@ -86,16 +82,11 @@ A fresh `konte-direction-critic` subagent reads the cut and returns findings bef
 - Get the direction accepted before authoring the stages — chat sign-off does not substitute.
 - Run the review per `review-guide`, scope `direction`.
 - Iterate feedback here, not later — fix the direction (or waive with a reason), hand off again, re-preview; loop until accepted.
-- Once the direction is accepted end to end, don't reopen this preview — retuning a shot, a roster entry or the arc is an edit and a report; the human signs it off in the stage review of the panel or shot that realizes it. Only `policy` and a waiver on no shot bring you back; `konte status` then offers `konte preview direction` under Next steps.
 
 ## 10. Hand off
 
 - Report in plain language — the agreed concept, the direction's shape, what was fixed or waived in review.
 - Next — carry straight into `layout-guide` to lay out the stages; report, don't stop for a go-ahead.
-
-## Confirm before
-
-- a change substantially affects already-accepted work, a shot ID, or the runtime/structure — never break one silently; say what it invalidates.
 
 ## Don't
 

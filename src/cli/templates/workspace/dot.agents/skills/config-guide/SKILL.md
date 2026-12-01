@@ -61,4 +61,4 @@ konte builds a deployment's Build and release; only the user creates and deletes
 
 ## Done
 
-- Return to the skill that sent you; on a fresh project with no video yet, start with the `drafting-guide` skill.
+- Return to the skill that sent you; with none, the playbook `konte status` names.

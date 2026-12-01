@@ -1,10 +1,10 @@
 ---
-name: export-guide
-description: Render the accepted cut's deliverable — konte export, its delivery upscale chain, the report. Read when the user wants to export, render, or deliver the finished video.
+name: export-playbook
+description: Render the accepted cut's deliverable — konte export, its delivery upscale chain, the report.
 user-invocable: false
 ---
 
-Export the accepted cut; done = the render job finishes and `konte probe export` confirms the deliverable. Unaccepted shots return to `generation-loop-guide`.
+Export the accepted cut; done = the render job finishes and `konte probe export` confirms the deliverable.
 
 - An export never stands in for the human's review — they watch the assembled cut in `konte preview`; your own per-shot checks are `konte probe`.
 

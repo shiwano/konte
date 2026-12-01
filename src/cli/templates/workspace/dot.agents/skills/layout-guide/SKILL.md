@@ -1,14 +1,14 @@
 ---
 name: layout-guide
-description: Lay out an accepted direction into stage definitions — rosters, brought material, every shot, the plates, then one direction sequence at a time. Read when the direction is accepted and stage files are missing, when developing pendingShot shots, adding shots, or restructuring a definition; human reviews use generation-loop-guide.
+description: Lay out an accepted direction into stage definitions — rosters, brought material, every shot, the plates, then one direction sequence at a time. Read when a Next steps edit names it, and before developing pendingShot shots, adding shots, or restructuring a definition.
 user-invocable: false
 ---
 
-Turn the accepted direction into stage definitions ready to generate — rosters wired, every shot laid out, developed one direction sequence at a time. Done = the current sequence authored and typechecked, handed to `generation-loop-guide`; shaping the concept or revising the direction is `drafting-guide`'s.
+Turn the accepted direction into stage definitions ready to generate — rosters wired, every shot laid out, developed one direction sequence at a time. Done = the current sequence authored and typechecked; a change to the direction is `direction-guide`'s.
 
 ## 1. Preflight
 
-- The direction is accepted, or this isn't your step — `konte status`; a direction review under Next steps, or a change that belongs in `direction.ts` → `drafting-guide`. A part reported as changed with no direction review offered needs none: the stage review it belongs to signs it off.
+- The direction is accepted, or this isn't your step — `konte status`; a direction review under Next steps → the playbook it names; a change that belongs in `direction.ts` → `direction-guide`. A part reported as changed with no direction review offered needs none: the stage review it belongs to signs it off.
 - Re-entering a piece → `konte status` before editing — which shots are developed, what's accepted, which pendings remain. Plates baked → resume at step 7.
 
 ## 2. Wire brought material as file assets
@@ -18,7 +18,7 @@ Bring each file under `assets/files/` in as `file` kind — no generation. Pick 
 ## 3. Settle the look
 
 - Create a look proof only when its appearance needs visual agreement — including CG characters in live action. `brief.look` alone suffices, brought material only, or an already-accepted look → skip to step 4.
-- Declare one look proof alone in `reference.tsx`, then hand to `generation-loop-guide` for its pass — reference is exempt from the direction gate, so it generates with the rosters unanchored. Return here once it is accepted.
+- Declare one look proof alone in `reference.tsx` and write nothing more until it is accepted — reference is exempt from the direction gate, so it generates with the rosters unanchored.
 - It is `brief.look` as a picture — palette, key light, line, finish, realism register. Draw the world, not a shot: a frame from the cut turns the review onto staging.
 - Put one unnamed figure in it when the piece has people — a person of the world, not the cast: line, skin and proportion under this look, no face or costume to sign off. A look settled on scenery alone is redone after pass 1, and every sheet with it.
 - Looked at, never drawn from — a later asset drawn from it carries its staging into everything built on it. Every later prompt is written to it in prose.
@@ -29,7 +29,7 @@ Bring each file under `assets/files/` in as `file` kind — no generation. Pick 
 - Expose a `reference:<id>` per character, prop, location, and cast voice in `reference.tsx` — the deferred roster findings gate generation from here on.
 - An adapted piece → write each sheet's prompt against how the source describes them too (its looks in `konte source show`); a comic page as a reference → `scenario-guide`'s adaptation.md.
 - Return a view image from `views` for each declared view but `front` — each is accepted before a plate on it can spend.
-- Run the reference pool through `generation-loop-guide` and return once accepted.
+- Write nothing more until the reference pool is accepted.
 
 ## 5. Lay out every shot
 
@@ -74,7 +74,7 @@ Developing a shot = swapping its pending form for the real one — `pendingShot(
 
 - Typecheck with `konte status`.
 - Report in plain language — structure, developed shots, runtime, remaining `pendingShot`s per stage; for a revision, what you touched.
-- Carry straight into `generation-loop-guide` for what you just developed — don't stop for a go-ahead.
+- Generating what you just developed needs no go-ahead.
 
 ## Confirm before
 

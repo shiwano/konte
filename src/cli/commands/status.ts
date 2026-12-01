@@ -1,10 +1,13 @@
 import type { Command } from "commander";
 import { buildProjectStatus } from "../../core/status-report.js";
 import { printStatusReport } from "../print-status.js";
-import { currentRoots, requireVideoRoots } from "../context.js";
+import { formatPlaybooks } from "../../core/playbook.js";
+import { listVideos } from "../../core/roots.js";
+import { declareScope } from "../scope.js";
+import { currentRoots, requireVideoRoots, requireWorkspaceRoot } from "../context.js";
 
 export function registerStatusCommand(program: Command): void {
-  program
+  const status = program
     .command("status")
     .description("Show whole-project status")
     .addHelpText(
@@ -20,11 +23,25 @@ export function registerStatusCommand(program: Command): void {
         "  Problems         A dead variant, a failed job, or a declared file that is not on disk\n" +
         "  Needs regenerate Assets whose every take is stale and unaccepted — `generate` remakes them\n" +
         "  Stale            Accepted variants whose inputs or definition have changed, unless the accept stands\n" +
-        "\nThe sections are `-v` only. Progress, Next steps and Findings always print.\n" +
+        "\nThe sections are `-v` only. Progress, Playbook, Next steps and Findings always print.\n" +
+        "Playbook names the skill the video's state calls for — in a workspace with no\n" +
+        "videos, the one that starts a piece.\n" +
         "\nRunning, queued and pending jobs are not listed — `konte job list` reports them.",
     )
     .option("-v, --verbose", "Print the sections — every address behind the counts and steps above")
-    .action(async (opts: { verbose?: boolean }) => {
+    .action(async (opts: { verbose?: boolean }, command: Command) => {
+      const workspace = requireWorkspaceRoot();
+      // A video `--video` names and the workspace lacks stays a refusal.
+      const named = command.optsWithGlobals<{ video?: string }>().video !== undefined;
+      if (
+        !named &&
+        currentRoots()?.video.kind !== "selected" &&
+        (await listVideos(workspace)).length === 0
+      ) {
+        console.log("Video: none — this workspace has no videos.\n");
+        console.log(formatPlaybooks(["drafting"]));
+        return;
+      }
       const roots = requireVideoRoots();
       const videoRoot = roots.video;
       const currentVideo = currentRoots()?.video;
@@ -38,6 +55,9 @@ export function registerStatusCommand(program: Command): void {
         directionEmpty: status.directionEmpty,
         findings: status.findings,
         staleWaivers: status.staleWaivers,
+        playbooks: status.playbooks,
       });
     });
+  // A workspace with no videos is a state status answers, not a refusal.
+  declareScope(status, { scope: "workspace" });
 }

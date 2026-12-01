@@ -90,7 +90,7 @@ Stage each shot's frame, cut and motion from its `action`; done = the read-test 
 ## On a staging note, re-derive the whole staging
 
 - The note names a symptom — re-ask what the `action` needs and regenerate the frame, the blocking and the camera from it, or the next hole stays open.
-- An `action` that has drifted from the project is a direction revision — raise it with the human (`drafting-guide`); never quietly redefine it.
+- An `action` that has drifted from the project is a direction revision — raise it with the human (`direction-guide`); never quietly redefine it.
 
 ## Pitfalls
 

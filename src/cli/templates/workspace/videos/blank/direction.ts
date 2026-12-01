@@ -3,7 +3,7 @@ import { defineDirection } from "konte";
 // The video's direction — the ordered shots every stage builds on, plus the piece-wide policy and
 // the rosters, reviewed in `konte preview direction`. All three stage files import it; animatic.tsx
 // and video.tsx flesh out each shot. Fill every field below from the shaping conversation
-// (`drafting-guide`), per `direction-guide`.
+// (`drafting-playbook`), per `direction-guide`.
 export default defineDirection({
   brief: {
     logline: "",

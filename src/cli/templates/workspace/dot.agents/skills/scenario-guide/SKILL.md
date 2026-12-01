@@ -8,7 +8,7 @@ Invent the concept, lyrics and what each shot makes happen; done = the routed re
 
 ## Routing
 
-For concept or shot work, open the reference of the form `drafting-guide` step 3 settled — unsettled, ask the human.
+For concept or shot work, open the reference of the form `drafting-playbook` step 3 settled — unsettled, ask the human.
 
 - Writing or revising lyrics only → [song.md](references/song.md), “Write and revise lyrics”.
 - Story → [story.md](references/story.md).
@@ -30,7 +30,7 @@ For concept or shot work, open the reference of the form `drafting-guide` step 3
   - final image — the last frame you can picture (read-aloud test below).
   - share line — what a viewer says handing it on; "it's cute" is a pleasure, not a line.
   - model's reach — whether the chosen adapter supports the payoff's demands; `konte adapter show <adapter>` and the guides it names.
-- Cut any pitch that hits a `drafting-guide` step 3 ban, however good — a feeling the brief rules out, a surface it cannot play on (a feed with the sound off needs the picture to carry it).
+- Cut any pitch that hits a `drafting-playbook` step 3 ban, however good — a feeling the brief rules out, a surface it cannot play on (a feed with the sound off needs the picture to carry it).
 - Give the three different `pleasure`s unless the brief fixes one.
 - Keep one safe and one strange among the three — the safe one is the yardstick, never the banned obvious version; three near each other let the human choose nothing.
 

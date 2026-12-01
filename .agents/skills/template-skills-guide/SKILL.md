@@ -30,7 +30,9 @@ Audience: the agent in a user's konte project, mid-task — never the konte main
 The directory name is the `name:`:
 
 - User-invocable (`user-invocable: true`, a human slash-command) — `konte-<verb/noun>` (`konte-checkin`, `konte-comfy-workflow`).
-- Agent-only (`user-invocable: false`, read when a task needs it) — `<topic>-guide`, no prefix (`composition-guide`, `production-guide`).
+- Agent-only (`user-invocable: false`), by who routes to it:
+  - `<step>-playbook` — `konte status` names it from the video's state (`Playbook:`); it carries the video from one state to the next (`drafting-playbook`, `export-playbook`). It names no other playbook — `konte status` names the next.
+  - `<topic>-guide` — a playbook, a skill or a task routes to it by topic (`composition-guide`, `production-guide`).
 
 ## Frontmatter
 
@@ -46,6 +48,7 @@ argument-hint: <args> # optional, user-invocable skills that take an argument on
 - `description` is all the agent sees when choosing whether to open the skill, and it loads every turn — state the coverage and the trigger once; a topic list followed by a "Read when…" list repeating it is the usual waste:
   - agent-only: `Read when adding, editing, or wiring shots and assets in a definition file.`
   - user-invocable: `Use when the user wants to "complete the animatic", generate or refine panels, or run the animatic stage.`
+  - playbook: coverage only — `konte status` is its trigger; add a `Read…` clause only for what state cannot show (a request to restructure the shots).
 - It is an unquoted YAML scalar — ` #` starts a comment and silently truncates the rest; `: ` breaks the parse. Use an em dash, and never a space before a `#`.
 
 ## Body
@@ -57,16 +60,25 @@ argument-hint: <args> # optional, user-invocable skills that take an argument on
 - Show the smallest correct DSL/CLI snippet, don't narrate it.
 - No bold, except on the one or two rules in a skill an agent is most likely to break.
 
-Choose a procedure or reference structure independently of `user-invocable`.
+## Where new knowledge goes
 
-Procedure skills — ordered steps (`drafting-guide`, `layout-guide`, `generation-loop-guide`):
+First match:
+
+- konte can derive it, or report it as a finding → the CLI, no skill.
+- True of one model only → that adapter's craft guide.
+- A new state of the video to carry forward → a new playbook, its name added to `PLAYBOOKS` (`src/core/playbook.ts`), a rule to `playbooksForStatus`.
+- A step of an existing playbook → that playbook.
+- A topic an existing guide owns → that guide, or its `references/` when only some pieces need it.
+- A topic two skills would both state → a new guide.
+
+Playbooks — ordered steps:
 
 - State the entry conditions — check state or backend health when the task depends on it; route failures to the guide that resolves them.
 - State the completion condition and what to report or hand off — a verification command when one can check it; a chat report can itself be the result.
 - State approval boundaries and exclusions where needed — `## Confirm before` / `## Don't` when they need a separate section.
 - Surface costly/destructive choices to the human rather than guessing.
 
-Reference skills — organized by topic (`composition-guide`, `authoring-guide`):
+Guides — organized by topic (`composition-guide`, `authoring-guide`); a guide may carry ordered steps (`review-guide`):
 
 - Lead with `## Routing` (a `- X → destination` list, see authoring-guide's) when the skill exists to make a choice.
 - Catalog patterns/recipes under their own subheadings (composition-guide's `references/staging-patterns.md`), each with the smallest correct snippet.
@@ -77,7 +89,7 @@ Across both:
 - A "before every X" rule lives in the skill that owns X — a skill is read once per session, so a directive parked upstream is silent at the X.
 - One owner per rule — a sibling that needs it routes there by name (`read the staging-guide skill`), never restates it. Carve a guide out when two skills would repeat the same material.
 - Keep the shipped `AGENTS.md` minimal — it loads every turn. Push first-time/conditional knowledge into a `*-guide` behind a one-line pointer; only always-on rules (security) stay.
-- Link a sibling skill once per file, where the agent acts on it — the `## Routing` list (or the skill's designated routing bullet) is the router; a later step needing the same destination just states its rule. Cut the attribution (`(per staging-guide)` on a rule already stated in place), the re-route from a `references/` doc back to what its parent SKILL routes, and the back-link to the caller ("this feeds drafting-guide"). A `## Don't` / preflight-bail / Done-step pointer is a guardrail — keep it.
+- Link a sibling skill once per file, where the agent acts on it — the `## Routing` list (or the skill's designated routing bullet) is the router; a later step needing the same destination just states its rule. Cut the attribution (`(per staging-guide)` on a rule already stated in place), the re-route from a `references/` doc back to what its parent SKILL routes, and the back-link to the caller ("this feeds drafting-playbook"). A `## Don't` / preflight-bail / Done-step pointer is a guardrail — keep it.
 
 ## Check before you ship
 

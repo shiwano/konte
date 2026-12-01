@@ -60,6 +60,20 @@ Author the video's direction in `direction.ts` before any stage shot is written.
 - A montage (`escalation`, `rhythm`, `pressure`) juxtaposes parallel instances of one idea — the juxtaposition is the link (three unconnected shots of havoc read as "chaos grows"); never invent a physical link, the hardest thing to stage. It still varies and ascends to the peak, and the ledger holds through it.
 - The direction check covers structure only — on-screen legibility is yours: a _visible_ `pressure` (a queue, a timer), a payoff you read at a glance, a shot's movement legible on its own.
 
+### Three passes the direction check can't make
+
+Over a new direction, and over the shots around any you add, cut or reorder:
+
+- split — every `action` against the one-action rule; a first-draft split that changes nothing is suspect — in a story, find the fused trigger-reaction pair.
+- idiom — over the hinges and peaks: a key action staged as one take is a missed chain.
+- continuity — walk the world-state ledger across every cut; inside a continuous-space stretch, every "how did it get there?" is a missing shot.
+
+## Changing an accepted direction
+
+- Say what a change invalidates before making it — accepted work, a shot ID, the runtime or structure; never break one silently.
+- A new, cut or reordered shot → the three passes, then one fresh `konte-direction-critic` spawn on the cut; fix what it blocks on.
+- Retuning a shot, a roster entry or the arc is an edit and a report — the human signs it off in the stage review of the panel or shot that realizes it. Only `policy` and a waiver on no shot reopen the direction preview: `konte status` offers `konte preview direction` under Next steps — `review-guide`, scope `direction`.
+
 ## Clearing direction findings
 
 - Run `konte status` — its `Findings` block lists each under the file it is fixed in, with a cause and its code or waiver key in `[brackets]`. Roster wiring findings are deferred until direction acceptance.

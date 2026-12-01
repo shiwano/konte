@@ -12,7 +12,7 @@ Read the state of one video and check in, in plain language, on where it stands 
 - Always name the piece in the check-in.
 - `Video: none — … has no videos`, `Runtime: no shots yet`, or they asked for a new piece ("let's make X", "start the next one") → skip section 2; section 3's "Nothing authored yet".
 - `Video: none selected` / `none — … no longer exists` → `konte video list`, then ask which; never guess.
-- They asked nothing and `Last export:` isn't `never` → read the brief, skip section 2: report from the digest and let section 5 ask, revise it, branch a version from it, or start the next one? Revise → `revision-guide` before asking more; branch → `konte video copy <src> <dest> --through <stage>`, then `revision-guide` or `drafting-guide`.
+- They asked nothing and `Last export:` isn't `never` → read the brief, skip section 2: report from the digest and let section 5 ask, revise it, branch a version from it, or start the next one? Revise → the playbook `konte status` names, before asking more; branch → `konte video copy <src> <dest> --through <stage>`, then section 6.
 - Otherwise — a piece still in production → read the brief, then section 2.
 - The brief — `konte inspect direction:brief`: `look` (its medium binds every prompt), `outOfScope`, and `tolerances` — flaws the human accepts, never to be fixed. Read this, not `direction.ts` — the shots are not yours to re-narrate.
 
@@ -23,7 +23,7 @@ Read the state of one video and check in, in plain language, on where it stands 
 
 ## 3. Decide what to raise (priority order)
 
-0. Nothing authored yet — no video in the workspace, or one with no shots defined: propose shaping the concept — read section 6's guide before asking the first shaping question. Don't generate or accept.
+0. Nothing authored yet — no video in the workspace, or one with no shots defined: propose shaping the concept — read `drafting-playbook` before asking the first shaping question. Don't generate or accept.
 1. Generation in progress — report the wait and what follows completion.
 2. Failed or blocked generation — likely cause, retry plan, what it blocks.
 3. Outstanding feedback — explain how you'd address comments that still apply. Neither mark is authoritative — not every non-stale comment is a to-do, not every stale one is done; when unclear whether a comment stands, ask.
@@ -46,10 +46,6 @@ Read the state of one video and check in, in plain language, on where it stands 
 
 ## 6. After approval
 
-Done = the check-in delivered and the human's decision in hand — then carry out the work yourself, reading the right skill before acting:
+Done = the check-in delivered and the human's decision in hand — then carry out the work yourself, reading the playbook `konte status` names before acting.
 
-- no video yet, or shaping/revising the concept and direction → `drafting-guide`
-- shots not yet defined, developing pending shots, or restructuring → `layout-guide`
-- generate and review a stage → `generation-loop-guide`
-- improving or fixing an accepted or exported piece → `revision-guide`
-- final render once shots are accepted → `export-guide`
+- A new piece stays with section 3's playbook, whatever the state names.

@@ -3,6 +3,7 @@ import { formatReferenceAddress } from "../core/address.js";
 import { formatRelativeTime } from "../core/format-timestamp.js";
 import { capList, moreLine } from "./format-list.js";
 import { type SuggestedAction, formatSuggestedActions } from "../core/suggested-actions.js";
+import { type Playbook, formatPlaybooks } from "../core/playbook.js";
 import { formatStaleWaiverLine } from "../core/checks.js";
 import type { StaleWaiver } from "../core/direction.js";
 import { type Finding, formatFindingBlocks, groupByFixIn } from "../core/finding.js";
@@ -75,6 +76,7 @@ export function printStatusReport(
     directionEmpty?: boolean;
     findings?: readonly Finding[];
     staleWaivers?: readonly StaleWaiver[];
+    playbooks?: readonly Playbook[];
   },
 ): void {
   const { sections, readiness, lastExports } = report;
@@ -186,6 +188,7 @@ export function printStatusReport(
 
   // Above the sections, not below them: every list is capped but the caps stack, and a piped read
   // (`konte status | head -20`) loses a trailing block. Progress is one bounded line per stage.
+  if (options?.playbooks?.length) console.log(`\n${formatPlaybooks(options.playbooks)}`);
   if (formatted) console.log(`\n${formatted}`);
 
   // Printed whenever there is one: every finding is on the path of the command that reads status,

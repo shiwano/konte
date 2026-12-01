@@ -1,6 +1,6 @@
 ---
-name: generation-loop-guide
-description: Drive one stage — reference pool, animatic, or video — through generate → wait → self-review → human review → iterate. Read when the user wants to build the reference pool, complete the animatic, complete/refine the video shots, run a stage, or whenever you reach a generate/wait/reroll step; developing a pendingShot is layout-guide's.
+name: generation-loop-playbook
+description: Carry an accepted direction to an accepted cut — each stage, reference pool, animatic, video, through generate → wait → self-review → human review → iterate.
 user-invocable: false
 ---
 
@@ -12,11 +12,12 @@ Substitute your stage's `<scope>` / `<address>` into every step below.
 
 - `reference` — scope `reference`; upstream gate: none; self-review image, audio; done = every returned generative asset accepted → the animatic
 - `animatic` — scope `animatic`; upstream gate: reference pool accepted; self-review image, audio; done = every developed shot accepted (`pendingShot` shots are undeveloped, not gaps) — an accepted sequence goes to `layout-guide` for that same sequence's video shots
-- `video` — scope `video`; upstream gate: this sequence's animatic frames accepted; self-review video frames, motion, audio; done = every developed shot accepted → `layout-guide` for the next sequence, or `export-guide` when none is left
+- `video` — scope `video`; upstream gate: this sequence's animatic frames accepted; self-review video frames, motion, audio; done = every developed shot accepted → `layout-guide` for the next sequence; none left → the playbook `konte status` names
 
 ## 1. See what's missing
 
 - `konte status` — your stage's Progress line; `all N [shots] accepted` → stage done.
+- A Next steps edit naming `layout-guide` → write those definitions first, then return here.
 
 ## 2. Generate
 

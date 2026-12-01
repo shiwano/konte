@@ -360,7 +360,7 @@ describe("suggestForStatus", () => {
       {
         command: null,
         label: "edit video.tsx",
-        detail: "Develop video shots 03, 04 from the accepted animatic",
+        detail: "Develop video shots 03, 04 from the accepted animatic, per layout-guide",
       },
     ]);
   });
@@ -375,7 +375,7 @@ describe("suggestForStatus", () => {
       {
         command: null,
         label: "edit animatic.tsx and video.tsx",
-        detail: "Develop the next sequence: animatic shot 05, video shot 05",
+        detail: "Develop the next sequence, per layout-guide: animatic shot 05, video shot 05",
       },
     ]);
   });
@@ -388,6 +388,63 @@ describe("suggestForStatus", () => {
       nextSequencePendingShots: { animatic: ["05"], video: ["05"] },
     });
     expect(actions).toEqual([{ command: "konte generate animatic" }]);
+  });
+
+  it("names the layout while video.tsx lays out no shot, the cast unaccepted or not", () => {
+    const layOut = {
+      command: null,
+      label: "edit reference.tsx, animatic.tsx and video.tsx",
+      detail: "Lay out the direction's shots, per layout-guide",
+    };
+    expect(
+      suggestForStatus({ state: makeState({}), pendingReviewAddresses: [], shotsLaidOut: false }),
+    ).toEqual([layOut]);
+    expect(
+      suggestForStatus({
+        state: makeState({}),
+        pendingReviewAddresses: [],
+        shotsLaidOut: false,
+        unacceptedCast: [{ id: "cat", declared: false, missingFile: null, blocks: "all" }],
+      }),
+    ).toEqual([layOut]);
+    expect(
+      suggestForStatus({
+        state: makeState({}),
+        pendingReviewAddresses: [],
+        shotsLaidOut: false,
+        directionReviewNeeded: true,
+      }),
+    ).not.toContainEqual(layOut);
+  });
+
+  it("leads the findings with the layout that clears them", () => {
+    const actions = suggestForStatus({
+      state: makeState({}),
+      pendingReviewAddresses: [],
+      shotsLaidOut: false,
+      findings: [finding("line-truncated", "animatic", { subject: "animatic:shot.09#stem" })],
+    });
+    expect(actions.map((a) => a.detail)).toEqual([
+      "Lay out the direction's shots, per layout-guide",
+      "Fix the 1 finding(s) listed under it below",
+    ]);
+  });
+
+  it("puts a reference pass under way ahead of the layout", () => {
+    const actions = suggestForStatus({
+      state: makeState({}),
+      pendingReviewAddresses: [],
+      shotsLaidOut: false,
+      readiness: [readinessFor("reference", ["look"])],
+    });
+    expect(actions).toEqual([
+      { command: "konte generate reference" },
+      {
+        command: null,
+        label: "edit reference.tsx, animatic.tsx and video.tsx",
+        detail: "Lay out the direction's shots, per layout-guide",
+      },
+    ]);
   });
 
   it("names no development while the direction holds the spend", () => {

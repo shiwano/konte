@@ -383,6 +383,24 @@ function remakeDetail(stage: string, suffixes: readonly string[]): string | null
     : `remakes stale ${takes}`;
 }
 
+export function cutAccepted(video: ExportReadiness): boolean {
+  const reel = video.reel;
+  if (!reel || reel.shots === 0) return false;
+  // An undeveloped shot carries no address, so it never shows in the ratio — but export refuses
+  // while one remains.
+  if (video.pendingShots > 0) return false;
+  // Export refuses on any unaccepted asset, a timeline one no shot accept reaches included.
+  if (video.acceptedAssets !== video.assets || video.leavesUnsigned || video.refsUnaccepted > 0) {
+    return false;
+  }
+  return !(
+    reel.acceptedShots !== reel.shots ||
+    reel.soundtrackUnsigned ||
+    reel.overlayUnsigned ||
+    reel.thumbnailUnsigned
+  );
+}
+
 // The deliverable is the point of the tool, so the moment the video stage can produce one is the
 // moment to say so. Only `video`: an animatic contact sheet is a side artifact nobody is working
 // toward, and suggesting it whenever the animatic completes would nag. Silent once a current
@@ -399,23 +417,7 @@ function suggestExport(
     return;
   }
   const video = readiness.find((r) => r.label === "video");
-  const reel = video?.reel;
-  if (!video || !reel || reel.shots === 0 || stageBlocked("video")) return;
-  // An undeveloped shot carries no address, so it never shows in the ratio — but export refuses
-  // while one remains.
-  if (video.pendingShots > 0) return;
-  // Export refuses on any unaccepted asset, a timeline one no shot accept reaches included.
-  if (video.acceptedAssets !== video.assets || video.leavesUnsigned || video.refsUnaccepted > 0) {
-    return;
-  }
-  if (
-    reel.acceptedShots !== reel.shots ||
-    reel.soundtrackUnsigned ||
-    reel.overlayUnsigned ||
-    reel.thumbnailUnsigned
-  ) {
-    return;
-  }
+  if (!video || !cutAccepted(video) || stageBlocked("video")) return;
   if (current && !current.outOfDate) return;
   if (video.deliveryUpscalerMissing) {
     actions.push({
@@ -553,6 +555,8 @@ interface SuggestStatusInput {
   feedbackAddresses?: readonly string[];
   /** Undeveloped video shots whose animatic shot is developed with every asset accepted. */
   boardedPendingVideoShots?: readonly string[];
+  /** False while video.tsx lays out none of the direction's shots. */
+  shotsLaidOut?: boolean;
   /** The undeveloped shots of the first leaf sequence still holding an undeveloped video shot. */
   nextSequencePendingShots?: { animatic: readonly string[]; video: readonly string[] };
 }
@@ -665,10 +669,23 @@ export function suggestForStatus(input: SuggestStatusInput): SuggestedAction[] {
     actions.unshift({ command: `konte job show ${id}` });
   }
   if (input.songUnread) actions.unshift({ command: "konte song analyze" });
+  const idle = actions.length === 0;
   // A shotless direction's one finding is that it has no shots, which the "write your direction"
   // step already says.
   if (!input.directionEmpty) prependFindings(actions, input.findings ?? []);
-  if (!gated) {
+  if (input.shotsLaidOut === false) {
+    // The cast never holds the layout, which starts with its references. With nothing else to run
+    // it leads the findings, which it clears; a reference pass under way comes first.
+    if (input.directionReviewNeeded !== true) {
+      const layOut: SuggestedAction = {
+        command: null,
+        label: `edit ${STAGE_ENTRY_FILE.reference}, ${STAGE_ENTRY_FILE.animatic} and ${STAGE_ENTRY_FILE.video}`,
+        detail: `Lay out the direction's shots, per ${LAYOUT_GUIDE}`,
+      };
+      if (idle) actions.unshift(layOut);
+      else actions.push(layOut);
+    }
+  } else if (!gated) {
     suggestDevelopment(
       actions,
       input.boardedPendingVideoShots ?? [],
@@ -682,6 +699,9 @@ function shotList(ids: readonly string[]): string {
   return `shot${ids.length === 1 ? "" : "s"} ${ids.join(", ")}`;
 }
 
+/** The template skill a step that writes shots into the stage files names. */
+export const LAYOUT_GUIDE = "layout-guide";
+
 function suggestDevelopment(
   actions: SuggestedAction[],
   boarded: readonly string[],
@@ -691,7 +711,7 @@ function suggestDevelopment(
     actions.push({
       command: null,
       label: `edit ${STAGE_ENTRY_FILE.video}`,
-      detail: `Develop video ${shotList(boarded)} from the accepted animatic`,
+      detail: `Develop video ${shotList(boarded)} from the accepted animatic, per ${LAYOUT_GUIDE}`,
     });
     return;
   }
@@ -706,6 +726,6 @@ function suggestDevelopment(
     label: boards
       ? `edit ${STAGE_ENTRY_FILE.animatic} and ${STAGE_ENTRY_FILE.video}`
       : `edit ${STAGE_ENTRY_FILE.video}`,
-    detail: `Develop the next sequence: ${parts.join(", ")}`,
+    detail: `Develop the next sequence, per ${LAYOUT_GUIDE}: ${parts.join(", ")}`,
   });
 }

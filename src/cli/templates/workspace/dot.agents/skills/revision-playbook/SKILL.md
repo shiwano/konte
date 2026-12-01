@@ -1,10 +1,10 @@
 ---
-name: revision-guide
-description: Reopen an accepted or exported piece — fix only the shots the human reopens, then re-export. Read when the human wants to improve, fix or redo parts of a finished piece.
+name: revision-playbook
+description: Reopen an accepted or exported piece — fix only the shots the human reopens, then re-export.
 user-invocable: false
 ---
 
-Take an accepted or exported cut through the changes the human picks, and nothing else. Done = every shot accepted again, and a new export; making a take good is `generation-loop-guide`'s.
+Take an accepted or exported cut through the changes the human picks, and nothing else. Done = every shot accepted again, and a new export.
 
 ## Routing
 
@@ -12,7 +12,7 @@ Take an accepted or exported cut through the changes the human picks, and nothin
 - They want to watch the cut and point at the changes themselves → skip §2.
 - They already named the changes in chat → skip §2 and §3; fix them (§4), then show them in one review.
 - They ask you for candidates → §2, then §3.
-- A new shot, a cut shot, a restructure → `drafting-guide`, then `layout-guide`.
+- A new shot, a cut shot, a restructure → `direction-guide`, then `layout-guide`.
 - They want the exported cut kept as it is → `konte video copy <src> <dest> --through video` first, and revise the copy.
 
 ## 1. Read what is already decided
@@ -27,7 +27,7 @@ Only what can be counted.
 
 - Seams first — `konte probe contact-sheet video` pairs each shot's out frame with the next one's in frame: a background, prop, mark or pose that differs across a cut the direction does not break.
 - Then each take against its shot — `konte probe motion video`, `konte probe reel-audio video`.
-- Class each candidate by the cheapest layer that fixes it — `generation-loop-guide` step 4's routing: composition (free), a take, the board and its take, the direction.
+- Class each candidate by the cheapest layer that fixes it: composition (free), a take, the board and its take, the direction.
 - Generate nothing yet.
 
 ## 3. Open the accepted cut in review
@@ -47,4 +47,4 @@ Only what can be counted.
 
 ## 5. Re-export
 
-- `export-guide`.
+- Every reopened shot accepted again → `konte status` names the export.

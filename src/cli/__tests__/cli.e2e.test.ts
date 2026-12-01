@@ -118,8 +118,16 @@ describe("CLI end-to-end (real binary)", () => {
     await run(["workspace", "new"], path.join(tmpDir, "app"));
     const ws = path.join(tmpDir, "app");
 
-    await expect(run(["status"], ws)).rejects.toMatchObject({
+    await expect(run(["job", "list"], ws)).rejects.toMatchObject({
       stderr: expect.stringContaining("VIDEO_NOT_SELECTED"),
     });
+  });
+
+  it("names the playbook that starts a piece in a workspace with no videos", async () => {
+    await fs.mkdir(path.join(tmpDir, "app"));
+    await run(["workspace", "new"], path.join(tmpDir, "app"));
+
+    const { stdout } = await run(["status"], path.join(tmpDir, "app"));
+    expect(stdout).toContain("Playbook: drafting-playbook");
   });
 });
