@@ -1,3 +1,4 @@
+import { withMovedTakes } from "./export-takes.js";
 import { existsSync } from "node:fs";
 import { starvedRenditions } from "./rendition-starved.js";
 import * as path from "node:path";
@@ -570,7 +571,10 @@ async function buildStatusReport(
     videoLine.refsUnaccepted = unacceptedOutsideRefs(videoDef, manager).length;
   }
   const currentSignature = videoDef ? () => computeExportSignature(videoDef) : undefined;
-  const lastExports = computeLastExports(videoDef != null, everyJob, currentSignature);
+  const signed = computeLastExports(videoDef != null, everyJob, currentSignature);
+  const lastExports = options?.videoRoot
+    ? await withMovedTakes(signed, options.videoRoot, manager, videoDef)
+    : signed;
 
   return {
     infos,

@@ -27,12 +27,11 @@ import type { VideoDefinition } from "./types/index.js";
 // which reloads video.tsx at render time and stamps this then (not at submit), so an edit between
 // submit and render can't leave a fresh export wearing a stale signature.
 //
-// Approximations (both consistent with the rest of konte):
+// Approximations:
 //   - soundtracks are read from `timelineSoundtracks`, which defineVideo bakes at discovery (as
 //     graph.ts / accept-cascade.ts also do).
 //   - re-accepting a *layer* to a different variant changes the deliverable without touching any
-//     source here, so it isn't flagged on the export line — but it surfaces via the consuming
-//     composition going input-stale ("needs re-review"), which leads back to a re-export.
+//     source here; `withMovedTakes` reads that off the manifest instead.
 export function computeExportSignature(video: VideoDefinition): string {
   const render = { fps: video.format.fps, size: video.format.size };
   const leaves = [

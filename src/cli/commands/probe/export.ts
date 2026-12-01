@@ -3,11 +3,9 @@ import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import type { Command } from "commander";
 import { KonteError } from "../../../core/errors.js";
-import {
-  EXPORT_MANIFEST_FILE,
-  type ExportManifest,
-  ExportManifestSchema,
-} from "../../../core/types/index.js";
+import type { ExportManifest } from "../../../core/types/index.js";
+import { applyResolutionDefinitions } from "../../../core/definition-hashes.js";
+import { exportTakesMoved, readExportManifest } from "../../../core/export-takes.js";
 import { coverScale, coverSize } from "../../../core/delivery.js";
 import { computeExportSignature } from "../../../core/export-signature.js";
 import { JobManager } from "../../../core/job-manager.js";
@@ -29,21 +27,8 @@ interface ExportProbeTarget {
   noDelivery: boolean | null;
   // The signature of the definition as it stands now, for a file the job list could not place.
   currentSignature: string | null;
-}
-
-// The manifest beside the deliverable: its path when the file is there, its contents when they
-// still parse. One konte no longer understands never fails a probe of the bytes themselves.
-async function readManifest(fileAbs: string): Promise<{
-  path: string;
-  manifest: ExportManifest | null;
-} | null> {
-  const manifestAbs = path.join(path.dirname(fileAbs), EXPORT_MANIFEST_FILE);
-  if (!existsSync(manifestAbs)) return null;
-  const parsed = await fs
-    .readFile(manifestAbs, "utf-8")
-    .then((raw) => ExportManifestSchema.safeParse(JSON.parse(raw)))
-    .catch(() => null);
-  return { path: manifestAbs, manifest: parsed?.success ? parsed.data : null };
+  // Whether a take the probed file's own manifest records has since been replaced.
+  takesMoved: (manifest: ExportManifest) => boolean;
 }
 
 // The video stream's own frame count and length, to the millisecond — the container's duration
@@ -95,7 +80,9 @@ async function resolveTarget(
   const videoInScope = Object.keys(manager.getState().assets).some(
     (addr) => parseAddress(addr).stage === "video",
   );
+  await applyResolutionDefinitions({ videoRoot, state: manager.getState() });
   const lastExports = computeLastExports(videoInScope, jobs, currentSignature);
+  const takesMoved = (manifest: ExportManifest) => exportTakesMoved(manifest, manager, videoDef);
 
   const signatureNow = currentSignature?.() ?? null;
 
@@ -107,6 +94,7 @@ async function resolveTarget(
       outOfDate: match?.outOfDate ?? null,
       noDelivery: match?.noDelivery ?? null,
       currentSignature: signatureNow,
+      takesMoved,
     };
   }
 
@@ -130,6 +118,7 @@ async function resolveTarget(
     outOfDate: last.outOfDate,
     noDelivery: last.noDelivery,
     currentSignature: signatureNow,
+    takesMoved,
   };
 }
 
@@ -173,7 +162,7 @@ Examples:
       const fps = detail?.video?.fps ?? null;
       const audio = detail?.audio ?? null;
 
-      const found = await readManifest(fileAbs);
+      const found = await readExportManifest(fileAbs);
       const manifest = found?.manifest ?? null;
       // The id konte burned into the container at render time (see tagDeliverable): which manifest
       // describes THESE bytes. A mismatch means the pair no longer belong together.
@@ -185,11 +174,14 @@ Examples:
       // The job list places a deliverable it still has a record of; for anything else — an older
       // export whose job was pruned, a file copied elsewhere — the manifest's own signature is
       // what remains to compare against.
-      const outOfDate =
+      const signed =
         target.outOfDate ??
         (manifest?.exportSignature && target.currentSignature
           ? manifest.exportSignature !== target.currentSignature
           : null);
+      // The signature hashes definitions; a take replaced since is read off this file's manifest.
+      const moved = manifest !== null && target.noDelivery !== true && target.takesMoved(manifest);
+      const outOfDate = moved ? true : signed;
 
       const flag = outOfDate ? "   [out of date]" : "";
       console.log(`${fileAbs}${flag}`);

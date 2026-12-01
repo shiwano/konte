@@ -269,9 +269,10 @@ export interface LastExport {
   outputFile: string;
   completedAt: string | null;
   // The export's stamped signature no longer matches the current definition — a render fn,
-  // soundtrack, or delivery config changed since, so the delivered file is out of date and a
-  // re-export is needed (see computeExportSignature). False when the signature matches, or can't be
-  // checked (no current signature, or a no-delivery check, which stamps none).
+  // soundtrack, or delivery config changed since (see computeExportSignature) — or a take it
+  // rendered has been replaced (see withMovedTakes), so the delivered file is out of date and a
+  // re-export is needed. False when both match, or can't be checked (no current signature, no
+  // manifest, or a no-delivery check, which stamps no signature).
   outOfDate: boolean;
 }
 
