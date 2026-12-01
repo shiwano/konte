@@ -116,8 +116,8 @@ export function printStatusReport(
       // `generate` acts on.
       const reel = r.reel;
       const unit = reel ? (reel.shots === 1 ? " shot" : " shots") : "";
-      const acceptTotal = reel ? reel.shots : r.total;
-      const acceptedCount = reel ? reel.acceptedShots : r.accepted;
+      const acceptTotal = reel ? reel.shots : r.assets;
+      const acceptedCount = reel ? reel.acceptedShots : r.acceptedAssets;
       const parts: string[] = [];
       if (acceptTotal > 0) {
         if (acceptedCount !== acceptTotal) {
@@ -125,8 +125,8 @@ export function printStatusReport(
           // Pair the accept ratio with a generate ratio so a not-fully-accepted profile
           // reads unambiguously: what's never been generated (run `generate`) vs what's
           // generated and only awaiting review (see "Needs review").
-          if (r.total > 0)
-            clause += ` · ${r.generated}/${r.total}${reel ? " assets" : ""} generated`;
+          if (r.assets > 0)
+            clause += ` · ${r.generatedAssets}/${r.assets}${reel ? " assets" : ""} generated`;
           // Counts, not addresses: `generate` is stage-scoped, so it acts on every one of these
           // whether or not this line names them — and an in-flight one is already handled. Naming
           // them would only restate the stage this line already leads with.
@@ -144,7 +144,7 @@ export function printStatusReport(
           const ready =
             exportable &&
             undeveloped === 0 &&
-            r.accepted === r.total &&
+            r.acceptedAssets === r.assets &&
             !reel?.soundtrackUnsigned &&
             !reel?.overlayUnsigned &&
             !reel?.thumbnailUnsigned &&

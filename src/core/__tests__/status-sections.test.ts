@@ -1107,7 +1107,7 @@ describe("computeStatusSections", () => {
       ]);
       expect(readiness!.needsRegenerate).toEqual(["shot.01.motion"]);
       // It has an output, so it is generated — just not usable any more.
-      expect(readiness!.generated).toBe(1);
+      expect(readiness!.generatedAssets).toBe(1);
       expect(readiness!.notGenerated).toEqual([]);
     });
   });
@@ -1315,7 +1315,7 @@ describe("computeExportReadiness", () => {
     // in-flight ones as "not generated" would invite a redundant generate.
     expect(readiness[0]!.inFlight).toBe(2);
     expect(readiness[0]!.notGenerated).toEqual(["shot.03.motion"]);
-    expect(readiness[0]!.generated).toBe(0);
+    expect(readiness[0]!.generatedAssets).toBe(0);
   });
 
   // Nobody accepts an intermediate and nobody generates one on its own — `generate` reaches it
@@ -1338,12 +1338,12 @@ describe("computeExportReadiness", () => {
     ];
     const readiness = computeExportReadiness(infos);
     const reference = readiness.find((r) => r.label === "reference")!;
-    expect(reference.total).toBe(1);
-    expect(reference.accepted).toBe(1);
+    expect(reference.assets).toBe(1);
+    expect(reference.acceptedAssets).toBe(1);
     expect(reference.missing).toEqual([]);
-    expect(reference.generated).toBe(1);
+    expect(reference.generatedAssets).toBe(1);
     expect(reference.notGenerated).toEqual([]);
-    expect(readiness.find((r) => r.label === "animatic")?.generated ?? 0).toBe(0);
+    expect(readiness.find((r) => r.label === "animatic")?.generatedAssets ?? 0).toBe(0);
   });
 
   // A plate is baked while every shot on it may still be pending, so it is `generate` work of its
@@ -1353,7 +1353,7 @@ describe("computeExportReadiness", () => {
       makeInfo({ address: "animatic:plate.master", assetKind: "comfy", reviewTarget: false }),
     ];
     const animatic = computeExportReadiness(infos).find((r) => r.label === "animatic")!;
-    expect(animatic.total).toBe(0);
+    expect(animatic.assets).toBe(0);
     expect(animatic.missing).toEqual([]);
     expect(animatic.notGenerated).toEqual(["plate.master"]);
   });
@@ -1370,7 +1370,7 @@ describe("computeExportReadiness", () => {
     const video = computeExportReadiness([], undefined, { video: reel }).find(
       (r) => r.label === "video",
     )!;
-    expect(video.total).toBe(0);
+    expect(video.assets).toBe(0);
     expect(video.reel).toEqual(reel);
   });
 
@@ -1382,8 +1382,8 @@ describe("computeExportReadiness", () => {
     const readiness = computeExportReadiness(infos);
     expect(readiness).toHaveLength(1);
     expect(readiness[0]!.label).toBe("video");
-    expect(readiness[0]!.total).toBe(2);
-    expect(readiness[0]!.accepted).toBe(2);
+    expect(readiness[0]!.assets).toBe(2);
+    expect(readiness[0]!.acceptedAssets).toBe(2);
     expect(readiness[0]!.missing).toEqual([]);
     // pendingShots (undeveloped shots) carry no address, so readiness itself can't see
     // them — it always reports 0; the status builder folds the per-profile count in afterward.
@@ -1410,8 +1410,8 @@ describe("computeExportReadiness", () => {
     ];
     const readiness = computeExportReadiness(infos);
     expect(readiness).toHaveLength(1);
-    expect(readiness[0]!.accepted).toBe(2);
-    expect(readiness[0]!.total).toBe(2);
+    expect(readiness[0]!.acceptedAssets).toBe(2);
+    expect(readiness[0]!.assets).toBe(2);
     expect(readiness[0]!.missing).toEqual([]);
     expect(readiness[0]!.staleAwaitingReroll).toEqual(["shot.02.motion"]);
     expect(readiness[0]!.staleAwaitingAccept).toEqual([]);
@@ -1448,8 +1448,8 @@ describe("computeExportReadiness", () => {
     ];
     const readiness = computeExportReadiness(infos);
     expect(readiness).toHaveLength(1);
-    expect(readiness[0]!.accepted).toBe(1);
-    expect(readiness[0]!.total).toBe(3);
+    expect(readiness[0]!.acceptedAssets).toBe(1);
+    expect(readiness[0]!.assets).toBe(3);
     expect(readiness[0]!.missing).toEqual(["shot.02.motion", "shot.03.motion"]);
   });
 
@@ -1466,10 +1466,10 @@ describe("computeExportReadiness", () => {
     const readiness = computeExportReadiness(infos);
     expect(readiness).toHaveLength(1);
     expect(readiness[0]!.label).toBe("reference");
-    expect(readiness[0]!.total).toBe(2);
-    expect(readiness[0]!.accepted).toBe(1);
+    expect(readiness[0]!.assets).toBe(2);
+    expect(readiness[0]!.acceptedAssets).toBe(1);
     expect(readiness[0]!.missing).toEqual(["bgm"]);
-    expect(readiness[0]!.generated).toBe(2);
+    expect(readiness[0]!.generatedAssets).toBe(2);
     expect(readiness[0]!.notGenerated).toEqual([]);
     expect(readiness[0]!.filesMissing).toEqual([]);
   });
@@ -1512,14 +1512,14 @@ describe("computeExportReadiness", () => {
 
     const animatic = readiness.find((r) => r.label === "animatic");
     expect(animatic).toBeDefined();
-    expect(animatic!.accepted).toBe(2);
-    expect(animatic!.total).toBe(2);
+    expect(animatic!.acceptedAssets).toBe(2);
+    expect(animatic!.assets).toBe(2);
     expect(animatic!.missing).toEqual([]);
 
     const video = readiness.find((r) => r.label === "video");
     expect(video).toBeDefined();
-    expect(video!.accepted).toBe(0);
-    expect(video!.total).toBe(1);
+    expect(video!.acceptedAssets).toBe(0);
+    expect(video!.assets).toBe(1);
     expect(video!.missing).toEqual(["shot.01.motion"]);
   });
 
@@ -1541,8 +1541,8 @@ describe("computeExportReadiness", () => {
     ];
     const readiness = computeExportReadiness(infos);
     expect(readiness).toHaveLength(1);
-    expect(readiness[0]!.total).toBe(1);
-    expect(readiness[0]!.accepted).toBe(0);
+    expect(readiness[0]!.assets).toBe(1);
+    expect(readiness[0]!.acceptedAssets).toBe(0);
     expect(readiness[0]!.notGenerated).toEqual([]);
     expect(readiness[0]!.filesMissing).toEqual(["bgm"]);
   });
@@ -1569,9 +1569,9 @@ describe("computeExportReadiness", () => {
       }),
     ];
     const readiness = computeExportReadiness(infos);
-    expect(readiness[0]!.accepted).toBe(1);
-    expect(readiness[0]!.generated).toBe(2);
-    expect(readiness[0]!.total).toBe(3);
+    expect(readiness[0]!.acceptedAssets).toBe(1);
+    expect(readiness[0]!.generatedAssets).toBe(2);
+    expect(readiness[0]!.assets).toBe(3);
     expect(readiness[0]!.missing).toEqual(["shot.02.motion", "shot.03.motion"]);
     expect(readiness[0]!.notGenerated).toEqual(["shot.03.motion"]);
   });
@@ -1589,8 +1589,8 @@ describe("computeExportReadiness", () => {
     const readiness = computeExportReadiness(infos, { animatic: 7, video: 3 });
 
     const byLabel = Object.fromEntries(readiness.map((r) => [r.label, r]));
-    expect(byLabel.animatic).toMatchObject({ total: 0, pendingShots: 7 });
-    expect(byLabel.video).toMatchObject({ total: 0, pendingShots: 3 });
+    expect(byLabel.animatic).toMatchObject({ assets: 0, pendingShots: 7 });
+    expect(byLabel.video).toMatchObject({ assets: 0, pendingShots: 3 });
     // Ordered reference → animatic → video.
     expect(readiness.map((r) => r.label)).toEqual(["reference", "animatic", "video"]);
   });
@@ -1601,7 +1601,12 @@ describe("computeExportReadiness", () => {
     ];
     const readiness = computeExportReadiness(infos, { video: 2 });
     expect(readiness).toHaveLength(1);
-    expect(readiness[0]).toMatchObject({ label: "video", total: 1, accepted: 1, pendingShots: 2 });
+    expect(readiness[0]).toMatchObject({
+      label: "video",
+      assets: 1,
+      acceptedAssets: 1,
+      pendingShots: 2,
+    });
   });
 
   it("does not seed a stage whose undeveloped count is zero", () => {

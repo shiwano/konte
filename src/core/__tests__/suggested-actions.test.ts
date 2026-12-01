@@ -18,10 +18,10 @@ function readinessFor(
 ): ExportReadiness {
   return {
     label,
-    total: notGenerated.length,
-    accepted: 0,
+    assets: notGenerated.length,
+    acceptedAssets: 0,
     missing: [...notGenerated],
-    generated: 0,
+    generatedAssets: 0,
     notGenerated,
     needsRegenerate,
     inFlight: 0,
@@ -647,7 +647,7 @@ describe("formatSuggestedActions", () => {
   });
 
   it("offers no export while a video leaf awaits its accept", () => {
-    const accepted = { ...readinessFor("video", []), total: 1, accepted: 1 };
+    const accepted = { ...readinessFor("video", []), assets: 1, acceptedAssets: 1 };
     const exportOf = (leavesUnsigned: boolean) =>
       suggestForStatus({
         state: makeState({}),

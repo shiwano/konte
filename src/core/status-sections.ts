@@ -176,11 +176,11 @@ export interface ReelProgress {
 export interface ExportReadiness {
   label: string;
   /** Generation assets only — `file` assets have no accept lifecycle and are reported separately. */
-  total: number;
-  accepted: number;
+  assets: number;
+  acceptedAssets: number;
   missing: string[];
   /** Generation assets that produced at least one output file (whether accepted or awaiting review). */
-  generated: number;
+  generatedAssets: number;
   /**
    * Generation assets with no output file and no job in flight — the exact set a `generate` would
    * act on. An asset whose job is running/queued/pending is excluded (it counts in `inFlight`):
@@ -770,10 +770,10 @@ export function computeExportReadiness(
   reelByStage?: Partial<Record<Stage, ReelProgress>>,
 ): ExportReadiness[] {
   type Acc = {
-    total: number;
-    accepted: number;
+    assets: number;
+    acceptedAssets: number;
     missing: string[];
-    generated: number;
+    generatedAssets: number;
     notGenerated: string[];
     needsRegenerate: string[];
     inFlight: number;
@@ -788,10 +788,10 @@ export function computeExportReadiness(
     let e = m.get(key);
     if (!e) {
       e = {
-        total: 0,
-        accepted: 0,
+        assets: 0,
+        acceptedAssets: 0,
         missing: [],
-        generated: 0,
+        generatedAssets: 0,
         notGenerated: [],
         needsRegenerate: [],
         inFlight: 0,
@@ -822,9 +822,9 @@ export function computeExportReadiness(
       if (isPlateAddress(info.address)) countGenerateWork(entry, info, suffix);
       return;
     }
-    entry.total++;
+    entry.assets++;
     if (info.hasAccepted) {
-      entry.accepted++;
+      entry.acceptedAssets++;
       // An accepted variant that has gone stale (its inputs or definition changed) and whose
       // accept does not stand is not truly export-ready — surface it so a fully-accepted stage
       // isn't reported as ready to export. Route by whether a non-stale take is already awaiting
@@ -839,7 +839,7 @@ export function computeExportReadiness(
     // "Generated" (any output file) is a distinct axis from "accepted": it tells a
     // not-yet-accepted asset apart as awaiting-review vs never-generated. An asset with a job in
     // flight is neither — it is already handled, so it must not land in `notGenerated`.
-    if (info.hasOutputFile) entry.generated++;
+    if (info.hasOutputFile) entry.generatedAssets++;
     if (info.assetKind !== "file") countGenerateWork(entry, info, suffix);
   };
 
@@ -878,10 +878,10 @@ export function computeExportReadiness(
   for (const [label, entry] of stageMap) {
     results.push({
       label,
-      total: entry.total,
-      accepted: entry.accepted,
+      assets: entry.assets,
+      acceptedAssets: entry.acceptedAssets,
       missing: entry.missing,
-      generated: entry.generated,
+      generatedAssets: entry.generatedAssets,
       notGenerated: entry.notGenerated,
       needsRegenerate: entry.needsRegenerate,
       inFlight: entry.inFlight,

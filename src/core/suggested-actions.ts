@@ -399,11 +399,12 @@ function suggestExport(
     return;
   }
   const video = readiness.find((r) => r.label === "video");
-  if (!video || video.total === 0 || stageBlocked("video")) return;
+  if (!video || video.assets === 0 || stageBlocked("video")) return;
   // An undeveloped shot carries no address, so it never shows in the ratio — but export refuses
   // while one remains.
   if (video.pendingShots > 0) return;
-  if (video.accepted !== video.total || video.leavesUnsigned || video.refsUnaccepted > 0) return;
+  if (video.acceptedAssets !== video.assets || video.leavesUnsigned || video.refsUnaccepted > 0)
+    return;
   const reel = video.reel;
   if (
     reel &&
