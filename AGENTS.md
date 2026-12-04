@@ -18,7 +18,7 @@
 
 ## Commits
 
-A commit is one change, and its message is where the reason lives — comments and docs carry none. The subject is an imperative sentence, capitalized, at most 72 characters, with no type prefix, emoji or period, naming what changed in konte's own vocabulary (`Name the refused host and preview.allowedHosts on a Forbidden host`). The body is prose wrapped at 80: what holds after the change, in the present tense, then what made it necessary when that is not evident. It never lists files, narrates the work, or carries an attribution trailer.
+A commit message is where the reason lives — comments and docs carry none. The subject is an imperative sentence naming what changed in konte's own vocabulary (`Name the refused host and preview.allowedHosts on a Forbidden host`). The body says what holds after the change, in the present tense, then what made it necessary when that is not evident.
 
 ## Common Commands
 

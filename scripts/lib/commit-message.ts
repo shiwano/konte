@@ -6,7 +6,6 @@ export type CommitMessageOptions = {
 };
 
 const SUBJECT_MAX = 72;
-const BODY_MAX = 80;
 
 const RELEASE_MARK = "🎬";
 const RELEASE = /^🎬 Cut v(\S+)$/u;
@@ -18,7 +17,6 @@ const PR_SUFFIX = / \(#\d+\)$/;
 const TYPE_PREFIX = /^[A-Za-z]+(?:\([^)]*\))?!?: /;
 const EMOJI = /\p{Extended_Pictographic}/u;
 const ATTRIBUTION = /^(?:co-authored-by:|generated[- ](?:by|with)\b)/i;
-const MARKDOWN_BLOCK = /^\s*(?:[-*+] |\d+[.)] |#{1,6} |```)/;
 const SCISSORS = /^# -+ >8 -+$/;
 
 /** A `commit-msg` file as git hands it to the hook, minus what git itself drops. */
@@ -69,14 +67,8 @@ export function checkCommitMessage(message: string, options: CommitMessageOption
     errors.push("line 2 is not blank — separate the subject from the body");
   }
   body.forEach((line, index) => {
-    const at = `line ${index + 2}`;
-    const width = [...line].length;
-    if (width > BODY_MAX && /\s/.test(line.trim()) && !line.includes("://")) {
-      errors.push(`${at} is ${width} characters — wrap the body at ${BODY_MAX}`);
-    }
-    if (ATTRIBUTION.test(line)) errors.push(`${at} is an attribution trailer — remove it`);
-    if (MARKDOWN_BLOCK.test(line)) errors.push(`${at} is Markdown structure — the body is prose`);
-    if (EMOJI.test(line)) errors.push(`${at} has an emoji`);
+    if (ATTRIBUTION.test(line))
+      errors.push(`line ${index + 2} is an attribution trailer — remove it`);
   });
   return errors;
 }

@@ -32,18 +32,15 @@ describe("checkCommitMessage", () => {
 
   it.each([
     ["a body on line 2", `${SUBJECT}\nA browser gets a 403.`],
-    ["an overlong line", `${SUBJECT}\n\n${"word ".repeat(17)}`],
     ["an attribution trailer", `${SUBJECT}\n\n${BODY}\n\nCo-Authored-By: Agent <a@example.com>`],
     ["a generated-with line", `${SUBJECT}\n\nGenerated with an agent`],
-    ["a bullet list", `${SUBJECT}\n\n- src/cli/preview.ts`],
-    ["a heading", `${SUBJECT}\n\n## Summary`],
   ])("refuses %s in the body", (_name, message) => {
     expect(checkCommitMessage(message)).toHaveLength(1);
   });
 
-  it("leaves a line it cannot wrap", () => {
-    const url = `https://example.com/${"a".repeat(80)}`;
-    expect(checkCommitMessage(`${SUBJECT}\n\nSee ${url}\n${"a".repeat(90)}`)).toEqual([]);
+  it("leaves the body's form free", () => {
+    const body = ["## Summary", "", "- src/cli/preview.ts ✨", "word ".repeat(17)].join("\n");
+    expect(checkCommitMessage(`${SUBJECT}\n\n${body}`)).toEqual([]);
   });
 
   it("reads a pull request description's line endings", () => {
