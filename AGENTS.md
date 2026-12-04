@@ -18,7 +18,7 @@
 
 ## Commits
 
-A commit message is where the reason lives — comments and docs carry none. The subject is an imperative sentence naming what changed in konte's own vocabulary (`Name the refused host and preview.allowedHosts on a Forbidden host`). The body says what holds after the change, in the present tense, then what made it necessary when that is not evident.
+A commit message is where the reason lives — comments and docs carry none. A PR's title and description become the squash commit's subject and body. The subject is an imperative sentence naming what changed in konte's own vocabulary (`Name the refused host and preview.allowedHosts on a Forbidden host`). The body says what holds after the change, in the present tense, then what made it necessary when that is not evident.
 
 ## Common Commands
 
