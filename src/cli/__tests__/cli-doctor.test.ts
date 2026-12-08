@@ -185,7 +185,7 @@ export default defineVideo(direction, {
     expect(check?.message).toContain("comfyui.url");
   });
 
-  it("warns while no vendor backend is configured at all", async () => {
+  it("passes on ggen alone, which a workspace needs nothing to run", async () => {
     const projectDir = await initWithPolicyVideo(
       videoWithAsset(
         "adapters",
@@ -194,9 +194,8 @@ export default defineVideo(direction, {
     );
 
     const check = await backendCheck(projectDir);
-    expect(check?.status).toBe("WARN");
-    // A `local` asset needs no vendor, so it is not what the warning is about.
-    expect(check?.details).toEqual([]);
+    expect(check?.status).toBe("PASS");
+    expect(check?.message).toContain("[ggen] configured");
   });
 
   it("passes once the ComfyUI URL is set", async () => {
@@ -212,7 +211,7 @@ export default defineVideo(direction, {
 
     const check = await backendCheck(projectDir);
     expect(check?.status).toBe("PASS");
-    expect(check?.message).toContain("[comfy] configured");
+    expect(check?.message).toContain("[comfy, ggen] configured");
   });
 });
 

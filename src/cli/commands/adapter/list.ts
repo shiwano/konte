@@ -18,7 +18,7 @@ import { requireWorkspaceRoot } from "../../context.js";
 import { declareScope } from "../../scope.js";
 import { renderTable } from "../../table.js";
 
-const BACKENDS: readonly AdapterBackendKind[] = ["comfy", "fal", "local", "file"];
+const BACKENDS: readonly AdapterBackendKind[] = ["ggen", "comfy", "fal", "local", "file"];
 const KINDS: readonly AdapterMeta["mediaType"][] = ["image", "video", "audio"];
 
 function parseChoice<T extends string>(value: string, choices: readonly T[], flag: string): T {

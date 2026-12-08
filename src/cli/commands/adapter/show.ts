@@ -176,7 +176,7 @@ export function registerAdapterShowCommand(program: Command): void {
         "\nExamples:\n" +
         "  konte adapter show falSeedance25T2v   Schema + guide for the FAL Seedance T2V adapter\n" +
         "  konte adapter show myComfyAsset       A workspace adapter under adapters/\n" +
-        "  konte adapter show video_minimax_h3_r2v  By its ComfyUI workflow filename",
+        "  konte adapter show image_krea2_turbo_t2i  By its ComfyUI workflow filename",
     )
     .action(async (name: string) => {
       const workspaceRoot = requireWorkspaceRoot();

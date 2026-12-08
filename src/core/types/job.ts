@@ -32,8 +32,8 @@ const ProvenanceSchema = z.object({
 });
 
 // `comfy-api` runs a comfy asset on Comfy Cloud or a Comfy API deployment; `comfy` on a ComfyUI
-// reached by URL.
-const BackendKindSchema = z.enum(["comfy", "comfy-api", "fal", "local"]);
+// reached by URL. `ggen` runs a model on this machine's GPU, or on the `ggen serve` at `ggen.url`.
+const BackendKindSchema = z.enum(["comfy", "comfy-api", "fal", "ggen", "local"]);
 export type BackendKind = z.infer<typeof BackendKindSchema>;
 
 // The backends an asset kind names — the ones that run someone else's model. `local` is konte's

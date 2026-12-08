@@ -1,16 +1,18 @@
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { KonteError } from "../errors.js";
 import {
   markToolCacheReady,
+  ggenCacheDir,
   moveFoundBinary,
   provisionOnce,
   resetToolCacheDir,
   toolCacheReady,
   withToolCacheLock,
 } from "../tool-cache.js";
+import { setWorkspaceRoot } from "../workspace-context.js";
 
 let dir: string;
 
@@ -167,5 +169,23 @@ describe("moveFoundBinary", () => {
     expect(() =>
       moveFoundBinary(dir, "ffmpeg", path.join(dir, "ffmpeg"), "FFMPEG_SETUP_FAILED"),
     ).toThrow(/"ffmpeg"/);
+  });
+});
+
+describe("ggenCacheDir", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    setWorkspaceRoot(null);
+  });
+
+  it("is the workspace's .konte/ggen", () => {
+    vi.stubEnv("KONTE_CACHE_DIR", "");
+    setWorkspaceRoot("/ws");
+    expect(ggenCacheDir()).toBe(path.join("/ws", ".konte", "ggen"));
+  });
+
+  it("moves under KONTE_CACHE_DIR with the tools", () => {
+    vi.stubEnv("KONTE_CACHE_DIR", "/shared");
+    expect(ggenCacheDir()).toBe(path.join("/shared", "ggen"));
   });
 });

@@ -79,7 +79,7 @@ reproduces: yes | seen once; exit=<code if CLI>
 ## Environment
 
 - konte <version> · <OS> · <Claude Code | Codex>
-- backend: <comfy | fal | local> · adapter: <name>
+- backend: <ggen | comfy | fal | local> · adapter: <name>
 
 ## Output
 

@@ -535,6 +535,40 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                 z.ZodObject<
                   {
                     deterministic: z.ZodOptional<z.ZodBoolean>;
+                    kind: z.ZodLiteral<"ggen">;
+                    operation: z.ZodString;
+                    mediaType: z.ZodEnum<["image", "video", "audio"]>;
+                    inputs: z.ZodRecord<z.ZodString, z.ZodUnknown>;
+                    inputLabels: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;
+                    adapterSuppliedInputs: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+                    turbo: z.ZodOptional<z.ZodBoolean>;
+                  },
+                  "strip",
+                  z.ZodTypeAny,
+                  {
+                    kind: "ggen";
+                    inputs: Record<string, unknown>;
+                    mediaType: "image" | "video" | "audio";
+                    operation: string;
+                    inputLabels?: Record<string, string> | undefined;
+                    adapterSuppliedInputs?: string[] | undefined;
+                    turbo?: boolean | undefined;
+                    deterministic?: boolean | undefined;
+                  },
+                  {
+                    kind: "ggen";
+                    inputs: Record<string, unknown>;
+                    mediaType: "image" | "video" | "audio";
+                    operation: string;
+                    inputLabels?: Record<string, string> | undefined;
+                    adapterSuppliedInputs?: string[] | undefined;
+                    turbo?: boolean | undefined;
+                    deterministic?: boolean | undefined;
+                  }
+                >,
+                z.ZodObject<
+                  {
+                    deterministic: z.ZodOptional<z.ZodBoolean>;
                     kind: z.ZodLiteral<"local">;
                     operation: z.ZodEnum<
                       [
@@ -874,6 +908,16 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                 deterministic?: boolean | undefined;
               }
             | {
+                kind: "ggen";
+                inputs: Record<string, unknown>;
+                mediaType: "image" | "video" | "audio";
+                operation: string;
+                inputLabels?: Record<string, string> | undefined;
+                adapterSuppliedInputs?: string[] | undefined;
+                turbo?: boolean | undefined;
+                deterministic?: boolean | undefined;
+              }
+            | {
                 kind: "local";
                 inputs: Record<string, unknown>;
                 mediaType: "image" | "video" | "audio";
@@ -1010,6 +1054,16 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                 inputs: Record<string, unknown>;
                 endpointId: string;
                 mediaType: "image" | "video" | "audio";
+                inputLabels?: Record<string, string> | undefined;
+                adapterSuppliedInputs?: string[] | undefined;
+                turbo?: boolean | undefined;
+                deterministic?: boolean | undefined;
+              }
+            | {
+                kind: "ggen";
+                inputs: Record<string, unknown>;
+                mediaType: "image" | "video" | "audio";
+                operation: string;
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
@@ -1337,6 +1391,40 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                 inputs: Record<string, unknown>;
                 endpointId: string;
                 mediaType: "image" | "video" | "audio";
+                inputLabels?: Record<string, string> | undefined;
+                adapterSuppliedInputs?: string[] | undefined;
+                turbo?: boolean | undefined;
+                deterministic?: boolean | undefined;
+              }
+            >,
+            z.ZodObject<
+              {
+                deterministic: z.ZodOptional<z.ZodBoolean>;
+                kind: z.ZodLiteral<"ggen">;
+                operation: z.ZodString;
+                mediaType: z.ZodEnum<["image", "video", "audio"]>;
+                inputs: z.ZodRecord<z.ZodString, z.ZodUnknown>;
+                inputLabels: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;
+                adapterSuppliedInputs: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+                turbo: z.ZodOptional<z.ZodBoolean>;
+              },
+              "strip",
+              z.ZodTypeAny,
+              {
+                kind: "ggen";
+                inputs: Record<string, unknown>;
+                mediaType: "image" | "video" | "audio";
+                operation: string;
+                inputLabels?: Record<string, string> | undefined;
+                adapterSuppliedInputs?: string[] | undefined;
+                turbo?: boolean | undefined;
+                deterministic?: boolean | undefined;
+              },
+              {
+                kind: "ggen";
+                inputs: Record<string, unknown>;
+                mediaType: "image" | "video" | "audio";
+                operation: string;
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
@@ -1704,6 +1792,40 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
             z.ZodObject<
               {
                 deterministic: z.ZodOptional<z.ZodBoolean>;
+                kind: z.ZodLiteral<"ggen">;
+                operation: z.ZodString;
+                mediaType: z.ZodEnum<["image", "video", "audio"]>;
+                inputs: z.ZodRecord<z.ZodString, z.ZodUnknown>;
+                inputLabels: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;
+                adapterSuppliedInputs: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+                turbo: z.ZodOptional<z.ZodBoolean>;
+              },
+              "strip",
+              z.ZodTypeAny,
+              {
+                kind: "ggen";
+                inputs: Record<string, unknown>;
+                mediaType: "image" | "video" | "audio";
+                operation: string;
+                inputLabels?: Record<string, string> | undefined;
+                adapterSuppliedInputs?: string[] | undefined;
+                turbo?: boolean | undefined;
+                deterministic?: boolean | undefined;
+              },
+              {
+                kind: "ggen";
+                inputs: Record<string, unknown>;
+                mediaType: "image" | "video" | "audio";
+                operation: string;
+                inputLabels?: Record<string, string> | undefined;
+                adapterSuppliedInputs?: string[] | undefined;
+                turbo?: boolean | undefined;
+                deterministic?: boolean | undefined;
+              }
+            >,
+            z.ZodObject<
+              {
+                deterministic: z.ZodOptional<z.ZodBoolean>;
                 kind: z.ZodLiteral<"local">;
                 operation: z.ZodEnum<
                   [
@@ -1842,6 +1964,16 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
             deterministic?: boolean | undefined;
           }
         | {
+            kind: "ggen";
+            inputs: Record<string, unknown>;
+            mediaType: "image" | "video" | "audio";
+            operation: string;
+            inputLabels?: Record<string, string> | undefined;
+            adapterSuppliedInputs?: string[] | undefined;
+            turbo?: boolean | undefined;
+            deterministic?: boolean | undefined;
+          }
+        | {
             kind: "local";
             inputs: Record<string, unknown>;
             mediaType: "image" | "video" | "audio";
@@ -1981,6 +2113,16 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
               deterministic?: boolean | undefined;
             }
           | {
+              kind: "ggen";
+              inputs: Record<string, unknown>;
+              mediaType: "image" | "video" | "audio";
+              operation: string;
+              inputLabels?: Record<string, string> | undefined;
+              adapterSuppliedInputs?: string[] | undefined;
+              turbo?: boolean | undefined;
+              deterministic?: boolean | undefined;
+            }
+          | {
               kind: "local";
               inputs: Record<string, unknown>;
               mediaType: "image" | "video" | "audio";
@@ -2069,6 +2211,16 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
               inputs: Record<string, unknown>;
               endpointId: string;
               mediaType: "image" | "video" | "audio";
+              inputLabels?: Record<string, string> | undefined;
+              adapterSuppliedInputs?: string[] | undefined;
+              turbo?: boolean | undefined;
+              deterministic?: boolean | undefined;
+            }
+          | {
+              kind: "ggen";
+              inputs: Record<string, unknown>;
+              mediaType: "image" | "video" | "audio";
+              operation: string;
               inputLabels?: Record<string, string> | undefined;
               adapterSuppliedInputs?: string[] | undefined;
               turbo?: boolean | undefined;
@@ -2170,6 +2322,16 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
             deterministic?: boolean | undefined;
           }
         | {
+            kind: "ggen";
+            inputs: Record<string, unknown>;
+            mediaType: "image" | "video" | "audio";
+            operation: string;
+            inputLabels?: Record<string, string> | undefined;
+            adapterSuppliedInputs?: string[] | undefined;
+            turbo?: boolean | undefined;
+            deterministic?: boolean | undefined;
+          }
+        | {
             kind: "local";
             inputs: Record<string, unknown>;
             mediaType: "image" | "video" | "audio";
@@ -2309,6 +2471,16 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
               deterministic?: boolean | undefined;
             }
           | {
+              kind: "ggen";
+              inputs: Record<string, unknown>;
+              mediaType: "image" | "video" | "audio";
+              operation: string;
+              inputLabels?: Record<string, string> | undefined;
+              adapterSuppliedInputs?: string[] | undefined;
+              turbo?: boolean | undefined;
+              deterministic?: boolean | undefined;
+            }
+          | {
               kind: "local";
               inputs: Record<string, unknown>;
               mediaType: "image" | "video" | "audio";
@@ -2397,6 +2569,16 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
               inputs: Record<string, unknown>;
               endpointId: string;
               mediaType: "image" | "video" | "audio";
+              inputLabels?: Record<string, string> | undefined;
+              adapterSuppliedInputs?: string[] | undefined;
+              turbo?: boolean | undefined;
+              deterministic?: boolean | undefined;
+            }
+          | {
+              kind: "ggen";
+              inputs: Record<string, unknown>;
+              mediaType: "image" | "video" | "audio";
+              operation: string;
               inputLabels?: Record<string, string> | undefined;
               adapterSuppliedInputs?: string[] | undefined;
               turbo?: boolean | undefined;
@@ -2760,6 +2942,41 @@ declare const FalAssetDefinitionSchema: z.ZodObject<
   }
 >;
 export type FalAssetDefinition = z.infer<typeof FalAssetDefinitionSchema>;
+declare const GGenAssetDefinitionSchema: z.ZodObject<
+  {
+    deterministic: z.ZodOptional<z.ZodBoolean>;
+    kind: z.ZodLiteral<"ggen">;
+    operation: z.ZodString;
+    mediaType: z.ZodEnum<["image", "video", "audio"]>;
+    inputs: z.ZodRecord<z.ZodString, z.ZodUnknown>;
+    inputLabels: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;
+    adapterSuppliedInputs: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    turbo: z.ZodOptional<z.ZodBoolean>;
+  },
+  "strip",
+  z.ZodTypeAny,
+  {
+    kind: "ggen";
+    inputs: Record<string, unknown>;
+    mediaType: "image" | "video" | "audio";
+    operation: string;
+    inputLabels?: Record<string, string> | undefined;
+    adapterSuppliedInputs?: string[] | undefined;
+    turbo?: boolean | undefined;
+    deterministic?: boolean | undefined;
+  },
+  {
+    kind: "ggen";
+    inputs: Record<string, unknown>;
+    mediaType: "image" | "video" | "audio";
+    operation: string;
+    inputLabels?: Record<string, string> | undefined;
+    adapterSuppliedInputs?: string[] | undefined;
+    turbo?: boolean | undefined;
+    deterministic?: boolean | undefined;
+  }
+>;
+export type GGenAssetDefinition = z.infer<typeof GGenAssetDefinitionSchema>;
 declare const LocalAssetDefinitionSchema: z.ZodObject<
   {
     deterministic: z.ZodOptional<z.ZodBoolean>;
@@ -3054,6 +3271,40 @@ declare const AssetDefinitionSchema: z.ZodDiscriminatedUnion<
         inputs: Record<string, unknown>;
         endpointId: string;
         mediaType: "image" | "video" | "audio";
+        inputLabels?: Record<string, string> | undefined;
+        adapterSuppliedInputs?: string[] | undefined;
+        turbo?: boolean | undefined;
+        deterministic?: boolean | undefined;
+      }
+    >,
+    z.ZodObject<
+      {
+        deterministic: z.ZodOptional<z.ZodBoolean>;
+        kind: z.ZodLiteral<"ggen">;
+        operation: z.ZodString;
+        mediaType: z.ZodEnum<["image", "video", "audio"]>;
+        inputs: z.ZodRecord<z.ZodString, z.ZodUnknown>;
+        inputLabels: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;
+        adapterSuppliedInputs: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+        turbo: z.ZodOptional<z.ZodBoolean>;
+      },
+      "strip",
+      z.ZodTypeAny,
+      {
+        kind: "ggen";
+        inputs: Record<string, unknown>;
+        mediaType: "image" | "video" | "audio";
+        operation: string;
+        inputLabels?: Record<string, string> | undefined;
+        adapterSuppliedInputs?: string[] | undefined;
+        turbo?: boolean | undefined;
+        deterministic?: boolean | undefined;
+      },
+      {
+        kind: "ggen";
+        inputs: Record<string, unknown>;
+        mediaType: "image" | "video" | "audio";
+        operation: string;
         inputLabels?: Record<string, string> | undefined;
         adapterSuppliedInputs?: string[] | undefined;
         turbo?: boolean | undefined;
@@ -3402,6 +3653,40 @@ declare const ShotDefinitionSchema: z.ZodObject<
           z.ZodObject<
             {
               deterministic: z.ZodOptional<z.ZodBoolean>;
+              kind: z.ZodLiteral<"ggen">;
+              operation: z.ZodString;
+              mediaType: z.ZodEnum<["image", "video", "audio"]>;
+              inputs: z.ZodRecord<z.ZodString, z.ZodUnknown>;
+              inputLabels: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;
+              adapterSuppliedInputs: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+              turbo: z.ZodOptional<z.ZodBoolean>;
+            },
+            "strip",
+            z.ZodTypeAny,
+            {
+              kind: "ggen";
+              inputs: Record<string, unknown>;
+              mediaType: "image" | "video" | "audio";
+              operation: string;
+              inputLabels?: Record<string, string> | undefined;
+              adapterSuppliedInputs?: string[] | undefined;
+              turbo?: boolean | undefined;
+              deterministic?: boolean | undefined;
+            },
+            {
+              kind: "ggen";
+              inputs: Record<string, unknown>;
+              mediaType: "image" | "video" | "audio";
+              operation: string;
+              inputLabels?: Record<string, string> | undefined;
+              adapterSuppliedInputs?: string[] | undefined;
+              turbo?: boolean | undefined;
+              deterministic?: boolean | undefined;
+            }
+          >,
+          z.ZodObject<
+            {
+              deterministic: z.ZodOptional<z.ZodBoolean>;
               kind: z.ZodLiteral<"local">;
               operation: z.ZodEnum<
                 [
@@ -3741,6 +4026,16 @@ declare const ShotDefinitionSchema: z.ZodObject<
           deterministic?: boolean | undefined;
         }
       | {
+          kind: "ggen";
+          inputs: Record<string, unknown>;
+          mediaType: "image" | "video" | "audio";
+          operation: string;
+          inputLabels?: Record<string, string> | undefined;
+          adapterSuppliedInputs?: string[] | undefined;
+          turbo?: boolean | undefined;
+          deterministic?: boolean | undefined;
+        }
+      | {
           kind: "local";
           inputs: Record<string, unknown>;
           mediaType: "image" | "video" | "audio";
@@ -3877,6 +4172,16 @@ declare const ShotDefinitionSchema: z.ZodObject<
           inputs: Record<string, unknown>;
           endpointId: string;
           mediaType: "image" | "video" | "audio";
+          inputLabels?: Record<string, string> | undefined;
+          adapterSuppliedInputs?: string[] | undefined;
+          turbo?: boolean | undefined;
+          deterministic?: boolean | undefined;
+        }
+      | {
+          kind: "ggen";
+          inputs: Record<string, unknown>;
+          mediaType: "image" | "video" | "audio";
+          operation: string;
           inputLabels?: Record<string, string> | undefined;
           adapterSuppliedInputs?: string[] | undefined;
           turbo?: boolean | undefined;
@@ -4636,6 +4941,40 @@ declare const VideoDefinitionSchema: z.ZodObject<
                 z.ZodObject<
                   {
                     deterministic: z.ZodOptional<z.ZodBoolean>;
+                    kind: z.ZodLiteral<"ggen">;
+                    operation: z.ZodString;
+                    mediaType: z.ZodEnum<["image", "video", "audio"]>;
+                    inputs: z.ZodRecord<z.ZodString, z.ZodUnknown>;
+                    inputLabels: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;
+                    adapterSuppliedInputs: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+                    turbo: z.ZodOptional<z.ZodBoolean>;
+                  },
+                  "strip",
+                  z.ZodTypeAny,
+                  {
+                    kind: "ggen";
+                    inputs: Record<string, unknown>;
+                    mediaType: "image" | "video" | "audio";
+                    operation: string;
+                    inputLabels?: Record<string, string> | undefined;
+                    adapterSuppliedInputs?: string[] | undefined;
+                    turbo?: boolean | undefined;
+                    deterministic?: boolean | undefined;
+                  },
+                  {
+                    kind: "ggen";
+                    inputs: Record<string, unknown>;
+                    mediaType: "image" | "video" | "audio";
+                    operation: string;
+                    inputLabels?: Record<string, string> | undefined;
+                    adapterSuppliedInputs?: string[] | undefined;
+                    turbo?: boolean | undefined;
+                    deterministic?: boolean | undefined;
+                  }
+                >,
+                z.ZodObject<
+                  {
+                    deterministic: z.ZodOptional<z.ZodBoolean>;
                     kind: z.ZodLiteral<"local">;
                     operation: z.ZodEnum<
                       [
@@ -4975,6 +5314,16 @@ declare const VideoDefinitionSchema: z.ZodObject<
                 deterministic?: boolean | undefined;
               }
             | {
+                kind: "ggen";
+                inputs: Record<string, unknown>;
+                mediaType: "image" | "video" | "audio";
+                operation: string;
+                inputLabels?: Record<string, string> | undefined;
+                adapterSuppliedInputs?: string[] | undefined;
+                turbo?: boolean | undefined;
+                deterministic?: boolean | undefined;
+              }
+            | {
                 kind: "local";
                 inputs: Record<string, unknown>;
                 mediaType: "image" | "video" | "audio";
@@ -5111,6 +5460,16 @@ declare const VideoDefinitionSchema: z.ZodObject<
                 inputs: Record<string, unknown>;
                 endpointId: string;
                 mediaType: "image" | "video" | "audio";
+                inputLabels?: Record<string, string> | undefined;
+                adapterSuppliedInputs?: string[] | undefined;
+                turbo?: boolean | undefined;
+                deterministic?: boolean | undefined;
+              }
+            | {
+                kind: "ggen";
+                inputs: Record<string, unknown>;
+                mediaType: "image" | "video" | "audio";
+                operation: string;
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
@@ -5438,6 +5797,40 @@ declare const VideoDefinitionSchema: z.ZodObject<
                 inputs: Record<string, unknown>;
                 endpointId: string;
                 mediaType: "image" | "video" | "audio";
+                inputLabels?: Record<string, string> | undefined;
+                adapterSuppliedInputs?: string[] | undefined;
+                turbo?: boolean | undefined;
+                deterministic?: boolean | undefined;
+              }
+            >,
+            z.ZodObject<
+              {
+                deterministic: z.ZodOptional<z.ZodBoolean>;
+                kind: z.ZodLiteral<"ggen">;
+                operation: z.ZodString;
+                mediaType: z.ZodEnum<["image", "video", "audio"]>;
+                inputs: z.ZodRecord<z.ZodString, z.ZodUnknown>;
+                inputLabels: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;
+                adapterSuppliedInputs: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+                turbo: z.ZodOptional<z.ZodBoolean>;
+              },
+              "strip",
+              z.ZodTypeAny,
+              {
+                kind: "ggen";
+                inputs: Record<string, unknown>;
+                mediaType: "image" | "video" | "audio";
+                operation: string;
+                inputLabels?: Record<string, string> | undefined;
+                adapterSuppliedInputs?: string[] | undefined;
+                turbo?: boolean | undefined;
+                deterministic?: boolean | undefined;
+              },
+              {
+                kind: "ggen";
+                inputs: Record<string, unknown>;
+                mediaType: "image" | "video" | "audio";
+                operation: string;
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
@@ -5797,6 +6190,16 @@ declare const VideoDefinitionSchema: z.ZodObject<
             deterministic?: boolean | undefined;
           }
         | {
+            kind: "ggen";
+            inputs: Record<string, unknown>;
+            mediaType: "image" | "video" | "audio";
+            operation: string;
+            inputLabels?: Record<string, string> | undefined;
+            adapterSuppliedInputs?: string[] | undefined;
+            turbo?: boolean | undefined;
+            deterministic?: boolean | undefined;
+          }
+        | {
             kind: "local";
             inputs: Record<string, unknown>;
             mediaType: "image" | "video" | "audio";
@@ -5930,6 +6333,16 @@ declare const VideoDefinitionSchema: z.ZodObject<
               inputs: Record<string, unknown>;
               endpointId: string;
               mediaType: "image" | "video" | "audio";
+              inputLabels?: Record<string, string> | undefined;
+              adapterSuppliedInputs?: string[] | undefined;
+              turbo?: boolean | undefined;
+              deterministic?: boolean | undefined;
+            }
+          | {
+              kind: "ggen";
+              inputs: Record<string, unknown>;
+              mediaType: "image" | "video" | "audio";
+              operation: string;
               inputLabels?: Record<string, string> | undefined;
               adapterSuppliedInputs?: string[] | undefined;
               turbo?: boolean | undefined;
@@ -6075,6 +6488,16 @@ declare const VideoDefinitionSchema: z.ZodObject<
             deterministic?: boolean | undefined;
           }
         | {
+            kind: "ggen";
+            inputs: Record<string, unknown>;
+            mediaType: "image" | "video" | "audio";
+            operation: string;
+            inputLabels?: Record<string, string> | undefined;
+            adapterSuppliedInputs?: string[] | undefined;
+            turbo?: boolean | undefined;
+            deterministic?: boolean | undefined;
+          }
+        | {
             kind: "local";
             inputs: Record<string, unknown>;
             mediaType: "image" | "video" | "audio";
@@ -6208,6 +6631,16 @@ declare const VideoDefinitionSchema: z.ZodObject<
               inputs: Record<string, unknown>;
               endpointId: string;
               mediaType: "image" | "video" | "audio";
+              inputLabels?: Record<string, string> | undefined;
+              adapterSuppliedInputs?: string[] | undefined;
+              turbo?: boolean | undefined;
+              deterministic?: boolean | undefined;
+            }
+          | {
+              kind: "ggen";
+              inputs: Record<string, unknown>;
+              mediaType: "image" | "video" | "audio";
+              operation: string;
               inputLabels?: Record<string, string> | undefined;
               adapterSuppliedInputs?: string[] | undefined;
               turbo?: boolean | undefined;
@@ -6457,7 +6890,7 @@ export type IdentifierViolation<T extends string> = {
 };
 export type ValidatedIdentifier<T extends string> =
   Identifier<T> extends never ? IdentifierViolation<T> : T;
-export type AdapterBackendKind = "comfy" | "fal" | "local" | "file";
+export type AdapterBackendKind = "comfy" | "fal" | "ggen" | "local" | "file";
 /**
  * Where an adapter can be declared: the places `asset()` can be called from, and `upscale`, a
  * delivery's `upscale()`. A stage build reaches exactly one — a shot build clears the timeline
@@ -9590,6 +10023,3233 @@ export declare function defineFalAsset<
   const TInputs extends Record<string, FalInputDef>,
   const TMedia extends MediaKind,
 >(config: FalAssetConfig<TInputs, TMedia>): AssetAdapter<FalCallOptions<TInputs>, TMedia>;
+export interface components {
+  schemas: {
+    AceStepAudioGenerateRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/CaptainArni/audio.cpp-gguf/ACE-Step1.5-GGUF/xl-turbo-q8dit/ace-step-1.5-xl-turbo-q8dit.gguf",
+         *       "sha256": "60ddf6d4ebec685c89fb451af8a7983aca65c58baa6aa6e5e25d168b4b7613f8",
+         *       "url": "https://huggingface.co/CaptainArni/audio.cpp-gguf/resolve/main/ACE-Step1.5-GGUF/xl-turbo-q8dit/ace-step-1.5-xl-turbo-q8dit.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default wav
+         * @enum {string}
+         */
+        audio?: "wav" | "ogg";
+      };
+      inputs: {
+        /** @default  */
+        lyrics?: string;
+        prompt: string;
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "ace_step/audio.generate";
+      params: {
+        /** @default 95 */
+        bpm?: number;
+        /** @default 1 */
+        cfgScale?: number;
+        /** @default 30 */
+        duration?: number;
+        /** @default E minor */
+        keyscale?: string;
+        /** @default en */
+        language?: string;
+        /** Format: int64 */
+        seed?: number;
+        /** @default 8 */
+        steps?: number;
+        /** @default 4 */
+        timesignature?: string;
+      };
+    };
+    AnimaImageGenerateRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/circlestone-labs/Anima/split_files/diffusion_models/anima-turbo-v1.2.safetensors",
+         *       "sha256": "61399914175858db09b03f329a93193277a8e682077695b5ee006c12fb22be21",
+         *       "url": "https://huggingface.co/circlestone-labs/Anima/resolve/main/split_files/diffusion_models/anima-turbo-v1.2.safetensors"
+         *     }
+         */
+        diffusionModel?: components["schemas"]["ComponentWithLoras"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/circlestone-labs/Anima/split_files/text_encoders/qwen_3_06b_base.safetensors",
+         *       "sha256": "cd2a512003e2f9f3cd3c32a9c3573f820bb28c940f73c57b1ddaa983d9223eba",
+         *       "url": "https://huggingface.co/circlestone-labs/Anima/resolve/main/split_files/text_encoders/qwen_3_06b_base.safetensors"
+         *     }
+         */
+        llm?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/circlestone-labs/Anima/split_files/vae/qwen_image_vae.safetensors",
+         *       "sha256": "a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f",
+         *       "url": "https://huggingface.co/circlestone-labs/Anima/resolve/main/split_files/vae/qwen_image_vae.safetensors"
+         *     }
+         */
+        vae?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default png
+         * @enum {string}
+         */
+        image?: "png";
+      };
+      inputs: {
+        height: number;
+        /** @default  */
+        negativePrompt?: string;
+        prompt: string;
+        width: number;
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "anima/image.generate";
+      params: {
+        /** @default 1 */
+        cfgScale?: number;
+        /**
+         * @default euler
+         * @enum {string}
+         */
+        sampler?: "euler";
+        /**
+         * @default simple
+         * @enum {string}
+         */
+        scheduler?: "simple";
+        /** Format: int64 */
+        seed?: number;
+        /** @default 10 */
+        steps?: number;
+      };
+    };
+    AudioOutput: {
+      channels: number;
+      /** @enum {string} */
+      mediaType: "audio/wav" | "audio/ogg";
+      name: string;
+      path: string;
+      sampleRate: number;
+      sha256: string;
+      /** Format: int64 */
+      size: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "audio";
+    };
+    /** @description Omit `file` to use the registered default. */
+    Component: {
+      /** @description Path relative to a `--model-dir`. */
+      file?: string;
+      /** @description Checked when the file is downloaded from `url`, and against `<file>.ggen.json` beside a local file when that exists. */
+      sha256?: string;
+      /**
+       * Format: uri
+       * @description HTTP or HTTPS source used when `file` is missing.
+       */
+      url?: string;
+    };
+    /** @description Omit `file` to use the registered default. */
+    ComponentWithLoras: {
+      /** @description Path relative to a `--model-dir`. */
+      file?: string;
+      /** @description LoRA adapters applied to this model in order. */
+      loras?: components["schemas"]["Lora"][];
+      /** @description Checked when the file is downloaded from `url`, and against `<file>.ggen.json` beside a local file when that exists. */
+      sha256?: string;
+      /**
+       * Format: uri
+       * @description HTTP or HTTPS source used when `file` is missing.
+       */
+      url?: string;
+    };
+    Device: {
+      index: number;
+      /**
+       * Format: int64
+       * @description Bytes.
+       */
+      memoryFree: number;
+      /**
+       * Format: int64
+       * @description Bytes.
+       */
+      memoryTotal: number;
+      name: string;
+    };
+    Error: {
+      error: components["schemas"]["ErrorDetail"];
+    };
+    /**
+     * @description | code | HTTP | returned in |
+     *     | --- | --- | --- |
+     *     | `INPUT_INVALID` | 422 | response, job |
+     *     | `UNSUPPORTED` | 422 | response |
+     *     | `MODEL_UNAVAILABLE` | 422 | response, job |
+     *     | `NOT_FOUND` | 404 | response |
+     *     | `JOB_CONFLICT` | 409 | response |
+     *     | `UNAUTHORIZED` | 401 | response |
+     *     | `PAYLOAD_TOO_LARGE` | 413 | response |
+     *     | `REQUEST_TIMEOUT` | 408 | response |
+     *     | `OUT_OF_MEMORY` | — | job |
+     *     | `CANCELLED` | — | job (only when the server stops) |
+     *     | `VERSION_MISMATCH` | — | session (only with `--url`) |
+     *     | `INTERNAL` | 500 | response, job |
+     * @enum {string}
+     */
+    ErrorCode:
+      | "INPUT_INVALID"
+      | "UNSUPPORTED"
+      | "MODEL_UNAVAILABLE"
+      | "NOT_FOUND"
+      | "JOB_CONFLICT"
+      | "UNAUTHORIZED"
+      | "PAYLOAD_TOO_LARGE"
+      | "REQUEST_TIMEOUT"
+      | "OUT_OF_MEMORY"
+      | "CANCELLED"
+      | "VERSION_MISMATCH"
+      | "INTERNAL";
+    ErrorDetail: {
+      code: components["schemas"]["ErrorCode"];
+      /** @description Request field that caused the error, such as `params.steps`. */
+      field?: string;
+      message: string;
+    };
+    FetchModel: {
+      components?: {
+        [key: string]: components["schemas"]["ComponentWithLoras"];
+      };
+      /** @enum {string} */
+      kind:
+        | "ace_step/audio.generate"
+        | "anima/image.generate"
+        | "fibo2/image.edit"
+        | "fibo2/image.generate"
+        | "fish_drama3/audio.speech"
+        | "flux3/image.edit"
+        | "flux3/image.generate"
+        | "ideogram4/image.generate"
+        | "irodori_tts/audio.speech"
+        | "kandinsky_imagesr/image.upscale"
+        | "krea2/image.generate"
+        | "ltx2/video.generate"
+        | "minimax_h3/video.generate"
+        | "minimax_h3:ref2va/video.generate"
+        | "minimax_h3_image/image.edit"
+        | "minimax_music3/audio.generate"
+        | "moss_image/image.generate"
+        | "moss_soundeffect/audio.generate"
+        | "qwen3_tts/audio.speech"
+        | "qwen3_tts:voicedesign/audio.speech"
+        | "qwen_image_2_1/image.edit"
+        | "qwen_image_2_1/image.generate"
+        | "relay_vsr/video.upscale"
+        | "seedvr2/video.upscale"
+        | "stable_audio/audio.generate"
+        | "voxcpm2/audio.speech"
+        | "yue2/audio.generate"
+        | "z_image/image.generate"
+        | "zonos2/audio.speech"
+        | "zonos3/audio.speech";
+    };
+    /** @description Downloads the components a kind loads, the defaults with any given in `model` in their place, without generating. */
+    FetchRequest: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "fetch";
+      model: components["schemas"]["FetchModel"];
+      /**
+       * @description Computes the SHA-256 of each component with a `sha256` already in the model dirs instead of trusting its record.
+       * @default false
+       */
+      verify?: boolean;
+    };
+    Fibo2ImageEditRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/Fibo-2.0/diffusion_models/fibo2_dev_int8_convrot.safetensors",
+         *       "sha256": "063dd397395809fd22234c6bd32932cfcb22619f4d2282bdbf1dc58c406fe325",
+         *       "url": "https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/diffusion_models/fibo2_dev_int8_convrot.safetensors"
+         *     }
+         */
+        diffusionModel?: components["schemas"]["ComponentWithLoras"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/Fibo-2.0/text_encoders/qwen3vl_4b_bf16.safetensors",
+         *       "sha256": "36f3ff447ef59201722e8f9ce6020c9819fdcfba6aa2608c4e09b1c0ce114e34",
+         *       "url": "https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors"
+         *     }
+         */
+        llm?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/Fibo-2.0/vae/flux2-vae.safetensors",
+         *       "sha256": "868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3",
+         *       "url": "https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/vae/flux2-vae.safetensors"
+         *     }
+         */
+        vae?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default png
+         * @enum {string}
+         */
+        image?: "png";
+      };
+      inputs: {
+        height: number;
+        images: components["schemas"]["MediaRef"][];
+        /** @default  */
+        negativePrompt?: string;
+        prompt: string;
+        width: number;
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "fibo2/image.edit";
+      params: {
+        /** @default 5 */
+        cfgScale?: number;
+        /**
+         * @default euler
+         * @enum {string}
+         */
+        sampler?: "euler";
+        /**
+         * @default simple
+         * @enum {string}
+         */
+        scheduler?: "simple";
+        /** Format: int64 */
+        seed?: number;
+        /** @default 50 */
+        steps?: number;
+      };
+    };
+    Fibo2ImageGenerateRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/Fibo-2.0/diffusion_models/fibo2_dev_int8_convrot.safetensors",
+         *       "sha256": "063dd397395809fd22234c6bd32932cfcb22619f4d2282bdbf1dc58c406fe325",
+         *       "url": "https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/diffusion_models/fibo2_dev_int8_convrot.safetensors"
+         *     }
+         */
+        diffusionModel?: components["schemas"]["ComponentWithLoras"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/Fibo-2.0/text_encoders/qwen3vl_4b_bf16.safetensors",
+         *       "sha256": "36f3ff447ef59201722e8f9ce6020c9819fdcfba6aa2608c4e09b1c0ce114e34",
+         *       "url": "https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors"
+         *     }
+         */
+        llm?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/Fibo-2.0/vae/flux2-vae.safetensors",
+         *       "sha256": "868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3",
+         *       "url": "https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/vae/flux2-vae.safetensors"
+         *     }
+         */
+        vae?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default png
+         * @enum {string}
+         */
+        image?: "png";
+      };
+      inputs: {
+        height: number;
+        /** @default  */
+        negativePrompt?: string;
+        prompt: string;
+        width: number;
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "fibo2/image.generate";
+      params: {
+        /** @default 5 */
+        cfgScale?: number;
+        /**
+         * @default euler
+         * @enum {string}
+         */
+        sampler?: "euler";
+        /**
+         * @default simple
+         * @enum {string}
+         */
+        scheduler?: "simple";
+        /** Format: int64 */
+        seed?: number;
+        /** @default 50 */
+        steps?: number;
+      };
+    };
+    FishDrama3AudioSpeechRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/audio.cpp-gguf/Qwen3-ASR-1.7B-GGUF/qwen3-asr-1.7b-q8_0.gguf",
+         *       "sha256": "3bc2462eca3a3a8f56abcd860d0943ffdc0546547dde55a9d08589607d6f3936",
+         *       "url": "https://huggingface.co/audio-cpp/audio.cpp-gguf/resolve/main/Qwen3-ASR-1.7B-GGUF/qwen3-asr-1.7b-q8_0.gguf"
+         *     }
+         */
+        asr?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Jmica/Drama-3-GGUF/drama-3-backbone-8bit-experts-Q2_K.gguf",
+         *       "sha256": "5cb86588eff6404f4482830cfd3d69713f27115c02530a29f772535262fb7826",
+         *       "url": "https://huggingface.co/Jmica/Drama-3-GGUF/resolve/main/drama-3-backbone-8bit-experts-Q2_K.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default wav
+         * @enum {string}
+         */
+        audio?: "wav" | "ogg";
+      };
+      inputs: {
+        audios?: components["schemas"]["MediaRef"][];
+        prompt: string;
+        referenceText?: string;
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "fish_drama3/audio.speech";
+      params: {
+        /**
+         * @description Maximum acoustic frames per text chunk. 0 sizes the limit from the prompt.
+         * @default 0
+         */
+        maxFrames?: number;
+        /** Format: int64 */
+        seed?: number;
+        /** @default true */
+        shortenLongPauses?: boolean;
+      };
+    };
+    Flux3ImageEditRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/black-forest-labs/flux-3-image-klein-comfy/diffusion_models/flux3-image-klein-int8-convrot.safetensors",
+         *       "sha256": "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2",
+         *       "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-int8-convrot.safetensors"
+         *     }
+         */
+        diffusionModel?: components["schemas"]["ComponentWithLoras"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/black-forest-labs/flux-3-image-klein-comfy/text_encoders/qwen3vl_4b_int8_convrot.safetensors",
+         *       "sha256": "32de113cbf8282b02cbff0794b637b9d6676da09314a1db5a30bcea9bf4ee01c",
+         *       "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_int8_convrot.safetensors"
+         *     }
+         */
+        llm?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/black-forest-labs/flux-3-image-klein-comfy/vae/flux2-vae.safetensors",
+         *       "sha256": "868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3",
+         *       "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors"
+         *     }
+         */
+        vae?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default png
+         * @enum {string}
+         */
+        image?: "png";
+      };
+      inputs: {
+        height: number;
+        images: components["schemas"]["MediaRef"][];
+        prompt: string;
+        width: number;
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "flux3/image.edit";
+      params: {
+        /** @default 1 */
+        cfgScale?: number;
+        /**
+         * @default euler
+         * @enum {string}
+         */
+        sampler?: "euler";
+        /**
+         * @default simple
+         * @enum {string}
+         */
+        scheduler?: "simple";
+        /** Format: int64 */
+        seed?: number;
+        /** @default 16 */
+        steps?: number;
+      };
+    };
+    Flux3ImageGenerateRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/black-forest-labs/flux-3-image-klein-comfy/diffusion_models/flux3-image-klein-int8-convrot.safetensors",
+         *       "sha256": "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2",
+         *       "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-int8-convrot.safetensors"
+         *     }
+         */
+        diffusionModel?: components["schemas"]["ComponentWithLoras"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/black-forest-labs/flux-3-image-klein-comfy/text_encoders/qwen3vl_4b_int8_convrot.safetensors",
+         *       "sha256": "32de113cbf8282b02cbff0794b637b9d6676da09314a1db5a30bcea9bf4ee01c",
+         *       "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_int8_convrot.safetensors"
+         *     }
+         */
+        llm?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/black-forest-labs/flux-3-image-klein-comfy/vae/flux2-vae.safetensors",
+         *       "sha256": "868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3",
+         *       "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors"
+         *     }
+         */
+        vae?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default png
+         * @enum {string}
+         */
+        image?: "png";
+      };
+      inputs: {
+        height: number;
+        prompt: string;
+        width: number;
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "flux3/image.generate";
+      params: {
+        /** @default 1 */
+        cfgScale?: number;
+        /**
+         * @default euler
+         * @enum {string}
+         */
+        sampler?: "euler";
+        /**
+         * @default simple
+         * @enum {string}
+         */
+        scheduler?: "simple";
+        /** Format: int64 */
+        seed?: number;
+        /** @default 16 */
+        steps?: number;
+      };
+    };
+    GuideMedia: {
+      /** @description Must be less than `params.length`. */
+      frame: number;
+      /** @description As in `MediaRef`. */
+      path?: string;
+      upload?: components["schemas"]["UploadId"];
+    } & (unknown | unknown);
+    Health: {
+      /** @enum {string} */
+      backend: "cuda" | "rocm" | "vulkan" | "metal" | "cpu";
+      /** @description `index` of the device in `devices` that runs jobs. */
+      device: number;
+      devices: components["schemas"]["Device"][];
+      loaded: null | components["schemas"]["LoadedSession"];
+      /** @enum {string} */
+      status: "ready";
+      version: string;
+    };
+    Ideogram4ImageGenerateRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/Ideogram-4/diffusion_models/ideogram4_int8_convrot.safetensors",
+         *       "sha256": "a9164002943463b4c7b2abd88c82a488c088acc35762651e4d8604d6ce4a163d",
+         *       "url": "https://huggingface.co/Comfy-Org/Ideogram-4/resolve/main/diffusion_models/ideogram4_int8_convrot.safetensors"
+         *     }
+         */
+        diffusionModel?: components["schemas"]["ComponentWithLoras"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/Ideogram-4/text_encoders/qwen3vl_8b_fp8_scaled.safetensors",
+         *       "sha256": "4ba424cf62e51392e4d1a39933e803706f4e823c1065f36aaf149c6453f66bcd",
+         *       "url": "https://huggingface.co/Comfy-Org/Ideogram-4/resolve/main/text_encoders/qwen3vl_8b_fp8_scaled.safetensors"
+         *     }
+         */
+        llm?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/Ideogram-4/diffusion_models/ideogram4_unconditional_int8_convrot.safetensors",
+         *       "sha256": "cd03ed94f244c9cb705e7d30ca0f40b5f5b004bb20674117adff88d16416c23d",
+         *       "url": "https://huggingface.co/Comfy-Org/Ideogram-4/resolve/main/diffusion_models/ideogram4_unconditional_int8_convrot.safetensors"
+         *     }
+         */
+        uncondDiffusionModel?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/Ideogram-4/vae/flux2-vae.safetensors",
+         *       "sha256": "868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3",
+         *       "url": "https://huggingface.co/Comfy-Org/Ideogram-4/resolve/main/vae/flux2-vae.safetensors"
+         *     }
+         */
+        vae?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default png
+         * @enum {string}
+         */
+        image?: "png";
+      };
+      inputs: {
+        height: number;
+        /** @description JSON caption object with `compositional_deconstruction`, as in Ideogram 4's `docs/prompting.md`. */
+        prompt: string;
+        width: number;
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "ideogram4/image.generate";
+      params: {
+        /** @default 7 */
+        cfgScale?: number;
+        /**
+         * @default euler
+         * @enum {string}
+         */
+        sampler?: "euler";
+        /**
+         * @default logit_normal
+         * @enum {string}
+         */
+        scheduler?: "logit_normal";
+        /** Format: int64 */
+        seed?: number;
+        /** @default 20 */
+        steps?: number;
+      };
+    };
+    ImageOutput: {
+      height: number;
+      /** @enum {string} */
+      mediaType: "image/png";
+      name: string;
+      path: string;
+      sha256: string;
+      /** Format: int64 */
+      size: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "image";
+      width: number;
+    };
+    ImagesOutput: {
+      count: number;
+      /** @description Present for video. */
+      fps?: number;
+      /** @description Shared by all items. */
+      height: number;
+      items: {
+        sha256: string;
+        /** Format: int64 */
+        size: number;
+      }[];
+      /** @enum {string} */
+      mediaType: "image/png";
+      name: string;
+      /** @description Append `/{index}` to fetch an item. */
+      path: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "images";
+      /** @description Shared by all items. */
+      width: number;
+    };
+    IrodoriTtsAudioSpeechRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/audio.cpp-gguf/Irodori-TTS-v4-Small-GGUF/irodori-tts-v4-small-q8_0.gguf",
+         *       "sha256": "9be716e8ab66c887417acf446d198e5dc53f1669bb90136a410706232f1a0d38",
+         *       "url": "https://huggingface.co/audio-cpp/audio.cpp-gguf/resolve/main/Irodori-TTS-v4-Small-GGUF/irodori-tts-v4-small-q8_0.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default wav
+         * @enum {string}
+         */
+        audio?: "wav" | "ogg";
+      };
+      inputs: {
+        audios?: components["schemas"]["MediaRef"][];
+        /** @description Natural-language description of the voice. */
+        instruct?: string;
+        prompt: string;
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "irodori_tts/audio.speech";
+      params: {
+        /** Format: int64 */
+        seed?: number;
+        /** @description Omitted uses the checkpoint default. */
+        steps?: number;
+      };
+    };
+    Job: {
+      /** @description Model configuration, matching `Health.loaded.configId`. */
+      configId: string;
+      /** Format: date-time */
+      createdAt: string;
+      error: null | components["schemas"]["JobError"];
+      /**
+       * Format: date-time
+       * @description When a finished job and its outputs are deleted.
+       */
+      expiresAt: string | null;
+      /** Format: date-time */
+      finishedAt: string | null;
+      /** @description Progress of the current status, from 0 to 1; null while unknown. Never decreases until the status changes. */
+      fraction: number | null;
+      id: string;
+      kind: string;
+      /**
+       * Format: int64
+       * @description Number of log records.
+       */
+      logCount: number;
+      outputs: components["schemas"]["JobOutput"][];
+      queuePosition: number | null;
+      /** @description The validated request with defaults filled in. */
+      request: components["schemas"]["JobRequest"];
+      /**
+       * Format: int64
+       * @description Increments on every change.
+       */
+      revision: number;
+      /** Format: date-time */
+      startedAt: string | null;
+      status: components["schemas"]["JobStatus"];
+    };
+    JobError: {
+      code: components["schemas"]["ErrorCode"];
+      message: string;
+    };
+    JobLog: {
+      /**
+       * Format: int64
+       * @description Offset for the next read.
+       */
+      nextOffset: number;
+      records: components["schemas"]["LogRecord"][];
+    };
+    JobOutput:
+      | components["schemas"]["ImageOutput"]
+      | components["schemas"]["AudioOutput"]
+      | components["schemas"]["ImagesOutput"]
+      | components["schemas"]["VideoOutput"];
+    JobRequest:
+      | components["schemas"]["Krea2ImageGenerateRequest"]
+      | components["schemas"]["MinimaxH3VideoGenerateRequest"]
+      | components["schemas"]["MinimaxH3Ref2vaVideoGenerateRequest"]
+      | components["schemas"]["MinimaxH3ImageImageEditRequest"]
+      | components["schemas"]["QwenImage21ImageGenerateRequest"]
+      | components["schemas"]["QwenImage21ImageEditRequest"]
+      | components["schemas"]["MossImageImageGenerateRequest"]
+      | components["schemas"]["Flux3ImageGenerateRequest"]
+      | components["schemas"]["Flux3ImageEditRequest"]
+      | components["schemas"]["ZImageImageGenerateRequest"]
+      | components["schemas"]["Ideogram4ImageGenerateRequest"]
+      | components["schemas"]["Fibo2ImageGenerateRequest"]
+      | components["schemas"]["Fibo2ImageEditRequest"]
+      | components["schemas"]["AnimaImageGenerateRequest"]
+      | components["schemas"]["Ltx2VideoGenerateRequest"]
+      | components["schemas"]["Seedvr2VideoUpscaleRequest"]
+      | components["schemas"]["RelayVsrVideoUpscaleRequest"]
+      | components["schemas"]["KandinskyImagesrImageUpscaleRequest"]
+      | components["schemas"]["StableAudioAudioGenerateRequest"]
+      | components["schemas"]["Zonos2AudioSpeechRequest"]
+      | components["schemas"]["FishDrama3AudioSpeechRequest"]
+      | components["schemas"]["Qwen3TtsAudioSpeechRequest"]
+      | components["schemas"]["Qwen3TtsVoicedesignAudioSpeechRequest"]
+      | components["schemas"]["Zonos3AudioSpeechRequest"]
+      | components["schemas"]["Voxcpm2AudioSpeechRequest"]
+      | components["schemas"]["IrodoriTtsAudioSpeechRequest"]
+      | components["schemas"]["AceStepAudioGenerateRequest"]
+      | components["schemas"]["Yue2AudioGenerateRequest"]
+      | components["schemas"]["MinimaxMusic3AudioGenerateRequest"]
+      | components["schemas"]["MossSoundeffectAudioGenerateRequest"]
+      | components["schemas"]["FetchRequest"];
+    /** @enum {string} */
+    JobStatus:
+      | "downloading"
+      | "queued"
+      | "loading"
+      | "running"
+      | "succeeded"
+      | "failed"
+      | "cancelled";
+    JobSummary: {
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      finishedAt: string | null;
+      id: string;
+      kind: string;
+      status: components["schemas"]["JobStatus"];
+    };
+    KandinskyImagesrImageUpscaleRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/kandinskylab/Kandinsky-ImageSR-2.0/transformer/diffusion_pytorch_model.safetensors",
+         *       "sha256": "ec04f8d456b197bb0281d0ea7bb263f096d4ba3899233fa5c2ff8aceea8796af",
+         *       "url": "https://huggingface.co/kandinskylab/Kandinsky-ImageSR-2.0/resolve/main/transformer/diffusion_pytorch_model.safetensors"
+         *     }
+         */
+        diffusionModel?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/kandinskylab/Kandinsky-ImageSR-2.0/vae/diffusion_pytorch_model.safetensors",
+         *       "sha256": "f5b59a26851551b67ae1fe58d32e76486e1e812def4696a4bea97f16604d40a3",
+         *       "url": "https://huggingface.co/kandinskylab/Kandinsky-ImageSR-2.0/resolve/main/vae/diffusion_pytorch_model.safetensors"
+         *     }
+         */
+        vae?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default png
+         * @enum {string}
+         */
+        image?: "png";
+      };
+      inputs: {
+        images: components["schemas"]["MediaRef"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "kandinsky_imagesr/image.upscale";
+      params: {
+        /** @default 2 */
+        scale?: number;
+      };
+    };
+    Krea2ImageGenerateRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/Krea-2/diffusion_models/krea2_turbo_int8_convrot.safetensors",
+         *       "sha256": "8e4eeda70dd5037ab1ba2bef6b417f9f901e26093117cf397f741fc1fdaaf3f1",
+         *       "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/diffusion_models/krea2_turbo_int8_convrot.safetensors"
+         *     }
+         */
+        diffusionModel?: components["schemas"]["ComponentWithLoras"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/Krea-2/text_encoders/qwen3vl_4b_fp8_scaled.safetensors",
+         *       "sha256": "54bd5144df0bbc25dd6ccadfcb826b521445a1b06ae5a42570bdd2974ca87094",
+         *       "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/text_encoders/qwen3vl_4b_fp8_scaled.safetensors"
+         *     }
+         */
+        llm?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/Krea-2/vae/qwen_image_vae.safetensors",
+         *       "sha256": "a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f",
+         *       "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/vae/qwen_image_vae.safetensors"
+         *     }
+         */
+        vae?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default png
+         * @enum {string}
+         */
+        image?: "png";
+      };
+      inputs: {
+        height: number;
+        prompt: string;
+        width: number;
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "krea2/image.generate";
+      params: {
+        /** @default 1 */
+        cfgScale?: number;
+        /**
+         * @default euler
+         * @enum {string}
+         */
+        sampler?: "euler";
+        /**
+         * @default simple
+         * @enum {string}
+         */
+        scheduler?: "simple";
+        /** Format: int64 */
+        seed?: number;
+        /** @default 8 */
+        steps?: number;
+      };
+    };
+    LoadedSession: {
+      configId: string;
+      family: string;
+      variant?: string;
+    };
+    /** @description One line of a job log. */
+    LogRecord: {
+      /** @enum {string} */
+      level: "debug" | "info" | "warn" | "error";
+      message: string;
+    };
+    Lora: {
+      /** @description Path relative to a `--model-dir`. */
+      file: string;
+      /** @description Checked when the file is downloaded from `url`, and against `<file>.ggen.json` beside a local file when that exists. */
+      sha256?: string;
+      /**
+       * @description Multiplier applied to the adapter weights.
+       * @default 1
+       */
+      strength?: number;
+      /**
+       * Format: uri
+       * @description HTTP or HTTPS source used when `file` is missing.
+       */
+      url?: string;
+    };
+    Ltx2VideoGenerateRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/Lightricks/LTX-2.5/vae/ltx-2.5-audio-vae-bf16.safetensors",
+         *       "sha256": "c52733d37f6a7fb7949c3dc0fb468c6cb2169e4d836983a73babb9f0d54837a5",
+         *       "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-audio-vae-bf16.safetensors"
+         *     }
+         */
+        audioVae?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Lightricks/LTX-2.5/diffusion_models/ltx-2.5-22b-dev-transformer-comfy-int8-convrot.safetensors",
+         *       "sha256": "2edbdb4465cd6c3b532cd67a31ddb38a63e97dcad20be3729675e2a4e8caf92b",
+         *       "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/diffusion_models/ltx-2.5-22b-dev-transformer-comfy-int8-convrot.safetensors"
+         *     }
+         */
+        diffusionModel?: components["schemas"]["ComponentWithLoras"];
+        embeddingsConnectors?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Lightricks/LTX-2.5/text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+         *       "sha256": "6ce688a0aa98a5fa36a9f1e6c3f42152a498cc2b53ee8c15674c64244f91487f",
+         *       "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors"
+         *     }
+         */
+        llm?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Lightricks/LTX-2.5/vae/ltx-2.5-video-vae-conv-bf16.safetensors",
+         *       "sha256": "685b06ee3d9b2039647698fc4ea33175112462fc374e2777312c907897dfce8d",
+         *       "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-video-vae-conv-bf16.safetensors"
+         *     }
+         */
+        vae?: components["schemas"]["Component"];
+      };
+      /** @description Output formats: one key, the first by default. */
+      formats?:
+        | {
+            /**
+             * @default webm
+             * @enum {string}
+             */
+            video?: "webm";
+          }
+        | {
+            /**
+             * @default png
+             * @enum {string}
+             */
+            images: "png";
+          }
+        | {
+            /** @description The 0-based frame to return. */
+            frame: number;
+            /**
+             * @default png
+             * @enum {string}
+             */
+            image: "png";
+          }
+        | {
+            /**
+             * @default wav
+             * @enum {string}
+             */
+            audio: "wav" | "ogg";
+          };
+      inputs: {
+        height: number;
+        /**
+         * @description The first frame, then optionally the last frame.
+         * @default []
+         */
+        images?: components["schemas"]["MediaRef"][];
+        /** @default  */
+        negativePrompt?: string;
+        prompt: string;
+        width: number;
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "ltx2/video.generate";
+      params: {
+        /** @default 3 */
+        cfgScale?: number;
+        /** @default 24 */
+        fps?: number;
+        /**
+         * @description How closely the output keeps the frames in inputs.images.
+         * @default 0.75
+         */
+        imageStrength?: number;
+        /**
+         * @description Frame count. Must be 8n + 1.
+         * @default 121
+         */
+        length?: number;
+        /**
+         * @default euler
+         * @enum {string}
+         */
+        sampler?: "euler";
+        /**
+         * @default ltx2
+         * @enum {string}
+         */
+        scheduler?: "ltx2";
+        /** Format: int64 */
+        seed?: number;
+        /** @default 20 */
+        steps?: number;
+      };
+    };
+    MediaRef:
+      | {
+          upload: components["schemas"]["UploadId"];
+        }
+      | {
+          /** @description File read by `ggen session` at submission. Relative to the session's current directory. Rejected over HTTP. */
+          path: string;
+        };
+    MinimaxH3ImageImageEditRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/MiniMax-H3-Image/diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors",
+         *       "sha256": "83eb140f1ff95c068f8a6886e6d3f3d0d4ab2e07bb2fe6d2ef992a51146ee622",
+         *       "url": "https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors"
+         *     }
+         */
+        diffusionModel?: components["schemas"]["ComponentWithLoras"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/leejet/MiniMax-H3-GGUF/qwen3vl_32b_minimax_h3-Q4_K_M.gguf",
+         *       "sha256": "11e6efe70a57ce7f4838c47bdbd1a1c4b8ce10e2b7747f1b065990b70f4b05fc",
+         *       "url": "https://huggingface.co/leejet/MiniMax-H3-GGUF/resolve/main/qwen3vl_32b_minimax_h3-Q4_K_M.gguf"
+         *     }
+         */
+        llm?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/MiniMax-H3-Image/vae/minimax_h3_image_vae_fp16.safetensors",
+         *       "sha256": "d80e9c2e5cfc9844869961ff5a58c9a9e52182df6bfb30b26018dd7f348721af",
+         *       "url": "https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/vae/minimax_h3_image_vae_fp16.safetensors"
+         *     }
+         */
+        vae?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default png
+         * @enum {string}
+         */
+        image?: "png";
+      };
+      inputs: {
+        height: number;
+        images: components["schemas"]["MediaRef"][];
+        prompt: string;
+        width: number;
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "minimax_h3_image/image.edit";
+      params: {
+        /** @default 1 */
+        cfgScale?: number;
+        /**
+         * @default euler
+         * @enum {string}
+         */
+        sampler?: "euler";
+        /**
+         * @default simple
+         * @enum {string}
+         */
+        scheduler?: "simple";
+        /** Format: int64 */
+        seed?: number;
+        /** @default 6 */
+        steps?: number;
+      };
+    };
+    MinimaxH3Ref2vaVideoGenerateRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/MiniMax-H3/vae/minimax_h3_audio_vae_fp32.safetensors",
+         *       "sha256": "8e505d95dd1561d47abd43d4238fd40d9bb1ae9e147ed0a4cba778d76ae4db48",
+         *       "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors"
+         *     }
+         */
+        audioVae?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/MiniMax-H3/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+         *       "sha256": "9255f52b6677845ad238f20dfaafa94727053694127ab7f255c048f0f9365779",
+         *       "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors"
+         *     }
+         */
+        diffusionModel?: components["schemas"]["ComponentWithLoras"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/leejet/MiniMax-H3-GGUF/qwen3vl_32b_minimax_h3-Q4_K_M.gguf",
+         *       "sha256": "11e6efe70a57ce7f4838c47bdbd1a1c4b8ce10e2b7747f1b065990b70f4b05fc",
+         *       "url": "https://huggingface.co/leejet/MiniMax-H3-GGUF/resolve/main/qwen3vl_32b_minimax_h3-Q4_K_M.gguf"
+         *     }
+         */
+        llm?: components["schemas"]["ComponentWithLoras"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/MiniMax-H3/vae/minimax_h3_video_vae_int8_convrot.safetensors",
+         *       "sha256": "52a2c8c73583c86e4f41cdcce3a6ad0ea562987bc0bf3d60a0cef5f5c8e60c0e",
+         *       "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors"
+         *     }
+         */
+        vae?: components["schemas"]["Component"];
+      };
+      /** @description Output formats: one key, the first by default. */
+      formats?:
+        | {
+            /**
+             * @default webm
+             * @enum {string}
+             */
+            video?: "webm";
+          }
+        | {
+            /**
+             * @default png
+             * @enum {string}
+             */
+            images: "png";
+          }
+        | {
+            /** @description The 0-based frame to return. */
+            frame: number;
+            /**
+             * @default png
+             * @enum {string}
+             */
+            image: "png";
+          }
+        | {
+            /**
+             * @default wav
+             * @enum {string}
+             */
+            audio: "wav" | "ogg";
+          };
+      inputs: {
+        /** @default [] */
+        audios?: components["schemas"]["MediaRef"][];
+        /** @default [] */
+        guideAudios?: components["schemas"]["GuideMedia"][];
+        /** @default [] */
+        guideImages?: components["schemas"]["GuideMedia"][];
+        height: number;
+        /** @default [] */
+        images?: components["schemas"]["MediaRef"][];
+        prompt: string;
+        /** @default [] */
+        videos?: (
+          | components["schemas"]["MediaRef"]
+          | {
+              audio?: components["schemas"]["MediaRef"];
+              fps: number;
+              frames: components["schemas"]["MediaRef"][];
+            }
+        )[];
+        width: number;
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "minimax_h3:ref2va/video.generate";
+      params: {
+        /** @default 1 */
+        cfgScale?: number;
+        /** @default 24 */
+        fps?: number;
+        /** @default 5 */
+        length?: number;
+        /**
+         * @default match
+         * @enum {string}
+         */
+        refImageSize?: "match" | "max";
+        /**
+         * @default res_multistep
+         * @enum {string}
+         */
+        sampler?: "res_multistep" | "euler";
+        /**
+         * @default beta
+         * @enum {string}
+         */
+        scheduler?: "beta" | "simple";
+        /** Format: int64 */
+        seed?: number;
+        /** @default 20 */
+        steps?: number;
+      };
+    };
+    MinimaxH3VideoGenerateRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/MiniMax-H3/vae/minimax_h3_audio_vae_fp32.safetensors",
+         *       "sha256": "8e505d95dd1561d47abd43d4238fd40d9bb1ae9e147ed0a4cba778d76ae4db48",
+         *       "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors"
+         *     }
+         */
+        audioVae?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/MiniMax-H3/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+         *       "sha256": "e889202c41dafb67b10d67b97f0d8541508036a6090af23425a5c2615d03c47a",
+         *       "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors"
+         *     }
+         */
+        diffusionModel?: components["schemas"]["ComponentWithLoras"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/leejet/MiniMax-H3-GGUF/qwen3vl_32b_minimax_h3-Q4_K_M.gguf",
+         *       "sha256": "11e6efe70a57ce7f4838c47bdbd1a1c4b8ce10e2b7747f1b065990b70f4b05fc",
+         *       "url": "https://huggingface.co/leejet/MiniMax-H3-GGUF/resolve/main/qwen3vl_32b_minimax_h3-Q4_K_M.gguf"
+         *     }
+         */
+        llm?: components["schemas"]["ComponentWithLoras"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/MiniMax-H3/vae/minimax_h3_video_vae_int8_convrot.safetensors",
+         *       "sha256": "52a2c8c73583c86e4f41cdcce3a6ad0ea562987bc0bf3d60a0cef5f5c8e60c0e",
+         *       "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors"
+         *     }
+         */
+        vae?: components["schemas"]["Component"];
+      };
+      /** @description Output formats: one key, the first by default. */
+      formats?:
+        | {
+            /**
+             * @default webm
+             * @enum {string}
+             */
+            video?: "webm";
+          }
+        | {
+            /**
+             * @default png
+             * @enum {string}
+             */
+            images: "png";
+          }
+        | {
+            /** @description The 0-based frame to return. */
+            frame: number;
+            /**
+             * @default png
+             * @enum {string}
+             */
+            image: "png";
+          }
+        | {
+            /**
+             * @default wav
+             * @enum {string}
+             */
+            audio: "wav" | "ogg";
+          };
+      inputs: {
+        height: number;
+        /**
+         * @description The first frame, then optionally the last frame.
+         * @default []
+         */
+        images?: components["schemas"]["MediaRef"][];
+        prompt: string;
+        width: number;
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "minimax_h3/video.generate";
+      params: {
+        /** @default 1 */
+        cfgScale?: number;
+        /** @default 24 */
+        fps?: number;
+        /** @default 5 */
+        length?: number;
+        /**
+         * @default res_multistep
+         * @enum {string}
+         */
+        sampler?: "res_multistep" | "euler";
+        /**
+         * @default beta
+         * @enum {string}
+         */
+        scheduler?: "beta" | "simple";
+        /** Format: int64 */
+        seed?: number;
+        /** @default 20 */
+        steps?: number;
+      };
+    };
+    MinimaxMusic3AudioGenerateRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/MiniMax-Music3-GGUF/condition_encoder.gguf",
+         *       "sha256": "ae4be8b6154645b0717d1928f5c195359bdee8fd025099c49954ed302257cd20",
+         *       "url": "https://huggingface.co/audio-cpp/MiniMax-Music3-GGUF/resolve/main/condition_encoder.gguf"
+         *     }
+         */
+        conditionEncoder?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/MiniMax-Music3-GGUF/config/condition_encoder.json",
+         *       "sha256": "1cdea3f36506719128ae4a29cdfff74b1134e607eb4a504ce6d810568fac8263",
+         *       "url": "https://huggingface.co/audio-cpp/MiniMax-Music3-GGUF/resolve/main/config/condition_encoder.json"
+         *     }
+         */
+        conditionEncoderConfig?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/MiniMax-Music3-GGUF/config.json",
+         *       "sha256": "1ffcff67d916d5519d1ef9a36853232ee6bcb7e14a936623c4e85559f5dce106",
+         *       "url": "https://huggingface.co/audio-cpp/MiniMax-Music3-GGUF/resolve/main/config.json"
+         *     }
+         */
+        config?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/MiniMax-Music3-GGUF/config/language_model.json",
+         *       "sha256": "34ded58fcd5e8181557f1417e76af9f3e95109a5ce113a4771fd16f8625b53c0",
+         *       "url": "https://huggingface.co/audio-cpp/MiniMax-Music3-GGUF/resolve/main/config/language_model.json"
+         *     }
+         */
+        languageModelConfig?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/MiniMax-Music3-GGUF/language_model_q4_0.gguf",
+         *       "sha256": "6f621dd636320403c03e9f755b3e2047f5754d055e0fcc6c0c444ae52ffbfa90",
+         *       "url": "https://huggingface.co/audio-cpp/MiniMax-Music3-GGUF/resolve/main/language_model_q4_0.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/MiniMax-Music3-GGUF/rvq_depth_decoder_q8_0.gguf",
+         *       "sha256": "d5b7495fb1a7845abfeab13df829510de442fd4ea0fd55467fe9895fe8ec5db6",
+         *       "url": "https://huggingface.co/audio-cpp/MiniMax-Music3-GGUF/resolve/main/rvq_depth_decoder_q8_0.gguf"
+         *     }
+         */
+        rvqDepthDecoder?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/MiniMax-Music3-GGUF/config/rvq_depth_decoder.json",
+         *       "sha256": "b38c7f72d4b2fa8667442071f9e4a63ca5a7b5d0859e5e64ee7f79c4bc64520c",
+         *       "url": "https://huggingface.co/audio-cpp/MiniMax-Music3-GGUF/resolve/main/config/rvq_depth_decoder.json"
+         *     }
+         */
+        rvqDepthDecoderConfig?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/MiniMax-Music3-GGUF/tokenizer/tokenizer.json",
+         *       "sha256": "b1537fa9e59a537276ecbc2e12d0438edff635a1f4a4948e679774b5feb3e610",
+         *       "url": "https://huggingface.co/audio-cpp/MiniMax-Music3-GGUF/resolve/main/tokenizer/tokenizer.json"
+         *     }
+         */
+        tokenizer?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/MiniMax-Music3-GGUF/tokenizer/tokenizer_config.json",
+         *       "sha256": "1689852cc9c45010de040c8302a8acdc0d2c4c6c740dd7e9dd0a8c704e16eada",
+         *       "url": "https://huggingface.co/audio-cpp/MiniMax-Music3-GGUF/resolve/main/tokenizer/tokenizer_config.json"
+         *     }
+         */
+        tokenizerConfig?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/MiniMax-Music3-GGUF/transformer_q4_0.gguf",
+         *       "sha256": "18d3b2461a2988f59e197ccf05dc3931663099290b42443baa2a30e4fd15e506",
+         *       "url": "https://huggingface.co/audio-cpp/MiniMax-Music3-GGUF/resolve/main/transformer_q4_0.gguf"
+         *     }
+         */
+        transformer?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/MiniMax-Music3-GGUF/config/transformer.json",
+         *       "sha256": "f60856be934127a8b8223510aff2e38a9efd8bbdbc230c3d3339b96e2cb12f00",
+         *       "url": "https://huggingface.co/audio-cpp/MiniMax-Music3-GGUF/resolve/main/config/transformer.json"
+         *     }
+         */
+        transformerConfig?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/MiniMax-Music3-GGUF/vocoder.gguf",
+         *       "sha256": "5d40e6d52349d50d2aeaaaf6ba934afbf490e4cbc1ba5bb715c3133ea45cdca4",
+         *       "url": "https://huggingface.co/audio-cpp/MiniMax-Music3-GGUF/resolve/main/vocoder.gguf"
+         *     }
+         */
+        vocoder?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/MiniMax-Music3-GGUF/config/vocoder.json",
+         *       "sha256": "4161afd07ba7d5b949e29c8a7a005592259fba73e9110b6ece9dfd38d3489eac",
+         *       "url": "https://huggingface.co/audio-cpp/MiniMax-Music3-GGUF/resolve/main/config/vocoder.json"
+         *     }
+         */
+        vocoderConfig?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default wav
+         * @enum {string}
+         */
+        audio?: "wav" | "ogg";
+      };
+      inputs: {
+        lyrics: string;
+        prompt: string;
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "minimax_music3/audio.generate";
+      params: {
+        /**
+         * @description Generation budget in seconds; the song can end earlier.
+         * @default 20
+         */
+        duration?: number;
+        /** Format: int64 */
+        seed?: number;
+        /** @default 30 */
+        steps?: number;
+      };
+    };
+    MossImageImageGenerateRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/MOSS-Image/diffusion_models/moss_image_sft_int8_convrot.safetensors",
+         *       "sha256": "b4d1475bc7eeffd7b809e82ea13a1fba1fb85c4e18365af3813722faa5c0fe4f",
+         *       "url": "https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/diffusion_models/moss_image_sft_int8_convrot.safetensors"
+         *     }
+         */
+        diffusionModel?: components["schemas"]["ComponentWithLoras"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/MOSS-Image/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors",
+         *       "sha256": "4cc6a1543ad2061806da46f35f90cadb4801dcba246c44782cf42ec0feb6407c",
+         *       "url": "https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors"
+         *     }
+         */
+        llm?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/OpenMOSS-Team/MOSS-Image-Base/tokenizer/tokenizer.json",
+         *       "sha256": "06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523",
+         *       "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Image-Base/resolve/main/tokenizer/tokenizer.json"
+         *     }
+         */
+        tokenizer?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/MOSS-Image/vae/flux2-vae_small.safetensors",
+         *       "sha256": "d8d52ba036475f5fb07c8b435e176d3d97ebfa82f0d1a1c317f9cc1e25bd013b",
+         *       "url": "https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/vae/flux2-vae_small.safetensors"
+         *     }
+         */
+        vae?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default png
+         * @enum {string}
+         */
+        image?: "png";
+      };
+      inputs: {
+        height: number;
+        /** @default  */
+        negativePrompt?: string;
+        prompt: string;
+        width: number;
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "moss_image/image.generate";
+      params: {
+        /** @default 2.5 */
+        cfgScale?: number;
+        /**
+         * @default er_sde
+         * @enum {string}
+         */
+        sampler?: "er_sde";
+        /**
+         * @default simple
+         * @enum {string}
+         */
+        scheduler?: "simple";
+        /** Format: int64 */
+        seed?: number;
+        /** @default 25 */
+        steps?: number;
+      };
+    };
+    MossSoundeffectAudioGenerateRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/audio.cpp-gguf/MOSS-SoundEffect-v2-GGUF/moss-soundeffect-v2-q8_0.gguf",
+         *       "sha256": "99feab80176e5fdd178aa005fa5e4079f8f6a8c45e576b8c4b48f26981ce63a1",
+         *       "url": "https://huggingface.co/audio-cpp/audio.cpp-gguf/resolve/main/MOSS-SoundEffect-v2-GGUF/moss-soundeffect-v2-q8_0.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default wav
+         * @enum {string}
+         */
+        audio?: "wav" | "ogg";
+      };
+      inputs: {
+        /** @default  */
+        negativePrompt?: string;
+        prompt: string;
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "moss_soundeffect/audio.generate";
+      params: {
+        /** @default 4 */
+        cfgScale?: number;
+        /** @default 10 */
+        duration?: number;
+        /** Format: int64 */
+        seed?: number;
+        /** @default 100 */
+        steps?: number;
+      };
+    };
+    OperationDefinition: {
+      components: {
+        [key: string]: Record<string, unknown>;
+      };
+      family: string;
+      /** @description Page of the model the default weights come from. */
+      homepage: string;
+      inputs: {
+        [key: string]: Record<string, unknown>;
+      };
+      /** @description `<family>[:<variant>]/<operation>`. */
+      kind: string;
+      operation: string;
+      outputs: {
+        [key: string]: Record<string, unknown>;
+      };
+      params: {
+        [key: string]: Record<string, unknown>;
+      };
+      /** @description Name of the request schema in this document. */
+      requestSchema: string;
+      /** @description The incompatible version of the operation within its family; absent for the default. */
+      variant?: string;
+    };
+    Qwen3TtsAudioSpeechRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/audio.cpp-gguf/Qwen3-ASR-1.7B-GGUF/qwen3-asr-1.7b-q8_0.gguf",
+         *       "sha256": "3bc2462eca3a3a8f56abcd860d0943ffdc0546547dde55a9d08589607d6f3936",
+         *       "url": "https://huggingface.co/audio-cpp/audio.cpp-gguf/resolve/main/Qwen3-ASR-1.7B-GGUF/qwen3-asr-1.7b-q8_0.gguf"
+         *     }
+         */
+        asr?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/audio.cpp-gguf/Qwen3-TTS-12Hz-1.7B-Base-GGUF/qwen3-tts-12hz-1.7b-base-q8_0_v2.gguf",
+         *       "sha256": "92641a8022d521efd79a5db45e952589b3f2b781680f9abfcf26f075d37b86c6",
+         *       "url": "https://huggingface.co/audio-cpp/audio.cpp-gguf/resolve/main/Qwen3-TTS-12Hz-1.7B-Base-GGUF/qwen3-tts-12hz-1.7b-base-q8_0_v2.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default wav
+         * @enum {string}
+         */
+        audio?: "wav" | "ogg";
+      };
+      inputs: {
+        audios: components["schemas"]["MediaRef"][];
+        prompt: string;
+        referenceText?: string;
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "qwen3_tts/audio.speech";
+      params: {
+        /**
+         * @default auto
+         * @enum {string}
+         */
+        language?: "auto" | "zh" | "en" | "ja" | "ko" | "de" | "fr" | "ru" | "pt" | "es" | "it";
+        /** @description Maximum codec frames per text chunk. Omitted uses the checkpoint's generation config. */
+        maxTokens?: number;
+        /** Format: int64 */
+        seed?: number;
+      };
+    };
+    Qwen3TtsVoicedesignAudioSpeechRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/audio.cpp-gguf/Qwen3-TTS-12Hz-1.7B-VoiceDesign-GGUF/qwen3-tts-12hz-1.7b-voicedesign-q8_0.gguf",
+         *       "sha256": "b86e03d1d2077bbaed157ab7a7fc646c3e309e69afa52c5e1c86b622b4715057",
+         *       "url": "https://huggingface.co/audio-cpp/audio.cpp-gguf/resolve/main/Qwen3-TTS-12Hz-1.7B-VoiceDesign-GGUF/qwen3-tts-12hz-1.7b-voicedesign-q8_0.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default wav
+         * @enum {string}
+         */
+        audio?: "wav" | "ogg";
+      };
+      inputs: {
+        /** @description Natural-language description of the voice. */
+        instruct: string;
+        prompt: string;
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "qwen3_tts:voicedesign/audio.speech";
+      params: {
+        /**
+         * @default auto
+         * @enum {string}
+         */
+        language?: "auto" | "zh" | "en" | "ja" | "ko" | "de" | "fr" | "ru" | "pt" | "es" | "it";
+        /** @description Maximum codec frames per text chunk. Omitted uses the checkpoint's generation config. */
+        maxTokens?: number;
+        /** Format: int64 */
+        seed?: number;
+      };
+    };
+    QwenImage21ImageEditRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/Qwen-Image-2.1/diffusion_models/qwen_image_2.1_int8_convrot.safetensors",
+         *       "sha256": "cb74113cb03faecd79611b01fd7fd642f0aa60d6f0b95086abee214d75eaa57d",
+         *       "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/diffusion_models/qwen_image_2.1_int8_convrot.safetensors"
+         *     }
+         */
+        diffusionModel?: components["schemas"]["ComponentWithLoras"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/Qwen-Image-2.1/text_encoders/qwen3vl_8b_int8_convrot.safetensors",
+         *       "sha256": "8bfd0f6e12abf2d2d697ecc888e5e90b0d6741d6708f05799f53afa560452e8f",
+         *       "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_int8_convrot.safetensors"
+         *     }
+         */
+        llm?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/Qwen-Image-2.1/vae/qwen_image_2.1_vae_bf16.safetensors",
+         *       "sha256": "bb21f7473051e1ac368515dd3f2e15cd44d7a11748ee8823e1ddca3e4876b7c9",
+         *       "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/vae/qwen_image_2.1_vae_bf16.safetensors"
+         *     }
+         */
+        vae?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default png
+         * @enum {string}
+         */
+        image?: "png";
+      };
+      inputs: {
+        height: number;
+        images: components["schemas"]["MediaRef"][];
+        /** @default  */
+        negativePrompt?: string;
+        prompt: string;
+        width: number;
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "qwen_image_2_1/image.edit";
+      params: {
+        /** @default 4 */
+        cfgScale?: number;
+        /**
+         * @default euler
+         * @enum {string}
+         */
+        sampler?: "euler";
+        /**
+         * @default simple
+         * @enum {string}
+         */
+        scheduler?: "simple";
+        /** Format: int64 */
+        seed?: number;
+        /** @default 40 */
+        steps?: number;
+      };
+    };
+    QwenImage21ImageGenerateRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/Qwen-Image-2.1/diffusion_models/qwen_image_2.1_int8_convrot.safetensors",
+         *       "sha256": "cb74113cb03faecd79611b01fd7fd642f0aa60d6f0b95086abee214d75eaa57d",
+         *       "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/diffusion_models/qwen_image_2.1_int8_convrot.safetensors"
+         *     }
+         */
+        diffusionModel?: components["schemas"]["ComponentWithLoras"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/Qwen-Image-2.1/text_encoders/qwen3vl_8b_int8_convrot.safetensors",
+         *       "sha256": "8bfd0f6e12abf2d2d697ecc888e5e90b0d6741d6708f05799f53afa560452e8f",
+         *       "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_int8_convrot.safetensors"
+         *     }
+         */
+        llm?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/Qwen-Image-2.1/vae/qwen_image_2.1_vae_bf16.safetensors",
+         *       "sha256": "bb21f7473051e1ac368515dd3f2e15cd44d7a11748ee8823e1ddca3e4876b7c9",
+         *       "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/vae/qwen_image_2.1_vae_bf16.safetensors"
+         *     }
+         */
+        vae?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default png
+         * @enum {string}
+         */
+        image?: "png";
+      };
+      inputs: {
+        height: number;
+        /** @default  */
+        negativePrompt?: string;
+        prompt: string;
+        width: number;
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "qwen_image_2_1/image.generate";
+      params: {
+        /** @default 4 */
+        cfgScale?: number;
+        /**
+         * @default euler
+         * @enum {string}
+         */
+        sampler?: "euler";
+        /**
+         * @default simple
+         * @enum {string}
+         */
+        scheduler?: "simple";
+        /** Format: int64 */
+        seed?: number;
+        /** @default 40 */
+        steps?: number;
+      };
+    };
+    RelayVsrVideoUpscaleRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/RelayVSR/diffusion_models/relayvsr_x2_lightx2v_int8_convrot.safetensors",
+         *       "sha256": "240e75e0c17cf2845d559b25254a230ff7458f81449d7a8c5e7e3fb8275c7b3c",
+         *       "url": "https://huggingface.co/Comfy-Org/RelayVSR/resolve/main/diffusion_models/relayvsr_x2_lightx2v_int8_convrot.safetensors"
+         *     }
+         */
+        diffusionModel?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/RelayVSR/vae/relayvsr_flash_vae_x2_fp32.safetensors",
+         *       "sha256": "b5bb0339acb5b52545911ea29a51b4c5b805776a779222b5a14591571f42e21c",
+         *       "url": "https://huggingface.co/Comfy-Org/RelayVSR/resolve/main/vae/relayvsr_flash_vae_x2_fp32.safetensors"
+         *     }
+         */
+        vae?: components["schemas"]["Component"];
+      };
+      /** @description Output formats: one key, the first by default. */
+      formats?:
+        | {
+            /**
+             * @default webm
+             * @enum {string}
+             */
+            video?: "webm";
+          }
+        | {
+            /**
+             * @default png
+             * @enum {string}
+             */
+            images: "png";
+          }
+        | {
+            /** @description The 0-based frame to return. */
+            frame: number;
+            /**
+             * @default png
+             * @enum {string}
+             */
+            image: "png";
+          }
+        | {
+            /**
+             * @default wav
+             * @enum {string}
+             */
+            audio: "wav" | "ogg";
+          };
+      inputs: {
+        videos: (
+          | components["schemas"]["MediaRef"]
+          | {
+              audio?: components["schemas"]["MediaRef"];
+              fps: number;
+              frames: components["schemas"]["MediaRef"][];
+            }
+        )[];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "relay_vsr/video.upscale";
+      params: {
+        /**
+         * @description Must match the weights. The default weights are 2x.
+         * @default 2
+         */
+        scale?: number;
+        /** Format: int64 */
+        seed?: number;
+        /** @default 16 */
+        windowSize?: number;
+      };
+    };
+    Seedvr2VideoUpscaleRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/SeedVR2/diffusion_models/seedvr2_3b_fp8_e4m3fn.safetensors",
+         *       "sha256": "a0226eaa2c3e6f47ae5ce83225120f16479da890ced1a3bc32b1a14619787914",
+         *       "url": "https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/diffusion_models/seedvr2_3b_fp8_e4m3fn.safetensors"
+         *     }
+         */
+        diffusionModel?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/numz/SeedVR2_comfyUI/ema_vae_fp16.safetensors",
+         *       "sha256": "20678548f420d98d26f11442d3528f8b8c94e57ee046ef93dbb7633da8612ca1",
+         *       "url": "https://huggingface.co/numz/SeedVR2_comfyUI/resolve/main/ema_vae_fp16.safetensors"
+         *     }
+         */
+        vae?: components["schemas"]["Component"];
+      };
+      /** @description Output formats: one key, the first by default. */
+      formats?:
+        | {
+            /**
+             * @default webm
+             * @enum {string}
+             */
+            video?: "webm";
+          }
+        | {
+            /**
+             * @default png
+             * @enum {string}
+             */
+            images: "png";
+          }
+        | {
+            /** @description The 0-based frame to return. */
+            frame: number;
+            /**
+             * @default png
+             * @enum {string}
+             */
+            image: "png";
+          }
+        | {
+            /**
+             * @default wav
+             * @enum {string}
+             */
+            audio: "wav" | "ogg";
+          };
+      inputs: {
+        videos: (
+          | components["schemas"]["MediaRef"]
+          | {
+              audio?: components["schemas"]["MediaRef"];
+              fps: number;
+              frames: components["schemas"]["MediaRef"][];
+            }
+        )[];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "seedvr2/video.upscale";
+      params: {
+        /** @default 1080 */
+        resolution?: number;
+        /** Format: int64 */
+        seed?: number;
+        /** @description Must be 4n + 1. */
+        temporalChunkSize?: number;
+      };
+    };
+    SessionAudioOutput: {
+      channels: number;
+      /** @description Absolute path of the output file. */
+      file: string;
+      /** @enum {string} */
+      mediaType: "audio/wav" | "audio/ogg";
+      name: string;
+      sampleRate: number;
+      sha256: string;
+      /** Format: int64 */
+      size: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "audio";
+    };
+    /** @description Cancel a job. */
+    SessionCancel: {
+      /** @description Job ID. */
+      id: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "cancel";
+    };
+    /** @description The job was cancelled. */
+    SessionCancelled: {
+      /** @description Job ID. */
+      id: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "cancelled";
+    };
+    SessionCommand:
+      | components["schemas"]["SessionSubmit"]
+      | components["schemas"]["SessionCancel"]
+      | components["schemas"]["SessionHealthRequest"];
+    /** @description A line was not accepted, or startup failed. */
+    SessionError: {
+      error: components["schemas"]["ErrorDetail"];
+      /** @description Absent when the line holds no string `id`, is not valid JSON, or exceeds `--max-job-bytes`. */
+      id?: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "error";
+    };
+    SessionEvent:
+      | components["schemas"]["SessionReady"]
+      | components["schemas"]["SessionHealth"]
+      | components["schemas"]["SessionStatus"]
+      | components["schemas"]["SessionLog"]
+      | components["schemas"]["SessionSucceeded"]
+      | components["schemas"]["SessionFailed"]
+      | components["schemas"]["SessionCancelled"]
+      | components["schemas"]["SessionError"];
+    /** @description The job failed. */
+    SessionFailed: {
+      error: components["schemas"]["JobError"];
+      /** @description Job ID. */
+      id: string;
+      /** @description The whole job log. */
+      log: components["schemas"]["LogRecord"][];
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "failed";
+    };
+    /** @description The server state a `health` command requested. */
+    SessionHealth: {
+      health: components["schemas"]["Health"];
+      /** @description Request ID. */
+      id: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "health";
+    };
+    /** @description Request the server state. */
+    SessionHealthRequest: {
+      /** @description Request ID, echoed by its `health` or `error` event. */
+      id: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "health";
+    };
+    SessionImageOutput: {
+      /** @description Absolute path of the output file. */
+      file: string;
+      height: number;
+      /** @enum {string} */
+      mediaType: "image/png";
+      name: string;
+      sha256: string;
+      /** Format: int64 */
+      size: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "image";
+      width: number;
+    };
+    SessionImagesOutput: {
+      count: number;
+      /** @description Present for video. */
+      fps?: number;
+      /** @description Shared by all items. */
+      height: number;
+      items: {
+        /** @description Absolute path of the output file. */
+        file: string;
+        sha256: string;
+        /** Format: int64 */
+        size: number;
+      }[];
+      /** @enum {string} */
+      mediaType: "image/png";
+      name: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "images";
+      /** @description Shared by all items. */
+      width: number;
+    };
+    /** @description A line was added to the job log. */
+    SessionLog: {
+      /** @description Job ID. */
+      id: string;
+      record: components["schemas"]["LogRecord"];
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "log";
+    };
+    SessionOutput:
+      | components["schemas"]["SessionAudioOutput"]
+      | components["schemas"]["SessionImageOutput"]
+      | components["schemas"]["SessionImagesOutput"]
+      | components["schemas"]["SessionVideoOutput"];
+    /** @description First line after startup. */
+    SessionReady: {
+      health: components["schemas"]["Health"];
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "ready";
+    };
+    /** @description The status before completion, its queue position or its fraction changed. */
+    SessionStatus: {
+      /** @description Progress of the current status, from 0 to 1; null while unknown. Never decreases until the status changes. */
+      fraction: number | null;
+      /** @description Job ID. */
+      id: string;
+      queuePosition: number | null;
+      status: components["schemas"]["JobStatus"];
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "status";
+    };
+    /** @description Submit a job. */
+    SessionSubmit: {
+      /** @description Job ID. */
+      id: string;
+      request: components["schemas"]["JobRequest"];
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "submit";
+    };
+    /** @description The job succeeded. */
+    SessionSucceeded: {
+      /** @description Job ID. */
+      id: string;
+      outputs: components["schemas"]["SessionOutput"][];
+      /** @description The validated request with defaults and `seed` filled in. */
+      request: components["schemas"]["JobRequest"];
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "succeeded";
+    };
+    SessionVideoOutput: {
+      audio?: {
+        channels: number;
+        sampleRate: number;
+      };
+      /** @description Number of frames. */
+      count: number;
+      /** @description Absolute path of the output file. */
+      file: string;
+      fps: number;
+      height: number;
+      /** @enum {string} */
+      mediaType: "video/webm";
+      name: string;
+      sha256: string;
+      /** Format: int64 */
+      size: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "video";
+      width: number;
+    };
+    StableAudioAudioGenerateRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/audio.cpp-gguf/Stable-Audio-3-Medium-GGUF/stable-audio-3-medium-q8_0.gguf",
+         *       "sha256": "d239eba564bd049b6fc0b103ee51cf179dc1a836ac7904c0d50088c6d45018a3",
+         *       "url": "https://huggingface.co/audio-cpp/audio.cpp-gguf/resolve/main/Stable-Audio-3-Medium-GGUF/stable-audio-3-medium-q8_0.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default wav
+         * @enum {string}
+         */
+        audio?: "wav" | "ogg";
+      };
+      inputs: {
+        /** @default  */
+        negativePrompt?: string;
+        prompt: string;
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "stable_audio/audio.generate";
+      params: {
+        /** @default 1 */
+        cfgScale?: number;
+        /** @default 150 */
+        duration?: number;
+        /** Format: int64 */
+        seed?: number;
+        /** @default 8 */
+        steps?: number;
+      };
+    };
+    Upload: {
+      /** Format: date-time */
+      createdAt: string;
+      /** @enum {string} */
+      mediaType: "image/png" | "audio/wav" | "video/webm";
+      /** Format: int64 */
+      size: number;
+      upload: components["schemas"]["UploadId"];
+    };
+    UploadId: string;
+    VideoOutput: {
+      audio?: {
+        channels: number;
+        sampleRate: number;
+      };
+      /** @description Number of frames. */
+      count: number;
+      fps: number;
+      height: number;
+      /** @enum {string} */
+      mediaType: "video/webm";
+      name: string;
+      path: string;
+      sha256: string;
+      /** Format: int64 */
+      size: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "video";
+      width: number;
+    };
+    Voxcpm2AudioSpeechRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/audio.cpp-gguf/VoxCPM2-GGUF/voxcpm2-q8_0.gguf",
+         *       "sha256": "8df1faf274e1bdeedef1fd9ddd6aba6632536f66f2e080991d2352af35ceef72",
+         *       "url": "https://huggingface.co/audio-cpp/audio.cpp-gguf/resolve/main/VoxCPM2-GGUF/voxcpm2-q8_0.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default wav
+         * @enum {string}
+         */
+        audio?: "wav" | "ogg";
+      };
+      inputs: {
+        audios?: components["schemas"]["MediaRef"][];
+        /** @description Natural-language description of the voice. */
+        instruct?: string;
+        prompt: string;
+        /** @description Transcript of inputs.audios. */
+        referenceText?: string;
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "voxcpm2/audio.speech";
+      params: {
+        /** @default 2 */
+        cfgScale?: number;
+        /** @default 4096 */
+        maxTokens?: number;
+        /** Format: int64 */
+        seed?: number;
+        /** @default 10 */
+        steps?: number;
+      };
+    };
+    Yue2AudioGenerateRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/Yue2-3B-GGUF/sidecars/yue2-generation-config.json",
+         *       "sha256": "203830cebde6e3644eb291925362990d198e66c3b6006cd11f1aaa21904bcc61",
+         *       "url": "https://huggingface.co/audio-cpp/Yue2-3B-GGUF/resolve/main/sidecars/yue2-generation-config.json"
+         *     }
+         */
+        generationConfig?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/Yue2-3B-GGUF/yue2-3b-q8_0.gguf",
+         *       "sha256": "52be345b5155bf9ef0b2411e7df8d1d2b8e13b6d977a2f70c35612ec69b1f591",
+         *       "url": "https://huggingface.co/audio-cpp/Yue2-3B-GGUF/resolve/main/yue2-3b-q8_0.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/Yue2-3B-GGUF/sidecars/yue2-model-config.json",
+         *       "sha256": "ad3477bbef890bf98ae196c1e4b44779494a6231c4ab66f32708eabadf265329",
+         *       "url": "https://huggingface.co/audio-cpp/Yue2-3B-GGUF/resolve/main/sidecars/yue2-model-config.json"
+         *     }
+         */
+        modelConfig?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/Yue2-3B-GGUF/sidecars/yue2-qwen.tiktoken",
+         *       "sha256": "b2b1b8dfb5cc5f024bafc373121c6aba3f66f9a5a0269e243470a1de16a33186",
+         *       "url": "https://huggingface.co/audio-cpp/Yue2-3B-GGUF/resolve/main/sidecars/yue2-qwen.tiktoken"
+         *     }
+         */
+        tokenizer?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/Yue2-3B-GGUF/yue2-vae-f16.gguf",
+         *       "sha256": "d4f4a05d8f291ae820cd1e43609da3fa91b56465810091a2b08c3350b751719d",
+         *       "url": "https://huggingface.co/audio-cpp/Yue2-3B-GGUF/resolve/main/yue2-vae-f16.gguf"
+         *     }
+         */
+        vae?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/Yue2-3B-GGUF/sidecars/yue2-vae-config.json",
+         *       "sha256": "f0191bb9694009956de44e0c361a6f1334760be4c8f848e599bde242a54a0970",
+         *       "url": "https://huggingface.co/audio-cpp/Yue2-3B-GGUF/resolve/main/sidecars/yue2-vae-config.json"
+         *     }
+         */
+        vaeConfig?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default wav
+         * @enum {string}
+         */
+        audio?: "wav" | "ogg";
+      };
+      inputs: {
+        lyrics: string;
+        prompt: string;
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "yue2/audio.generate";
+      params: {
+        /** @default 120 */
+        bpm?: number;
+        /** @default 360 */
+        maxDuration?: number;
+        /**
+         * @default full
+         * @enum {string}
+         */
+        mode?: "full" | "melody";
+        /** Format: int64 */
+        seed?: number;
+      };
+    };
+    ZImageImageGenerateRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/Z-Image-Turbo/split_files/diffusion_models/z_image_turbo_int8_convrot.safetensors",
+         *       "sha256": "be517ebd47c912a5626a588e1aeea43e6be4a43c0cdcd2b48a2a780d9f358635",
+         *       "url": "https://huggingface.co/Comfy-Org/Z-Image-Turbo/resolve/main/split_files/diffusion_models/z_image_turbo_int8_convrot.safetensors"
+         *     }
+         */
+        diffusionModel?: components["schemas"]["ComponentWithLoras"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Qwen/Qwen3-4B-GGUF/Qwen3-4B-Q8_0.gguf",
+         *       "sha256": "8c2f07f26af9747e41988551106f149b03eb9b5cb6df636027b6bf6278473300",
+         *       "url": "https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q8_0.gguf"
+         *     }
+         */
+        llm?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/Z-Image-Turbo/split_files/vae/ae.safetensors",
+         *       "sha256": "afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38",
+         *       "url": "https://huggingface.co/Comfy-Org/Z-Image-Turbo/resolve/main/split_files/vae/ae.safetensors"
+         *     }
+         */
+        vae?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default png
+         * @enum {string}
+         */
+        image?: "png";
+      };
+      inputs: {
+        height: number;
+        prompt: string;
+        width: number;
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "z_image/image.generate";
+      params: {
+        /** @default 1 */
+        cfgScale?: number;
+        /**
+         * @default res_multistep
+         * @enum {string}
+         */
+        sampler?: "res_multistep";
+        /**
+         * @default simple
+         * @enum {string}
+         */
+        scheduler?: "simple";
+        /** Format: int64 */
+        seed?: number;
+        /** @default 8 */
+        steps?: number;
+      };
+    };
+    Zonos2AudioSpeechRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/Zyphra/ZONOS2-GGUF/dac.gguf",
+         *       "sha256": "b5330fc112cfac5e7bae511a5083915ce5028899de4d7a4193dcc5874063532c",
+         *       "url": "https://huggingface.co/Zyphra/ZONOS2-GGUF/resolve/main/dac.gguf"
+         *     }
+         */
+        dac?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Zyphra/ZONOS2-GGUF/zonos2-q8_0.gguf",
+         *       "sha256": "42dbdc642936bee4c9b0ed3045eadd815aba2166038d41b9abd04d683e911fb4",
+         *       "url": "https://huggingface.co/Zyphra/ZONOS2-GGUF/resolve/main/zonos2-q8_0.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Zyphra/ZONOS2-GGUF/spk-encoder.gguf",
+         *       "sha256": "284849980047a811e2c2a13ce7527c8a6a286021df152e5325533d783240eb6d",
+         *       "url": "https://huggingface.co/Zyphra/ZONOS2-GGUF/resolve/main/spk-encoder.gguf"
+         *     }
+         */
+        speakerEncoder?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default wav
+         * @enum {string}
+         */
+        audio?: "wav" | "ogg";
+      };
+      inputs: {
+        audios: components["schemas"]["MediaRef"][];
+        prompt: string;
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "zonos2/audio.speech";
+      params: {
+        /** @default true */
+        accurateMode?: boolean;
+        /** @default false */
+        cleanSpeakerBackground?: boolean;
+        /** @default 1024 */
+        maxTokens?: number;
+        /** @default 1.2 */
+        repetitionPenalty?: number;
+        /** Format: int64 */
+        seed?: number;
+      };
+    };
+    Zonos3AudioSpeechRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/Zyphra/ZONOS3-Mini/gguf/zac-keep2.gguf",
+         *       "sha256": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd",
+         *       "url": "https://huggingface.co/Zyphra/ZONOS3-Mini/resolve/main/gguf/zac-keep2.gguf"
+         *     }
+         */
+        decoder?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Zyphra/ZONOS3-Mini/gguf/backbone-ptq.gguf",
+         *       "sha256": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
+         *       "url": "https://huggingface.co/Zyphra/ZONOS3-Mini/resolve/main/gguf/backbone-ptq.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Zyphra/ZONOS3-Mini/gguf/spk-encoder.gguf",
+         *       "sha256": "9539f340b70be246005403b9c254732e180e85e0b3c57fb1973f0d6bc6c59bdc",
+         *       "url": "https://huggingface.co/Zyphra/ZONOS3-Mini/resolve/main/gguf/spk-encoder.gguf"
+         *     }
+         */
+        speakerEncoder?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default wav
+         * @enum {string}
+         */
+        audio?: "wav" | "ogg";
+      };
+      inputs: {
+        audios?: components["schemas"]["MediaRef"][];
+        prompt: string;
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "zonos3/audio.speech";
+      params: {
+        /** @default 1 */
+        cfgScale?: number;
+        /**
+         * @default en_us
+         * @enum {string}
+         */
+        language?: "en_us" | "en_gb" | "fr_fr" | "de" | "es" | "it" | "pt_br" | "ja" | "cmn" | "ko";
+        /** @default 2000 */
+        maxTokens?: number;
+        /** Format: int64 */
+        seed?: number;
+      };
+    };
+  };
+  responses: {
+    /** @description Deleted. */
+    Empty: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/json": Record<string, unknown>;
+      };
+    };
+    /** @description Error. */
+    Error: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/json": components["schemas"]["Error"];
+      };
+    };
+    /** @description Server state. */
+    Health: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/json": components["schemas"]["Health"];
+      };
+    };
+    /** @description Job state. */
+    Job: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/json": components["schemas"]["Job"];
+      };
+    };
+    /** @description Output file. */
+    Media: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "audio/ogg": string;
+        "audio/wav": string;
+        "image/png": string;
+        "video/webm": string;
+      };
+    };
+  };
+  parameters: {
+    JobId: string;
+    /** @description `name` of an entry in the job's `outputs`. */
+    OutputName: string;
+  };
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
+}
+export type S = components["schemas"];
+/**
+ * Where `save` moved each session file, and the file's identity there, so a resubmitted job's
+ * outputs point to it.
+ */
+export type Moves = Map<
+  string,
+  {
+    path: string;
+    dev: number;
+    ino: number;
+  }
+>;
+declare class GGenFile {
+  #private;
+  readonly name: string;
+  readonly mediaType: string;
+  readonly size: number;
+  readonly sha256: string;
+  constructor(
+    output: {
+      name: string;
+      mediaType: string;
+      size: number;
+      sha256: string;
+      file: string;
+    },
+    moves?: Moves,
+  );
+  /** Absolute path of the file. Removed at `close` unless saved. */
+  get file(): string;
+  bytes(): Promise<Uint8Array>;
+  stream(): ReadableStream<Uint8Array>;
+  /** Moves the file to `path`; `file` is `path` afterwards, also in a resubmitted job's result. */
+  save(path: string): Promise<void>;
+}
+declare class GGenImage extends GGenFile {
+  readonly width: number;
+  readonly height: number;
+  constructor(output: S["SessionImageOutput"], moves?: Moves);
+}
+declare class GGenAudio extends GGenFile {
+  readonly sampleRate: number;
+  readonly channels: number;
+  constructor(output: S["SessionAudioOutput"], moves?: Moves);
+}
+declare class GGenVideo extends GGenFile {
+  readonly width: number;
+  readonly height: number;
+  readonly fps: number;
+  /** Number of frames. */
+  readonly count: number;
+  readonly audio:
+    | {
+        sampleRate: number;
+        channels: number;
+      }
+    | undefined;
+  constructor(output: S["SessionVideoOutput"], moves?: Moves);
+}
+declare class GGenImages {
+  readonly name: string;
+  readonly mediaType: string;
+  readonly count: number;
+  readonly width: number;
+  readonly height: number;
+  readonly fps: number | undefined;
+  readonly items: GGenImage[];
+  constructor(output: S["SessionImagesOutput"], moves?: Moves);
+}
+type S$1 = components["schemas"];
+export interface GGenKinds {
+  "ace_step/audio.generate": {
+    request: S$1["AceStepAudioGenerateRequest"];
+    outputs: {
+      audio: GGenAudio;
+    };
+    formatOutputs: {};
+  };
+  "anima/image.generate": {
+    request: S$1["AnimaImageGenerateRequest"];
+    outputs: {
+      image: GGenImage;
+    };
+    formatOutputs: {};
+  };
+  "fibo2/image.edit": {
+    request: S$1["Fibo2ImageEditRequest"];
+    outputs: {
+      image: GGenImage;
+    };
+    formatOutputs: {};
+  };
+  "fibo2/image.generate": {
+    request: S$1["Fibo2ImageGenerateRequest"];
+    outputs: {
+      image: GGenImage;
+    };
+    formatOutputs: {};
+  };
+  "fish_drama3/audio.speech": {
+    request: S$1["FishDrama3AudioSpeechRequest"];
+    outputs: {
+      audio: GGenAudio;
+    };
+    formatOutputs: {};
+  };
+  "flux3/image.edit": {
+    request: S$1["Flux3ImageEditRequest"];
+    outputs: {
+      image: GGenImage;
+    };
+    formatOutputs: {};
+  };
+  "flux3/image.generate": {
+    request: S$1["Flux3ImageGenerateRequest"];
+    outputs: {
+      image: GGenImage;
+    };
+    formatOutputs: {};
+  };
+  "ideogram4/image.generate": {
+    request: S$1["Ideogram4ImageGenerateRequest"];
+    outputs: {
+      image: GGenImage;
+    };
+    formatOutputs: {};
+  };
+  "irodori_tts/audio.speech": {
+    request: S$1["IrodoriTtsAudioSpeechRequest"];
+    outputs: {
+      audio: GGenAudio;
+    };
+    formatOutputs: {};
+  };
+  "kandinsky_imagesr/image.upscale": {
+    request: S$1["KandinskyImagesrImageUpscaleRequest"];
+    outputs: {
+      image: GGenImage;
+    };
+    formatOutputs: {};
+  };
+  "krea2/image.generate": {
+    request: S$1["Krea2ImageGenerateRequest"];
+    outputs: {
+      image: GGenImage;
+    };
+    formatOutputs: {};
+  };
+  "ltx2/video.generate": {
+    request: S$1["Ltx2VideoGenerateRequest"];
+    outputs: {
+      video: GGenVideo;
+    };
+    formatOutputs: {
+      Frames: {
+        frames: GGenImages;
+      };
+      Frame: {
+        image: GGenImage;
+      };
+      Audio: {
+        audio: GGenAudio;
+      };
+    };
+  };
+  "minimax_h3/video.generate": {
+    request: S$1["MinimaxH3VideoGenerateRequest"];
+    outputs: {
+      video: GGenVideo;
+    };
+    formatOutputs: {
+      Frames: {
+        frames: GGenImages;
+      };
+      Frame: {
+        image: GGenImage;
+      };
+      Audio: {
+        audio: GGenAudio;
+      };
+    };
+  };
+  "minimax_h3:ref2va/video.generate": {
+    request: S$1["MinimaxH3Ref2vaVideoGenerateRequest"];
+    outputs: {
+      video: GGenVideo;
+    };
+    formatOutputs: {
+      Frames: {
+        frames: GGenImages;
+      };
+      Frame: {
+        image: GGenImage;
+      };
+      Audio: {
+        audio: GGenAudio;
+      };
+    };
+  };
+  "minimax_h3_image/image.edit": {
+    request: S$1["MinimaxH3ImageImageEditRequest"];
+    outputs: {
+      image: GGenImage;
+    };
+    formatOutputs: {};
+  };
+  "minimax_music3/audio.generate": {
+    request: S$1["MinimaxMusic3AudioGenerateRequest"];
+    outputs: {
+      audio: GGenAudio;
+    };
+    formatOutputs: {};
+  };
+  "moss_image/image.generate": {
+    request: S$1["MossImageImageGenerateRequest"];
+    outputs: {
+      image: GGenImage;
+    };
+    formatOutputs: {};
+  };
+  "moss_soundeffect/audio.generate": {
+    request: S$1["MossSoundeffectAudioGenerateRequest"];
+    outputs: {
+      audio: GGenAudio;
+    };
+    formatOutputs: {};
+  };
+  "qwen3_tts/audio.speech": {
+    request: S$1["Qwen3TtsAudioSpeechRequest"];
+    outputs: {
+      audio: GGenAudio;
+    };
+    formatOutputs: {};
+  };
+  "qwen3_tts:voicedesign/audio.speech": {
+    request: S$1["Qwen3TtsVoicedesignAudioSpeechRequest"];
+    outputs: {
+      audio: GGenAudio;
+    };
+    formatOutputs: {};
+  };
+  "qwen_image_2_1/image.edit": {
+    request: S$1["QwenImage21ImageEditRequest"];
+    outputs: {
+      image: GGenImage;
+    };
+    formatOutputs: {};
+  };
+  "qwen_image_2_1/image.generate": {
+    request: S$1["QwenImage21ImageGenerateRequest"];
+    outputs: {
+      image: GGenImage;
+    };
+    formatOutputs: {};
+  };
+  "relay_vsr/video.upscale": {
+    request: S$1["RelayVsrVideoUpscaleRequest"];
+    outputs: {
+      video: GGenVideo;
+    };
+    formatOutputs: {
+      Frames: {
+        frames: GGenImages;
+      };
+      Frame: {
+        image: GGenImage;
+      };
+      Audio: {
+        audio?: GGenAudio;
+      };
+    };
+  };
+  "seedvr2/video.upscale": {
+    request: S$1["Seedvr2VideoUpscaleRequest"];
+    outputs: {
+      video: GGenVideo;
+    };
+    formatOutputs: {
+      Frames: {
+        frames: GGenImages;
+      };
+      Frame: {
+        image: GGenImage;
+      };
+      Audio: {
+        audio?: GGenAudio;
+      };
+    };
+  };
+  "stable_audio/audio.generate": {
+    request: S$1["StableAudioAudioGenerateRequest"];
+    outputs: {
+      audio: GGenAudio;
+    };
+    formatOutputs: {};
+  };
+  "voxcpm2/audio.speech": {
+    request: S$1["Voxcpm2AudioSpeechRequest"];
+    outputs: {
+      audio: GGenAudio;
+    };
+    formatOutputs: {};
+  };
+  "yue2/audio.generate": {
+    request: S$1["Yue2AudioGenerateRequest"];
+    outputs: {
+      audio: GGenAudio;
+    };
+    formatOutputs: {};
+  };
+  "z_image/image.generate": {
+    request: S$1["ZImageImageGenerateRequest"];
+    outputs: {
+      image: GGenImage;
+    };
+    formatOutputs: {};
+  };
+  "zonos2/audio.speech": {
+    request: S$1["Zonos2AudioSpeechRequest"];
+    outputs: {
+      audio: GGenAudio;
+    };
+    formatOutputs: {};
+  };
+  "zonos3/audio.speech": {
+    request: S$1["Zonos3AudioSpeechRequest"];
+    outputs: {
+      audio: GGenAudio;
+    };
+    formatOutputs: {};
+  };
+}
+export type GGenKind = keyof GGenKinds;
+export type GGenRequest<K extends GGenKind> = GGenKinds[K]["request"];
+export type GGenFormats<K extends GGenKind> =
+  GGenRequest<K> extends {
+    formats?: infer F;
+  }
+    ? F
+    : undefined;
+export type FormatKeys<K extends GGenKind> =
+  Exclude<GGenFormats<K>, undefined> extends infer F
+    ? F extends unknown
+      ? keyof F & string
+      : never
+    : never;
+/** The output format of operation `K` an adapter fixes; an input may write the rest. */
+export type GGenOutputFormats<K extends GGenKind> =
+  Exclude<GGenFormats<K>, undefined> extends infer F
+    ? F extends unknown
+      ? Partial<F>
+      : never
+    : never;
+/** Where an input's value goes in the request of operation `K`. */
+export type GGenField<K extends GGenKind> =
+  | `inputs.${keyof GGenRequest<K>["inputs"] & string}`
+  | `params.${keyof NonNullable<GGenRequest<K>["params"]> & string}`
+  | `formats.${FormatKeys<K>}`;
+export type GGenInputDef<TField extends string = string> = GGenInputDefBase<TField> &
+  (
+    | {
+        type: Exclude<AdapterInputType, "prompt">;
+        structure?: never;
+      }
+    | {
+        type: "prompt";
+        structure?: PromptStructure;
+      }
+  );
+export interface GGenInputDefBase<TField extends string> {
+  field?: TField;
+  default?: AdapterInputDefault;
+  grid?: AdapterInputGrid;
+  max?: number;
+  clock?: number;
+  fill?: "speech";
+  stem?: true;
+  turbo?: true;
+  pin?: "start" | "end";
+  values?: readonly string[];
+  required?: boolean;
+  array?: boolean;
+  list?: true;
+  frame?: "start" | "end";
+  soundtrack?: string;
+  description?: string;
+}
+export type MediaOf<K extends string, F> = F extends {
+  image: string;
+}
+  ? "image"
+  : F extends {
+        audio: string;
+      }
+    ? "audio"
+    : K extends `${string}/image.${string}`
+      ? "image"
+      : K extends `${string}/video.${string}`
+        ? "video"
+        : "audio";
+export type Listed<T, D> = D extends {
+  array: true;
+}
+  ? T[]
+  : T;
+type InputTSType$1<T extends GGenInputDef> = T extends {
+  type: "string";
+  values: readonly (infer V)[];
+}
+  ? V
+  : T extends {
+        type: "prompt";
+        structure: infer S extends PromptStructure;
+      }
+    ? PromptStructureValue<S>
+    : T extends {
+          type: "string" | "prompt" | "negativePrompt" | "spokenText";
+        }
+      ? string
+      : T extends {
+            type: "number" | "width" | "height" | "fps" | "frames" | "seconds";
+          }
+        ? number
+        : T extends {
+              type: "boolean";
+            }
+          ? boolean
+          : T extends {
+                type: "seed";
+              }
+            ? number | string
+            : T extends {
+                  type: "image";
+                }
+              ? Listed<MediaAsset<"image">, T>
+              : T extends {
+                    type: "video";
+                  }
+                ? Listed<MediaAsset<"video">, T>
+                : T extends {
+                      type: "audio";
+                    }
+                  ? Listed<MediaAsset<"audio">, T>
+                  : never;
+type ResolvedTSType$1<T extends GGenInputDef> = T extends {
+  type: "image" | "video" | "audio";
+}
+  ? Listed<string, T>
+  : T extends {
+        type: "prompt";
+      }
+    ? string
+    : InputTSType$1<T>;
+export type GGenResolvedInputs<TInputs extends Record<string, GGenInputDef>> = {
+  [K in keyof TInputs]: TInputs[K] extends
+    | {
+        required: true;
+      }
+    | {
+        default: {};
+      }
+    | {
+        type: "seed";
+      }
+    ? ResolvedTSType$1<TInputs[K]>
+    : ResolvedTSType$1<TInputs[K]> | undefined;
+};
+export type GGenScalarKey<TInputs extends Record<string, GGenInputDef>> = {
+  [K in keyof TInputs]: TInputs[K] extends {
+    type: "string" | "number" | "boolean";
+  }
+    ? K
+    : never;
+}[keyof TInputs];
+export type GGenDerive<
+  TInputs extends Record<string, GGenInputDef>,
+  TKeys extends keyof TInputs,
+> = {
+  [K in TKeys]: (
+    inputs: Omit<GGenResolvedInputs<TInputs>, TKeys>,
+  ) => InputTSType$1<TInputs[K]> | undefined;
+};
+export type RequiredKeys<T extends Record<string, GGenInputDef>> = {
+  [K in keyof T]: T[K] extends {
+    required: true;
+  }
+    ? K
+    : never;
+}[keyof T];
+export type GGenCallOptions<
+  TInputs extends Record<string, GGenInputDef>,
+  TDerivedKey extends PropertyKey = never,
+> = {
+  [K in Exclude<RequiredKeys<TInputs>, TDerivedKey>]: InputTSType$1<TInputs[K]>;
+} & {
+  [K in Exclude<keyof TInputs, RequiredKeys<TInputs> | TDerivedKey>]?: InputTSType$1<TInputs[K]>;
+};
+export interface GGenAssetConfig<
+  K extends GGenKind,
+  TInputs extends Record<string, GGenInputDef<GGenField<K>>>,
+> {
+  operation: K;
+  formats?: GGenOutputFormats<K>;
+  description: string;
+  inputs: TInputs;
+  components?: (inputs: GGenResolvedInputs<TInputs>) => GGenRequest<K>["components"] | undefined;
+  deterministic?: boolean;
+  guide?: string | readonly string[];
+  validators?: AdapterValidator | readonly AdapterValidator[];
+  promptExemptions?: readonly RegExp[];
+  spokenTextPattern?: RegExp;
+  spokenCuePattern?: RegExp;
+  allowedIn: AllowedSites;
+  minPixels?: number;
+}
+export declare function defineGGenAsset<
+  const K extends GGenKind,
+  const TInputs extends Record<string, GGenInputDef<GGenField<K>>>,
+  TDerived extends GGenScalarKey<TInputs> = never,
+  const F extends GGenOutputFormats<K> | undefined = undefined,
+>(
+  config: GGenAssetConfig<K, TInputs> & {
+    formats?: F;
+    derive?: GGenDerive<TInputs, TDerived>;
+  },
+): AssetAdapter<GGenCallOptions<TInputs, TDerived>, MediaOf<K, F>>;
 declare const GSAP_TARGETS: unique symbol;
 export interface GsapTargets {
   readonly [GSAP_TARGETS]: true;

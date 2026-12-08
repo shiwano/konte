@@ -11,8 +11,8 @@ import {
   respell,
   seed,
 } from "konte";
-import { audioZonos2VoiceClone } from "konte/workspace/adapters/comfy/audio_zonos2_voice_clone.js";
-import { imageMinimaxH3R2i } from "konte/workspace/adapters/comfy/image_minimax_h3_r2i.js";
+import { ggenZonos2 } from "konte/workspace/adapters/ggen/zonos2.js";
+import { ggenMinimaxH3R2i } from "konte/workspace/adapters/ggen/minimax-h3.js";
 import direction from "./direction";
 import reference from "./reference";
 
@@ -32,7 +32,7 @@ const still = ({
   summary,
   described,
   cutFrom,
-}: Still): AdapterInputs<typeof imageMinimaxH3R2i>["prompt"] => ({
+}: Still): AdapterInputs<typeof ggenMinimaxH3R2i>["prompt"] => ({
   subjectDefinitions: [...defines],
   summary: { tasks: [task], text: summary },
   retentionAnalysis: [...retains],
@@ -89,7 +89,7 @@ export default defineAnimatic(direction, {
   },
   timeline: ({ shot, plates }) => ({
     shots: shot("01", ({ script, lineup, duration }) => {
-      const first = asset("first", imageMinimaxH3R2i, {
+      const first = asset("first", ggenMinimaxH3R2i, {
         image1: reference.cook,
         image2: plates.kitchenWide,
         prompt: still({
@@ -103,7 +103,7 @@ export default defineAnimatic(direction, {
           described: "A wide shot; <Subject 1> stands at the stove flipping eggs.",
         }),
       });
-      const last = asset("last", imageMinimaxH3R2i, {
+      const last = asset("last", ggenMinimaxH3R2i, {
         image1: reference.cook,
         image2: first,
         seed: seed(),
@@ -118,7 +118,7 @@ export default defineAnimatic(direction, {
           described: "The same wide shot; the boy lifts the eggs onto a plate.",
         }),
       });
-      const line = asset("line", audioZonos2VoiceClone, {
+      const line = asset("line", ggenZonos2, {
         referenceAudio: reference.cookVoice,
         script: script.cook[0],
       });
@@ -144,7 +144,7 @@ export default defineAnimatic(direction, {
       .nextShot("02", ({ script, lineupTo }) => {
         // One take runs on from 01, so this keyframe is the seam: video.tsx pins 01's end to it, and
         // no previous panel is taken.
-        const first = asset("first", imageMinimaxH3R2i, {
+        const first = asset("first", ggenMinimaxH3R2i, {
           image1: reference.cook,
           image2: plates.kitchenWide,
           prompt: still({
@@ -158,7 +158,7 @@ export default defineAnimatic(direction, {
             described: "The boy at the stove as a thin line of smoke rises.",
           }),
         });
-        const last = asset("last", imageMinimaxH3R2i, {
+        const last = asset("last", ggenMinimaxH3R2i, {
           image1: reference.rival,
           image2: reference.cook,
           image3: first,
@@ -178,7 +178,7 @@ export default defineAnimatic(direction, {
             described: "The woman stands at left, sniffing, the boy at right.",
           }),
         });
-        const line = asset("line", audioZonos2VoiceClone, {
+        const line = asset("line", ggenZonos2, {
           referenceAudio: reference.rivalVoice,
           script: respell(script.rival[0], "Something is... burning."),
         });
@@ -195,7 +195,7 @@ export default defineAnimatic(direction, {
         );
       })
       .nextShot("03", ({ script, cutin, shot }) => {
-        const key = asset("key", imageMinimaxH3R2i, {
+        const key = asset("key", ggenMinimaxH3R2i, {
           image1: reference.rival,
           image2: reference.cook,
           image3: plates.kitchenMedium,
@@ -219,7 +219,7 @@ export default defineAnimatic(direction, {
             described: "a medium shot, the woman at left and the boy at right waving at the smoke.",
           }),
         });
-        const insert = asset("insert", imageMinimaxH3R2i, {
+        const insert = asset("insert", ggenMinimaxH3R2i, {
           image1: reference.pan,
           image2: reference.view.kitchen.top,
           prompt: still({
@@ -236,7 +236,7 @@ export default defineAnimatic(direction, {
             described: "The smoking pan fills the frame.",
           }),
         });
-        const shout = asset("shout", audioZonos2VoiceClone, {
+        const shout = asset("shout", ggenZonos2, {
           referenceAudio: reference.tone,
           script: script.speaker[0],
         });
@@ -260,7 +260,7 @@ export default defineAnimatic(direction, {
             </div>
           ),
         });
-        const wipe = asset("wipe", imageMinimaxH3R2i, {
+        const wipe = asset("wipe", ggenMinimaxH3R2i, {
           image1: reference.cook,
           image2: plates.kitchenClose,
           prompt: still({
@@ -274,7 +274,7 @@ export default defineAnimatic(direction, {
             described: "The boy leans in over the table, reading the recipe.",
           }),
         });
-        const narration = asset("narration", audioZonos2VoiceClone, {
+        const narration = asset("narration", ggenZonos2, {
           referenceAudio: reference.narratorVoice,
           script: script.narration[0],
         });
@@ -291,7 +291,7 @@ export default defineAnimatic(direction, {
       .nextShot("05", ({ framing, location, setup }) => (
         <Composition>
           <Panel
-            src={asset("key", imageMinimaxH3R2i, {
+            src={asset("key", ggenMinimaxH3R2i, {
               image1: reference.cook,
               image2: plates.kitchenClose,
               prompt: still({
@@ -315,7 +315,7 @@ export default defineAnimatic(direction, {
         </Composition>
       ))
       .nextShot("06", () => {
-        const key = asset("key", imageMinimaxH3R2i, {
+        const key = asset("key", ggenMinimaxH3R2i, {
           image1: reference.rival,
           image2: plates.yardWide,
           prompt: still({
@@ -344,7 +344,7 @@ export default defineAnimatic(direction, {
         return (
           <Composition>
             <Panel
-              src={asset("key", imageMinimaxH3R2i, {
+              src={asset("key", ggenMinimaxH3R2i, {
                 image1: reference.rival,
                 image2: reference.cook,
                 image3: plates.kitchenMedium,

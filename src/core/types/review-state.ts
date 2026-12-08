@@ -36,8 +36,8 @@ export interface AssetPatchStepInfo extends AssetGenerationInfo {
 }
 
 export interface AssetGenerationInfo {
-  backend: "comfy" | "fal" | "local" | "file";
-  // The backend's own identifier: a workflow filename, an endpoint id, an ffmpeg operation, a path.
+  backend: "comfy" | "fal" | "ggen" | "local" | "file";
+  // The backend's own identifier: a workflow filename, an endpoint id, a ggen or ffmpeg operation, a path.
   ref: string;
   deterministic: boolean;
   // The `"prompt"`/`"negativePrompt"`/`"spokenText"` inputs, split off so the text a model reads is

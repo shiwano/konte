@@ -38,7 +38,7 @@ import { validateAssetName } from "./validate-identifier.js";
 import { shiftSongSpan, songSpanOfInputs, withSongSpan } from "./song-window.js";
 import type { PinOccurrence } from "../types/stage-build.js";
 
-export type AdapterBackendKind = "comfy" | "fal" | "local" | "file";
+export type AdapterBackendKind = "comfy" | "fal" | "ggen" | "local" | "file";
 
 /**
  * Where an adapter can be declared: the places `asset()` can be called from, and `upscale`, a

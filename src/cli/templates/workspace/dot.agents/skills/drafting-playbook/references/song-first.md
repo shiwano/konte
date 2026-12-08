@@ -18,7 +18,7 @@ The song take is accepted before any shot is written. Fields → `direction-guid
 ```tsx
 import { lyricText } from "konte";
 
-const song = asset(direction.policy.song!, audioYue2, {
+const song = asset(direction.policy.song!, ggenYue2, {
   style: "English, synth pop, bright female vocal, 104 BPM, 4/4, four-on-the-floor kick",
   bpm: 104,
   lyrics: direction

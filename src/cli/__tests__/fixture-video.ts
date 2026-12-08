@@ -159,7 +159,7 @@ export default defineReference(direction, { references: () => {
 const ANIMATIC_TS = `import { defineAnimatic, asset, adapters, Composition, Panel } from "konte";
 // @ts-expect-error konte's fixture adapter is runtime-only, outside the workspace's generated types.
 import { internalTestPlate } from "konte";
-import { imageMinimaxH3R2i } from "konte/workspace/adapters/comfy/image_minimax_h3_r2i.js";
+import { ggenMinimaxH3R2i } from "konte/workspace/adapters/ggen/minimax-h3.js";
 import direction from "./direction";
 import reference from "./reference";
 
@@ -185,12 +185,12 @@ export default defineAnimatic(direction, {
     });
 
     const shotFn = (id: string, first: string, next: string) => () => {
-      const firstPanel = asset("first", imageMinimaxH3R2i, {
+      const firstPanel = asset("first", ggenMinimaxH3R2i, {
         image1: latent,
         image2: reference.character,
         prompt: still("the empty canvas", first),
       });
-      const lastPanel = asset("last", imageMinimaxH3R2i, {
+      const lastPanel = asset("last", ggenMinimaxH3R2i, {
         image1: firstPanel,
         image2: reference.character,
         prompt: still("the frame this shot opens on", next),
@@ -211,8 +211,8 @@ export default defineAnimatic(direction, {
 `;
 
 const VIDEO_TSX = `import { defineVideo, Composition, soundtrack, Video, Subtitle, asset, upscale } from "konte";
-import { videoMinimaxH3R2v } from "konte/workspace/adapters/comfy/video_minimax_h3_r2v.js";
-import { videoSeedvr2Upscale } from "konte/workspace/adapters/comfy/video_seedvr2_upscale.js";
+import { ggenMinimaxH3R2v } from "konte/workspace/adapters/ggen/minimax-h3.js";
+import { ggenSeedvr2Upscale } from "konte/workspace/adapters/ggen/seedvr2.js";
 import direction from "./direction";
 import animatic from "./animatic";
 import reference from "./reference";
@@ -222,7 +222,7 @@ export default defineVideo(direction, {
     delivery: {
       upscale: {
         video: ({ video, width, height }) =>
-          upscale(videoSeedvr2Upscale, { video, width, height, resolution: 1080 }),
+          upscale(ggenSeedvr2Upscale, { video, resolution: Math.min(width, height) }),
       },
     },
   },
@@ -247,7 +247,7 @@ export default defineVideo(direction, {
     });
 
     const shotFn = (id: "01" | "02" | "03", prompt: string, telop: string) => () => {
-      const motion = asset("motion", videoMinimaxH3R2v, {
+      const motion = asset("motion", ggenMinimaxH3R2v, {
         image1: animatic.shot(id).image("first"),
         image2: animatic.shot(id).image("last"),
         startImage: animatic.shot(id).image("first"),

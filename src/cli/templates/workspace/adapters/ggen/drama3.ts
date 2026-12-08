@@ -1,0 +1,35 @@
+import { defineGGenAsset } from "konte";
+
+export const ggenDrama3 = defineGGenAsset({
+  operation: "fish_drama3/audio.speech",
+  description:
+    "Fish Audio Drama 3 — one spoken line acted from cues written into the script, in the voice of a reference clip; with none, the model invents a voice. Multilingual, voice only.",
+  allowedIn: ["reference", "timeline", "shot"],
+  guide: "konte/guides/drama3.md",
+  inputs: {
+    referenceAudio: {
+      field: "inputs.audios",
+      type: "audio",
+      list: true,
+      description:
+        "The voice to clone. Omitted, the model invents one, a different person on every seed.",
+    },
+    script: { field: "inputs.prompt", type: "spokenText", required: true },
+    seed: { field: "params.seed", type: "seed" },
+    maxFrames: {
+      field: "params.maxFrames",
+      type: "number",
+      default: 0,
+      max: 8192,
+      description:
+        "A ceiling in frames, 21.5 per second; the take ends earlier at the end of speech. 0 sizes it from the script.",
+    },
+    shortenLongPauses: {
+      field: "params.shortenLongPauses",
+      type: "boolean",
+      default: true,
+      description: "Cuts every pause over 0.75s to 0.75s and the silence before the first sound.",
+    },
+  },
+  spokenCuePattern: /\[[^\]\n]*\]|<\/?[A-Za-z][^<>\n]*>|^Direction:[^\n]*\n\s*Line:[^\S\n]*/gm,
+});

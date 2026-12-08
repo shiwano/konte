@@ -479,6 +479,27 @@ function printInputs(def: AssetDefinition, heading: string): void {
   if (entries.length === 0) return;
   console.log(heading);
   const labels = ("inputLabels" in def ? def.inputLabels : undefined) ?? {};
+  const show = (value: unknown): string =>
+    typeof value === "string" ? value : JSON.stringify(value);
+  // A ggen definition nests the request, and its labels are paths into it.
+  if (def.kind === "ggen") {
+    for (const [target, name] of Object.entries(labels)) {
+      const value = target
+        .split(".")
+        .reduce<unknown>(
+          (at, part) =>
+            at !== null && typeof at === "object"
+              ? (at as Record<string, unknown>)[part]
+              : undefined,
+          def.inputs,
+        );
+      console.log(`  ${name} (${target}): ${show(value)}`);
+    }
+    if (def.inputs.components !== undefined) {
+      console.log(`  components: ${show(def.inputs.components)}`);
+    }
+    return;
+  }
   for (const [key, value] of entries) {
     const name = labels[key];
     const formatted = typeof value === "string" ? value : JSON.stringify(value);

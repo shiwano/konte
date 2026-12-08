@@ -180,8 +180,60 @@ const ComfyConfigSchema = z
     }
   });
 
+/** What is wrong with this `ggen serve` URL, or null if nothing is. */
+function ggenUrlIssue(raw: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return "ggen.url is not a URL (e.g. http://gpu-host:8080)";
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") {
+    return "ggen.url must be an http:// or https:// URL";
+  }
+  if (url.username !== "" || url.password !== "" || url.search !== "") {
+    return (
+      `"${url.origin}${url.pathname}" carries a credential in its user info or query. Store the ` +
+      "server's key as GGEN_API_KEY under Credentials in `konte settings` or as an environment variable."
+    );
+  }
+  return null;
+}
+
+const GGenConfigSchema = z
+  .object({
+    // A `ggen serve` to relay jobs to, authenticated by `GGEN_API_KEY`. Omitted, jobs run on this
+    // machine, and the three below choose where.
+    url: z
+      .string()
+      .superRefine((url, ctx) => {
+        const issue = ggenUrlIssue(url);
+        if (issue) ctx.addIssue({ code: z.ZodIssueCode.custom, message: issue });
+      })
+      .optional(),
+    // Where weights are kept; `.konte/ggen/models/` when omitted.
+    modelDir: z.string().min(1).optional(),
+    backend: z.enum(["auto", "cuda", "rocm", "vulkan", "metal", "cpu"]).optional(),
+    // The index of a device of the backend, as `ggen devices` lists it.
+    device: z.number().int().nonnegative().optional(),
+  })
+  .strict()
+  .superRefine((ggen, ctx) => {
+    if (ggen.url === undefined) return;
+    for (const key of ["modelDir", "backend", "device"] as const) {
+      if (ggen[key] === undefined) continue;
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: [key],
+        message: `"${key}" chooses where a local run happens, and ggen.url relays every job`,
+      });
+    }
+  });
+export type GGenConfig = z.infer<typeof GGenConfigSchema>;
+
 export const KonteConfigSchema = z.object({
   comfy: ComfyConfigSchema.optional(),
+  ggen: GGenConfigSchema.optional(),
   local: z
     .object({
       ffmpegPath: z.string().optional(),

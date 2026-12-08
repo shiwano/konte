@@ -55,6 +55,11 @@ export const KNOWN_CREDENTIALS = [
   },
   { key: "HF_TOKEN", obtainUrl: "https://huggingface.co/settings/tokens" },
   {
+    // No `backend`: ggen runs on this machine without one, and it only authenticates `ggen.url`.
+    key: "GGEN_API_KEY",
+    obtainUrl: "https://github.com/shiwano/ggen#where-it-runs",
+  },
+  {
     // No `backend`: what authorizes comfy spend on a ComfyUI is `comfy.comfyui.url`.
     key: "COMFYUI_TOKEN",
     obtainUrl: "https://docs.comfy.org/development/comfyui-server/comms_overview",

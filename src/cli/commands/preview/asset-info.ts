@@ -17,6 +17,8 @@ function refOf(def: AssetDefinition): string {
       return def.workflow;
     case "fal":
       return def.endpointId;
+    case "ggen":
+      return def.operation;
     case "local":
       return def.operation;
     case "file":
@@ -71,24 +73,18 @@ function valueAt(inputs: Readonly<Record<string, unknown>>, key: string): unknow
   return cursor;
 }
 
-// Every path a value bottoms out at, in the shape `inputLabels` keys them. An array is a leaf — fal
-// writes one whole (a list of image URLs).
-function leafPaths(prefix: string, value: unknown, out: string[]): void {
-  if (value === null || typeof value !== "object" || Array.isArray(value)) {
-    out.push(prefix);
-    return;
-  }
-  for (const [key, item] of Object.entries(value)) leafPaths(`${prefix}.${key}`, item, out);
-}
-
 // Whether the labels speak for a top-level key: either they name it outright, or — for a nested
-// object a fal path writes into — they name every leaf under it. A partially labelled object is not
-// accounted for and is printed whole below, so no input is silently dropped.
+// object a fal path writes into, or a list a ggen input appends to — they name everything under it.
+// A partially labelled object is not accounted for and is printed whole below, so no input is
+// silently dropped.
 function accountedFor(key: string, value: unknown, labels: Record<string, string>): boolean {
   if (key in labels) return true;
-  const leaves: string[] = [];
-  leafPaths(key, value, leaves);
-  return leaves.length > 0 && leaves.every((leaf) => leaf in labels);
+  if (value === null || typeof value !== "object") return false;
+  const children = Object.entries(value);
+  return (
+    children.length > 0 &&
+    children.every(([child, item]) => accountedFor(`${key}.${child}`, item, labels))
+  );
 }
 
 // One row per DECLARED input, in declaration order, reading its value back out of the built

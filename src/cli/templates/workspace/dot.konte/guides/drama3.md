@@ -1,4 +1,4 @@
-# Fish Audio Drama 3 (ComfyUI)
+# Fish Audio Drama 3
 
 The first take reads a 25 GB model from disk — leave it running.
 

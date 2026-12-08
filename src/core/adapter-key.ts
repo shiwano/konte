@@ -6,12 +6,14 @@ import type { AssetDefinition } from "./types/index.js";
 export const ADAPTER_KEY_METADATA_KEY = "adapterKey";
 
 // A human-readable, stable adapter identity derived from an asset definition.
-// fal exposes the endpoint string; local the operation; comfy the
+// fal exposes the endpoint string; ggen and local the operation; comfy the
 // workflow filename. `file` assets carry no generation, so they have no key.
 export function adapterKeyFor(def: AssetDefinition): string {
   switch (def.kind) {
     case "fal":
       return def.endpointId;
+    case "ggen":
+      return def.operation;
     case "local":
       return def.operation;
     case "comfy":

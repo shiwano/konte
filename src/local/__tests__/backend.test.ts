@@ -308,6 +308,26 @@ describe("LocalBackend output extension", () => {
     expect(path.basename(file)).toBe("output.mkv");
   });
 
+  it("writes the trim of a WebM as an MP4, which holds the H.264 it is re-encoded to", async () => {
+    const clip = path.join(videoRoot, "clip.webm");
+    await execFileAsync(await ffmpegBin(), [
+      "-y",
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=black:s=32x32:d=1",
+      "-c:v",
+      "libvpx",
+      clip,
+    ]);
+
+    const file = await generate(
+      localDef("trim", "video", { source: clip, start: 0, duration: 0.5 }),
+    );
+
+    expect(path.basename(file)).toBe("output.mp4");
+  });
+
   it('cuts a trim that starts at "tail" to the source\'s last seconds', async () => {
     const clip = path.join(videoRoot, "long.mkv");
     await execFileAsync(await ffmpegBin(), [

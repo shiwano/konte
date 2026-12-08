@@ -1,6 +1,7 @@
 export type {
   ComfyAssetDefinition,
   FalAssetDefinition,
+  GGenAssetDefinition,
   FileAssetDefinition,
   LocalAssetDefinition,
   AssetDefinition,
@@ -159,6 +160,12 @@ export {
   type FalInputType,
   type FalAssetConfig,
 } from "./fal-asset.js";
+export {
+  defineGGenAsset,
+  type GGenAssetConfig,
+  type GGenField,
+  type GGenInputDef,
+} from "./ggen-asset.js";
 export {
   Animate,
   Audio,

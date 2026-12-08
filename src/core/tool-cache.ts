@@ -21,13 +21,28 @@ export function toolCacheDir(name: string): string {
   return path.join(toolCacheRoot(), name);
 }
 
+/** ggen's own directory (`bin/`, `models/`): `<workspace>/.konte/ggen`, or `$KONTE_CACHE_DIR/ggen`. */
+export function ggenCacheDir(): string {
+  const override = process.env.KONTE_CACHE_DIR;
+  if (override) return path.join(path.resolve(override), "ggen");
+  return path.join(workspaceRoot(), ".konte", "ggen");
+}
+
+/** Whether `KONTE_CACHE_DIR` shares the cache with other konte processes, of any version. */
+export function toolCacheShared(): boolean {
+  return Boolean(process.env.KONTE_CACHE_DIR);
+}
+
+function workspaceRoot(): string {
+  const workspace = workspaceRootOrNull();
+  if (!workspace) throw new Error("The tool cache needs a workspace root");
+  return workspace;
+}
+
 function toolCacheRoot(): string {
   const override = process.env.KONTE_CACHE_DIR;
   if (override) return path.resolve(override);
-
-  const workspace = workspaceRootOrNull();
-  if (!workspace) throw new Error("The tool cache needs a workspace root");
-  return path.join(workspace, ".konte", "tools");
+  return path.join(workspaceRoot(), ".konte", "tools");
 }
 
 // Stamped into a runtime directory once everything in it has been verified and unpacked.

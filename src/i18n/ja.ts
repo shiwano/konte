@@ -892,7 +892,11 @@ export const ja: Messages = {
         },
         HF_TOKEN: {
           label: "HuggingFace のアクセストークン",
-          help: "承認制（gated）または非公開のリポジトリを使うときだけ必要です。konte は huggingface.co からモデルをダウンロードするときに、Bearer トークンとして送ります。アダプターの URL にはトークンを書かないでください。",
+          help: "承認制（gated）または非公開のリポジトリを使うときだけ必要です。konte と ggen は huggingface.co からモデルをダウンロードするときに、Bearer トークンとして送ります。アダプターの URL にはトークンを書かないでください。",
+        },
+        GGEN_API_KEY: {
+          label: "ggen サーバーのキー",
+          help: 'konte.config.json の "ggen": { "url": … } が、API キー付きで起動した ggen serve を指しているときだけ必要です。このマシンで動かす ggen には不要です。',
         },
         COMFYUI_TOKEN: {
           label: "ComfyUI サーバーの認証情報",

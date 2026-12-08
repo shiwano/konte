@@ -2,7 +2,7 @@ import { tryParseAddress } from "./address.js";
 import { shotCueRefs } from "./definition-addresses.js";
 import { harvestShotAudioStructure, type StemAudioEntry } from "./composition-builder.js";
 import { GRID_HOLD_OVERRUN, OVERFLOW_FLOOR, type ClipLength } from "./dsl/clip-length-collect.js";
-import { floorToGrid } from "./dsl/comfy-asset.js";
+import { floorToGrid } from "./dsl/input-resolve.js";
 import { KonteError } from "./errors.js";
 import type { AnimaticDefinition, AssetDefinition } from "./types/index.js";
 import { formatSeconds } from "./format-duration.js";
@@ -104,7 +104,7 @@ export function tightenDerivedClipLengths(
     // the cue the author declared rather than one konte shrank, which is the one they can act on.
     if (cueEnd(cue, held / clip.perSecond) - duration > OVERFLOW_FLOOR) continue;
     clip.length = held;
-    for (const target of clip.targets) clip.inputs[target] = held;
+    clip.write(held);
     clip.revalidate?.(held);
   }
 }

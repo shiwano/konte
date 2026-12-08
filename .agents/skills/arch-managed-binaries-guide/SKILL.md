@@ -4,15 +4,14 @@ description: Read when touching binary provisioning — the version-pinned manag
 user-invocable: false
 ---
 
-How konte supplies its external tools — each a version-pinned build fetched on first use — and where each one's override/fallback diverges.
-
 - ffmpeg/ffprobe (local media ops, rendering, audio muxing) — managed by default; override `KONTE_FFMPEG_PATH` / `KONTE_FFPROBE_PATH` or `local.ffmpegPath` / `local.ffprobePath` in `konte.config.json` (version-checked; no automatic PATH fallback).
   - konte spawns the absolute path, but HyperFrames hardcodes `spawn("ffmpeg")`, so `ensureHyperFrames` calls `leadPathWithFfmpeg()` to put the resolved binaries' directory at the head of `PATH`. It skips an override a PATH lookup cannot honor (a bare name already is one; a renamed `ffmpeg-7` is not), so `vitest.setup.ts`'s bare-name override leaves `PATH` untouched.
 - cloudflared (`konte preview --tunnel`) — managed, fetched on the first tunnel; override `KONTE_CLOUDFLARED_PATH` (not version-checked).
 - tsc (type-checking user workspaces — the native TypeScript build, platform package `@typescript/typescript-<platform>-<arch>`) — managed; override `KONTE_TSC_PATH` (not version-checked). The type-check passes `--noEmit --pretty`, which the JS `tsc` also accepts — the test suite pins the override at the repo's `tsc` to keep a cold cache offline.
 - sherpa-onnx + its models (song analysis, line hearing) — models fetched on first use; override `KONTE_SHERPA_SEPARATION_PATH` / `KONTE_SHERPA_RECOGNIZER_PATH` / `KONTE_SPLEETER_MODEL_DIR` / `KONTE_SENSE_VOICE_MODEL_DIR` / `KONTE_PARAKEET_MODEL_DIR`.
+- ggen — `@shiwano/ggen` fetches and verifies its binary into `ggenCacheDir()/bin`, weights into `/models`; override `ggen.modelDir`. No konte pin or prefetch.
 - Beat This! (song beat tracking) and MoGe (`imageOrbit`) — models fetched on first use, `onnxruntime-web` WASM embedded; override `KONTE_BEAT_THIS_MODEL_DIR` / `KONTE_MOGE_MODEL_DIR`.
-- Chromium (HyperFrames rendering; pdf.js drawing a comic PDF page, `pdf-render.ts`) — managed `chrome-headless-shell` (Chrome for Testing's `chrome.exe` on Windows — the shell there opens a console window per child process), installed by `@puppeteer/browsers` into `chromium-<buildId>/`; override `KONTE_CHROMIUM_PATH` (not version-checked). The build id is pinned to puppeteer's `PUPPETEER_REVISIONS` — HyperFrames drives the shell over CDP through its bundled puppeteer.
+- Chromium (HyperFrames rendering; pdf.js drawing a comic PDF page, `pdf-render.ts`) — managed `chrome-headless-shell` (Chrome for Testing's `chrome.exe` on Windows), installed by `@puppeteer/browsers` into `chromium-<buildId>/`; override `KONTE_CHROMIUM_PATH` (not version-checked). The build id is pinned to puppeteer's `PUPPETEER_REVISIONS` — HyperFrames drives the shell over CDP through its bundled puppeteer.
   - `ensureChromium` also exports `PRODUCER_HEADLESS_SHELL_PATH`, which HyperFrames reads before falling back to `~/.cache/puppeteer` (filled only by `bun install`) — so the managed build cannot be optional.
 
 ## Checksums
@@ -32,7 +31,7 @@ How konte supplies its external tools — each a version-pinned build fetched on
 
 `toolCacheDir(name)` (`src/core/tool-cache.ts`) resolves a runtime's directory, in order:
 
-1. `KONTE_CACHE_DIR` — a shared cache for CI or Nix; `vitest.setup.ts` points it at a throwaway dir so no test writes the developer's real cache.
+1. `KONTE_CACHE_DIR` — a shared cache for CI or Nix; `vitest.setup.ts` points it at a throwaway dir.
 2. `<workspace>/.konte/tools/` — the default.
 
 - The workspace root is `workspaceRootOrNull()` (`src/core/workspace-context.ts`), a process global set once in the CLI preAction.

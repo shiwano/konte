@@ -10,7 +10,7 @@ export const GRID_HOLD_OVERRUN = OVERFLOW_FLOOR - 1e-6;
 /**
  * How long a clip each declared asset asks its model for, gathered while a stage is built.
  *
- * An AssetDefinition's inputs are keyed by workflow target and carry no type, so nothing downstream
+ * An AssetDefinition's inputs are keyed the backend's way and carry no type, so nothing downstream
  * can tell a frame count from any other number, nor what clock it counts on. Collected here as
  * `asset()` runs — the pass that still has the adapter in hand — and read once the stage is built:
  * by the check that a cue fits its shot, and by the pass that tightens a count konte derived from
@@ -24,8 +24,8 @@ export interface ClipLength {
   // count back through it, and it doubles as the definition's identity — a cue is matched to its
   // record by it, so no address has to be threaded through `createDefinition`.
   inputs: Record<string, unknown>;
-  // The `<nodeId>.<field>` keys the length was written to, `also` targets included.
-  targets: string[];
+  // Writes a corrected length to every place in `inputs` the first one went.
+  write: (length: number) => void;
   // How the adapter spells the length: a frame count on its own clock, or seconds. Decides how a
   // corrected value is rounded and how it is named back to the author.
   unit: "frames" | "seconds";

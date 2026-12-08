@@ -1,6 +1,6 @@
 ---
 name: config-guide
-description: Read when a key "is not set", konte doctor reports a backend failure, or a comfy asset routes to the wrong place — API keys, the ComfyUI connection, Comfy Cloud and Comfy API routing.
+description: Read when a key "is not set", konte doctor reports a backend failure, or a comfy asset routes to the wrong place — API keys, where ggen runs, the ComfyUI connection, Comfy Cloud and Comfy API routing.
 user-invocable: false
 ---
 
@@ -17,7 +17,18 @@ Configure the required backends; done = those backends pass `konte doctor --back
 
 - An adapter missing from `konte adapter list` → its backend is unconfigured (`--all` shows it); `generate` refuses it. `file`/`local` assets need no backend.
 
+## ggen
+
+- No capable GPU here → the `comfy` adapters on Comfy Cloud (Comfy routing below), or `ggen.url`.
+- A `ggen` adapter runs on this machine's GPU with nothing set; the first take of a model downloads the engine and that model's weights, tens of GB, with progress in the job log.
+- A gated model → `HF_TOKEN` under Credentials.
+- `ggen.url` in `konte.config.json` sends every `ggen` job to the `ggen serve` at that URL instead; its key is `GGEN_API_KEY` under Credentials.
+- The engine is kept under `.konte/ggen/bin/`, the weights under `.konte/ggen/models/`; `ggen.modelDir` (relative to the workspace) moves the weights.
+- `ggen.modelDir`, `ggen.backend` (`cuda`, `rocm`, `vulkan`, `metal`, `cpu`) and `ggen.device` are for the local run only; a config naming one beside `ggen.url` is rejected.
+
 ## ComfyUI connection
+
+- No `comfy` block → no comfy adapter is listed or generated; add one to use a workflow of your own.
 
 - `comfy.comfyui.url` — edit `konte.config.json` directly, or use `konte settings`' Config tab.
 - `cannot reach <url>` → check in order: ① ComfyUI is running, ② `comfy.comfyui.url` host/port, ③ the host resolves from where konte runs (WSL2: below).

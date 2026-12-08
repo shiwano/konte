@@ -5,6 +5,7 @@ import type { GenerationBackend } from "../core/backend.js";
 import type { VideoRoots } from "../core/roots.js";
 import type { AssetDefinition, BackendKind, JobRecord } from "../core/types/index.js";
 import { FalBackend } from "../fal/backend.js";
+import { GGenBackend } from "../ggen/backend.js";
 import { LocalBackend } from "../local/backend.js";
 
 export function getBackendKind(assetDef: AssetDefinition): BackendKind | null {
@@ -13,6 +14,8 @@ export function getBackendKind(assetDef: AssetDefinition): BackendKind | null {
       return "comfy";
     case "fal":
       return "fal";
+    case "ggen":
+      return "ggen";
     case "local":
       return "local";
     case "file":
@@ -24,8 +27,9 @@ export function getBackendKindFromJob(job: JobRecord): BackendKind {
   return job.backendKind;
 }
 
-// Only the comfy backends span both roots: its workflows and adapters are workspace-wide, while
-// the files it reads and writes belong to one video. The others take the video root alone, so the
+// The comfy backends span both roots: its workflows and adapters are workspace-wide, while the
+// files it reads and writes belong to one video. ggen does too, for the workspace's `ggen` config.
+// The others take the video root alone, so the
 // type stops them from reaching for the workspace later. Given the job, the backend is rebuilt as
 // the one it was submitted on, from what its submit recorded.
 export async function resolveBackend(
@@ -46,6 +50,8 @@ export async function resolveBackend(
       return new ComfyApiBackend(roots);
     case "fal":
       return new FalBackend(roots.video);
+    case "ggen":
+      return new GGenBackend(roots, job);
     case "local":
       return new LocalBackend(roots.video);
   }

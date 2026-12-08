@@ -20,7 +20,6 @@ import { JobManager } from "../../../core/job-manager.js";
 import { ffmpegToolStatus } from "../../../core/ffmpeg-binary.js";
 import { isSecretHeader } from "../../../core/types/config.js";
 import type { AssetDefinition, GenerationJob } from "../../../core/types/index.js";
-import { VendorBackendKindSchema } from "../../../core/types/index.js";
 import { falKey } from "../../../fal/config.js";
 import { FalHttpClient } from "../../../fal/http-client.js";
 import { capInline } from "../../format-list.js";
@@ -401,15 +400,6 @@ export async function checkConfiguredBackends(
       details: unconfigured.map(
         (v) => `${v.video === null ? "" : `${v.video}: `}${v.address} (${v.kind})`,
       ),
-    };
-  }
-  if (configured.length === 0) {
-    return {
-      name,
-      status: "WARN",
-      message:
-        "no vendor backend is configured, so generate refuses every vendor asset — " +
-        backendSetupAdvice(VendorBackendKindSchema.options),
     };
   }
   return {

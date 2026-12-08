@@ -29,6 +29,7 @@ export {
   type ComfyModelType,
   type ComfyNodeDeclaration,
   type FalAssetDefinition,
+  type GGenAssetDefinition,
   type FileAssetDefinition,
   FileAssetDefinitionSchema,
   type LocalAssetDefinition,
@@ -59,7 +60,6 @@ export {
   type JobRecordInput,
   JobRecordSchema,
   type VendorBackendKind,
-  VendorBackendKindSchema,
 } from "./job.js";
 export {
   type AssetState,

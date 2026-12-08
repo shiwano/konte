@@ -137,11 +137,12 @@ Close agent sessions using konte, delete your workspace directories, then remove
 
 You can mix backends in one project. The agent opens settings when needed and guides you through entering API keys or connection details.
 
-| If you…                         | Backend                                 | Setup                                                                                                                                                                                                                                               |
-| ------------------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| have a capable GPU, or rent one | [ComfyUI](https://comfy.org/download)   | Requires ComfyUI-Manager. konte installs models and nodes; plan on 16 GB of VRAM (24 GB is comfortable) and tens of gigabytes of first-run downloads. Run locally or on a GPU host such as [RunPod](https://docs.runpod.io/tutorials/pods/comfyui). |
-| have no capable GPU             | [Comfy API](https://platform.comfy.org) | Requires an API key; paid per generation. Comfy Cloud, the managed deployment, runs workflows whose nodes and models it already has, which konte checks. For any other workflow, the agent guides you through creating your own deployment.         |
-| want a closed model             | [fal.ai](https://fal.ai/)               | Requires an API key; paid per generation. Adds models no ComfyUI can host, such as MiniMax H3 Max, Seedance, and Nano Banana.                                                                                                                       |
+| If you…                                            | Backend                                 | Setup                                                                                                                                                                                                                                               |
+| -------------------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| have a capable GPU                                 | [ggen](https://github.com/shiwano/ggen) | Built in. Nothing to install or start. konte downloads the engine and each model's weights on first use; plan on tens of gigabytes. The bundled open models run here.                                                                               |
+| rent a GPU, or have a ComfyUI workflow of your own | [ComfyUI](https://comfy.org/download)   | Requires ComfyUI-Manager. konte installs models and nodes; plan on 16 GB of VRAM (24 GB is comfortable) and tens of gigabytes of first-run downloads. Run locally or on a GPU host such as [RunPod](https://docs.runpod.io/tutorials/pods/comfyui). |
+| have no capable GPU                                | [Comfy API](https://platform.comfy.org) | Requires an API key; paid per generation. Comfy Cloud, the managed deployment, runs workflows whose nodes and models it already has, which konte checks. For any other workflow, the agent guides you through creating your own deployment.         |
+| want a closed model                                | [fal.ai](https://fal.ai/)               | Requires an API key; paid per generation. Adds models no ComfyUI can host, such as MiniMax H3 Max, Seedance, and Nano Banana.                                                                                                                       |
 
 Want a backend or model konte doesn't support yet? [Let us know](https://github.com/shiwano/konte/issues/new?template=support.yml).
 
@@ -225,7 +226,7 @@ A shot in `video.tsx` references the animatic's keyframes and fills the model's 
 
 ```tsx
 shot("01", ({ duration }) => {
-  const motion = asset("motion", videoMinimaxH3R2v, {
+  const motion = asset("motion", ggenMinimaxH3R2v, {
     image1: animatic.shot("01").image("first"),
     prompt: {
       summary: { tasks: ["keyframe completion"], text: "The girl of <Picture 1> adds a stroke..." },

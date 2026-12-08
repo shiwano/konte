@@ -230,6 +230,7 @@ export type KonteErrorCode =
   // 401/403 from fal.ai: FAL_KEY was rejected.
   | "FAL_UNAUTHORIZED"
   | "FAL_UPLOAD_FAILED"
+  | "GGEN_ERROR"
   | "GIT_ERROR"
   | "LOCK_TIMEOUT"
   | "COMPOSITION_BUILD_FAILED"

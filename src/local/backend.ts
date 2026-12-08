@@ -110,7 +110,10 @@ export class LocalBackend implements GenerationBackend {
     if (def.operation === "trim" || def.operation === "retime") {
       const { source } = localInputs(def, def.operation);
       const sourceFile = this.dependencyFilePath(source, resolvedDependencies);
-      return path.extname(sourceFile) || (def.mediaType === "audio" ? ".wav" : ".mp4");
+      const ext = path.extname(sourceFile);
+      // A video trim is re-encoded to H.264 and AAC, which a WebM cannot hold.
+      if (def.mediaType === "video" && ext.toLowerCase() === ".webm") return ".mp4";
+      return ext || (def.mediaType === "audio" ? ".wav" : ".mp4");
     }
     switch (def.mediaType) {
       case "video":

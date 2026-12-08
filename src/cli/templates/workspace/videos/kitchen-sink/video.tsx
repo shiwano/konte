@@ -13,9 +13,9 @@ import {
   upscale,
   Video,
 } from "konte";
-import { videoMinimaxH3R2v } from "konte/workspace/adapters/comfy/video_minimax_h3_r2v.js";
-import { videoSeedvr2Upscale } from "konte/workspace/adapters/comfy/video_seedvr2_upscale.js";
-import { audioStableAudio3Medium } from "konte/workspace/adapters/comfy/audio_stable_audio_3_medium.js";
+import { ggenMinimaxH3R2v } from "konte/workspace/adapters/ggen/minimax-h3.js";
+import { ggenSeedvr2Upscale } from "konte/workspace/adapters/ggen/seedvr2.js";
+import { ggenStableAudio } from "konte/workspace/adapters/ggen/stable-audio.js";
 import { falSeedance25I2v, falSeedance25R2v } from "konte/workspace/adapters/fal/seedance-2-5.js";
 import { falVideoUpscale } from "konte/workspace/adapters/fal/video-upscale.js";
 import animatic from "./animatic";
@@ -26,7 +26,7 @@ const motionPrompt = (
   summary: string,
   described: string,
   frames: "pinned" | "key",
-): AdapterInputs<typeof videoMinimaxH3R2v>["prompt"] => ({
+): AdapterInputs<typeof ggenMinimaxH3R2v>["prompt"] => ({
   subjectDefinitions:
     frames === "key"
       ? ["<Picture 1> is the key frame of [Shot 1]."]
@@ -50,7 +50,7 @@ const motionPrompt = (
 });
 
 const pinned = (id: "02" | "06" | "08", first: string, last: string, text: string) =>
-  asset("motion", videoMinimaxH3R2v, {
+  asset("motion", ggenMinimaxH3R2v, {
     image1: animatic.shot(id).image(first),
     image2: animatic.shot(id).image(last),
     startImage: animatic.shot(id).image(first),
@@ -68,20 +68,14 @@ export default defineVideo(direction, {
     delivery: {
       upscale: {
         video: ({ video, width, height }) =>
-          upscale(videoSeedvr2Upscale, {
-            video,
-            width,
-            height,
-            resolution: Math.min(width, height),
-          }),
+          upscale(ggenSeedvr2Upscale, { video, resolution: Math.min(width, height) }),
         frame: ({ video, scale }) => upscale(falVideoUpscale, { video, scale }),
       },
     },
   },
   timeline: ({ pendingShot }) => {
-    const clang = asset("clang", audioStableAudio3Medium, {
+    const clang = asset("clang", ggenStableAudio, {
       prompt: "A pan clangs once.",
-      category: "One-shot",
       duration: 1,
     });
     return {
@@ -106,7 +100,7 @@ export default defineVideo(direction, {
           </Composition>
         ))
         .nextShot("03", () => {
-          const motion = asset("motion", videoMinimaxH3R2v, {
+          const motion = asset("motion", ggenMinimaxH3R2v, {
             image1: animatic.shot("03").image("key"),
             audioStem: animatic.shot("03").stem,
             prompt: motionPrompt(

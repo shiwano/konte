@@ -12,6 +12,8 @@ export function startLeaseHeartbeat(
   jobManager: JobManager,
   id: string,
   workerId: string,
+  // Called once, when a renewal finds the lease gone.
+  onLost?: () => void,
 ): () => void {
   let stopped = false;
   let timer: ReturnType<typeof setInterval>;
@@ -26,7 +28,9 @@ export function startLeaseHeartbeat(
     void jobManager
       .renewLease(id, workerId, RUN_LEASE_TTL_MS)
       .then((ok) => {
-        if (!ok) stop();
+        if (ok || stopped) return;
+        stop();
+        onLost?.();
       })
       .catch(() => {});
   }, RUN_LEASE_HEARTBEAT_MS);

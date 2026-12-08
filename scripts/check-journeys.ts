@@ -72,7 +72,7 @@ import { adapterGuides, GUIDE_SPECIFIER_PREFIX } from "../src/core/dsl/adapter.j
 //   frame shows at an angle.
 // - konte-video-critic 2,850 → 2,900 (agreed by a human): a shot cut back to its setup across a
 //   cutaway read against the out frame of the shot it returns to.
-// - videoMinimaxH3R2v 5,350 → 5,400 (agreed by a human): which shot starts on `useTurbo`, and when
+// - ggenMinimaxH3R2v 5,350 → 5,400 (agreed by a human): which shot starts on `useTurbo`, and when
 //   a retake turns it off.
 // - konte-direction-critic 4,100 → 4,200 (agreed by a human): `lost-keep` — a `brief.source.keep`
 //   item the viewer read cannot recover.
@@ -434,18 +434,30 @@ const DEV_JOURNEYS = [
 ];
 
 const ADAPTER_BUDGETS: Record<string, number> = {
+  imageKrea2TurboT2i: 250,
   audioAceStep15XlTurbo: 450,
   audioDrama3Tts: 650,
   audioStableAudio3Medium: 400,
   audioYue2: 450,
   audioZonos2VoiceClone: 1_150,
-  imageKrea2TurboT2i: 250,
   imageMinimaxH3ImageEdit: 2_800,
   imageMinimaxH3R2i: 2_800,
   imageMossImageT2i: 500,
   imageQwenImageEdit21: 800,
   videoMinimaxH3R2v: 5_400,
   videoSeedvr2Upscale: 550,
+  ggenAceStep: 450,
+  ggenDrama3: 650,
+  ggenKrea2: 250,
+  ggenMinimaxH3ImageEdit: 2_800,
+  ggenMinimaxH3R2i: 2_800,
+  ggenMinimaxH3R2v: 5_400,
+  ggenMossImage: 500,
+  ggenQwenImageEdit: 800,
+  ggenSeedvr2Upscale: 550,
+  ggenStableAudio: 400,
+  ggenYue2: 450,
+  ggenZonos2: 1_150,
   falMinimaxH3MaxI2v: 800,
   falMinimaxH3MaxR2v: 800,
   falMinimaxH3MaxT2v: 800,

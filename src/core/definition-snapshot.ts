@@ -107,6 +107,8 @@ function adapterLabel(def: AssetDefinition): string {
       return def.workflow;
     case "fal":
       return def.endpointId;
+    case "ggen":
+      return def.operation;
     case "local":
       return `local ${def.operation}`;
     case "file":

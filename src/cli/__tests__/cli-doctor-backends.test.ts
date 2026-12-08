@@ -128,7 +128,7 @@ describe("doctor command (ComfyUI-Manager)", () => {
     try {
       const check = await doctorCheck(projectDir, "configured backends");
       expect(check?.status).toBe("PASS");
-      expect(check?.message).toContain("[comfy] configured");
+      expect(check?.message).toContain("[comfy, ggen] configured");
     } finally {
       await mock.close();
     }
@@ -240,7 +240,7 @@ describe("doctor command (no video selected)", () => {
     // spend on must not wait for a video (or for the first generate).
     const backends = byName("configured backends");
     expect(backends?.status).toBe("PASS");
-    expect(backends?.message).toContain("[comfy] configured");
+    expect(backends?.message).toContain("[ggen] configured");
     // Never gates the exit code.
     expect(checks.filter((check) => check.status === "FAIL")).toEqual([]);
   });

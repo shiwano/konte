@@ -146,7 +146,10 @@ export async function waitForJob(
     }
     job = requireGenerationJob(claimed);
 
-    const stopHeartbeat = startLeaseHeartbeat(jobManager, variantId, workerId);
+    const leaseLost = new AbortController();
+    const stopHeartbeat = startLeaseHeartbeat(jobManager, variantId, workerId, () =>
+      leaseLost.abort(),
+    );
     try {
       const result = await runAsOwner(
         jobManager,
@@ -157,6 +160,7 @@ export async function waitForJob(
         definitions,
         deadline,
         hooks,
+        leaseLost.signal,
       );
       if (result) return result;
       // null = lost the lease mid-run; loop to monitor/return the reclaimer's result.
@@ -240,6 +244,7 @@ async function runAsOwner(
   definitions: LoadedDefinitions,
   deadline: number | undefined,
   hooks: WaitForJobHooks,
+  leaseLost: AbortSignal,
 ): Promise<WaitForJobResult | null> {
   const videoRoot = roots.video;
   const backendJobId = job.backendJobId;
@@ -302,6 +307,7 @@ async function runAsOwner(
           onExecutionStarted: () => stampProcessingStart(),
           onProgress: (progress) => progressWriter.write(progress.value, progress.max),
           timeoutMs: deadline ? Math.max(1, deadline - Date.now()) : undefined,
+          signal: leaseLost,
           onLog: (line) => {
             jobManager.appendLog(variantId, line);
           },
@@ -323,6 +329,7 @@ async function runAsOwner(
     // left re-observable; stop here and report "still running". This is a returned value, never
     // a thrown error, so it can never be caught-and-failed by the handler below.
     if (waitOutcome.kind === "timedOut") {
+      if (leaseLost.aborted) return null;
       await Promise.all([progressWriter.settle(), stampWrite]);
       await jobManager.finishIfOwner(variantId, workerId, { lease: null });
       return waitTimedOutResult(job);

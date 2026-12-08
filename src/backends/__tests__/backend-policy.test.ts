@@ -77,14 +77,14 @@ describe("unconfiguredBackendAssets", () => {
 });
 
 describe("configuredVendorBackends", () => {
-  it("reads comfy from its server URL and fal from its credential", () => {
+  it("reads comfy from its server URL and fal from its credential, and always holds ggen", () => {
     vi.stubEnv("COMFY_API_KEY", "");
     vi.stubEnv("FAL_KEY", "");
-    expect(configuredVendorBackends(withComfy)).toEqual(["comfy"]);
+    expect(configuredVendorBackends(withComfy)).toEqual(["comfy", "ggen"]);
 
     vi.stubEnv("FAL_KEY", "key");
-    expect(configuredVendorBackends(withoutComfy)).toEqual(["fal"]);
-    expect(configuredVendorBackends(withComfy)).toEqual(["comfy", "fal"]);
+    expect(configuredVendorBackends(withoutComfy)).toEqual(["fal", "ggen"]);
+    expect(configuredVendorBackends(withComfy)).toEqual(["comfy", "fal", "ggen"]);
 
     vi.unstubAllEnvs();
   });

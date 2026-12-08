@@ -39,14 +39,14 @@ describe("adapter show command", () => {
   });
 
   it("resolves a workspace comfy adapter by its workflow filename, .json optional", async () => {
-    const noExt = await runCapture(["adapter", "show", "video_minimax_h3_r2v"], workspaceDir);
+    const noExt = await runCapture(["adapter", "show", "image_krea2_turbo_t2i"], workspaceDir);
     const withExt = await runCapture(
-      ["adapter", "show", "video_minimax_h3_r2v.json"],
+      ["adapter", "show", "image_krea2_turbo_t2i.json"],
       workspaceDir,
     );
 
-    expect(noExt.stdout).toMatch(/^videoMinimaxH3R2v {2}\(comfy, video\)/m);
-    expect(withExt.stdout).toMatch(/^videoMinimaxH3R2v {2}\(comfy, video\)/m);
+    expect(noExt.stdout).toMatch(/^imageKrea2TurboT2i {2}\(comfy, image\)/m);
+    expect(withExt.stdout).toMatch(/^imageKrea2TurboT2i {2}\(comfy, image\)/m);
   });
 
   it("resolves an adapter by its ref basename, path stripped", async () => {
@@ -56,14 +56,14 @@ describe("adapter show command", () => {
 
   it("prefers an export-name match over a ref match", async () => {
     // The export name wins even if some other adapter's ref happens to look similar.
-    const { stdout } = await runCapture(["adapter", "show", "videoMinimaxH3R2v"], workspaceDir);
+    const { stdout } = await runCapture(["adapter", "show", "ggenMinimaxH3R2v"], workspaceDir);
     expect(stdout).not.toContain("adapters match");
-    expect(stdout).toContain("ref     video_minimax_h3_r2v.json");
+    expect(stdout).toContain("ref     minimax_h3:ref2va/video.generate");
   });
 
   it("does not fall back to the model reference for an explicit `adapters.` query", async () => {
     await expect(
-      run(["adapter", "show", "adapters.video_minimax_h3_r2v"], workspaceDir),
+      run(["adapter", "show", "adapters.image_krea2_turbo_t2i"], workspaceDir),
     ).rejects.toMatchObject({ stderr: expect.stringContaining("ADAPTER_NOT_FOUND") });
   });
 
@@ -101,7 +101,7 @@ export const ${name} = defineComfyAsset({
 
   it("marks the size an adapter raises its width and height to", async () => {
     const { stdout } = await runCapture(
-      ["adapter", "show", "imageMinimaxH3ImageEdit"],
+      ["adapter", "show", "ggenMinimaxH3ImageEdit"],
       workspaceDir,
     );
     expect(stdout).toMatch(/^width\s+width ×32 ≥4MP\s/m);
@@ -110,9 +110,9 @@ export const ${name} = defineComfyAsset({
   });
 
   it.each([
-    ["imageMinimaxH3R2i", ["minimax-h3.md", "minimax-h3-picture.md", "minimax-h3-r2i.md"]],
+    ["ggenMinimaxH3R2i", ["minimax-h3.md", "minimax-h3-picture.md", "minimax-h3-r2i.md"]],
     [
-      "videoMinimaxH3R2v",
+      "ggenMinimaxH3R2v",
       ["minimax-h3.md", "minimax-h3-picture.md", "minimax-h3-sound.md", "minimax-h3-r2v.md"],
     ],
   ])("points %s at its konte-managed guides, in order", async (adapter, guides) => {
@@ -198,7 +198,7 @@ export const ${name} = defineComfyAsset({
       return stdout.includes("(not configured)");
     };
 
-    expect(await show("videoMinimaxH3R2v")).toBe(false);
+    expect(await show("ggenMinimaxH3R2v")).toBe(false);
     expect(await show("falSeedance25I2v")).toBe(true);
     // `file`/`local` need no backend, so there is nothing to be unconfigured about.
     expect(await show("adapters.imageResize")).toBe(false);
@@ -214,7 +214,7 @@ export const ${name} = defineComfyAsset({
   });
 
   it("marks a number's grid and a frame count's clock in the TYPE column", async () => {
-    const { stdout } = await runCapture(["adapter", "show", "videoMinimaxH3R2v"], workspaceDir);
+    const { stdout } = await runCapture(["adapter", "show", "ggenMinimaxH3R2v"], workspaceDir);
     expect(stdout).toMatch(/width\s+×32/);
     expect(stdout).toMatch(/frames@24\s+×17\+5/);
   });
@@ -246,7 +246,7 @@ export const banded = defineComfyAsset({
 
   it("lists a structured prompt's fields under it", async () => {
     const { stdout } = await runCapture(
-      ["adapter", "show", "imageMinimaxH3ImageEdit"],
+      ["adapter", "show", "ggenMinimaxH3ImageEdit"],
       workspaceDir,
     );
     const lines = stdout.split("\n");

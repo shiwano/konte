@@ -1023,7 +1023,11 @@ export const en = {
         },
         HF_TOKEN: {
           label: "HuggingFace access token",
-          help: "Only needed for gated or private repos. konte sends it as the bearer credential when it downloads a model from huggingface.co — keep the URL in the adapter plain.",
+          help: "Only needed for gated or private repos. konte and ggen send it as the bearer credential when they download a model from huggingface.co — keep the URL in the adapter plain.",
+        },
+        GGEN_API_KEY: {
+          label: "ggen server key",
+          help: 'Only needed when "ggen": { "url": … } in konte.config.json names a ggen serve started with an API key. ggen on this machine takes none.',
         },
         COMFYUI_TOKEN: {
           label: "ComfyUI server credential",

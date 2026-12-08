@@ -20,6 +20,11 @@ const [result] = generateDtsBundle(
       output: {
         noBanner: true,
       },
+      // A workspace resolves no package, so the request types a ggen adapter is checked against
+      // are written into the bundle.
+      libraries: {
+        inlinedLibraries: ["@shiwano/ggen"],
+      },
     },
   ],
   {

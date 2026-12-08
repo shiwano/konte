@@ -26,7 +26,7 @@ describe("workspace new command", () => {
     const config = JSON.parse(
       await fs.readFile(path.join(workspace, "konte.config.json"), "utf-8"),
     );
-    expect(config.comfy.comfyui.url).toBe("http://127.0.0.1:8000");
+    expect(config).toEqual({});
     await expect(fs.access(path.join(workspace, "konte.state.json"))).rejects.toThrow();
 
     await run(["video", "new", "opening", "--template", "kitchen-sink"], workspace);
@@ -35,7 +35,7 @@ describe("workspace new command", () => {
     const videoTsx = await fs.readFile(path.join(videoDir, "video.tsx"), "utf-8");
     expect(videoTsx).toContain("defineVideo");
     // Adapters are the workspace's, reached via the workspace-rooted `konte/workspace/` alias.
-    expect(videoTsx).toContain('from "konte/workspace/adapters/comfy/');
+    expect(videoTsx).toContain('from "konte/workspace/adapters/ggen/');
     await fs.access(path.join(videoDir, "konte.state.json"));
   });
 

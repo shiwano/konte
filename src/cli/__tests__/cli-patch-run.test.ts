@@ -229,10 +229,10 @@ describe("patch command", () => {
 
   describe("prompt gate", () => {
     const negatedPatch = `import { asset, definePatch } from "konte";
-import { imageMinimaxH3ImageEdit } from "konte/workspace/adapters/comfy/image_minimax_h3_image_edit.js";
+import { ggenMinimaxH3ImageEdit } from "konte/workspace/adapters/ggen/minimax-h3-image.js";
 
 export default definePatch<"image">(({ source }) =>
-  asset("patched", imageMinimaxH3ImageEdit, {
+  asset("patched", ggenMinimaxH3ImageEdit, {
     image1: source,
     prompt: {
       references: {

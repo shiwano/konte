@@ -41,7 +41,7 @@ Never ask the feeling (`pleasure`) or the viewer's line — each pitch carries i
 
 Your picks go into the treatment (step 6). Ask nothing here.
 
-- `konte adapter list` — it lists only configured backends. One backend → it. Several → recommend by cost (ComfyUI local, low cost, needs a running server; FAL cloud, pay-per-use, ready now) and look (a matching model on a backend, or a custom workflow needed).
+- `konte adapter list` — it lists only configured backends. One backend → it. Several → recommend by cost (ggen local, no cost per take, needs a GPU; FAL cloud, pay-per-use, ready now) and look (a matching model on a backend, or a custom workflow needed).
 - None configured, or the look needs a backend that isn't → `config-guide`, then back here.
 - Pick the model from `konte adapter list --backend <kind>`'s leans, never from memory. Its guide answers the cull's model-reach question. A model the human names for every piece goes into `HOUSE_RULES.md`.
 - Delivery resolution, never `megapixels` — default 720p (`1280×720`, `720×1280` vertical) at `megapixels: 0.9`, no upscale. A higher one the brief asks for adds an upscale job per shot at export, on an upscaler the chosen backend has (`authoring-guide`'s delivery.md); the treatment says so.

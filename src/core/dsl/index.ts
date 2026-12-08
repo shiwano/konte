@@ -111,6 +111,12 @@ export {
   type FalAssetConfig,
 } from "./fal-asset.js";
 export {
+  defineGGenAsset,
+  type GGenAssetConfig,
+  type GGenField,
+  type GGenInputDef,
+} from "./ggen-asset.js";
+export {
   Animate,
   Audio,
   Composition,

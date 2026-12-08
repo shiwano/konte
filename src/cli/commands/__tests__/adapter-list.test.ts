@@ -59,12 +59,12 @@ describe("adapter list command", () => {
   it("lists the workspace's own adapters alongside the prebuilt ones", async () => {
     const rows = await listRows(["--all"]);
 
-    expect(rowFor(rows, "videoMinimaxH3R2v")).toMatchObject({
-      BACKEND: "comfy",
-      IMPORT: "konte/workspace/adapters/comfy/video_minimax_h3_r2v.js",
+    expect(rowFor(rows, "ggenMinimaxH3R2v")).toMatchObject({
+      BACKEND: "ggen",
+      IMPORT: "konte/workspace/adapters/ggen/minimax-h3.js",
       SITES: "reference,timeline,shot",
     });
-    expect(rowFor(rows, "videoMinimaxH3R2v")?.DESCRIPTION).not.toBe("");
+    expect(rowFor(rows, "ggenMinimaxH3R2v")?.DESCRIPTION).not.toBe("");
 
     expect(rowFor(rows, "falSeedance25I2v")).toMatchObject({
       BACKEND: "fal",
@@ -74,13 +74,13 @@ describe("adapter list command", () => {
     expect(rowFor(rows, "jsxImage")?.IMPORT).toBe("konte");
   });
 
-  // A fresh workspace's konte.config.json carries a ComfyUI URL and no credential file, so comfy is
-  // configured and fal is not — the listing shows exactly what `generate` would accept.
+  // A fresh workspace configures no vendor and holds no credential file, so ggen, which needs
+  // neither, is the one it lists — exactly what `generate` would accept.
   it("lists the configured vendor backends, plus the exempt file/local ones", async () => {
     const { stdout } = await runCapture(["adapter", "list"], workspaceDir);
     const rows = await listRows();
 
-    expect(new Set(rows.map((row) => row.BACKEND))).toEqual(new Set(["comfy", "local", "file"]));
+    expect(new Set(rows.map((row) => row.BACKEND))).toEqual(new Set(["ggen", "local", "file"]));
     expect(stdout).toContain("on a backend this workspace has not configured");
   });
 
@@ -111,7 +111,7 @@ describe("adapter list command", () => {
 
     const rows = await listRows();
 
-    expect(new Set(rows.map((row) => row.BACKEND))).toEqual(new Set(["local", "file"]));
+    expect(new Set(rows.map((row) => row.BACKEND))).toEqual(new Set(["ggen", "local", "file"]));
   });
 
   it("honours an explicit --backend that is not configured, and says so", async () => {
@@ -147,16 +147,16 @@ describe("adapter list command", () => {
 
     expect(required("falSeedance25I2v")).toBe("prompt, image");
     expect(required("falSeedance25T2v")).toBe("prompt");
-    expect(required("videoMinimaxH3R2v")).toBe("image1, prompt");
+    expect(required("ggenMinimaxH3R2v")).toBe("image1, prompt");
     expect(required("imageKrea2TurboT2i")).toBe("-");
   });
 
   it("filters by backend and by output media", async () => {
-    const rows = await listRows(["--backend", "comfy", "--kind", "audio"]);
+    const rows = await listRows(["--backend", "ggen", "--kind", "audio"]);
 
     expect(rows.length).toBeGreaterThan(0);
     for (const row of rows) {
-      expect(row.BACKEND).toBe("comfy");
+      expect(row.BACKEND).toBe("ggen");
       expect(row.MEDIA).toBe("audio");
     }
   });
@@ -176,7 +176,7 @@ describe("adapter list command", () => {
     const { stdout } = await runCapture(["adapter", "list", "--all"], workspaceDir);
 
     expect(stdout).toContain(`! ${path.join("adapters", "comfy", "broken.ts")} failed to load`);
-    expect(rowFor(await listRows(["--all"]), "videoMinimaxH3R2v")).toBeDefined();
+    expect(rowFor(await listRows(["--all"]), "ggenMinimaxH3R2v")).toBeDefined();
   });
 
   it("collapses a multi-paragraph description to one row without cutting it", async () => {
@@ -202,12 +202,12 @@ export const wordy = defineComfyAsset({
   });
 
   it("prints the import specifier and required inputs in the text table", async () => {
-    const { stdout } = await runCapture(["adapter", "list", "--backend", "comfy"], workspaceDir);
+    const { stdout } = await runCapture(["adapter", "list", "--backend", "ggen"], workspaceDir);
 
     expect(stdout).toContain("ADAPTER");
-    expect(stdout).toContain("videoMinimaxH3R2v");
+    expect(stdout).toContain("ggenMinimaxH3R2v");
     expect(stdout).toContain("image1");
-    expect(stdout).toContain("konte/workspace/adapters/comfy/video_minimax_h3_r2v.js");
+    expect(stdout).toContain("konte/workspace/adapters/ggen/minimax-h3.js");
   });
 
   // The IMPORT column is a specifier, not an import statement; the legend tells the reader these are

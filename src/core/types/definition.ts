@@ -131,6 +131,21 @@ export const FalAssetDefinitionSchema = z.object({
 
 export type FalAssetDefinition = z.infer<typeof FalAssetDefinitionSchema>;
 
+const GGenAssetDefinitionSchema = z.object({
+  kind: z.literal("ggen"),
+  // `<family>[:<variant>]/<operation>`, a ggen request's `kind`.
+  operation: z.string(),
+  mediaType: z.enum(["image", "video", "audio"]),
+  // The request body: `inputs`, `params`, `formats` and `components`.
+  inputs: z.record(z.string(), z.unknown()),
+  inputLabels: InputLabelsSchema,
+  adapterSuppliedInputs: AdapterSuppliedInputsSchema,
+  turbo: TurboSchema,
+  ...VerdictAxes,
+});
+
+export type GGenAssetDefinition = z.infer<typeof GGenAssetDefinitionSchema>;
+
 export const LocalAssetDefinitionSchema = z.object({
   kind: z.literal("local"),
   operation: z.enum([
@@ -156,6 +171,7 @@ export const AssetDefinitionSchema = z.discriminatedUnion("kind", [
   ComfyAssetDefinitionSchema,
   FileAssetDefinitionSchema,
   FalAssetDefinitionSchema,
+  GGenAssetDefinitionSchema,
   LocalAssetDefinitionSchema,
 ]);
 

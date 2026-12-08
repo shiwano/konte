@@ -113,10 +113,14 @@ function isAdapterDrift(
   const drift = definitionDrift(videoRoot, state, definitions, address, variantId);
   if (!drift || drift.paths.length === 0) return false;
   const { snapshot, current } = drift;
-  if (current.kind !== "comfy" && current.kind !== "fal") return false;
+  if (current.kind !== "comfy" && current.kind !== "fal" && current.kind !== "ggen") return false;
   // Another adapter at the call site, not the same adapter moving under it.
   if (snapshot.kind !== current.kind) return false;
-  if (snapshot.workflow !== current.workflow || snapshot.endpointId !== current.endpointId) {
+  if (
+    snapshot.workflow !== current.workflow ||
+    snapshot.endpointId !== current.endpointId ||
+    snapshot.operation !== current.operation
+  ) {
     return false;
   }
   const then = namedInputs(snapshot);

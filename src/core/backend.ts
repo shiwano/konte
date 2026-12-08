@@ -60,6 +60,9 @@ export type WaitOptions = {
   // the polling paths observe "running" without any progress tick to carry it.
   onExecutionStarted?: () => void;
   timeoutMs?: number;
+  // Aborted when the waiter stops waiting — its lease lost to a `job cancel` or a reclaimer. A
+  // backend whose job lives in this process ends it.
+  signal?: AbortSignal;
   onLog?: (line: string) => void;
   // Consecutive duration with no successful status check before the job's status is
   // flagged unconfirmed (still polling, never failed). Defaults to ~30 min in the backends.
@@ -94,5 +97,7 @@ export const BACKEND_CAPS: Record<BackendKind, BackendCaps> = {
   comfy: { resubmitSafe: false },
   "comfy-api": { resubmitSafe: true },
   fal: { resubmitSafe: false },
+  // A resubmission carries the variant id as its job id and the seed the first one drew.
+  ggen: { resubmitSafe: true },
   local: { resubmitSafe: true },
 };
