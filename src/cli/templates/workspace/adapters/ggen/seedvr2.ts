@@ -5,7 +5,7 @@ export const ggenSeedvr2Upscale = defineGGenAsset({
   description:
     "SeedVR2 — restores and enlarges a finished clip, no prompt. For export.delivery.upscale.video only.",
   allowedIn: ["upscale"],
-  guide: "konte/guides/ggen-seedvr2.md",
+  guide: "konte/guides/seedvr2.md",
   inputs: {
     video: { field: "inputs.videos", type: "video", list: true, required: true },
     resolution: {

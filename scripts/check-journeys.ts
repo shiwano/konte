@@ -435,17 +435,6 @@ const DEV_JOURNEYS = [
 
 const ADAPTER_BUDGETS: Record<string, number> = {
   imageKrea2TurboT2i: 250,
-  audioAceStep15XlTurbo: 450,
-  audioDrama3Tts: 650,
-  audioStableAudio3Medium: 400,
-  audioYue2: 450,
-  audioZonos2VoiceClone: 1_150,
-  imageMinimaxH3ImageEdit: 2_800,
-  imageMinimaxH3R2i: 2_800,
-  imageMossImageT2i: 500,
-  imageQwenImageEdit21: 800,
-  videoMinimaxH3R2v: 5_400,
-  videoSeedvr2Upscale: 550,
   ggenAceStep: 450,
   ggenDrama3: 650,
   ggenKrea2: 250,

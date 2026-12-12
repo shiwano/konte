@@ -3,7 +3,7 @@ import * as path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { getAssetEntry } from "../../core/definition-addresses.js";
 import { checkPrompts } from "../../core/prompt-check.js";
-import type { ComfyAssetDefinition } from "../../core/types/index.js";
+import type { GGenAssetDefinition } from "../../core/types/index.js";
 import type { PromptOccurrence } from "../../core/types/stage-build.js";
 import { loadDefinitionForAddress } from "../../core/stage-definitions.js";
 import { ctx, doctorChecks, initWorkspace, run, useTempWorkspace } from "./cli-fixtures.js";
@@ -14,9 +14,9 @@ vi.setConfig({ testTimeout: 60000 });
 useTempWorkspace();
 
 const REFERENCE_TSX = (body: string) => `import { defineReference, asset, adapters } from "konte";
-import { imageMinimaxH3ImageEdit } from "konte/workspace/adapters/comfy/image_minimax_h3_image_edit.js";
-import { imageMinimaxH3R2i } from "konte/workspace/adapters/comfy/image_minimax_h3_r2i.js";
-import { videoMinimaxH3R2v } from "konte/workspace/adapters/comfy/video_minimax_h3_r2v.js";
+import { ggenMinimaxH3ImageEdit } from "konte/workspace/adapters/ggen/minimax-h3-image.js";
+import { ggenMinimaxH3R2i } from "konte/workspace/adapters/ggen/minimax-h3.js";
+import { ggenMinimaxH3R2v } from "konte/workspace/adapters/ggen/minimax-h3.js";
 import direction from "./direction";
 
 export default defineReference(direction, { references: () => {
@@ -27,7 +27,7 @@ ${body}
 `;
 
 const ASSETS = `
-  const still = asset("still", imageMinimaxH3ImageEdit, {
+  const still = asset("still", ggenMinimaxH3ImageEdit, {
     image1: character,
     image2: character,
     prompt: {
@@ -45,7 +45,7 @@ const ASSETS = `
       style: "2D-animated.",
     },
   });
-  const motion = asset("motion", videoMinimaxH3R2v, {
+  const motion = asset("motion", ggenMinimaxH3R2v, {
     image1: character,
     prompt: {
       subjectDefinitions: ["<Picture 1> is the first frame of [Shot 1]."],
@@ -66,7 +66,7 @@ const ANIMATIC_TSX = (
   shot01: string,
   shot02: string,
 ) => `import { defineAnimatic, asset, Composition, Panel } from "konte";
-import { imageMinimaxH3R2i } from "konte/workspace/adapters/comfy/image_minimax_h3_r2i.js";
+import { ggenMinimaxH3R2i } from "konte/workspace/adapters/ggen/minimax-h3.js";
 import direction from "./direction";
 import reference from "./reference";
 
@@ -86,7 +86,7 @@ ${shot02}
 `;
 
 const INSTANT = `
-      const instant = asset("instant", imageMinimaxH3R2i, {
+      const instant = asset("instant", ggenMinimaxH3R2i, {
         image1: reference.character,
         prompt: {
           subjectDefinitions: ["<Subject 1> is the creator in <Picture 1>."],
@@ -97,7 +97,7 @@ const INSTANT = `
       });`;
 
 const CUT = `
-        const still = asset("still", imageMinimaxH3R2i, {
+        const still = asset("still", ggenMinimaxH3R2i, {
           image1: reference.character,
           image2: shot("01").image("instant"),
           prompt: {
@@ -114,10 +114,17 @@ const CUT = `
           },
         });`;
 
-async function promptOf(videoRoot: string, name: string): Promise<ComfyAssetDefinition> {
+const request = (def: GGenAssetDefinition) =>
+  def.inputs as {
+    inputs: Record<string, unknown>;
+    params: Record<string, unknown>;
+    formats?: Record<string, unknown>;
+  };
+
+async function promptOf(videoRoot: string, name: string): Promise<GGenAssetDefinition> {
   const address = name.includes(":") ? name : `reference:${name}`;
   const definition = await loadDefinitionForAddress(videoRoot, address);
-  return getAssetEntry(definition, address) as ComfyAssetDefinition;
+  return getAssetEntry(definition, address) as GGenAssetDefinition;
 }
 
 describe("shipped MiniMax H3 prompts", () => {
@@ -125,7 +132,7 @@ describe("shipped MiniMax H3 prompts", () => {
     const { video } = await initWorkspace(path.join(ctx.dir, "p"));
     await fs.writeFile(path.join(video, "reference.tsx"), REFERENCE_TSX(ASSETS));
 
-    expect((await promptOf(video, "still")).inputs["32.prompt"]).toBe(
+    expect(request(await promptOf(video, "still")).inputs.prompt).toBe(
       [
         "The studio in <Picture 1> is <Subject 1>.",
         "The creator in <Picture 2> is <Subject 2>.",
@@ -137,7 +144,7 @@ describe("shipped MiniMax H3 prompts", () => {
       ].join(" "),
     );
 
-    expect((await promptOf(video, "motion")).inputs["136.prompt"]).toBe(
+    expect(request(await promptOf(video, "motion")).inputs.prompt).toBe(
       [
         "subject_definitions: <Picture 1> is the first frame of [Shot 1].",
         "summary: [keyframe completion] She turns.",
@@ -154,8 +161,8 @@ describe("shipped MiniMax H3 prompts", () => {
     await writeFixtureVideo(video);
     await fs.writeFile(path.join(video, "animatic.tsx"), ANIMATIC_TSX(INSTANT, CUT));
 
-    const still = (await promptOf(video, "animatic:shot.02.still")).inputs;
-    expect(still["10.prompt"]).toBe(
+    const still = request(await promptOf(video, "animatic:shot.02.still"));
+    expect(still.inputs.prompt).toBe(
       [
         "subject_definitions: <Subject 1> is the creator in <Picture 1>.\n<Picture 2> is the frame this take cuts from.",
         "summary: [reference generation + keyframe completion] She looks up.",
@@ -165,9 +172,10 @@ describe("shipped MiniMax H3 prompts", () => {
         "non_diegetic_music: N/A",
       ].join("\n\n"),
     );
-    expect([still["10.length"], still["17.batch_index"]]).toEqual([22, 17]);
-    const instant = (await promptOf(video, "animatic:shot.01.instant")).inputs;
-    expect([instant["10.length"], instant["17.batch_index"]]).toEqual([5, 0]);
+    expect(still.formats).toEqual({ image: "png", frame: 17 });
+    expect(still.params.length).toBe(22);
+    const instant = request(await promptOf(video, "animatic:shot.01.instant"));
+    expect([instant.params.length, instant.formats?.frame]).toEqual([5, 0]);
   });
 
   it("refuses R2I outside a shot", async () => {
@@ -175,7 +183,7 @@ describe("shipped MiniMax H3 prompts", () => {
     await fs.writeFile(
       path.join(video, "reference.tsx"),
       REFERENCE_TSX(`
-  const still = asset("still", imageMinimaxH3R2i, {
+  const still = asset("still", ggenMinimaxH3R2i, {
     image1: character,
     prompt: {
       subjectDefinitions: ["<Subject 1> is the creator in <Picture 1>."],
@@ -198,12 +206,12 @@ describe("shipped MiniMax H3 prompts", () => {
       path.join(video, "animatic.tsx"),
       ANIMATIC_TSX(INSTANT, CUT)
         .replace(
-          "import { imageMinimaxH3R2i }",
-          'import { imageMinimaxH3ImageEdit } from "konte/workspace/adapters/comfy/image_minimax_h3_image_edit.js";\nimport { imageMinimaxH3R2i }',
+          "import { ggenMinimaxH3R2i }",
+          'import { ggenMinimaxH3ImageEdit } from "konte/workspace/adapters/ggen/minimax-h3-image.js";\nimport { ggenMinimaxH3R2i }',
         )
         .replace(
-          'const instant = asset("instant", imageMinimaxH3R2i, {',
-          'asset("edit", imageMinimaxH3ImageEdit, { image1: reference.character, prompt: { references: { subjects: [{ definition: "The creator in <Picture 1> is <Subject 1>.", relation: "fully preserved" }], target: "shows <Subject 1>." }, details: "x" } });\n      const instant = asset("instant", imageMinimaxH3R2i, {',
+          'const instant = asset("instant", ggenMinimaxH3R2i, {',
+          'asset("edit", ggenMinimaxH3ImageEdit, { image1: reference.character, prompt: { references: { subjects: [{ definition: "The creator in <Picture 1> is <Subject 1>.", relation: "fully preserved" }], target: "shows <Subject 1>." }, details: "x" } });\n      const instant = asset("instant", ggenMinimaxH3R2i, {',
         ),
     );
     await expect(run(["inspect", "animatic:shot.01.instant"], video)).rejects.toMatchObject({
@@ -216,7 +224,7 @@ describe("shipped MiniMax H3 prompts", () => {
     await fs.writeFile(
       path.join(video, "reference.tsx"),
       REFERENCE_TSX(`
-  const still = asset("still", imageMinimaxH3ImageEdit, {
+  const still = asset("still", ggenMinimaxH3ImageEdit, {
     image1: character,
     prompt: {
       references: {
@@ -238,7 +246,7 @@ describe("shipped MiniMax H3 prompts", () => {
     await fs.writeFile(
       path.join(video, "reference.tsx"),
       REFERENCE_TSX(`
-  const still = asset("still", imageMinimaxH3ImageEdit, {
+  const still = asset("still", ggenMinimaxH3ImageEdit, {
     image1: character,
     prompt: {
       references: {
@@ -266,17 +274,17 @@ describe("shipped MiniMax H3 prompts", () => {
       path.join(video, "reference.tsx"),
       REFERENCE_TSX(`
   // @ts-expect-error a relation is one of four
-  asset("a", imageMinimaxH3ImageEdit, { image1: character, prompt: { references: { subjects: [{ definition: "x", relation: "kept" }], target: "x" }, details: "x" } });
+  asset("a", ggenMinimaxH3ImageEdit, { image1: character, prompt: { references: { subjects: [{ definition: "x", relation: "kept" }], target: "x" }, details: "x" } });
   // @ts-expect-error at least one subject
-  asset("b", imageMinimaxH3ImageEdit, { image1: character, prompt: { references: { subjects: [], target: "x" }, details: "x" } });
+  asset("b", ggenMinimaxH3ImageEdit, { image1: character, prompt: { references: { subjects: [], target: "x" }, details: "x" } });
   // @ts-expect-error the image model takes no sound section
-  asset("c", imageMinimaxH3ImageEdit, { image1: character, prompt: { references: { subjects: [{ definition: "x", relation: "fully preserved" }], target: "x" }, details: "x", overallSoundscape: "N/A" } });
+  asset("c", ggenMinimaxH3ImageEdit, { image1: character, prompt: { references: { subjects: [{ definition: "x", relation: "fully preserved" }], target: "x" }, details: "x", overallSoundscape: "N/A" } });
   // @ts-expect-error [Shot 1] carries no cut time
-  asset("d", videoMinimaxH3R2v, { image1: character, prompt: { ${ok}, summary: { tasks: ["keyframe completion"], text: "x" }, detailedDescription: { style: "s", shots: [{ at: 0, text: "a" }] }, overallSoundscape: "N/A", nonDiegeticMusic: "N/A" } });
+  asset("d", ggenMinimaxH3R2v, { image1: character, prompt: { ${ok}, summary: { tasks: ["keyframe completion"], text: "x" }, detailedDescription: { style: "s", shots: [{ at: 0, text: "a" }] }, overallSoundscape: "N/A", nonDiegeticMusic: "N/A" } });
   // @ts-expect-error R2V writes its sound sections out
-  asset("e", videoMinimaxH3R2v, { image1: character, prompt: { ${ok}, summary: { tasks: ["keyframe completion"], text: "x" }, detailedDescription: { style: "s", shots: ["a"] } } });
+  asset("e", ggenMinimaxH3R2v, { image1: character, prompt: { ${ok}, summary: { tasks: ["keyframe completion"], text: "x" }, detailedDescription: { style: "s", shots: ["a"] } } });
   // @ts-expect-error a structured prompt takes no string
-  asset("g", videoMinimaxH3R2v, { image1: character, prompt: "summary: [keyframe completion] x" });
+  asset("g", ggenMinimaxH3R2v, { image1: character, prompt: "summary: [keyframe completion] x" });
   return { character, bgm };`),
     );
 
@@ -295,15 +303,15 @@ describe("shipped MiniMax H3 prompts", () => {
       ANIMATIC_TSX(
         `${INSTANT}
       // @ts-expect-error R2I keeps one cut at most
-      asset("a", imageMinimaxH3R2i, { ${image1}, prompt: { ${ok}, summary: { tasks: ["reference generation"], text: "x" }, detailedDescription: { style: "s", shots: ["a", "b", "c"] } } });
+      asset("a", ggenMinimaxH3R2i, { ${image1}, prompt: { ${ok}, summary: { tasks: ["reference generation"], text: "x" }, detailedDescription: { style: "s", shots: ["a", "b", "c"] } } });
       // @ts-expect-error konte sets R2I's cut time
-      asset("h", imageMinimaxH3R2i, { ${image1}, prompt: { ${ok}, summary: { tasks: ["reference generation"], text: "x" }, detailedDescription: { style: "s", shots: ["a", { at: 1, text: "b" }] } } });
+      asset("h", ggenMinimaxH3R2i, { ${image1}, prompt: { ${ok}, summary: { tasks: ["reference generation"], text: "x" }, detailedDescription: { style: "s", shots: ["a", { at: 1, text: "b" }] } } });
       // @ts-expect-error konte sets R2I's burst
-      asset("i", imageMinimaxH3R2i, { ${image1}, length: 22, prompt: { ${ok}, summary: { tasks: ["reference generation"], text: "x" }, detailedDescription: { style: "s", shots: ["a"] } } });
+      asset("i", ggenMinimaxH3R2i, { ${image1}, length: 22, prompt: { ${ok}, summary: { tasks: ["reference generation"], text: "x" }, detailedDescription: { style: "s", shots: ["a"] } } });
       // @ts-expect-error R2I takes no audio task
-      asset("b", imageMinimaxH3R2i, { ${image1}, prompt: { ${ok}, summary: { tasks: ["audio reuse"], text: "x" }, detailedDescription: { style: "s", shots: ["a"] } } });
+      asset("b", ggenMinimaxH3R2i, { ${image1}, prompt: { ${ok}, summary: { tasks: ["audio reuse"], text: "x" }, detailedDescription: { style: "s", shots: ["a"] } } });
       // @ts-expect-error R2I writes its own sound sections
-      asset("c", imageMinimaxH3R2i, { ${image1}, prompt: { ${ok}, summary: { tasks: ["reference generation"], text: "x" }, detailedDescription: { style: "s", shots: ["a"] }, overallSoundscape: "N/A" } });`,
+      asset("c", ggenMinimaxH3R2i, { ${image1}, prompt: { ${ok}, summary: { tasks: ["reference generation"], text: "x" }, detailedDescription: { style: "s", shots: ["a"] }, overallSoundscape: "N/A" } });`,
         CUT,
       ),
     );
@@ -333,8 +341,8 @@ describe("shipped MiniMax H3 prompts", () => {
     overallSoundscape: "A quiet room.",
     nonDiegeticMusic: "N/A",
   } as const;
-  const still = asset("still", imageMinimaxH3ImageEdit, { image1: character, prompt: STILL });
-  const motion = asset("motion", videoMinimaxH3R2v, { image1: character, prompt: MOTION });
+  const still = asset("still", ggenMinimaxH3ImageEdit, { image1: character, prompt: STILL });
+  const motion = asset("motion", ggenMinimaxH3R2v, { image1: character, prompt: MOTION });
   return { character, bgm, still, motion };`),
     );
 

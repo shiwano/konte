@@ -305,39 +305,21 @@ describe("parameterizeWorkflow", () => {
       expect(result["215"]!.inputs.model).toBeUndefined();
     });
 
-    // The hand-kept JSON and the adapter's node ids have to agree for an omitted `audioStem` to leave
-    // the guider fed by the H3 node itself.
-    it("splices the H3 R2V audio guide out of the conditioning line", async () => {
-      const workflow = await loadWorkflow(
-        path.resolve(
-          import.meta.dirname,
-          "../../cli/templates/workspace/adapters/comfy/video_minimax_h3_r2v.json",
-        ),
-      );
-      expect(workflow["164"]!.class_type).toBe("MiniMaxH3AddGuide");
-      expect(workflow["164"]!.inputs).toEqual({
-        positive: ["136", 0],
-        latent: ["136", 1],
-        audio_vae: ["120", 0],
-        audio: ["163", 0],
-        frame_idx: 0,
+    it("closes a chain of pruned pass-throughs over every gap", () => {
+      const guide = (positive: [string, number], image: string) => ({
+        class_type: "MiniMaxH3AddGuide",
+        inputs: { positive, latent: ["136", 1], image: [image, 0], frame_idx: 0 },
       });
-      expect(workflow["163"]!.class_type).toBe("LoadAudio");
-      expect(workflow["166"]!.inputs).toEqual({
-        positive: ["164", 0],
-        latent: ["136", 1],
-        vae: ["119", 0],
-        image: ["165", 0],
-        frame_idx: 0,
-      });
-      expect(workflow["168"]!.inputs).toEqual({
-        positive: ["166", 0],
-        latent: ["136", 1],
-        vae: ["119", 0],
-        image: ["167", 0],
-        frame_idx: -1,
-      });
-      expect(workflow["126"]!.inputs.conditioning).toEqual(["168", 0]);
+      const workflow: ComfyUIWorkflow = {
+        "136": { class_type: "MiniMaxH3ReferenceToVideo", inputs: { prompt: "" } },
+        "163": { class_type: "LoadImage", inputs: { image: "a.png" } },
+        "164": guide(["136", 0], "163"),
+        "165": { class_type: "LoadImage", inputs: { image: "b.png" } },
+        "166": guide(["164", 0], "165"),
+        "167": { class_type: "LoadImage", inputs: { image: "c.png" } },
+        "168": guide(["166", 0], "167"),
+        "126": { class_type: "BasicGuider", inputs: { conditioning: ["168", 0] } },
+      };
 
       const none = parameterizeWorkflow(
         workflow,
@@ -351,10 +333,8 @@ describe("parameterizeWorkflow", () => {
         expect(none[id]).toBeUndefined();
       }
       expect(none["126"]!.inputs.conditioning).toEqual(["136", 0]);
-      expect(none["125"]!.inputs.latent_image).toEqual(["136", 1]);
 
-      // Only the guides that were omitted go; the chain closes over the gap.
-      const startOnly = parameterizeWorkflow(
+      const middleKept = parameterizeWorkflow(
         workflow,
         {},
         42,
@@ -362,8 +342,8 @@ describe("parameterizeWorkflow", () => {
         ["163", "164", "167", "168"],
         { "164": "positive", "168": "positive" },
       );
-      expect(startOnly["126"]!.inputs.conditioning).toEqual(["166", 0]);
-      expect(startOnly["166"]!.inputs.positive).toEqual(["136", 0]);
+      expect(middleKept["126"]!.inputs.conditioning).toEqual(["166", 0]);
+      expect(middleKept["166"]!.inputs.positive).toEqual(["136", 0]);
     });
   });
 });

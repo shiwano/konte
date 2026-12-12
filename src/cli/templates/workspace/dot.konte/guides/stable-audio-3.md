@@ -24,11 +24,6 @@ Name concrete instruments/sources; favor physical detail over evaluative words.
 
 - ~5–12 descriptors — density beats length; describe the sound, not a scene.
 
-## Enhance and Category
-
-- `enhancePrompt: true` has an LLM rewrite `prompt` before encoding, from the system prompt `category` selects: `Music` a full track, `Instrument` a loop or stem, `SFX` an effect or ambience, `One-shot` an isolated 1–11 s hit.
-- Off (the default), `prompt` is encoded as written and `category` is read by nothing.
-
 ## Negative Prompt
 
 - Leave `negativePrompt` empty — at the default `cfg: 1` the sampler ignores the negative conditioning.

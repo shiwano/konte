@@ -1,11 +1,8 @@
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { loadWorkflow, parameterizeWorkflow } from "../../comfyui/workflow.js";
 import { getAssetEntry } from "../../core/definition-addresses.js";
-import { workflowContentHash } from "../../core/workflow-content-hash.js";
-import { setWorkspaceRoot } from "../../core/workspace-context.js";
-import type { ComfyAssetDefinition } from "../../core/types/index.js";
+import type { GGenAssetDefinition } from "../../core/types/index.js";
 import { loadDefinitionForAddress } from "../../core/stage-definitions.js";
 import { ctx, initWorkspace, run, useTempWorkspace } from "./cli-fixtures.js";
 
@@ -13,7 +10,6 @@ vi.setConfig({ testTimeout: 30000 });
 
 useTempWorkspace();
 
-// The shipped adapter's `audioStem` declaration and the workflow it names have to agree on node ids.
 // These takes exercise the audio guide and the `<Audio N>` ordinals, so their bodies are minimal
 // and the shape around them is the real one.
 const six = (body: string) => ({
@@ -33,18 +29,18 @@ const REFERENCE_TSX = (
 ) => `import { defineReference, asset, adapters } from "konte";
 // @ts-expect-error konte's fixture adapter is runtime-only, outside the workspace's generated types.
 import { internalTestPlate } from "konte";
-import { videoMinimaxH3R2v } from "konte/workspace/adapters/comfy/video_minimax_h3_r2v.js";
+import { ggenMinimaxH3R2v } from "konte/workspace/adapters/ggen/minimax-h3.js";
 import direction from "./direction";
 
 export default defineReference(direction, { references: () => {
   const character = asset("character", adapters.imageFile, { path: "assets/files/character.png" });
   const bgm = asset("bgm", adapters.audioFile, { path: "assets/files/bgm.mp3" });
   const studio = asset("studio", internalTestPlate, { width: 512, height: 512, color: "#f3eefb" });
-  const bare = asset("bare", videoMinimaxH3R2v, {
+  const bare = asset("bare", ggenMinimaxH3R2v, {
     image1: character,
     prompt: ${JSON.stringify(six("<Picture 1> turns to the window."))},
   });
-  const synced = asset("synced", videoMinimaxH3R2v, {
+  const synced = asset("synced", ggenMinimaxH3R2v, {
     image1: character,
     ${synced}
     prompt: ${JSON.stringify(prompt)},
@@ -55,14 +51,14 @@ export default defineReference(direction, { references: () => {
 
 // A clip and its own soundtrack. `video1` carries no track, so the first `<Audio N>` is `video2`'s.
 const CLIP_TSX = (slots: string) => `import { defineReference, asset, adapters } from "konte";
-import { videoMinimaxH3R2v } from "konte/workspace/adapters/comfy/video_minimax_h3_r2v.js";
+import { ggenMinimaxH3R2v } from "konte/workspace/adapters/ggen/minimax-h3.js";
 import direction from "./direction";
 
 export default defineReference(direction, { references: () => {
   const character = asset("character", adapters.imageFile, { path: "assets/files/character.png" });
   const bgm = asset("bgm", adapters.audioFile, { path: "assets/files/bgm.mp3" });
   const clip = asset("clip", adapters.videoFile, { path: "assets/files/clip.mp4" });
-  const gapped = asset("gapped", videoMinimaxH3R2v, {
+  const gapped = asset("gapped", ggenMinimaxH3R2v, {
     image1: character,
     ${slots}
     prompt: ${JSON.stringify(
@@ -75,69 +71,26 @@ export default defineReference(direction, { references: () => {
 } });
 `;
 
-async function inspectDefinition(videoRoot: string, name: string): Promise<ComfyAssetDefinition> {
+async function inspectDefinition(videoRoot: string, name: string): Promise<GGenAssetDefinition> {
   const address = `reference:${name}`;
   const definition = await loadDefinitionForAddress(videoRoot, address);
-  return getAssetEntry(definition, address) as ComfyAssetDefinition;
+  return getAssetEntry(definition, address) as GGenAssetDefinition;
 }
 
-describe("shipped MiniMax H3 R2V adapter", () => {
-  it("hashes the workflow graph it runs into the definition", async () => {
-    const { workspace, video } = await initWorkspace(path.join(ctx.dir, "p"));
-    await fs.writeFile(path.join(video, "reference.tsx"), REFERENCE_TSX(""));
-    setWorkspaceRoot(workspace);
-    try {
-      const bare = await inspectDefinition(video, "bare");
-      expect(bare.workflowHash).toBe(workflowContentHash("video_minimax_h3_r2v.json"));
-      expect(bare.workflowHash).toMatch(/^[0-9a-f]{12}$/);
-    } finally {
-      setWorkspaceRoot(null);
-    }
-  });
+const request = (def: GGenAssetDefinition) => def.inputs.inputs as Record<string, unknown>;
 
-  it("prunes the audio guide by the adapter's own declaration, and keeps it when audioStem is passed", async () => {
-    const { workspace, video } = await initWorkspace(path.join(ctx.dir, "p"));
+describe("shipped MiniMax H3 R2V adapter", () => {
+  it("sends the stem as a guide at frame 0, and no guide without one", async () => {
+    const { video } = await initWorkspace(path.join(ctx.dir, "p"));
     await fs.writeFile(path.join(video, "reference.tsx"), REFERENCE_TSX("audioStem: bgm,"));
-    const workflow = await loadWorkflow(
-      path.join(workspace, "adapters", "comfy", "video_minimax_h3_r2v.json"),
-    );
 
     const bare = await inspectDefinition(video, "bare");
-    expect(bare.prunedNodes).toEqual(
-      expect.arrayContaining(["163", "164", "165", "166", "167", "168"]),
-    );
-    expect(bare.prunedPassThroughs).toEqual({
-      "164": "positive",
-      "166": "positive",
-      "168": "positive",
-    });
-    expect(bare.inputs["163.audio"]).toBeUndefined();
-    const bareGraph = parameterizeWorkflow(
-      workflow,
-      bare.inputs,
-      1,
-      undefined,
-      bare.prunedNodes,
-      bare.prunedPassThroughs,
-    );
-    expect(bareGraph["164"]).toBeUndefined();
-    expect(bareGraph["126"]!.inputs.conditioning).toEqual(["136", 0]);
+    expect(request(bare).guideAudios).toBeUndefined();
+    expect(request(bare).audios).toBeUndefined();
 
     const synced = await inspectDefinition(video, "synced");
-    expect(synced.prunedNodes).not.toEqual(expect.arrayContaining(["163"]));
-    expect(synced.prunedNodes).not.toEqual(expect.arrayContaining(["164"]));
-    expect(synced.prunedPassThroughs).toEqual({ "166": "positive", "168": "positive" });
-    expect(synced.inputs["163.audio"]).toBe("__konte:reference:bgm__");
-    const syncedGraph = parameterizeWorkflow(
-      workflow,
-      synced.inputs,
-      1,
-      undefined,
-      synced.prunedNodes,
-      synced.prunedPassThroughs,
-    );
-    expect(syncedGraph["164"]!.class_type).toBe("MiniMaxH3AddGuide");
-    expect(syncedGraph["126"]!.inputs.conditioning).toEqual(["164", 0]);
+    expect(request(synced).guideAudios).toEqual([{ path: "__konte:reference:bgm__", frame: 0 }]);
+    expect(request(synced).audios).toBeUndefined();
   });
 
   // The guide takes no `<Audio N>` label: tagging one over it names a reference that is not there.
@@ -156,7 +109,7 @@ describe("shipped MiniMax H3 R2V adapter", () => {
       REFERENCE_TSX("audio1: bgm,", prompt),
     );
     const synced = await inspectDefinition(other.video, "synced");
-    expect(synced.inputs["160.audio"]).toBe("__konte:reference:bgm__");
+    expect(request(synced).audios).toEqual(["__konte:reference:bgm__"]);
   });
 
   // The `<Audio N>` group is exhaustive: a passed reference the prose never names is one the
@@ -178,9 +131,11 @@ describe("shipped MiniMax H3 R2V adapter", () => {
     );
 
     const gapped = await inspectDefinition(video, "gapped");
-    expect(gapped.inputs["170.audio"]).toBe("__konte:reference:clip__");
-    expect(gapped.inputs["169.audio"]).toBeUndefined();
-    expect(gapped.prunedNodes).toEqual(expect.arrayContaining(["169", "171"]));
+    expect(request(gapped).videos).toEqual([
+      { path: "__konte:reference:clip__", silent: true },
+      "__konte:reference:clip__",
+    ]);
+    expect(request(gapped).audios).toEqual(["__konte:reference:bgm__"]);
   });
 
   it("refuses a soundtrack whose clip is not passed", async () => {
