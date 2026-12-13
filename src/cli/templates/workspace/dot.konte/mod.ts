@@ -10212,6 +10212,8 @@ export interface components {
      *     | `OUT_OF_MEMORY` | — | job |
      *     | `CANCELLED` | — | job (only when the server stops) |
      *     | `VERSION_MISMATCH` | — | session (only with `--url`) |
+     *     | `PROVIDER_FAILED` | — | session (only with `--runpod-gpu`), `ggen instances` |
+     *     | `SERVER_STOPPING` | 503 | response |
      *     | `INTERNAL` | 500 | response, job |
      * @enum {string}
      */
@@ -10227,6 +10229,8 @@ export interface components {
       | "OUT_OF_MEMORY"
       | "CANCELLED"
       | "VERSION_MISMATCH"
+      | "PROVIDER_FAILED"
+      | "SERVER_STOPPING"
       | "INTERNAL";
     ErrorDetail: {
       code: components["schemas"]["ErrorCode"];
@@ -12116,6 +12120,7 @@ export interface components {
       type: "error";
     };
     SessionEvent:
+      | components["schemas"]["SessionProvision"]
       | components["schemas"]["SessionReady"]
       | components["schemas"]["SessionHealth"]
       | components["schemas"]["SessionStatus"]
@@ -12215,6 +12220,23 @@ export interface components {
       | components["schemas"]["SessionImageOutput"]
       | components["schemas"]["SessionImagesOutput"]
       | components["schemas"]["SessionVideoOutput"];
+    /** @description Before `ready`, while the instance of `--runpod-gpu` starts. */
+    SessionProvision: {
+      /** @description Since the session started. */
+      elapsedMs: number;
+      /** @description `--runpod-name`. */
+      name: string;
+      /**
+       * @description `creating` the instance, `starting` its container, or `waiting` for its server.
+       * @enum {string}
+       */
+      status: "creating" | "starting" | "waiting";
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "provision";
+    };
     /** @description First line after startup. */
     SessionReady: {
       health: components["schemas"]["Health"];

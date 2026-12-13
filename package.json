@@ -42,7 +42,7 @@
     "@hyperframes/producer": "^0.9.40",
     "@noble/hashes": "^2.4.0",
     "@puppeteer/browsers": "^3.1.0",
-    "@shiwano/ggen": "0.1.7",
+    "@shiwano/ggen": "0.1.9",
     "@tailwindcss/browser": "4.3.3",
     "commander": "^13",
     "double-metaphone": "2.0.1",
