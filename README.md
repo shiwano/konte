@@ -135,16 +135,17 @@ Close agent sessions using konte, delete your workspace directories, then remove
 
 ## Backends
 
-You can mix backends in one project. The agent opens settings when needed and guides you through entering API keys or connection details.
+The bundled open models run on [ggen](https://github.com/shiwano/ggen), which is built into konte. Choose where it runs; each model can run somewhere different.
 
-| If you…                                            | Backend                                 | Setup                                                                                                                                                                                                                                               |
-| -------------------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| have a capable GPU                                 | [ggen](https://github.com/shiwano/ggen) | Built in. Nothing to install or start. konte downloads the engine and each model's weights on first use; plan on tens of gigabytes. The bundled open models run here.                                                                               |
-| rent a GPU, or have a ComfyUI workflow of your own | [ComfyUI](https://comfy.org/download)   | Requires ComfyUI-Manager. konte installs models and nodes; plan on 16 GB of VRAM (24 GB is comfortable) and tens of gigabytes of first-run downloads. Run locally or on a GPU host such as [RunPod](https://docs.runpod.io/tutorials/pods/comfyui). |
-| have no capable GPU                                | [Comfy API](https://platform.comfy.org) | Requires an API key; paid per generation. Comfy Cloud, the managed deployment, runs workflows whose nodes and models it already has, which konte checks. For any other workflow, the agent guides you through creating your own deployment.         |
-| want a closed model                                | [fal.ai](https://fal.ai/)               | Requires an API key; paid per generation. Adds models no ComfyUI can host, such as MiniMax H3 Max, Seedance, and Nano Banana.                                                                                                                       |
+- **Your machine.** Nothing to install or start. konte downloads the engine and each model's weights on first use; plan on tens of gigabytes.
+- **[Runpod](https://www.runpod.io/).** For when you have no capable GPU. Requires a Runpod API key; paid by the hour. konte rents a GPU you choose when a job needs one and releases it when idle.
+- **Your own server.** Run `ggen serve` there and give konte its URL.
 
-Want a backend or model konte doesn't support yet? [Let us know](https://github.com/shiwano/konte/issues/new?template=support.yml).
+For closed models such as MiniMax H3 Max, Seedance, and Nano Banana, add [fal.ai](https://fal.ai/). It requires an API key; paid per generation.
+
+konte also runs ComfyUI workflows, on your own [ComfyUI](https://comfy.org/download) or on the [Comfy API](https://platform.comfy.org). Your own ComfyUI requires ComfyUI-Manager, and konte installs the models and nodes. The Comfy API requires an API key; paid per generation.
+
+The agent opens settings when needed and guides you through entering API keys or connection details.
 
 ### Bring your own ComfyUI workflow
 
