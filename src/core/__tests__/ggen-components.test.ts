@@ -2,8 +2,12 @@ import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ASSET_SITES } from "../dsl/adapter.js";
-import { defineGGenAsset } from "../dsl/ggen-asset.js";
-import { ggenComponentsFor, mergeGGenComponents } from "../ggen-components.js";
+import { defineGGenAsset, markBuiltInGGenAdapters } from "../dsl/ggen-asset.js";
+import {
+  ggenComponentsFor,
+  mergeGGenComponents,
+  unusedGGenComponents,
+} from "../ggen-components.js";
 import { KonteConfigSchema } from "../types/config.js";
 import { setWorkspaceRoot } from "../workspace-context.js";
 import { makeWorkspace, type Workspace } from "./helpers/workspace.js";
@@ -25,6 +29,15 @@ const turbo = defineGGenAsset({
   inputs: { prompt: { field: "inputs.prompt", type: "prompt", required: true } },
   components: () => ({ diffusionModel: { loras: [{ file: "turbo.safetensors" }] } }),
 });
+
+const workspaceStill = defineGGenAsset({
+  operation: "krea2/image.generate",
+  description: "a workspace's own still",
+  allowedIn: ASSET_SITES,
+  inputs: { prompt: { field: "inputs.prompt", type: "prompt", required: true } },
+});
+
+markBuiltInGGenAdapters([still, turbo]);
 
 describe("mergeGGenComponents", () => {
   it("appends the override's LoRAs after the adapter's", () => {
@@ -84,6 +97,25 @@ describe("ggenComponentsFor", () => {
   });
 });
 
+describe("unusedGGenComponents", () => {
+  const ops = ["krea2/image.generate", "qwen3_tts:voicedesign/audio.speech"];
+
+  it("takes a model or a variant some operation runs", () => {
+    expect(
+      unusedGGenComponents({ krea2: {}, qwen3_tts: {}, "qwen3_tts:voicedesign": {} }, ops),
+    ).toBeNull();
+  });
+
+  it("names a key no operation runs, with the keys it takes", () => {
+    expect(unusedGGenComponents({ krea_2: {}, "krea2:edit": {} }, ops)).toEqual({
+      keys: ["krea_2", "krea2:edit"],
+      message: expect.stringContaining(
+        "rename it to the one the user meant: krea2, qwen3_tts, qwen3_tts:voicedesign",
+      ),
+    });
+  });
+});
+
 describe("ggen.components in a definition", () => {
   let ws: Workspace;
 
@@ -139,6 +171,12 @@ describe("ggen.components in a definition", () => {
     expect(still.createDefinition({ prompt: "p" })).toMatchObject({
       inputs: { components: { diffusionModel: { file: "b.safetensors" } } },
     });
+  });
+
+  it("leaves an adapter konte does not ship alone", async () => {
+    await writeConfig({ components: { krea2: { diffusionModel: { loras: [STYLE] } } } });
+    const def = workspaceStill.createDefinition({ prompt: "p" });
+    expect(def.kind === "ggen" && "components" in def.inputs).toBe(false);
   });
 
   it("leaves another model's request alone", async () => {

@@ -6,6 +6,7 @@ import {
 import { falNanoBanana2, falNanoBanana2Edit } from "./fal/nano-banana-2.js";
 import { falSeedance25I2v, falSeedance25R2v, falSeedance25T2v } from "./fal/seedance-2-5.js";
 import { falVideoUpscale } from "./fal/video-upscale.js";
+import { markBuiltInGGenAdapters } from "../ggen-asset.js";
 import { ggenAceStep } from "./ggen/ace-step.js";
 import { ggenDrama3 } from "./ggen/drama3.js";
 import { ggenKrea2 } from "./ggen/krea2.js";
@@ -41,3 +42,9 @@ export const modelAdapters = {
   falSeedance25R2v,
   falVideoUpscale,
 };
+
+const builtInGGen = Object.values(modelAdapters).filter((a) => a.meta.backend === "ggen");
+markBuiltInGGenAdapters(builtInGGen);
+
+/** The operations of konte's own ggen adapters: what a `ggen.components` key can name. */
+export const builtInGGenOperations: readonly string[] = builtInGGen.map((a) => a.meta.ref);

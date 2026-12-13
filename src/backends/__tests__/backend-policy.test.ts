@@ -144,6 +144,26 @@ describe("assertSpendAllowed", () => {
     ).rejects.toThrow("set RUNPOD_API_KEY for what ggen.adapters routes to runpod");
   });
 
+  it("refuses a ggen spend while ggen.components names a key no built-in ggen adapter runs", async () => {
+    const def = {
+      kind: "ggen",
+      operation: "krea2/image.generate",
+      mediaType: "image",
+      inputs: {},
+      inputLabels: {},
+      adapterSuppliedInputs: [],
+    } as unknown as SpendItem["def"];
+    const lora = { diffusionModel: { loras: [{ file: "style.safetensors" }] } };
+    const spend = (components: Record<string, typeof lora>) =>
+      assertSpendAllowed([{ label: "a", def }], { ggen: { components } }, ws.root);
+
+    await expect(spend({ krea_2: lora })).rejects.toMatchObject({
+      code: "GGEN_COMPONENTS_UNUSED",
+      message: expect.stringMatching(/"krea_2", which no built-in ggen adapter runs; .*krea2/),
+    });
+    await expect(spend({ krea2: lora, minimax_h3: lora })).resolves.toBeDefined();
+  });
+
   const comfyDef = (url = "https://example.com/flux.safetensors"): ComfyAssetDefinition => ({
     kind: "comfy",
     workflow: "image.json",

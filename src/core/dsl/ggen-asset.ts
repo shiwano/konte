@@ -184,8 +184,8 @@ export interface GGenAssetConfig<
   description: string;
   inputs: TInputs;
   // The weights to run in place of the operation's own, from the resolved inputs — a LoRA a switch
-  // turns on. Omitted, or returning undefined, the defaults compiled into ggen run. The workspace's
-  // `ggen.components` for the model is laid over it.
+  // turns on. Omitted, or returning undefined, the defaults compiled into ggen run. On konte's own
+  // adapters, the workspace's `ggen.components` for the model is laid over it.
   components?: (inputs: GGenResolvedInputs<TInputs>) => GGenRequest<K>["components"] | undefined;
   deterministic?: boolean;
   guide?: string | readonly string[];
@@ -317,6 +317,15 @@ function listAt(body: Record<string, unknown>, field: string): unknown[] {
   return cursor[leaf] as unknown[];
 }
 
+const BUILT_IN = Symbol("konte.builtInGGen");
+
+/** Marks konte's own adapters, the only ones `ggen.components` reaches. */
+export function markBuiltInGGenAdapters(adapters: Iterable<object>): void {
+  for (const adapter of adapters) {
+    Object.defineProperty(adapter, BUILT_IN, { value: true, enumerable: false });
+  }
+}
+
 export function defineGGenAsset<
   const K extends GGenKind,
   const TInputs extends Record<string, GGenInputDef<GGenField<K>>>,
@@ -349,7 +358,7 @@ export function defineGGenAsset<
   assertValidatorInputs(config.validators, declared);
   const promptInput = promptInputName(declared);
 
-  return {
+  const adapter: AssetAdapter<GGenCallOptions<TInputs, TDerived>, MediaOf<K, F>> = {
     type: mediaType as MediaOf<K, F>,
     meta: {
       backend: "ggen",
@@ -563,7 +572,9 @@ export function defineGGenAsset<
         config.components?.(resolved as GGenResolvedInputs<TInputs>) as
           | Record<string, unknown>
           | undefined,
-        ggenComponentsFor(ggenComponentOverrides(), config.operation)?.components,
+        BUILT_IN in adapter
+          ? ggenComponentsFor(ggenComponentOverrides(), config.operation)?.components
+          : undefined,
       );
       if (components !== undefined) body.components = components;
 
@@ -605,4 +616,5 @@ export function defineGGenAsset<
       };
     },
   };
+  return adapter;
 }

@@ -211,6 +211,8 @@ export type KonteErrorCode =
   // A take one stage consumes from another that its own stage's review never shows.
   | "UPSTREAM_UNPLACED"
   | "BACKEND_NOT_CONFIGURED"
+  // A `ggen.components` key no built-in ggen adapter's operation takes.
+  | "GGEN_COMPONENTS_UNUSED"
   | "DELIVERY_UPSCALE_REQUIRED"
   | "NOT_A_KONTE_WORKSPACE"
   | "WORKSPACE_ALREADY_EXISTS"

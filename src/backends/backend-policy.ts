@@ -9,7 +9,9 @@ import type {
   KonteConfig,
   VendorBackendKind,
 } from "../core/types/index.js";
+import { builtInGGenOperations } from "../core/dsl/adapters/models.js";
 import { KonteError } from "../core/errors.js";
+import { unusedGGenComponents } from "../core/ggen-components.js";
 import { isVendorBackendAsset } from "../core/vendor-backend.js";
 import { backendCredential, knownCredential } from "../core/types/credentials.js";
 import { VendorBackendKindSchema } from "../core/types/job.js";
@@ -185,6 +187,10 @@ export async function assertSpendAllowed(
     const operation = item.def.kind === "ggen" ? item.def.operation : undefined;
     if (isBackendConfigured(item.def.kind, config, operation)) continue;
     unconfigured.push({ label: item.label, kind: item.def.kind });
+  }
+  if (items.some((item) => item.def.kind === "ggen")) {
+    const unused = unusedGGenComponents(config.ggen?.components ?? {}, builtInGGenOperations);
+    if (unused) throw new KonteError("GGEN_COMPONENTS_UNUSED", unused.message);
   }
   if (unconfigured.length > 0) {
     throw new KonteError(

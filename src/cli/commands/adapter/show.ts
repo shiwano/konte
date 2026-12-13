@@ -160,7 +160,7 @@ function renderEntry(
     const hint = guide.path ? (index === 0 ? `  ${readHint}` : "") : "  (missing)";
     lines.push(`guide   ${guide.path ?? guide.specifier}${hint}`);
   });
-  if (entry.meta.backend === "ggen") {
+  if (entry.meta.backend === "ggen" && entry.importFrom === "konte") {
     const applied = ggenComponentsFor(config?.ggen?.components ?? {}, entry.meta.ref);
     if (applied) lines.push(...renderWeights(applied.key, applied.components));
   }

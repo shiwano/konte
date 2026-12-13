@@ -246,6 +246,20 @@ describe("doctor command (ggen targets)", () => {
     });
   });
 
+  it("fails on a ggen.components key no built-in ggen adapter runs, with no video using ggen", async () => {
+    const projectDir = await initWithNoBackendVideo();
+    await writeWorkspaceConfig(projectDir, {
+      ggen: { components: { krea_2: { diffusionModel: { file: "x.safetensors" } } } },
+    });
+    const checks = await doctorChecks(projectDir, []);
+    expect(checks.find((check) => check.name === "configured backends")).toMatchObject({
+      status: "FAIL",
+      message: expect.stringContaining(
+        'ggen.components names "krea_2", which no built-in ggen adapter runs',
+      ),
+    });
+  });
+
   it("warns that what routes to runpod waits on RUNPOD_API_KEY", async () => {
     const projectDir = await initWithNoBackendVideo();
     vi.stubEnv("RUNPOD_API_KEY", "");

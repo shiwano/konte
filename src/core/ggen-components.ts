@@ -49,6 +49,26 @@ export function ggenComponentOverrides(): GGenComponentOverrides {
   return value;
 }
 
+/** The keys of `overrides` no operation of `operations` takes, with what to write instead. */
+export function unusedGGenComponents(
+  overrides: GGenComponentOverrides,
+  operations: Iterable<string>,
+): { keys: string[]; message: string } | null {
+  const taken = new Set<string>();
+  for (const operation of operations) {
+    taken.add(operation.split("/")[0]!);
+    taken.add(ggenModelOf(operation));
+  }
+  const keys = Object.keys(overrides).filter((key) => !taken.has(key));
+  if (keys.length === 0) return null;
+  return {
+    keys,
+    message:
+      `ggen.components names ${keys.map((k) => `"${k}"`).join(", ")}, which no built-in ggen adapter runs; ` +
+      `rename it to the one the user meant: ${[...taken].sort().join(", ")}`,
+  };
+}
+
 /**
  * The key of `overrides` that applies to `operation` and what it holds: the operation's own variant
  * (`qwen3_tts:voicedesign`) when named, else its model (`qwen3_tts`).

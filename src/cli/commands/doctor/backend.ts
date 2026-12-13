@@ -1,3 +1,5 @@
+import { builtInGGenOperations } from "../../../core/dsl/adapters/models.js";
+import { unusedGGenComponents } from "../../../core/ggen-components.js";
 import {
   backendSetupAdvice,
   backendSetupHint,
@@ -454,6 +456,8 @@ export async function checkConfiguredBackends(
   } catch (err) {
     return { name, status: "FAIL", message: errorMessage(err) };
   }
+  const unused = unusedGGenComponents(config.ggen?.components ?? {}, builtInGGenOperations);
+  if (unused) return { name, status: "FAIL", message: unused.message };
 
   const unconfigured = defs.flatMap((set) =>
     [
