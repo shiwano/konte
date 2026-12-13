@@ -1015,7 +1015,7 @@ export const en = {
       known: {
         RUNPOD_API_KEY: {
           label: "Runpod API key",
-          help: 'Only needed when "ggen": { "runpod": … } in konte.config.json runs ggen on a Runpod Pod. Starting a Pod bills the Runpod account.',
+          help: "Lets konte rent a GPU on Runpod to generate on. Every hour it runs bills your Runpod account.",
         },
         FAL_KEY: {
           label: "fal.ai API key",
@@ -1023,23 +1023,23 @@ export const en = {
         },
         COMFY_API_KEY: {
           label: "Comfy API key",
-          help: "Authenticates Comfy API: Comfy Cloud (comfyapi:cloud) and your own deployments (comfyapi:<name>). Setting it is what lets a comfy adapter route to either.",
+          help: "Lets konte generate on Comfy Cloud, or on Comfy API deployments of your own.",
         },
         HF_TOKEN: {
           label: "HuggingFace access token",
-          help: "Only needed for gated or private repos. konte and ggen send it as the bearer credential when they download a model from huggingface.co — keep the URL in the adapter plain.",
+          help: "Needed only for HuggingFace models that are private or ask you to accept their license first.",
         },
         GGEN_API_KEY: {
           label: "ggen server key",
-          help: 'Only needed when "ggen": { "url": … } in konte.config.json names a ggen serve started with an API key. ggen on this machine takes none.',
+          help: "Needed only to generate on a ggen server someone started with a key. Generating on this machine needs none.",
         },
         COMFYUI_TOKEN: {
           label: "ComfyUI server credential",
-          help: 'Only needed for a ComfyUI behind an auth front (a remote pod, a reverse proxy). Reference it from konte.config.json: "comfy": { "comfyui": { "headers": { "Authorization": "Bearer ${COMFYUI_TOKEN}" } } }',
+          help: "Needed only when the ComfyUI server sits behind a login, such as a rented GPU server or a proxy.",
         },
         CIVITAI_TOKEN: {
           label: "Civitai API token",
-          help: "Used as the `?token=` query param, so an adapter's model URL writes it in: https://civitai.com/api/download/models/<id>?token=${CIVITAI_TOKEN}",
+          help: "Needed to download models from Civitai.",
         },
       },
     },

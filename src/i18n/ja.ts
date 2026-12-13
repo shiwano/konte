@@ -884,7 +884,7 @@ export const ja: Messages = {
       known: {
         RUNPOD_API_KEY: {
           label: "Runpod の API キー",
-          help: 'konte.config.json の "ggen": { "runpod": … } で ggen を Runpod の Pod で動かすときだけ必要です。Pod を起動すると Runpod のアカウントに課金されます。',
+          help: "konte が Runpod の GPU を借りて生成するときに使います。借りている時間の分だけ、Runpod のアカウントに課金されます。",
         },
         FAL_KEY: {
           label: "fal.ai の API キー",
@@ -892,23 +892,23 @@ export const ja: Messages = {
         },
         COMFY_API_KEY: {
           label: "Comfy API のキー",
-          help: "Comfy API の認証に使います。Comfy Cloud（comfyapi:cloud）と自前のデプロイ（comfyapi:<name>）が対象です。設定すると、comfy のアダプターをどちらにも振り分けられるようになります。",
+          help: "konte が Comfy Cloud や、自分で用意した Comfy API のデプロイで生成するときに使います。",
         },
         HF_TOKEN: {
           label: "HuggingFace のアクセストークン",
-          help: "承認制（gated）または非公開のリポジトリを使うときだけ必要です。konte と ggen は huggingface.co からモデルをダウンロードするときに、Bearer トークンとして送ります。アダプターの URL にはトークンを書かないでください。",
+          help: "非公開のモデルや、先にライセンスへの同意が必要な HuggingFace のモデルを使うときだけ必要です。",
         },
         GGEN_API_KEY: {
           label: "ggen サーバーのキー",
-          help: 'konte.config.json の "ggen": { "url": … } が、API キー付きで起動した ggen serve を指しているときだけ必要です。このマシンで動かす ggen には不要です。',
+          help: "キー付きで起動された ggen サーバーで生成するときだけ必要です。このマシンで生成するなら不要です。",
         },
         COMFYUI_TOKEN: {
           label: "ComfyUI サーバーの認証情報",
-          help: '手前に認証を置いた ComfyUI（リモートの pod、リバースプロキシなど）を使うときだけ必要です。konte.config.json から次のように参照します："comfy": { "comfyui": { "headers": { "Authorization": "Bearer ${COMFYUI_TOKEN}" } } }',
+          help: "ログインが必要な ComfyUI サーバー（借りた GPU サーバーや、プロキシの奥にあるものなど）を使うときだけ必要です。",
         },
         CIVITAI_TOKEN: {
           label: "Civitai の API トークン",
-          help: "`?token=` のクエリパラメータとして使います。アダプターのモデル URL に次のように書きます：https://civitai.com/api/download/models/<id>?token=${CIVITAI_TOKEN}",
+          help: "Civitai からモデルをダウンロードするときに使います。",
         },
       },
     },
