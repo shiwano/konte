@@ -76,15 +76,14 @@ const DEFAULT_REMOTE_COMFYUI_UNREACHABLE_TIMEOUT_MINUTES = 0;
 
 // Whether the ComfyUI at this URL runs on the machine konte is running on. Only a loopback host
 // answers yes; a LAN address is someone else's box across a network that can fail on its own.
-function isLocalComfyUrl(baseUrl: string): boolean {
+export function isLocalComfyUrl(baseUrl: string): boolean {
   let host: string;
   try {
     host = new URL(baseUrl).hostname.toLowerCase();
   } catch {
     return false;
   }
-  // IPv6 hostnames keep their brackets off in `hostname`; ::1 is the only loopback there.
-  return host === "localhost" || host === "::1" || host === "127.0.0.1" || host.startsWith("127.");
+  return host === "localhost" || host === "[::1]" || /^127(?:\.\d{1,3}){3}$/.test(host);
 }
 
 export async function resolveComfyUIConfig(workspaceRoot: string): Promise<ComfyUIConfig> {

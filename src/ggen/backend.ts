@@ -27,6 +27,7 @@ import type { VideoRoots } from "../core/roots.js";
 import type { GGenConfig } from "../core/types/config.js";
 import type { JobRecord } from "../core/types/index.js";
 import { videoCacheDir } from "../core/video-cache.js";
+import { freeLocalComfyUI } from "./free-comfyui.js";
 import { ggenRoute } from "./routing.js";
 import { GGEN_API_KEY_ENV, forgetGGenSession, ggenFailure, ggenSession } from "./session.js";
 
@@ -128,6 +129,10 @@ export class GGenBackend implements GenerationBackend {
     const timer = options?.timeoutMs ? setTimeout(() => stop.abort(), options.timeoutMs) : null;
 
     try {
+      if (target === "local" && config?.backend !== "cpu") {
+        await freeLocalComfyUI(this.roots.workspace, stop.signal, options?.onLog);
+        if (stop.signal.aborted) return { kind: "timedOut" };
+      }
       let started = false;
       let reopened = false;
       let ggen: GGen;

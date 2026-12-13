@@ -11,6 +11,7 @@ import { KonteError } from "../../core/errors.js";
 import { ffmpegBin } from "../../core/ffmpeg-binary.js";
 import type { GenerationJob } from "../../core/types/index.js";
 import { GGenBackend } from "../backend.js";
+import { freeLocalComfyUI } from "../free-comfyui.js";
 import { ggenSession } from "../session.js";
 
 const execFileAsync = promisify(execFile);
@@ -20,12 +21,15 @@ vi.mock("../session.js", async (original) => ({
   ggenSession: vi.fn(async () => ({ generate, backend: "cpu" })),
 }));
 
+vi.mock("../free-comfyui.js", () => ({ freeLocalComfyUI: vi.fn(async () => {}) }));
+
 let root: string;
 const roots = (): { workspace: string; video: string } => ({ workspace: root, video: root });
 
 beforeEach(async () => {
   root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "konte-ggen-")));
   generate.mockReset();
+  vi.mocked(freeLocalComfyUI).mockClear();
 });
 
 afterEach(async () => {
@@ -207,6 +211,37 @@ describe("GGenBackend.waitForCompletion", () => {
     );
     await backend.waitForCompletion("v-1", path.join(root, "out"));
     expect(vi.mocked(ggenSession).mock.lastCall?.[1]).toBe("runpod");
+  });
+
+  it("frees the local ComfyUI before a job runs on this machine's GPU alone", async () => {
+    generate.mockResolvedValue({ image: { save: vi.fn() }, request: { params: { seed: 42 } } });
+    const run = (request: Record<string, unknown>): Promise<unknown> =>
+      new GGenBackend(roots(), jobWith({ ggenRequest: request })).waitForCompletion(
+        "v-1",
+        path.join(root, "out"),
+      );
+
+    await run(stored);
+    expect(freeLocalComfyUI).toHaveBeenCalledWith(root, expect.any(AbortSignal), undefined);
+
+    vi.mocked(freeLocalComfyUI).mockClear();
+    await run({ ...stored, target: "runpod" });
+    await fs.writeFile(
+      path.join(root, "konte.config.json"),
+      JSON.stringify({ ggen: { backend: "cpu" } }),
+    );
+    await run(stored);
+    expect(freeLocalComfyUI).not.toHaveBeenCalled();
+  });
+
+  it("runs nothing when its waiter stops while the ComfyUI is freed", async () => {
+    const lease = new AbortController();
+    vi.mocked(freeLocalComfyUI).mockImplementationOnce(async () => lease.abort());
+    const backend = new GGenBackend(roots(), jobWith({ ggenRequest: stored }));
+    expect(
+      await backend.waitForCompletion("v-1", path.join(root, "out"), { signal: lease.signal }),
+    ).toEqual({ kind: "timedOut" });
+    expect(generate).not.toHaveBeenCalled();
   });
 
   it("sends the recorded formats and reports the running fraction alone", async () => {

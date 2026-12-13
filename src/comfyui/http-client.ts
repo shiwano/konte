@@ -167,6 +167,50 @@ export class ComfyUIHttpClient {
     await this.fetch("/interrupt", { method: "POST" });
   }
 
+  // Null when nothing answers at the URL.
+  async reachQueue(signal: AbortSignal): Promise<ComfyUIQueueInfo | null> {
+    const res = await this.reach("/queue", { signal });
+    return res && parseApiResponse(res, ComfyUIQueueInfoSchema, "COMFYUI_ERROR", "ComfyUI /queue");
+  }
+
+  // ComfyUI unloads in its worker loop, after any prompt it is running. False when nothing answers
+  // at the URL.
+  async freeMemory(signal: AbortSignal): Promise<boolean> {
+    const res = await this.reach("/free", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ unload_models: true, free_memory: true }),
+      signal,
+    });
+    return res !== null;
+  }
+
+  // One request that follows no redirect, for a caller to whom a server not running is an answer.
+  private async reach(path: string, init: RequestInit): Promise<Response | null> {
+    let res: Response;
+    try {
+      res = await fetch(`${this.baseUrl}${path}`, {
+        ...init,
+        redirect: "manual",
+        headers: { ...this.authHeaders(), ...(init.headers as Record<string, string>) },
+      });
+    } catch (err) {
+      if (neverConnected(err)) return null;
+      throw new KonteError(
+        "COMFYUI_UNAVAILABLE",
+        `Request to ${this.baseUrl}${path} failed: ${errorMessage(err)}`,
+      );
+    }
+    if (res.status === 401 || res.status === 403) throw this.unauthorized(res.status);
+    if (!res.ok) {
+      throw new KonteError(
+        res.status >= 500 ? "COMFYUI_UNAVAILABLE" : "COMFYUI_ERROR",
+        await this.failureMessage(res, `ComfyUI ${path}`),
+      );
+    }
+    return res;
+  }
+
   async deleteQueueItems(promptIds: string[]): Promise<void> {
     await this.fetch("/queue", {
       method: "POST",
