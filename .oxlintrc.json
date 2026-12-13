@@ -94,6 +94,7 @@
                   "**/comfyui/**",
                   "**/comfy-api/**",
                   "**/fal/**",
+                  "!./fal/**",
                   "**/local/**",
                   "**/pages/**"
                 ],

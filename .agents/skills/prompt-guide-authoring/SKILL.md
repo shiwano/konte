@@ -8,7 +8,7 @@ An adapter's craft guide teaches the agent to drive one adapter (for a model, pr
 
 ## Where things live
 
-- Bundled model adapters: `src/cli/templates/workspace/adapters/{ggen,comfy,fal}/`. All bundled craft guides, including local operations: `src/cli/templates/workspace/dot.konte/guides/`, set as `guide: "konte/guides/<name>.md"` (managed, re-synced on upgrade).
+- Model adapters: `src/core/dsl/adapters/{ggen,fal}/` (built in), `src/cli/templates/workspace/adapters/comfy/` (bundled). All bundled craft guides, including local operations: `src/cli/templates/workspace/dot.konte/guides/`, set as `guide: "konte/guides/<name>.md"` (managed, re-synced on upgrade).
 - Share a guide where the prompting rules hold across modes/backends; split where they differ. An adapter's `guide` names one guide, or lists several read in order — the shared grammar first, the mode's own last — so no rule is written twice.
 - ComfyUI (bundled) — a re-emit drops the hand-edited `guide` field and input descriptions; restore them through `konte-comfy-workflow`.
 - ComfyUI (a user's own import) — `konte adapter comfy import` scaffolds a sibling `adapters/comfy/<name>.md` and emits `guide: "./<name>.md"` in the adapter.

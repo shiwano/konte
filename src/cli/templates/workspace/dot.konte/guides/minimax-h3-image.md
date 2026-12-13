@@ -1,6 +1,6 @@
 # MiniMax H3 Image
 
-One still, edited from `image1` with the references passed beside it — a plate, a view, a reference or a patch. A shot's keyframes are `ggenMinimaxH3R2i`'s.
+One still, edited from `image1` with the references passed beside it — a plate, a view, a reference or a patch. A shot's keyframes are `adapters.ggenMinimaxH3R2i`'s.
 
 ## Prompt Shape
 

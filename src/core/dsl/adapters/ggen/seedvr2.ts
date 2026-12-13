@@ -1,4 +1,4 @@
-import { defineGGenAsset } from "konte";
+import { defineGGenAsset } from "../../ggen-asset.js";
 
 export const ggenSeedvr2Upscale = defineGGenAsset({
   operation: "seedvr2/video.upscale",

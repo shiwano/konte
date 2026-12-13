@@ -1,4 +1,5 @@
-import { defineFalAsset, requireOneOf } from "konte";
+import { defineFalAsset } from "../../fal-asset.js";
+import { requireOneOf } from "../../validators/index.js";
 
 const DURATION_SECONDS = [
   "auto",

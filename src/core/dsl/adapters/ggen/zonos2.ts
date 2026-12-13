@@ -1,4 +1,4 @@
-import { defineGGenAsset } from "konte";
+import { defineGGenAsset } from "../../ggen-asset.js";
 
 export const ggenZonos2 = defineGGenAsset({
   operation: "zonos2/audio.speech",

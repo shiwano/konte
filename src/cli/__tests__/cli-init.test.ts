@@ -34,8 +34,7 @@ describe("workspace new command", () => {
     const videoDir = path.join(workspace, "videos", "opening");
     const videoTsx = await fs.readFile(path.join(videoDir, "video.tsx"), "utf-8");
     expect(videoTsx).toContain("defineVideo");
-    // Adapters are the workspace's, reached via the workspace-rooted `konte/workspace/` alias.
-    expect(videoTsx).toContain('from "konte/workspace/adapters/ggen/');
+    expect(videoTsx).toContain("adapters.ggenMinimaxH3R2v");
     await fs.access(path.join(videoDir, "konte.state.json"));
   });
 
@@ -291,7 +290,7 @@ describe("workspace setup", () => {
     const { workspace, video } = await initWorkspace(path.join(ctx.dir, "original"));
     const originalVideo = await fs.readFile(path.join(video, "video.tsx"), "utf8");
     await fs.writeFile(path.join(workspace, "adapters/custom.txt"), "my adapter");
-    await fs.rm(path.join(workspace, "adapters/fal/seedance-2-5.ts"));
+    await fs.rm(path.join(workspace, "adapters/comfy/image_krea2_turbo_t2i.ts"));
     await fs.writeFile(path.join(workspace, "HOUSE_RULES.md"), "my rules");
     await fs.writeFile(path.join(workspace, ".gitignore"), "my-cache/\n");
     await fs.writeFile(
@@ -310,7 +309,9 @@ describe("workspace setup", () => {
     );
     expect(await fs.readFile(path.join(moved, "HOUSE_RULES.md"), "utf8")).toBe("my rules");
     expect(await fs.readFile(path.join(moved, "adapters/custom.txt"), "utf8")).toBe("my adapter");
-    await expect(fs.access(path.join(moved, "adapters/fal/seedance-2-5.ts"))).rejects.toThrow();
+    await expect(
+      fs.access(path.join(moved, "adapters/comfy/image_krea2_turbo_t2i.ts")),
+    ).rejects.toThrow();
     const codex = Bun.TOML.parse(
       await fs.readFile(path.join(moved, ".codex/config.toml"), "utf8"),
     ) as any;

@@ -1,4 +1,4 @@
-import { defineGGenAsset } from "konte";
+import { defineGGenAsset } from "../../ggen-asset.js";
 
 export const ggenStableAudio = defineGGenAsset({
   operation: "stable_audio/audio.generate",

@@ -3,7 +3,11 @@ import * as path from "node:path";
 import pkg from "../../../../package.json" with { type: "json" };
 import { errorMessage } from "../../../core/errors.js";
 import type { VideoSelection } from "../../../core/roots.js";
-import { type TypeDiagnostic, typeCheckWorkspace } from "../../../core/type-check.js";
+import {
+  type TypeDiagnostic,
+  typeCheckWorkspace,
+  typeErrorRemedies,
+} from "../../../core/type-check.js";
 import { checkForUpdate } from "../../../core/update-check.js";
 import type { CheckResult, DoctorVideo } from "./types.js";
 
@@ -53,7 +57,10 @@ export async function checkTypeCheck(
         otherVideos: result.otherVideos,
       };
     }
-    const details = result.diagnostics.map(formatDiagnostic);
+    const details = [
+      ...result.diagnostics.map(formatDiagnostic),
+      ...typeErrorRemedies(result.diagnostics),
+    ];
     return {
       check: {
         name: "type check",
@@ -86,7 +93,7 @@ export function videoTypeCheckOf(
     name: "type check",
     status: "FAIL",
     message: `${own.length} type error(s) found`,
-    details: own.map(formatDiagnostic),
+    details: [...own.map(formatDiagnostic), ...typeErrorRemedies(own)],
   };
 }
 

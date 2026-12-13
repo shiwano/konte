@@ -1,4 +1,4 @@
-import { defineFalAsset } from "konte";
+import { defineFalAsset } from "../../fal-asset.js";
 
 // Prebuilt video upscaler backed by fal.ai's `fal-ai/video-upscaler` (RealESRGAN), for
 // `export.delivery.upscale.video`. konte injects the source `video` and a `scale`

@@ -3,7 +3,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ensureTsc } from "../tsc-binary.js";
-import { typeCheckWorkspace } from "../type-check.js";
+import { typeCheckWorkspace, typeErrorRemedies } from "../type-check.js";
 
 vi.mock("../tsc-binary.js", () => ({ ensureTsc: vi.fn() }));
 
@@ -44,4 +44,32 @@ it("preserves the location and message of compiler diagnostics", async () => {
   });
   expect(result.output).toContain("adapter.ts");
   expect(result.output).toContain("TS2322");
+});
+
+it("names konte's own adapters when an import misses a file under adapters/", () => {
+  const diagnostic = (code: string, message: string) => ({
+    file: "videos/a/reference.tsx",
+    line: 2,
+    column: 27,
+    code,
+    message,
+  });
+
+  expect(
+    typeErrorRemedies([
+      diagnostic(
+        "TS2307",
+        "Cannot find module 'konte/workspace/adapters/ggen/krea2.js' or its corresponding type declarations.",
+      ),
+    ]),
+  ).toEqual([expect.stringContaining("`konte adapter list` names them")]);
+  expect(
+    typeErrorRemedies([
+      diagnostic(
+        "TS2307",
+        "Cannot find module './direction' or its corresponding type declarations.",
+      ),
+      diagnostic("TS2339", "Property 'x' does not exist on type 'konte/workspace/adapters/'."),
+    ]),
+  ).toEqual([]);
 });

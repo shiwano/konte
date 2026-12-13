@@ -21,7 +21,7 @@
 
 ```tsx
 views: ({ reference }) => {
-  const roomTop = asset("roomTop", ggenMinimaxH3ImageEdit, { image1: reference.room, prompt: { … } });
+  const roomTop = asset("roomTop", adapters.ggenMinimaxH3ImageEdit, { image1: reference.room, prompt: { … } });
   return { room: { top: roomTop } };
 },
 ```

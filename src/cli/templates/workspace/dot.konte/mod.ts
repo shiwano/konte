@@ -9412,7 +9412,7 @@ export declare function isGraphicShot(shot: Shot): shot is GraphicShot;
  * inputs into the chosen adapter:
  *
  *   upscale: {
- *     video: ({ video, scale }) => upscale(falVideoUpscale, { video, scale }),
+ *     video: ({ video, scale }) => upscale(adapters.falVideoUpscale, { video, scale }),
  *     // or, for an absolute/preset upscaler:
  *     frame: ({ video, width, height }) => upscale(someUpscaler, { video, width, height }),
  *   }
@@ -13580,6 +13580,1460 @@ export declare function Video({
   ...rest
 }: VideoProps): React.ReactElement;
 export declare const adapters: {
+  ggenAceStep: AssetAdapter<
+    GGenCallOptions<
+      {
+        readonly tags: {
+          readonly field: "inputs.prompt";
+          readonly type: "prompt";
+          readonly required: true;
+        };
+        readonly lyrics: {
+          readonly field: "inputs.lyrics";
+          readonly type: "spokenText";
+          readonly default: "";
+        };
+        readonly bpm: {
+          readonly field: "params.bpm";
+          readonly type: "number";
+          readonly default: 95;
+        };
+        readonly timeSignature: {
+          readonly field: "params.timesignature";
+          readonly type: "string";
+          readonly default: "4";
+        };
+        readonly language: {
+          readonly field: "params.language";
+          readonly type: "string";
+          readonly default: "en";
+        };
+        readonly keyScale: {
+          readonly field: "params.keyscale";
+          readonly type: "string";
+          readonly default: "E minor";
+        };
+        readonly steps: {
+          readonly field: "params.steps";
+          readonly type: "number";
+          readonly default: 8;
+        };
+        readonly cfg: {
+          readonly field: "params.cfgScale";
+          readonly type: "number";
+          readonly default: 1;
+        };
+        readonly duration: {
+          readonly field: "params.duration";
+          readonly type: "seconds";
+          readonly default: 120;
+          readonly description: "Clip length in seconds; follows the shot's duration where one is in scope, and the default stands in on the timeline.";
+        };
+        readonly seed: {
+          readonly field: "params.seed";
+          readonly type: "seed";
+        };
+      },
+      never
+    >,
+    "audio"
+  >;
+  ggenDrama3: AssetAdapter<
+    GGenCallOptions<
+      {
+        readonly referenceAudio: {
+          readonly field: "inputs.audios";
+          readonly type: "audio";
+          readonly list: true;
+          readonly description: "The voice to clone. Omitted, the model invents one, a different person on every seed.";
+        };
+        readonly script: {
+          readonly field: "inputs.prompt";
+          readonly type: "spokenText";
+          readonly required: true;
+        };
+        readonly seed: {
+          readonly field: "params.seed";
+          readonly type: "seed";
+        };
+        readonly maxFrames: {
+          readonly field: "params.maxFrames";
+          readonly type: "number";
+          readonly default: 0;
+          readonly max: 8192;
+          readonly description: "A ceiling in frames, 21.5 per second; the take ends earlier at the end of speech. 0 sizes it from the script.";
+        };
+        readonly shortenLongPauses: {
+          readonly field: "params.shortenLongPauses";
+          readonly type: "boolean";
+          readonly default: true;
+          readonly description: "Cuts every pause over 0.75s to 0.75s and the silence before the first sound.";
+        };
+      },
+      never
+    >,
+    "audio"
+  >;
+  ggenKrea2: AssetAdapter<
+    GGenCallOptions<
+      {
+        readonly prompt: {
+          readonly field: "inputs.prompt";
+          readonly type: "prompt";
+          readonly required: true;
+        };
+        readonly width: {
+          readonly field: "inputs.width";
+          readonly type: "width";
+          readonly default: 1280;
+          readonly grid: {
+            readonly step: 16;
+          };
+        };
+        readonly height: {
+          readonly field: "inputs.height";
+          readonly type: "height";
+          readonly default: 720;
+          readonly grid: {
+            readonly step: 16;
+          };
+        };
+        readonly seed: {
+          readonly field: "params.seed";
+          readonly type: "seed";
+        };
+        readonly steps: {
+          readonly field: "params.steps";
+          readonly type: "number";
+          readonly default: 8;
+          readonly description: "The checkpoint is distilled for 8; raising it costs time and changes little.";
+        };
+      },
+      never
+    >,
+    "image"
+  >;
+  ggenMinimaxH3ImageEdit: AssetAdapter<
+    GGenCallOptions<
+      {
+        readonly image1: {
+          readonly field: "inputs.images";
+          readonly type: "image";
+          readonly list: true;
+          readonly required: true;
+          readonly description: "the picture edited \u2014 the plate, or the take's previous frame";
+        };
+        readonly image2: {
+          readonly field: "inputs.images";
+          readonly type: "image";
+          readonly list: true;
+        };
+        readonly image3: {
+          readonly field: "inputs.images";
+          readonly type: "image";
+          readonly list: true;
+        };
+        readonly image4: {
+          readonly field: "inputs.images";
+          readonly type: "image";
+          readonly list: true;
+        };
+        readonly image5: {
+          readonly field: "inputs.images";
+          readonly type: "image";
+          readonly list: true;
+        };
+        readonly image6: {
+          readonly field: "inputs.images";
+          readonly type: "image";
+          readonly list: true;
+        };
+        readonly image7: {
+          readonly field: "inputs.images";
+          readonly type: "image";
+          readonly list: true;
+        };
+        readonly image8: {
+          readonly field: "inputs.images";
+          readonly type: "image";
+          readonly list: true;
+        };
+        readonly image9: {
+          readonly field: "inputs.images";
+          readonly type: "image";
+          readonly list: true;
+        };
+        readonly prompt: {
+          readonly field: "inputs.prompt";
+          readonly type: "prompt";
+          readonly required: true;
+          readonly structure: {
+            readonly join: " ";
+            readonly fields: {
+              readonly references: {
+                readonly required: true;
+                readonly description: "subjects: one { definition, relation } per <Subject N>, numbered from 1; target: the overview after `The target image`";
+                readonly render: (r: {
+                  subjects: readonly [
+                    {
+                      definition: string;
+                      relation:
+                        | {
+                            partially: string;
+                          }
+                        | {
+                            transfers: string;
+                          }
+                        | {
+                            weakly: string;
+                          }
+                        | "fully preserved";
+                    },
+                    ...{
+                      definition: string;
+                      relation:
+                        | {
+                            partially: string;
+                          }
+                        | {
+                            transfers: string;
+                          }
+                        | {
+                            weakly: string;
+                          }
+                        | "fully preserved";
+                    }[],
+                  ];
+                  target: string;
+                }) => string;
+              };
+              readonly details: {
+                readonly required: true;
+                readonly description: "what changes and what is new, nothing a fully preserved subject keeps";
+                readonly render: (text: string) => string;
+              };
+              readonly style: {
+                readonly render: (text: string) => string;
+              };
+            };
+          };
+        };
+        readonly width: {
+          readonly field: "inputs.width";
+          readonly type: "width";
+          readonly default: 2048;
+          readonly grid: {
+            readonly step: 32;
+          };
+        };
+        readonly height: {
+          readonly field: "inputs.height";
+          readonly type: "height";
+          readonly default: 2048;
+          readonly grid: {
+            readonly step: 32;
+          };
+        };
+        readonly seed: {
+          readonly field: "params.seed";
+          readonly type: "seed";
+        };
+      },
+      never
+    >,
+    "image"
+  >;
+  ggenMinimaxH3R2i: AssetAdapter<
+    GGenCallOptions<
+      {
+        readonly image1: {
+          readonly field: "inputs.images";
+          readonly type: "image";
+          readonly list: true;
+          readonly required: true;
+        };
+        readonly image2: {
+          readonly field: "inputs.images";
+          readonly type: "image";
+          readonly list: true;
+        };
+        readonly image3: {
+          readonly field: "inputs.images";
+          readonly type: "image";
+          readonly list: true;
+        };
+        readonly image4: {
+          readonly field: "inputs.images";
+          readonly type: "image";
+          readonly list: true;
+        };
+        readonly image5: {
+          readonly field: "inputs.images";
+          readonly type: "image";
+          readonly list: true;
+        };
+        readonly image6: {
+          readonly field: "inputs.images";
+          readonly type: "image";
+          readonly list: true;
+        };
+        readonly image7: {
+          readonly field: "inputs.images";
+          readonly type: "image";
+          readonly list: true;
+        };
+        readonly image8: {
+          readonly field: "inputs.images";
+          readonly type: "image";
+          readonly list: true;
+        };
+        readonly image9: {
+          readonly field: "inputs.images";
+          readonly type: "image";
+          readonly list: true;
+        };
+        readonly prompt: {
+          readonly field: "inputs.prompt";
+          readonly type: "prompt";
+          readonly required: true;
+          readonly structure: {
+            readonly join: "\n\n";
+            readonly fields: {
+              readonly subjectDefinitions: {
+                readonly required: true;
+                readonly description: "one line per label, label written in the line";
+                readonly render: (lines: readonly string[]) => string;
+              };
+              readonly summary: {
+                readonly required: true;
+                readonly render: (s: {
+                  tasks: readonly [
+                    "keyframe completion" | "reference generation",
+                    ...("keyframe completion" | "reference generation")[],
+                  ];
+                  text: string;
+                }) => string;
+              };
+              readonly retentionAnalysis: {
+                readonly required: true;
+                readonly description: "one line per label";
+                readonly render: (lines: readonly string[]) => string;
+              };
+              readonly detailedDescription: {
+                readonly required: true;
+                readonly description: "shots: [Shot 1], and [Shot 2] for a cut \u2014 each its text alone";
+                readonly render: (d: {
+                  style: string;
+                  shots: readonly [string] | readonly [string, string];
+                }) => string;
+              };
+              readonly overallSoundscape: {
+                readonly render: () => string;
+              };
+              readonly nonDiegeticMusic: {
+                readonly render: () => string;
+              };
+            };
+          };
+        };
+        readonly width: {
+          readonly field: "inputs.width";
+          readonly type: "width";
+          readonly default: 1344;
+          readonly grid: {
+            readonly step: 32;
+          };
+        };
+        readonly height: {
+          readonly field: "inputs.height";
+          readonly type: "height";
+          readonly default: 768;
+          readonly grid: {
+            readonly step: 32;
+          };
+        };
+        readonly refImageSize: {
+          readonly field: "params.refImageSize";
+          readonly type: "string";
+          readonly default: "max";
+          readonly values: readonly ["match", "max"];
+          readonly description: '"match" scales each reference to the generation\'s pixel area; "max" holds a 2048px short edge \u2014 stronger identity, several times the cost.';
+        };
+        readonly seed: {
+          readonly field: "params.seed";
+          readonly type: "seed";
+        };
+        readonly steps: {
+          readonly field: "params.steps";
+          readonly type: "number";
+          readonly default: 20;
+        };
+        readonly length: {
+          readonly field: "params.length";
+          readonly type: "number";
+        };
+        readonly frameIndex: {
+          readonly field: "formats.frame";
+          readonly type: "number";
+        };
+      },
+      "length" | "frameIndex"
+    >,
+    "image"
+  >;
+  ggenMinimaxH3R2v: AssetAdapter<
+    GGenCallOptions<
+      {
+        readonly image1: {
+          readonly field: "inputs.images";
+          readonly type: "image";
+          readonly list: true;
+          readonly required: true;
+        };
+        readonly image2: {
+          readonly field: "inputs.images";
+          readonly type: "image";
+          readonly list: true;
+        };
+        readonly image3: {
+          readonly field: "inputs.images";
+          readonly type: "image";
+          readonly list: true;
+        };
+        readonly image4: {
+          readonly field: "inputs.images";
+          readonly type: "image";
+          readonly list: true;
+        };
+        readonly image5: {
+          readonly field: "inputs.images";
+          readonly type: "image";
+          readonly list: true;
+        };
+        readonly image6: {
+          readonly field: "inputs.images";
+          readonly type: "image";
+          readonly list: true;
+        };
+        readonly image7: {
+          readonly field: "inputs.images";
+          readonly type: "image";
+          readonly list: true;
+        };
+        readonly image8: {
+          readonly field: "inputs.images";
+          readonly type: "image";
+          readonly list: true;
+        };
+        readonly image9: {
+          readonly field: "inputs.images";
+          readonly type: "image";
+          readonly list: true;
+        };
+        readonly video1: {
+          readonly field: "inputs.videos";
+          readonly type: "video";
+          readonly list: true;
+          readonly soundtrack: "video1Audio";
+        };
+        readonly video2: {
+          readonly field: "inputs.videos";
+          readonly type: "video";
+          readonly list: true;
+          readonly soundtrack: "video2Audio";
+        };
+        readonly video3: {
+          readonly field: "inputs.videos";
+          readonly type: "video";
+          readonly list: true;
+          readonly soundtrack: "video3Audio";
+        };
+        readonly video1Audio: {
+          readonly type: "video";
+          readonly description: string;
+        };
+        readonly video2Audio: {
+          readonly type: "video";
+          readonly description: string;
+        };
+        readonly video3Audio: {
+          readonly type: "video";
+          readonly description: string;
+        };
+        readonly audio1: {
+          readonly field: "inputs.audios";
+          readonly type: "audio";
+          readonly list: true;
+        };
+        readonly audio2: {
+          readonly field: "inputs.audios";
+          readonly type: "audio";
+          readonly list: true;
+        };
+        readonly audio3: {
+          readonly field: "inputs.audios";
+          readonly type: "audio";
+          readonly list: true;
+        };
+        readonly audioStem: {
+          readonly field: "inputs.guideAudios";
+          readonly type: "audio";
+          readonly stem: true;
+          readonly frame: "start";
+          readonly description: "The take's own soundtrack, anchored at frame 0 so the lips follow it \u2014 the shot's `animatic.stem`; on a piece cut to its song konte fills it with `.songStem`. It takes no `<Audio N>` tag. Cropped to the take's length.";
+        };
+        readonly startImage: {
+          readonly field: "inputs.guideImages";
+          readonly type: "image";
+          readonly pin: "start";
+          readonly frame: "start";
+          readonly description: "Pins the first frame to this image pixel for pixel, with or without a reference \u2014 an opening panel or a seam frame; a shot's key goes to `image1` alone. It takes no `<Picture N>` tag \u2014 pass the same panel as `image1` to name it in the prompt (keyframe completion).";
+        };
+        readonly endImage: {
+          readonly field: "inputs.guideImages";
+          readonly type: "image";
+          readonly pin: "end";
+          readonly frame: "end";
+          readonly description: "Pins the shot's last frame to this image \u2014 at a continuous seam, the frame just past it, which the next shot opens on; the take lands on it instead of wherever the prompt takes it.";
+        };
+        readonly prompt: {
+          readonly field: "inputs.prompt";
+          readonly type: "prompt";
+          readonly required: true;
+          readonly structure: {
+            readonly join: "\n\n";
+            readonly fields: {
+              readonly subjectDefinitions: {
+                readonly required: true;
+                readonly description: "one line per label, label written in the line";
+                readonly render: (lines: readonly string[]) => string;
+              };
+              readonly summary: {
+                readonly required: true;
+                readonly render: (s: {
+                  tasks: readonly [
+                    (
+                      | "audio reuse"
+                      | "audio reference"
+                      | "keyframe completion"
+                      | "reference generation"
+                      | "video editing"
+                      | "video continuation"
+                    ),
+                    ...(
+                      | "audio reuse"
+                      | "audio reference"
+                      | "keyframe completion"
+                      | "reference generation"
+                      | "video editing"
+                      | "video continuation"
+                    )[],
+                  ];
+                  text: string;
+                }) => string;
+              };
+              readonly retentionAnalysis: {
+                readonly required: true;
+                readonly description: "one line per label";
+                readonly render: (lines: readonly string[]) => string;
+              };
+              readonly detailedDescription: {
+                readonly required: true;
+                readonly description: "shots: [Shot 1] as a string, each later one as { at: seconds, text }";
+                readonly render: (d: {
+                  style: string;
+                  shots: readonly [
+                    string,
+                    ...{
+                      at: number;
+                      text: string;
+                    }[],
+                  ];
+                }) => string;
+              };
+              readonly overallSoundscape: {
+                readonly required: true;
+                readonly render: (text: string) => string;
+              };
+              readonly nonDiegeticMusic: {
+                readonly required: true;
+                readonly render: (text: string) => string;
+              };
+            };
+          };
+        };
+        readonly width: {
+          readonly field: "inputs.width";
+          readonly type: "width";
+          readonly default: 1344;
+          readonly grid: {
+            readonly step: 32;
+          };
+        };
+        readonly height: {
+          readonly field: "inputs.height";
+          readonly type: "height";
+          readonly default: 768;
+          readonly grid: {
+            readonly step: 32;
+          };
+        };
+        readonly length: {
+          readonly field: "params.length";
+          readonly type: "frames";
+          readonly clock: 24;
+          readonly default: 120;
+          readonly grid: {
+            readonly step: 17;
+            readonly offset: 5;
+          };
+          readonly max: 362;
+          readonly description: "Follows the shot's duration on a 24fps clock; the default stands in where none is in scope. Trained to 362 (~15s); a longer shot is rejected at load.";
+        };
+        readonly refImageSize: {
+          readonly field: "params.refImageSize";
+          readonly type: "string";
+          readonly default: "max";
+          readonly values: readonly ["match", "max"];
+          readonly description: '"match" scales each reference to the generation\'s pixel area; "max" holds a 2048px short edge \u2014 stronger identity, several times the cost.';
+        };
+        readonly seed: {
+          readonly field: "params.seed";
+          readonly type: "seed";
+        };
+        readonly steps: {
+          readonly type: "number";
+          readonly default: 20;
+          readonly description: "Not read under `useTurbo`, which samples through the 8-step turbo LoRA.";
+        };
+        readonly useTurbo: {
+          readonly type: "boolean";
+          readonly default: false;
+          readonly turbo: true;
+          readonly description: "Samples through the 8-step turbo LoRA on its own euler/simple schedule instead of the base weights; `steps` is not read.";
+        };
+        readonly sampledSteps: {
+          readonly field: "params.steps";
+          readonly type: "number";
+        };
+        readonly sampler: {
+          readonly field: "params.sampler";
+          readonly type: "string";
+          readonly values: readonly ["res_multistep", "euler"];
+        };
+        readonly scheduler: {
+          readonly field: "params.scheduler";
+          readonly type: "string";
+          readonly values: readonly ["beta", "simple"];
+        };
+      },
+      "sampler" | "scheduler" | "sampledSteps"
+    >,
+    "video"
+  >;
+  ggenMossImage: AssetAdapter<
+    GGenCallOptions<
+      {
+        readonly prompt: {
+          readonly field: "inputs.prompt";
+          readonly type: "prompt";
+          readonly required: true;
+        };
+        readonly negativePrompt: {
+          readonly field: "inputs.negativePrompt";
+          readonly type: "negativePrompt";
+          readonly default: "nsfw, worst quality, bad anatomy, watermark, jpeg artifact";
+        };
+        readonly width: {
+          readonly field: "inputs.width";
+          readonly type: "width";
+          readonly default: 1280;
+          readonly grid: {
+            readonly step: 16;
+          };
+        };
+        readonly height: {
+          readonly field: "inputs.height";
+          readonly type: "height";
+          readonly default: 720;
+          readonly grid: {
+            readonly step: 16;
+          };
+        };
+        readonly seed: {
+          readonly field: "params.seed";
+          readonly type: "seed";
+        };
+        readonly steps: {
+          readonly field: "params.steps";
+          readonly type: "number";
+          readonly default: 25;
+        };
+        readonly cfg: {
+          readonly field: "params.cfgScale";
+          readonly type: "number";
+          readonly default: 2.5;
+        };
+      },
+      never
+    >,
+    "image"
+  >;
+  ggenQwenImageEdit: AssetAdapter<
+    GGenCallOptions<
+      {
+        readonly image1: {
+          readonly field: "inputs.images";
+          readonly type: "image";
+          readonly list: true;
+          readonly required: true;
+          readonly description: "Source image: the image to convert, the subject to redraw in a new pose or view, or the keyframe before on the same camera.";
+        };
+        readonly image2: {
+          readonly field: "inputs.images";
+          readonly type: "image";
+          readonly list: true;
+          readonly description: "Optional style or character reference, addressed as <image2>.";
+        };
+        readonly image3: {
+          readonly field: "inputs.images";
+          readonly type: "image";
+          readonly list: true;
+          readonly description: "Optional reference after image2, addressed as <image3>.";
+        };
+        readonly width: {
+          readonly field: "inputs.width";
+          readonly type: "width";
+          readonly default: 1280;
+          readonly grid: {
+            readonly step: 32;
+          };
+        };
+        readonly height: {
+          readonly field: "inputs.height";
+          readonly type: "height";
+          readonly default: 736;
+          readonly grid: {
+            readonly step: 32;
+          };
+        };
+        readonly prompt: {
+          readonly field: "inputs.prompt";
+          readonly type: "prompt";
+          readonly required: true;
+        };
+        readonly negativePrompt: {
+          readonly field: "inputs.negativePrompt";
+          readonly type: "negativePrompt";
+          readonly default: "";
+          readonly description: "Artifact terms; only effective with cfg above 1.";
+        };
+        readonly seed: {
+          readonly field: "params.seed";
+          readonly type: "seed";
+        };
+        readonly steps: {
+          readonly field: "params.steps";
+          readonly type: "number";
+          readonly default: 40;
+        };
+        readonly cfg: {
+          readonly field: "params.cfgScale";
+          readonly type: "number";
+          readonly default: 4;
+          readonly description: "Above 1 enables negativePrompt.";
+        };
+      },
+      never
+    >,
+    "image"
+  >;
+  ggenSeedvr2Upscale: AssetAdapter<
+    GGenCallOptions<
+      {
+        readonly video: {
+          readonly field: "inputs.videos";
+          readonly type: "video";
+          readonly list: true;
+          readonly required: true;
+        };
+        readonly resolution: {
+          readonly field: "params.resolution";
+          readonly type: "number";
+          readonly default: 1080;
+          readonly description: "Target shortest edge in pixels; preserves aspect ratio. Use 720 for a 720\u00D71280 portrait target.";
+        };
+        readonly seed: {
+          readonly field: "params.seed";
+          readonly type: "seed";
+        };
+      },
+      never
+    >,
+    "video"
+  >;
+  ggenStableAudio: AssetAdapter<
+    GGenCallOptions<
+      {
+        readonly prompt: {
+          readonly field: "inputs.prompt";
+          readonly type: "prompt";
+          readonly required: true;
+        };
+        readonly negativePrompt: {
+          readonly field: "inputs.negativePrompt";
+          readonly type: "negativePrompt";
+          readonly default: "";
+        };
+        readonly duration: {
+          readonly field: "params.duration";
+          readonly type: "seconds";
+          readonly default: 150;
+          readonly description: "Clip length in seconds; follows the shot's duration where one is in scope, and the default stands in on the timeline.";
+        };
+        readonly seed: {
+          readonly field: "params.seed";
+          readonly type: "seed";
+        };
+        readonly steps: {
+          readonly field: "params.steps";
+          readonly type: "number";
+          readonly default: 8;
+        };
+        readonly cfg: {
+          readonly field: "params.cfgScale";
+          readonly type: "number";
+          readonly default: 1;
+        };
+      },
+      never
+    >,
+    "audio"
+  >;
+  ggenYue2: AssetAdapter<
+    GGenCallOptions<
+      {
+        readonly style: {
+          readonly field: "inputs.prompt";
+          readonly type: "prompt";
+          readonly default: "";
+        };
+        readonly lyrics: {
+          readonly field: "inputs.lyrics";
+          readonly type: "spokenText";
+          readonly default: "";
+        };
+        readonly bpm: {
+          readonly field: "params.bpm";
+          readonly type: "number";
+          readonly default: 120;
+          readonly description: "Quarter-note tempo, a whole number, written into the planned score's Q: line, which the take plays at.";
+        };
+        readonly mode: {
+          readonly field: "params.mode";
+          readonly type: "string";
+          readonly default: "full";
+          readonly values: readonly ["full", "melody"];
+          readonly description: "full plans melody and chords; melody plans the melody alone and leaves the accompaniment freer.";
+        };
+        readonly maxDuration: {
+          readonly field: "params.maxDuration";
+          readonly type: "seconds";
+          readonly default: 360;
+          readonly description: "Ceiling in seconds: a longer song is cut there mid-phrase; follows the shot's duration where one is in scope.";
+        };
+        readonly seed: {
+          readonly field: "params.seed";
+          readonly type: "seed";
+        };
+      },
+      never
+    >,
+    "audio"
+  >;
+  ggenZonos2: AssetAdapter<
+    GGenCallOptions<
+      {
+        readonly referenceAudio: {
+          readonly field: "inputs.audios";
+          readonly type: "audio";
+          readonly list: true;
+          readonly required: true;
+        };
+        readonly script: {
+          readonly field: "inputs.prompt";
+          readonly type: "spokenText";
+          readonly required: true;
+        };
+        readonly cleanSpeakerBackground: {
+          readonly field: "params.cleanSpeakerBackground";
+          readonly type: "boolean";
+          readonly default: false;
+        };
+        readonly maxTokens: {
+          readonly field: "params.maxTokens";
+          readonly type: "number";
+          readonly default: 1024;
+        };
+        readonly repetitionPenalty: {
+          readonly field: "params.repetitionPenalty";
+          readonly type: "number";
+          readonly default: 1.2;
+        };
+        readonly seed: {
+          readonly field: "params.seed";
+          readonly type: "seed";
+        };
+      },
+      never
+    >,
+    "audio"
+  >;
+  falMinimaxH3MaxT2v: AssetAdapter<
+    FalCallOptions<{
+      readonly prompt: {
+        readonly field: "prompt";
+        readonly type: "prompt";
+        readonly required: true;
+      };
+      readonly duration: {
+        readonly field: "duration";
+        readonly type: "seconds";
+        readonly default: 5;
+        readonly min: 5;
+        readonly max: 15;
+      };
+      readonly aspectRatio: {
+        readonly field: "aspect_ratio";
+        readonly type: "string";
+        readonly default: "16:9";
+        readonly values: readonly ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"];
+      };
+      readonly resolution: {
+        readonly field: "resolution";
+        readonly type: "string";
+        readonly default: "768P";
+        readonly values: readonly ["480P", "768P", "1080P"];
+        readonly description: "768P is the resolution the model is tuned around; 1080P is a latent refinement of a 768P render.";
+      };
+      readonly promptExpansionMode: {
+        readonly field: "prompt_expansion_mode";
+        readonly type: "string";
+        readonly default: "balanced";
+        readonly values: readonly ["disabled", "balanced", "quality"];
+        readonly description: "How far the provider rewrites the prompt before generating. 'disabled' sends it as written; 'balanced' adds about a second; 'quality' spends up to ~30s on a richer rewrite.";
+      };
+      readonly seed: {
+        readonly field: "seed";
+        readonly type: "seed";
+      };
+    }>,
+    "video"
+  >;
+  falMinimaxH3MaxI2v: AssetAdapter<
+    FalCallOptions<{
+      readonly prompt: {
+        readonly field: "prompt";
+        readonly type: "prompt";
+        readonly required: true;
+      };
+      readonly image: {
+        readonly field: "image_url";
+        readonly type: "image";
+        readonly pin: "start";
+        readonly description: "Frame the shot starts from. The output canvas follows it.";
+      };
+      readonly endImage: {
+        readonly field: "end_image_url";
+        readonly type: "image";
+        readonly pin: "end";
+        readonly description: "Frame the shot lands on. Passed alone, the output canvas follows it instead.";
+      };
+      readonly duration: {
+        readonly field: "duration";
+        readonly type: "seconds";
+        readonly default: 5;
+        readonly min: 5;
+        readonly max: 15;
+      };
+      readonly resolution: {
+        readonly field: "resolution";
+        readonly type: "string";
+        readonly default: "768P";
+        readonly values: readonly ["480P", "768P", "1080P"];
+        readonly description: "768P is the resolution the model is tuned around; 1080P is a latent refinement of a 768P render.";
+      };
+      readonly promptExpansionMode: {
+        readonly field: "prompt_expansion_mode";
+        readonly type: "string";
+        readonly default: "balanced";
+        readonly values: readonly ["disabled", "balanced", "quality"];
+        readonly description: "How far the provider rewrites the prompt before generating. 'disabled' sends it as written; 'balanced' adds about a second; 'quality' spends up to ~30s on a richer rewrite.";
+      };
+      readonly seed: {
+        readonly field: "seed";
+        readonly type: "seed";
+      };
+    }>,
+    "video"
+  >;
+  falMinimaxH3MaxR2v: AssetAdapter<
+    FalCallOptions<{
+      readonly prompt: {
+        readonly field: "prompt";
+        readonly type: "prompt";
+        readonly required: true;
+      };
+      readonly referenceImages: {
+        readonly field: "reference_image_urls";
+        readonly type: "image";
+        readonly array: true;
+        readonly description: "Subject and style references, named Image 1, Image 2, \u2026 in the prompt in list order. Up to 9; 12 files across all references.";
+      };
+      readonly referenceVideos: {
+        readonly field: "reference_video_urls";
+        readonly type: "video";
+        readonly array: true;
+        readonly description: "Motion references, named Video 1, Video 2, \u2026 in list order. Up to 3, each 2-15s, 15s combined.";
+      };
+      readonly referenceAudios: {
+        readonly field: "reference_audio_urls";
+        readonly type: "audio";
+        readonly array: true;
+        readonly description: "Audio references, named Audio 1, Audio 2, \u2026 in list order. Up to 3, each 2-15s, 15s combined.";
+      };
+      readonly duration: {
+        readonly field: "duration";
+        readonly type: "seconds";
+        readonly default: 5;
+        readonly min: 5;
+        readonly max: 15;
+      };
+      readonly aspectRatio: {
+        readonly field: "aspect_ratio";
+        readonly type: "string";
+        readonly default: "adaptive";
+        readonly values: readonly ["adaptive", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16"];
+      };
+      readonly resolution: {
+        readonly field: "resolution";
+        readonly type: "string";
+        readonly default: "768P";
+        readonly values: readonly ["480P", "768P", "1080P"];
+        readonly description: "768P is the resolution the model is tuned around; 1080P is a latent refinement of a 768P render.";
+      };
+      readonly promptExpansionMode: {
+        readonly field: "prompt_expansion_mode";
+        readonly type: "string";
+        readonly default: "balanced";
+        readonly values: readonly ["disabled", "balanced", "quality"];
+        readonly description: "How far the provider rewrites the prompt before generating. 'disabled' sends it as written; 'balanced' adds about a second; 'quality' spends up to ~30s on a richer rewrite.";
+      };
+      readonly seed: {
+        readonly field: "seed";
+        readonly type: "seed";
+      };
+    }>,
+    "video"
+  >;
+  falNanoBanana2: AssetAdapter<
+    FalCallOptions<{
+      readonly prompt: {
+        readonly field: "prompt";
+        readonly type: "prompt";
+        readonly required: true;
+      };
+      readonly aspectRatio: {
+        readonly field: "aspect_ratio";
+        readonly type: "string";
+        readonly default: "16:9";
+        readonly values: readonly [
+          "auto",
+          "21:9",
+          "16:9",
+          "3:2",
+          "4:3",
+          "5:4",
+          "1:1",
+          "4:5",
+          "3:4",
+          "2:3",
+          "9:16",
+          "4:1",
+          "1:4",
+          "8:1",
+          "1:8",
+        ];
+      };
+      readonly resolution: {
+        readonly field: "resolution";
+        readonly type: "string";
+        readonly default: "1K";
+        readonly values: readonly ["0.5K", "1K", "2K", "4K"];
+      };
+      readonly enableWebSearch: {
+        readonly field: "enable_web_search";
+        readonly type: "boolean";
+        readonly description: "Improves accuracy for brands, landmarks, and real-world subjects.";
+      };
+      readonly safetyTolerance: {
+        readonly field: "safety_tolerance";
+        readonly type: "number";
+        readonly description: "Content-filtering level; higher tolerates more for creative requests.";
+      };
+      readonly systemPrompt: {
+        readonly field: "system_prompt";
+        readonly type: "prompt";
+        readonly description: "Persistent instructions (e.g. style directives) kept separate from the main prompt.";
+      };
+      readonly thinkingLevel: {
+        readonly field: "thinking_level";
+        readonly type: "string";
+        readonly values: readonly ["minimal", "high"];
+        readonly description: "Reasoning depth applied before generating.";
+      };
+      readonly seed: {
+        readonly field: "seed";
+        readonly type: "seed";
+      };
+      readonly outputFormat: {
+        readonly field: "output_format";
+        readonly type: "string";
+        readonly default: "png";
+        readonly values: readonly ["jpeg", "png", "webp"];
+      };
+    }>,
+    "image"
+  >;
+  falNanoBanana2Edit: AssetAdapter<
+    FalCallOptions<{
+      readonly prompt: {
+        readonly field: "prompt";
+        readonly type: "prompt";
+        readonly required: true;
+      };
+      readonly inputImage: {
+        readonly field: "image_urls";
+        readonly type: "image";
+        readonly required: true;
+        readonly array: true;
+        readonly description: "Reference frame(s) to edit \u2014 prompt for the delta, don't re-describe the whole scene.";
+      };
+      readonly aspectRatio: {
+        readonly field: "aspect_ratio";
+        readonly type: "string";
+        readonly default: "auto";
+        readonly values: readonly [
+          "auto",
+          "21:9",
+          "16:9",
+          "3:2",
+          "4:3",
+          "5:4",
+          "1:1",
+          "4:5",
+          "3:4",
+          "2:3",
+          "9:16",
+          "4:1",
+          "1:4",
+          "8:1",
+          "1:8",
+        ];
+      };
+      readonly resolution: {
+        readonly field: "resolution";
+        readonly type: "string";
+        readonly default: "1K";
+        readonly values: readonly ["0.5K", "1K", "2K", "4K"];
+      };
+      readonly enableWebSearch: {
+        readonly field: "enable_web_search";
+        readonly type: "boolean";
+        readonly description: "Improves accuracy for brands, landmarks, and real-world subjects.";
+      };
+      readonly safetyTolerance: {
+        readonly field: "safety_tolerance";
+        readonly type: "number";
+        readonly description: "Content-filtering level; higher tolerates more for creative requests.";
+      };
+      readonly systemPrompt: {
+        readonly field: "system_prompt";
+        readonly type: "prompt";
+        readonly description: "Persistent instructions (e.g. style directives) kept separate from the main prompt.";
+      };
+      readonly thinkingLevel: {
+        readonly field: "thinking_level";
+        readonly type: "string";
+        readonly values: readonly ["minimal", "high"];
+        readonly description: "Reasoning depth applied before generating.";
+      };
+      readonly seed: {
+        readonly field: "seed";
+        readonly type: "seed";
+      };
+      readonly outputFormat: {
+        readonly field: "output_format";
+        readonly type: "string";
+        readonly default: "png";
+        readonly values: readonly ["jpeg", "png", "webp"];
+      };
+    }>,
+    "image"
+  >;
+  falSeedance25T2v: AssetAdapter<
+    FalCallOptions<{
+      readonly prompt: {
+        readonly field: "prompt";
+        readonly type: "prompt";
+        readonly required: true;
+      };
+      readonly duration: {
+        readonly field: "duration";
+        readonly type: "seconds";
+        readonly default: "auto";
+        readonly values: readonly [
+          "auto",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20",
+          "21",
+          "22",
+          "23",
+          "24",
+          "25",
+          "26",
+          "27",
+          "28",
+          "29",
+          "30",
+        ];
+      };
+      readonly aspectRatio: {
+        readonly field: "aspect_ratio";
+        readonly type: "string";
+        readonly default: "auto";
+        readonly values: readonly ["auto", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16"];
+      };
+      readonly resolution: {
+        readonly field: "resolution";
+        readonly type: "string";
+        readonly default: "720p";
+        readonly values: readonly ["480p", "720p", "1080p"];
+        readonly description: "Higher = better quality but slower and more costly.";
+      };
+      readonly generateAudio: {
+        readonly field: "generate_audio";
+        readonly type: "boolean";
+        readonly default: true;
+        readonly description: "Native sound effects, ambience and lip-synced speech; the take costs the same either way. With it on, the prompt's audio cues and its double-quoted lines drive the soundtrack.";
+      };
+      readonly bitrateMode: {
+        readonly field: "bitrate_mode";
+        readonly type: "string";
+        readonly default: "standard";
+        readonly values: readonly ["standard", "high"];
+        readonly description: "'high' asks for a larger-file, higher-quality encode of the same take.";
+      };
+    }>,
+    "video"
+  >;
+  falSeedance25I2v: AssetAdapter<
+    FalCallOptions<{
+      readonly prompt: {
+        readonly field: "prompt";
+        readonly type: "prompt";
+        readonly required: true;
+      };
+      readonly image: {
+        readonly field: "image_url";
+        readonly type: "image";
+        readonly required: true;
+        readonly pin: "start";
+        readonly description: "Keyframe the shot starts from \u2014 don't re-describe it; repeat only a few identity anchors and describe the motion. The output ratio follows this frame.";
+      };
+      readonly endImage: {
+        readonly field: "end_image_url";
+        readonly type: "image";
+        readonly pin: "end";
+        readonly description: "Frame the shot lands on \u2014 describe the movement towards it, not the state it already fixes.";
+      };
+      readonly duration: {
+        readonly field: "duration";
+        readonly type: "seconds";
+        readonly default: "auto";
+        readonly values: readonly [
+          "auto",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20",
+          "21",
+          "22",
+          "23",
+          "24",
+          "25",
+          "26",
+          "27",
+          "28",
+          "29",
+          "30",
+        ];
+      };
+      readonly resolution: {
+        readonly field: "resolution";
+        readonly type: "string";
+        readonly default: "720p";
+        readonly values: readonly ["480p", "720p", "1080p"];
+        readonly description: "Higher = better quality but slower and more costly.";
+      };
+      readonly generateAudio: {
+        readonly field: "generate_audio";
+        readonly type: "boolean";
+        readonly default: true;
+        readonly description: "Native sound effects, ambience and lip-synced speech; the take costs the same either way. With it on, the prompt's audio cues and its double-quoted lines drive the soundtrack.";
+      };
+      readonly bitrateMode: {
+        readonly field: "bitrate_mode";
+        readonly type: "string";
+        readonly default: "standard";
+        readonly values: readonly ["standard", "high"];
+        readonly description: "'high' asks for a larger-file, higher-quality encode of the same take.";
+      };
+    }>,
+    "video"
+  >;
+  falSeedance25R2v: AssetAdapter<
+    FalCallOptions<{
+      readonly prompt: {
+        readonly field: "prompt";
+        readonly type: "prompt";
+        readonly required: true;
+      };
+      readonly referenceImages: {
+        readonly field: "image_urls";
+        readonly type: "image";
+        readonly array: true;
+        readonly description: "Identity, style and composition references, addressed @Image1, @Image2, \u2026 by array position. Up to 30.";
+      };
+      readonly referenceVideos: {
+        readonly field: "video_urls";
+        readonly type: "video";
+        readonly array: true;
+        readonly description: "Motion and editing references, addressed @Video1, @Video2, \u2026 by array position. Up to 10, each 1.8-30.2s, 30.2s combined.";
+      };
+      readonly referenceAudios: {
+        readonly field: "audio_urls";
+        readonly type: "audio";
+        readonly array: true;
+        readonly description: "Rhythm, timing and voice references driving lip-sync, addressed @Audio1, @Audio2, \u2026 by array position. Up to 10, each 1.8-30.2s, 30.2s combined.";
+      };
+      readonly duration: {
+        readonly field: "duration";
+        readonly type: "seconds";
+        readonly default: "auto";
+        readonly values: readonly [
+          "auto",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20",
+          "21",
+          "22",
+          "23",
+          "24",
+          "25",
+          "26",
+          "27",
+          "28",
+          "29",
+          "30",
+        ];
+      };
+      readonly aspectRatio: {
+        readonly field: "aspect_ratio";
+        readonly type: "string";
+        readonly default: "auto";
+        readonly values: readonly ["auto", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16"];
+      };
+      readonly resolution: {
+        readonly field: "resolution";
+        readonly type: "string";
+        readonly default: "720p";
+        readonly values: readonly ["480p", "720p", "1080p"];
+        readonly description: "Higher = better quality but slower and more costly.";
+      };
+      readonly generateAudio: {
+        readonly field: "generate_audio";
+        readonly type: "boolean";
+        readonly default: true;
+        readonly description: "Native sound effects, ambience and lip-synced speech; the take costs the same either way. With it on, the prompt's audio cues and its double-quoted lines drive the soundtrack.";
+      };
+      readonly bitrateMode: {
+        readonly field: "bitrate_mode";
+        readonly type: "string";
+        readonly default: "standard";
+        readonly values: readonly ["standard", "high"];
+        readonly description: "'high' asks for a larger-file, higher-quality encode of the same take.";
+      };
+    }>,
+    "video"
+  >;
+  falVideoUpscale: AssetAdapter<
+    FalCallOptions<{
+      readonly video: {
+        readonly field: "video_url";
+        readonly type: "video";
+        readonly required: true;
+      };
+      readonly scale: {
+        readonly field: "scale";
+        readonly type: "number";
+        readonly default: 2;
+      };
+    }>,
+    "video"
+  >;
   imageFile: AssetAdapter<FileAdapterInputs, "image">;
   videoFile: AssetAdapter<FileAdapterInputs, "video">;
   audioFile: AssetAdapter<FileAdapterInputs, "audio">;

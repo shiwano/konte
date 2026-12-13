@@ -11,15 +11,14 @@ vi.setConfig({ testTimeout: 60000 });
 
 useTempWorkspace();
 
-const REFERENCE_TSX = `import { defineReference, asset } from "konte";
-import { ggenDrama3 } from "konte/workspace/adapters/ggen/drama3.js";
+const REFERENCE_TSX = `import { defineReference, adapters, asset } from "konte";
 import direction from "./direction";
 
 export default defineReference(direction, { references: () => {
-  const voice = asset("voice", ggenDrama3, {
+  const voice = asset("voice", adapters.ggenDrama3, {
     script: "[sadly] ごめんね。[sighs] 約束、<whisper>守れなかった</whisper>。 [language: ja]",
   });
-  const noted = asset("noted", ggenDrama3, {
+  const noted = asset("noted", adapters.ggenDrama3, {
     referenceAudio: voice,
     script: "Direction: icy calm, almost a whisper.\\nLine: そう。(小声で)これでお別れね。",
   });

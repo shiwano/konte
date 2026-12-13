@@ -228,11 +228,10 @@ describe("patch command", () => {
   // correction rather than offer the command that would abort on it.
 
   describe("prompt gate", () => {
-    const negatedPatch = `import { asset, definePatch } from "konte";
-import { ggenMinimaxH3ImageEdit } from "konte/workspace/adapters/ggen/minimax-h3-image.js";
+    const negatedPatch = `import { adapters, asset, definePatch } from "konte";
 
 export default definePatch<"image">(({ source }) =>
-  asset("patched", ggenMinimaxH3ImageEdit, {
+  asset("patched", adapters.ggenMinimaxH3ImageEdit, {
     image1: source,
     prompt: {
       references: {

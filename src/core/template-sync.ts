@@ -135,6 +135,48 @@ const RETIRABLE_AGENT_PREFIXES = [
 ];
 const RETIRABLE_PREFIXES = ["adapters/", ".konte/guides/", ...RETIRABLE_AGENT_PREFIXES];
 
+// SUNSET(0.7.0): the bundled ggen and fal adapters konte now holds as `adapters.*`, deleted even
+// where a video still imports one, so the import fails instead of running a copy no sync updates.
+// A clone carries no lock, so an unrecorded file is konte's copy when it exports an `adapters.*` name.
+const BUILT_IN_ADAPTER_FILES: ReadonlySet<string> = new Set(
+  [
+    "fal/minimax-h3-max.ts",
+    "fal/nano-banana-2.ts",
+    "fal/seedance-2-5.ts",
+    "fal/video-upscale.ts",
+    "ggen/ace-step.ts",
+    "ggen/drama3.ts",
+    "ggen/krea2.ts",
+    "ggen/minimax-h3-image.ts",
+    "ggen/minimax-h3.ts",
+    "ggen/moss-image.ts",
+    "ggen/qwen-image.ts",
+    "ggen/seedvr2.ts",
+    "ggen/stable-audio.ts",
+    "ggen/yue2.ts",
+    "ggen/zonos2.ts",
+  ].map((file) => `adapters/${file}`),
+);
+
+// SUNSET(0.7.0): see BUILT_IN_ADAPTER_FILES.
+async function builtInAdapterCopies(
+  workspaceRoot: string,
+  recorded: readonly string[],
+): Promise<string[]> {
+  const { modelAdapters } = await import("./dsl/adapters/models.js");
+  const exportsBuiltIn = new RegExp(
+    `^export const (?:${Object.keys(modelAdapters).join("|")})\\b`,
+    "m",
+  );
+  const copies: string[] = [];
+  for (const key of BUILT_IN_ADAPTER_FILES) {
+    const content = await readFileOrNull(path.join(workspaceRoot, key));
+    if (content === null) continue;
+    if (recorded.includes(key) || exportsBuiltIn.test(content)) copies.push(key);
+  }
+  return copies;
+}
+
 function isRetirable(key: string): boolean {
   return path.posix.normalize(key) === key && RETIRABLE_PREFIXES.some((p) => key.startsWith(p));
 }
@@ -180,10 +222,11 @@ async function removeEmptyParents(workspaceRoot: string, key: string): Promise<v
   }
 }
 
-/** A name inside another unused retired file does not count. */
+/** A name inside another unused retired file, or inside one of `deleted`, does not count. */
 async function partitionRetired(
   workspaceRoot: string,
   retired: string[],
+  deleted: readonly string[] = [],
 ): Promise<{ unused: string[]; used: string[] }> {
   if (retired.length === 0) return { unused: [], used: [] };
   const sources = new Map<string, string>();
@@ -199,7 +242,8 @@ async function partitionRetired(
     for (const key of unused) {
       const needles = referenceNeedles(key);
       for (const [source, content] of sources) {
-        if (unused.has(source) || !needles.some((n) => content.includes(n))) continue;
+        if (unused.has(source) || deleted.includes(source)) continue;
+        if (!needles.some((n) => content.includes(n))) continue;
         unused.delete(key);
         changed = true;
         break;
@@ -317,12 +361,15 @@ export async function syncWorkspace(workspaceRoot: string): Promise<WorkspaceSyn
     }
   }
 
+  const builtInCopies = await builtInAdapterCopies(workspaceRoot, lock?.files ?? []);
   const retiredCandidates: string[] = [];
   for (const key of lock?.files ?? []) {
-    if (key in contents || !isRetirable(key)) continue;
+    if (key in contents || !isRetirable(key) || BUILT_IN_ADAPTER_FILES.has(key)) continue;
     if ((await readFileOrNull(path.join(workspaceRoot, key))) !== null) retiredCandidates.push(key);
   }
-  const { unused, used: retained } = await partitionRetired(workspaceRoot, retiredCandidates);
+  const partitioned = await partitionRetired(workspaceRoot, retiredCandidates, builtInCopies);
+  const unused = [...partitioned.unused, ...builtInCopies];
+  const retained = partitioned.used;
   placed.push(...retained);
   for (const key of unused) {
     try {

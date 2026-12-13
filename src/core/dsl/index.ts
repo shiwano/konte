@@ -223,6 +223,8 @@ export {
 export { checkArc } from "../direction-check.js";
 export { BUILTIN_LENSES, findBuiltinLens } from "../lenses.js";
 
+import { modelAdapters } from "./adapters/models.js";
+
 export const adapters = {
   imageFile,
   videoFile,
@@ -237,4 +239,5 @@ export const adapters = {
   jsxImage,
   jsxVideo,
   imageOrbit,
+  ...modelAdapters,
 };

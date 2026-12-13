@@ -64,17 +64,23 @@ describe("adapter list command", () => {
     const rows = await listRows(["--all"]);
 
     expect(rowFor(rows, "ggenMinimaxH3R2v")).toMatchObject({
+      ADAPTER: "adapters.ggenMinimaxH3R2v",
       BACKEND: "ggen",
-      IMPORT: "konte/workspace/adapters/ggen/minimax-h3.js",
+      IMPORT: "konte",
       SITES: "reference,timeline,shot",
     });
     expect(rowFor(rows, "ggenMinimaxH3R2v")?.DESCRIPTION).not.toBe("");
 
     expect(rowFor(rows, "falSeedance25I2v")).toMatchObject({
+      ADAPTER: "adapters.falSeedance25I2v",
       BACKEND: "fal",
-      IMPORT: "konte/workspace/adapters/fal/seedance-2-5.js",
+      IMPORT: "konte",
     });
 
+    expect(rowFor(rows, "imageKrea2TurboT2i")).toMatchObject({
+      BACKEND: "comfy",
+      IMPORT: "konte/workspace/adapters/comfy/image_krea2_turbo_t2i.js",
+    });
     expect(rowFor(rows, "jsxImage")?.IMPORT).toBe("konte");
   });
 
@@ -243,9 +249,9 @@ export const wordy = defineComfyAsset({
     const { stdout } = await runCapture(["adapter", "list", "--backend", "ggen"], workspaceDir);
 
     expect(stdout).toContain("ADAPTER");
-    expect(stdout).toContain("ggenMinimaxH3R2v");
+    expect(stdout).toContain("adapters.ggenMinimaxH3R2v");
     expect(stdout).toContain("image1");
-    expect(stdout).toContain("konte/workspace/adapters/ggen/minimax-h3.js");
+    expect(stdout).toMatch(/^adapters\.ggenMinimaxH3R2v .* konte /m);
   });
 
   // The IMPORT column is a specifier, not an import statement; the legend tells the reader these are

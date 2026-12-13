@@ -26,15 +26,26 @@ describe("adapter show command", () => {
     expect(prefixed.stdout).toContain("adapters.imageResize");
   });
 
-  it("resolves a workspace vendor adapter bare, and not through `adapters.`", async () => {
-    const { stdout } = await runCapture(["adapter", "show", "falSeedance25T2v"], workspaceDir);
+  it("resolves a built-in model adapter bare or `adapters.`-prefixed", async () => {
+    const bare = await runCapture(["adapter", "show", "falSeedance25T2v"], workspaceDir);
+    const prefixed = await runCapture(
+      ["adapter", "show", "adapters.falSeedance25T2v"],
+      workspaceDir,
+    );
 
-    expect(stdout).toContain("(fal,");
-    expect(stdout).toContain("konte/workspace/adapters/fal/seedance-2-5.js");
-    expect(stdout).not.toContain("adapters.falSeedance25T2v");
+    expect(bare.stdout).toContain("(fal,");
+    expect(bare.stdout).toContain(
+      'import { adapters } from "konte"  (used as adapters.falSeedance25T2v)',
+    );
+    expect(prefixed.stdout).toBe(bare.stdout);
+  });
 
+  it("resolves a workspace adapter bare, and not through `adapters.`", async () => {
+    const { stdout } = await runCapture(["adapter", "show", "imageKrea2TurboT2i"], workspaceDir);
+
+    expect(stdout).toContain("konte/workspace/adapters/comfy/image_krea2_turbo_t2i.js");
     await expect(
-      run(["adapter", "show", "adapters.falSeedance25T2v"], workspaceDir),
+      run(["adapter", "show", "adapters.imageKrea2TurboT2i"], workspaceDir),
     ).rejects.toMatchObject({ stderr: expect.stringContaining("ADAPTER_NOT_FOUND") });
   });
 

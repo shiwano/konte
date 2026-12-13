@@ -4,8 +4,8 @@ import * as path from "node:path";
 import { workspaceDir } from "./lib/template-dirs.js";
 import { GUIDE_SPECIFIER_PREFIX } from "../src/core/dsl/adapter.js";
 
-// A `guide` names a file `adapter show` resolves at run time, so nothing type-checks it. The
-// bundled adapters take the konte-managed form only.
+// A `guide` names a file `adapter show` resolves at run time, so nothing type-checks it. konte's
+// own adapters, built in or bundled, take the konte-managed form only.
 const GUIDE_FIELD_RE = /^\s*guide: (?:"([^"]+)"|\[([^\]]*)\]),$/gm;
 const GUIDE_KEY_RE = /^\s*guide:/m;
 
@@ -25,17 +25,21 @@ function listAdapterSources(dir: string): string[] {
     .sort((a, b) => a.name.localeCompare(b.name))) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) files.push(...listAdapterSources(full));
-    else if (entry.name.endsWith(".ts")) files.push(full);
+    else if (/\.tsx?$/.test(entry.name) && !entry.name.endsWith(".test.ts")) files.push(full);
   }
   return files;
 }
 
+const BUILTIN_ADAPTERS_DIR = path.resolve(import.meta.dirname, "../src/core/dsl/adapters");
+
 function checkBundledGuides(): string[] {
-  const adapterDir = path.join(workspaceDir, "adapters");
   const guideDir = path.join(workspaceDir, "dot.konte/guides");
   const problems: string[] = [];
-  for (const file of listAdapterSources(adapterDir)) {
-    const entry = path.relative(adapterDir, file);
+  for (const file of [
+    ...listAdapterSources(BUILTIN_ADAPTERS_DIR),
+    ...listAdapterSources(path.join(workspaceDir, "adapters")),
+  ]) {
+    const entry = path.relative(path.resolve(import.meta.dirname, ".."), file);
     const source = fs.readFileSync(file, "utf-8");
     const specifiers = guideSpecifiers(source);
     if (specifiers.length === 0 && GUIDE_KEY_RE.test(source)) {
@@ -58,7 +62,7 @@ function checkBundledGuides(): string[] {
   return problems;
 }
 
-process.stdout.write("Checking bundled adapter guides...\n");
+process.stdout.write("Checking adapter guides...\n");
 const guideProblems = checkBundledGuides();
 if (guideProblems.length > 0) {
   for (const problem of guideProblems) {

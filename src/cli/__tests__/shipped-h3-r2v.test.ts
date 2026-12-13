@@ -29,18 +29,17 @@ const REFERENCE_TSX = (
 ) => `import { defineReference, asset, adapters } from "konte";
 // @ts-expect-error konte's fixture adapter is runtime-only, outside the workspace's generated types.
 import { internalTestPlate } from "konte";
-import { ggenMinimaxH3R2v } from "konte/workspace/adapters/ggen/minimax-h3.js";
 import direction from "./direction";
 
 export default defineReference(direction, { references: () => {
   const character = asset("character", adapters.imageFile, { path: "assets/files/character.png" });
   const bgm = asset("bgm", adapters.audioFile, { path: "assets/files/bgm.mp3" });
   const studio = asset("studio", internalTestPlate, { width: 512, height: 512, color: "#f3eefb" });
-  const bare = asset("bare", ggenMinimaxH3R2v, {
+  const bare = asset("bare", adapters.ggenMinimaxH3R2v, {
     image1: character,
     prompt: ${JSON.stringify(six("<Picture 1> turns to the window."))},
   });
-  const synced = asset("synced", ggenMinimaxH3R2v, {
+  const synced = asset("synced", adapters.ggenMinimaxH3R2v, {
     image1: character,
     ${synced}
     prompt: ${JSON.stringify(prompt)},
@@ -51,14 +50,13 @@ export default defineReference(direction, { references: () => {
 
 // A clip and its own soundtrack. `video1` carries no track, so the first `<Audio N>` is `video2`'s.
 const CLIP_TSX = (slots: string) => `import { defineReference, asset, adapters } from "konte";
-import { ggenMinimaxH3R2v } from "konte/workspace/adapters/ggen/minimax-h3.js";
 import direction from "./direction";
 
 export default defineReference(direction, { references: () => {
   const character = asset("character", adapters.imageFile, { path: "assets/files/character.png" });
   const bgm = asset("bgm", adapters.audioFile, { path: "assets/files/bgm.mp3" });
   const clip = asset("clip", adapters.videoFile, { path: "assets/files/clip.mp4" });
-  const gapped = asset("gapped", ggenMinimaxH3R2v, {
+  const gapped = asset("gapped", adapters.ggenMinimaxH3R2v, {
     image1: character,
     ${slots}
     prompt: ${JSON.stringify(

@@ -1,12 +1,13 @@
+import { KonteError } from "../../../errors.js";
+import { defineGGenAsset } from "../../ggen-asset.js";
+import { formatCutTime } from "../../prompt-structure.js";
 import {
-  defineGGenAsset,
-  formatCutTime,
   inertInputs,
   minimaxH3CutSource,
   minimaxH3Dialogue,
   minimaxH3Prompt,
   promptReferenceTags,
-} from "konte";
+} from "../../validators/index.js";
 
 type StillTask = "keyframe completion" | "reference generation";
 
@@ -17,7 +18,10 @@ const stillShotsText = (shots: readonly string[]) =>
   shots
     .map((shot, i) => {
       if (typeof shot !== "string") {
-        throw new Error(`[Shot ${i + 1}] is its text alone — konte sets the cut time`);
+        throw new KonteError(
+          "INVALID_ADAPTER_INPUT",
+          `[Shot ${i + 1}] is its text alone — konte sets the cut time`,
+        );
       }
       return i === 0 ? `[Shot 1] ${shot}` : `[Shot ${i + 1}] At ${formatCutTime(0.5)}, ${shot}`;
     })

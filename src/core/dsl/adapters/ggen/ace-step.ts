@@ -1,4 +1,4 @@
-import { defineGGenAsset } from "konte";
+import { defineGGenAsset } from "../../ggen-asset.js";
 
 export const ggenAceStep = defineGGenAsset({
   operation: "ace_step/audio.generate",

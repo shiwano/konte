@@ -234,6 +234,8 @@ import {
   imageOrbit,
 } from "./adapters/index.js";
 
+import { modelAdapters } from "./adapters/models.js";
+
 export const adapters = {
   imageFile,
   videoFile,
@@ -248,6 +250,7 @@ export const adapters = {
   jsxImage,
   jsxVideo,
   imageOrbit,
+  ...modelAdapters,
 };
 type KontePlaceholder = string & { readonly __brand: "KontePlaceholder" };
 export function seed(): KontePlaceholder {

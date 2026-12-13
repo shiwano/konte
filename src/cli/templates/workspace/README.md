@@ -11,6 +11,6 @@ After cloning or moving the workspace, run the plugin's setup skill (`/konte:set
 ## Layout
 
 - `videos/<name>/` — one video: its direction, stages, assets, takes, and review record.
-- `adapters/` — the models this workspace generates with.
+- `adapters/` — this workspace's own model adapters, beside the ones konte holds as `adapters.*`.
 - `HOUSE_RULES.md` — standing instructions every video follows.
 - `konte.config.json` — backends and settings.

@@ -10,7 +10,7 @@ import { assemblePromptInputs } from "./prompt-structure.js";
  * inputs into the chosen adapter:
  *
  *   upscale: {
- *     video: ({ video, scale }) => upscale(falVideoUpscale, { video, scale }),
+ *     video: ({ video, scale }) => upscale(adapters.falVideoUpscale, { video, scale }),
  *     // or, for an absolute/preset upscaler:
  *     frame: ({ video, width, height }) => upscale(someUpscaler, { video, width, height }),
  *   }

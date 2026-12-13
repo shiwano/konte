@@ -4,7 +4,7 @@ import { Command } from "commander";
 import pkg from "../../package.json" with { type: "json" };
 import { KonteError } from "../core/errors.js";
 import { assertWorkspaceSynced } from "../core/template-sync.js";
-import { typeCheckWorkspace } from "../core/type-check.js";
+import { typeCheckWorkspace, typeErrorRemedies } from "../core/type-check.js";
 import { exitWithError } from "./error-output.js";
 import { scopeOf } from "./scope.js";
 import { applyCwdOption, enterScope } from "./startup.js";
@@ -127,7 +127,11 @@ export function buildProgram(opts: BuildProgramOptions = {}): Command {
       }
       if (!result.success) {
         if (result.output) console.error(result.output);
-        throw new KonteError("TYPE_CHECK_FAILED", `${result.errorCount} type error(s) found`);
+        throw new KonteError(
+          "TYPE_CHECK_FAILED",
+          `${result.errorCount} type error(s) found`,
+          typeErrorRemedies(result.diagnostics),
+        );
       }
     }
   });

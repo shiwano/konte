@@ -16,9 +16,9 @@ The song take is accepted before any shot is written. Fields → `direction-guid
 - Generated → a `reference.tsx` asset at `policy.song`'s id, returned under it, its lyrics fed from the direction — the words laid out per the model's guide; the tempo and meter are your decision, written as the guide asks:
 
 ```tsx
-import { lyricText } from "konte";
+import { adapters, lyricText } from "konte";
 
-const song = asset(direction.policy.song!, ggenYue2, {
+const song = asset(direction.policy.song!, adapters.ggenYue2, {
   style: "English, synth pop, bright female vocal, 104 BPM, 4/4, four-on-the-floor kick",
   bpm: 104,
   lyrics: direction

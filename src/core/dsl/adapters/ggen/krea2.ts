@@ -1,4 +1,4 @@
-import { defineGGenAsset } from "konte";
+import { defineGGenAsset } from "../../ggen-asset.js";
 
 export const ggenKrea2 = defineGGenAsset({
   operation: "krea2/image.generate",

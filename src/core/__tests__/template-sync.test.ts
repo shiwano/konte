@@ -221,6 +221,51 @@ describe("syncWorkspace retired adapters and guides", () => {
     expect(await lockFiles()).toEqual(expect.arrayContaining(RETIRED));
   });
 
+  it("deletes a ggen or fal adapter konte builds in, even one a video imports", async () => {
+    const BUILT_IN = "adapters/ggen/krea2.ts";
+    await writeFileAt(tmpDir, BUILT_IN, "export const ggenKrea2 = 1;\n");
+    await writeFileAt(
+      tmpDir,
+      "videos/a/reference.tsx",
+      'import { ggenKrea2 } from "konte/workspace/adapters/ggen/krea2.js";\n',
+    );
+    await writeLock(tmpDir, { hash: "stale", files: [BUILT_IN] });
+    const result = await syncWorkspace(tmpDir);
+    expect(result?.removed).toEqual([BUILT_IN]);
+    expect(await exists(BUILT_IN)).toBe(false);
+  });
+
+  it("deletes a built-in adapter's copy a clone carries with no lock", async () => {
+    const COPY = "adapters/fal/nano-banana-2.ts";
+    await writeFileAt(tmpDir, COPY, "export const falNanoBanana2 = defineFalAsset({});\n");
+    const result = await syncWorkspace(tmpDir);
+    expect(result?.removed).toContain(COPY);
+    expect(await exists(COPY)).toBe(false);
+  });
+
+  it("deletes in one sync a retired guide only a deleted built-in copy names", async () => {
+    const COPY = "adapters/ggen/krea2.ts";
+    const GUIDE = ".konte/guides/old-krea.md";
+    await writeFileAt(
+      tmpDir,
+      COPY,
+      'export const ggenKrea2 = defineGGenAsset({ guide: "konte/guides/old-krea.md" });\n',
+    );
+    await writeFileAt(tmpDir, GUIDE, "# old");
+    await writeLock(tmpDir, { hash: "stale", files: [COPY, GUIDE] });
+    const result = await syncWorkspace(tmpDir);
+    expect(result?.removed.sort()).toEqual([GUIDE, COPY].sort());
+    expect(result?.retained).toEqual([]);
+  });
+
+  it("keeps a file at a built-in adapter's path that the lock does not record", async () => {
+    const OWN = "adapters/fal/video-upscale.ts";
+    await writeFileAt(tmpDir, OWN, "export const mine = 1;\n");
+    await writeLock(tmpDir, { hash: "stale", files: [] });
+    await syncWorkspace(tmpDir);
+    expect(await exists(OWN)).toBe(true);
+  });
+
   it("keeps a retired adapter workspace code outside videos imports", async () => {
     await retiredWorkspace(RETIRED);
     await writeFileAt(

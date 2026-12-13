@@ -1,4 +1,5 @@
-import { defineFalAsset, requireOneOf } from "konte";
+import { defineFalAsset } from "../../fal-asset.js";
+import { requireOneOf } from "../../validators/index.js";
 
 const ASPECT_RATIOS = ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"] as const;
 const RESOLUTIONS = ["480P", "768P", "1080P"] as const;

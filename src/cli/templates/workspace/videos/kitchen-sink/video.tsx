@@ -13,11 +13,6 @@ import {
   upscale,
   Video,
 } from "konte";
-import { ggenMinimaxH3R2v } from "konte/workspace/adapters/ggen/minimax-h3.js";
-import { ggenSeedvr2Upscale } from "konte/workspace/adapters/ggen/seedvr2.js";
-import { ggenStableAudio } from "konte/workspace/adapters/ggen/stable-audio.js";
-import { falSeedance25I2v, falSeedance25R2v } from "konte/workspace/adapters/fal/seedance-2-5.js";
-import { falVideoUpscale } from "konte/workspace/adapters/fal/video-upscale.js";
 import animatic from "./animatic";
 import direction from "./direction";
 import reference from "./reference";
@@ -26,7 +21,7 @@ const motionPrompt = (
   summary: string,
   described: string,
   frames: "pinned" | "key",
-): AdapterInputs<typeof ggenMinimaxH3R2v>["prompt"] => ({
+): AdapterInputs<typeof adapters.ggenMinimaxH3R2v>["prompt"] => ({
   subjectDefinitions:
     frames === "key"
       ? ["<Picture 1> is the key frame of [Shot 1]."]
@@ -50,7 +45,7 @@ const motionPrompt = (
 });
 
 const pinned = (id: "02" | "06" | "08", first: string, last: string, text: string) =>
-  asset("motion", ggenMinimaxH3R2v, {
+  asset("motion", adapters.ggenMinimaxH3R2v, {
     image1: animatic.shot(id).image(first),
     image2: animatic.shot(id).image(last),
     startImage: animatic.shot(id).image(first),
@@ -68,13 +63,13 @@ export default defineVideo(direction, {
     delivery: {
       upscale: {
         video: ({ video, width, height }) =>
-          upscale(ggenSeedvr2Upscale, { video, resolution: Math.min(width, height) }),
-        frame: ({ video, scale }) => upscale(falVideoUpscale, { video, scale }),
+          upscale(adapters.ggenSeedvr2Upscale, { video, resolution: Math.min(width, height) }),
+        frame: ({ video, scale }) => upscale(adapters.falVideoUpscale, { video, scale }),
       },
     },
   },
   timeline: ({ pendingShot }) => {
-    const clang = asset("clang", ggenStableAudio, {
+    const clang = asset("clang", adapters.ggenStableAudio, {
       prompt: "A pan clangs once.",
       duration: 1,
     });
@@ -100,7 +95,7 @@ export default defineVideo(direction, {
           </Composition>
         ))
         .nextShot("03", () => {
-          const motion = asset("motion", ggenMinimaxH3R2v, {
+          const motion = asset("motion", adapters.ggenMinimaxH3R2v, {
             image1: animatic.shot("03").image("key"),
             audioStem: animatic.shot("03").stem,
             prompt: motionPrompt(
@@ -109,7 +104,7 @@ export default defineVideo(direction, {
               "key",
             ),
           });
-          const insert = asset("insert", falSeedance25R2v, {
+          const insert = asset("insert", adapters.falSeedance25R2v, {
             prompt: "@Image1 is the key frame: the smoking pan. Smoke curls up off the pan.",
             referenceImages: [animatic.shot("03").image("insert")],
             resolution: "480p",
@@ -145,7 +140,7 @@ export default defineVideo(direction, {
             width: 1920,
             height: 1080,
           });
-          const wipe = asset("wipe", falSeedance25R2v, {
+          const wipe = asset("wipe", adapters.falSeedance25R2v, {
             prompt: "@Image1 is the key frame: the boy at the table. The boy nods along.",
             referenceImages: [animatic.shot("04").image("wipe")],
           });
@@ -160,7 +155,7 @@ export default defineVideo(direction, {
           );
         })
         .nextShot("05", ({ duration }) => {
-          const motion = asset("motion", falSeedance25R2v, {
+          const motion = asset("motion", adapters.falSeedance25R2v, {
             prompt:
               "@Image1 is the key frame: the boy, the plate set down. The boy sets the plate down and grins.",
             referenceImages: [animatic.shot("05").image("key")],
@@ -187,7 +182,7 @@ export default defineVideo(direction, {
         .nextShot("06", () => (
           <Composition>
             <Video
-              src={asset("motion", falSeedance25I2v, {
+              src={asset("motion", adapters.falSeedance25I2v, {
                 prompt: "She blows on the burnt toast.",
                 image: animatic.shot("06").image("key"),
                 endImage: animatic.shot("06").image("key"),
@@ -199,7 +194,7 @@ export default defineVideo(direction, {
         .nextShot("08", ({ shot }) => (
           <Composition>
             <Video
-              src={asset("motion", falSeedance25R2v, {
+              src={asset("motion", adapters.falSeedance25R2v, {
                 prompt:
                   "@Image1 is the key frame: the boy holding the fresh pan. She hands the boy a fresh pan and he laughs.",
                 referenceImages: [animatic.shot("08").image("key")],

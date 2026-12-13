@@ -1,4 +1,4 @@
-import { defineGGenAsset } from "konte";
+import { defineGGenAsset } from "../../ggen-asset.js";
 
 export const ggenMossImage = defineGGenAsset({
   operation: "moss_image/image.generate",

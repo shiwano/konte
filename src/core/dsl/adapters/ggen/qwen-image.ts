@@ -1,4 +1,5 @@
-import { defineGGenAsset, inertInputs } from "konte";
+import { defineGGenAsset } from "../../ggen-asset.js";
+import { inertInputs } from "../../validators/index.js";
 
 export const ggenQwenImageEdit = defineGGenAsset({
   operation: "qwen_image_2_1/image.edit",

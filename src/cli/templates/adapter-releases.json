@@ -1,8 +1,4 @@
 {
   "adapters/comfy/image_krea2_turbo_t2i.json": "0.1.1",
-  "adapters/comfy/image_krea2_turbo_t2i.ts": "0.1.1",
-  "adapters/fal/minimax-h3-max.ts": "0.1.1",
-  "adapters/fal/nano-banana-2.ts": "0.1.1",
-  "adapters/fal/seedance-2-5.ts": "0.1.1",
-  "adapters/fal/video-upscale.ts": "0.1.1"
+  "adapters/comfy/image_krea2_turbo_t2i.ts": "0.1.1"
 }

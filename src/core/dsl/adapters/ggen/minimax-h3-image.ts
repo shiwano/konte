@@ -1,4 +1,6 @@
-import { defineGGenAsset, promptReferenceTags } from "konte";
+import { KonteError } from "../../../errors.js";
+import { defineGGenAsset } from "../../ggen-asset.js";
+import { promptReferenceTags } from "../../validators/index.js";
 
 type Relation =
   | "fully preserved"
@@ -14,12 +16,16 @@ const PICTURE = /<Picture \d+>/;
 const subjectLabel = (subject: Subject, index: number): string => {
   const labels = [...subject.definition.matchAll(SUBJECT)].map((m) => Number(m[1]));
   if (labels.length !== 1 || labels[0] !== index + 1) {
-    throw new Error(
+    throw new KonteError(
+      "INVALID_ADAPTER_INPUT",
       `subjects[${index}].definition names ${labels.length === 0 ? "no <Subject N>" : labels.map((n) => `<Subject ${n}>`).join(", ")} — it defines <Subject ${index + 1}> alone`,
     );
   }
   if (!PICTURE.test(subject.definition)) {
-    throw new Error(`subjects[${index}].definition names no <Picture N> it comes from`);
+    throw new KonteError(
+      "INVALID_ADAPTER_INPUT",
+      `subjects[${index}].definition names no <Picture N> it comes from`,
+    );
   }
   return `<Subject ${index + 1}>`;
 };

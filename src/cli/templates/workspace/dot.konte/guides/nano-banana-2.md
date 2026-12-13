@@ -14,7 +14,7 @@ Concise, direct descriptions work best — avoid over-elaboration.
 
 ## Edit Mode
 
-- `falNanoBanana2Edit` — prompt for the delta: say what to change and what to keep.
+- `adapters.falNanoBanana2Edit` — prompt for the delta: say what to change and what to keep.
 
 ## Tips
 

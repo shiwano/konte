@@ -1,7 +1,4 @@
 import { adapters, asset, defineReference, seed } from "konte";
-import { ggenMinimaxH3ImageEdit } from "konte/workspace/adapters/ggen/minimax-h3-image.js";
-import { ggenQwenImageEdit } from "konte/workspace/adapters/ggen/qwen-image.js";
-import { falNanoBanana2, falNanoBanana2Edit } from "konte/workspace/adapters/fal/nano-banana-2.js";
 import direction from "./direction";
 
 export default defineReference(direction, {
@@ -10,17 +7,17 @@ export default defineReference(direction, {
     const tone = asset("tone", adapters.audioFile, { path: "assets/files/tone.mp3" });
     const clip = asset("clip", adapters.videoFile, { path: "assets/files/clip.mp4" });
 
-    const cook = asset("cook", ggenQwenImageEdit, {
+    const cook = asset("cook", adapters.ggenQwenImageEdit, {
       image1: photo,
       prompt:
         "The boy from <image1>, full body, in a white apron, on a plain backdrop. Keep the same face and hair as in <image1>.",
       seed: seed(),
     });
-    const rival = asset("rival", falNanoBanana2, {
+    const rival = asset("rival", adapters.falNanoBanana2, {
       prompt: "A full-body character sheet of a woman in a green cardigan, plain backdrop.",
       aspectRatio: "3:4",
     });
-    const pan = asset("pan", falNanoBanana2Edit, {
+    const pan = asset("pan", adapters.falNanoBanana2Edit, {
       inputImage: [photo],
       prompt: "A dented iron frying pan on a plain backdrop.",
     });
@@ -64,7 +61,7 @@ export default defineReference(direction, {
   },
   views: ({ reference }) => ({
     kitchen: {
-      top: asset("kitchenTop", ggenMinimaxH3ImageEdit, {
+      top: asset("kitchenTop", adapters.ggenMinimaxH3ImageEdit, {
         image1: reference.kitchen,
         prompt: {
           references: {

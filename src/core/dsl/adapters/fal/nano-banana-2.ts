@@ -1,4 +1,4 @@
-import { defineFalAsset } from "konte";
+import { defineFalAsset } from "../../fal-asset.js";
 
 export const falNanoBanana2 = defineFalAsset({
   endpointId: "fal-ai/nano-banana-2",

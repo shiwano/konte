@@ -4,13 +4,13 @@ description: Add or audit a shipped FAL (fal.ai) adapter — defineFalAsset, the
 user-invocable: false
 ---
 
-A shipped adapter is a typed wrapper around one hosted model, seeded into every workspace under `adapters/<backend>/` and used as `asset(name, adapter, inputs)` after a named import. Done = the endpoint id and `inputs` match the live provider schema exactly, its `description` states the lean an author picks on, and `bun run check` passes.
+A shipped adapter is a typed wrapper around one hosted model, built into konte and used as `asset(name, adapters.<name>, inputs)`. Done = the endpoint id and `inputs` match the live provider schema exactly, its `description` states the lean an author picks on, and `bun run check` passes.
 
 ## Where things live
 
-- Adapter: `src/cli/templates/workspace/adapters/fal/<model>.ts` — one file may export several modes (e.g. `falSeedance25T2v` / `falSeedance25I2v`). A bundled adapter — the workspace sync overwrites it while present (arch-template-system-guide).
+- Adapter: `src/core/dsl/adapters/fal/<model>.ts` — one file may export several modes (e.g. `falSeedance25T2v` / `falSeedance25I2v`).
 - Builder: `defineFalAsset` (`src/core/dsl/fal-asset.ts`) — read it once; it is the source of truth for input semantics.
-- Export barrel and discovery: none to update — a named `export` suffices; `konte adapter list` tables every `adapters/**/*.ts` adapter's `meta`, and `adapter show <adapter>` adds the input schema and the craft guide's path, never its body.
+- Registration: add each export to `modelAdapters` (`src/core/dsl/adapters/models.ts`); `konte adapter list` tables every `adapters.*` adapter's `meta`, and `adapter show <adapter>` adds the input schema and the craft guide's path, never its body.
 
 ## Verify the schema first — never from memory
 
@@ -79,9 +79,9 @@ Export `fal<Model>` in PascalCase after the prefix, matching existing exports' c
 ## Steps to add one
 
 1. Verify the endpoint id + input schema (above).
-2. Create `src/cli/templates/workspace/adapters/fal/<model>.ts`, mapping each konte key → provider field.
+2. Create `src/core/dsl/adapters/fal/<model>.ts`, mapping each konte key → provider field, and add its exports to `modelAdapters`.
 3. Write the `description` so it states the lean an author picks on (look, motion character, mode).
-4. `bun run build:embed-templates` — so `konte workspace new` ships the new adapter.
+4. `bun run build:generate-template-mod` — so a workspace's `adapters` type carries it.
 5. Verify (below).
 
 ## Auditing an existing adapter

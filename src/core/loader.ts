@@ -10,6 +10,7 @@ import type { Direction } from "./dsl/direction.js";
 import * as dsl from "./dsl/index.js";
 import type { PatchBuild, PatchBuildContext, PatchDefinition } from "./dsl/patch.js";
 import { KonteError, errorMessage } from "./errors.js";
+import { MISSING_ADAPTER_REMEDY } from "./missing-adapter.js";
 import { withSongVariants } from "./dsl/song-context.js";
 import { readSongTakes, type SongVariant } from "./song-variant.js";
 import { validatePatchChain } from "./patch-chain.js";
@@ -76,7 +77,13 @@ if (typeof Bun !== "undefined") {
       }));
       builder.onResolve({ filter: /^konte\/workspace\// }, (args) => {
         const resolved = resolveWorkspaceAlias(args.path, args.importer);
-        return resolved ? { path: resolved } : undefined;
+        if (resolved) return { path: resolved };
+        if (args.path.startsWith(`${WORKSPACE_ALIAS_PREFIX}adapters/`)) {
+          throw new KonteError("ADAPTER_NOT_FOUND", MISSING_ADAPTER_REMEDY, [
+            `${args.path}, imported by ${args.importer}`,
+          ]);
+        }
+        return undefined;
       });
     },
   });

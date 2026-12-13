@@ -1,4 +1,4 @@
-import { defineGGenAsset } from "konte";
+import { defineGGenAsset } from "../../ggen-asset.js";
 
 export const ggenYue2 = defineGGenAsset({
   operation: "yue2/audio.generate",
