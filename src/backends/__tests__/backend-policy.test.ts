@@ -2,6 +2,7 @@ import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  type SpendItem,
   assertSpendAllowed,
   configuredVendorBackends,
   spendGateHooks,
@@ -115,6 +116,32 @@ describe("assertSpendAllowed", () => {
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
     await ws.cleanup();
+  });
+
+  it("refuses a ggen asset routed to runpod without RUNPOD_API_KEY, and none routed here", async () => {
+    vi.stubEnv("RUNPOD_API_KEY", "");
+    const ggenDef = (operation: string) =>
+      ({
+        kind: "ggen",
+        operation,
+        mediaType: "video",
+        inputs: {},
+        inputLabels: {},
+        adapterSuppliedInputs: [],
+      }) as unknown as SpendItem["def"];
+    const config: KonteConfig = {
+      ggen: { runpod: { gpu: "NVIDIA A40" }, adapters: { "*": "local", minimax_h3: "runpod" } },
+    };
+    await expect(
+      assertSpendAllowed([{ label: "a", def: ggenDef("krea2/image.generate") }], config, ws.root),
+    ).resolves.toBeDefined();
+    await expect(
+      assertSpendAllowed(
+        [{ label: "b", def: ggenDef("minimax_h3:ref2va/video.generate") }],
+        config,
+        ws.root,
+      ),
+    ).rejects.toThrow("set RUNPOD_API_KEY for what ggen.adapters routes to runpod");
   });
 
   const comfyDef = (url = "https://example.com/flux.safetensors"): ComfyAssetDefinition => ({

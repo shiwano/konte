@@ -1,5 +1,6 @@
 import {
   backendSetupAdvice,
+  backendSetupHint,
   configuredVendorBackends,
   unconfiguredBackendAssets,
 } from "../../../backends/backend-policy.js";
@@ -19,9 +20,19 @@ import { errorMessage, KonteError } from "../../../core/errors.js";
 import { JobManager } from "../../../core/job-manager.js";
 import { ffmpegToolStatus } from "../../../core/ffmpeg-binary.js";
 import { isSecretHeader } from "../../../core/types/config.js";
-import type { AssetDefinition, GenerationJob } from "../../../core/types/index.js";
+import type { AssetDefinition, GenerationJob, KonteConfig } from "../../../core/types/index.js";
 import { falKey } from "../../../fal/config.js";
 import { FalHttpClient } from "../../../fal/http-client.js";
+import {
+  type GGenOperation,
+  describeLocalDevice,
+  ggenLocalAdvice,
+  localDevice,
+} from "../../../ggen/devices.js";
+import { getAssetEntry, listAddresses } from "../../../core/definition-addresses.js";
+import { ggenRoute } from "../../../ggen/routing.js";
+import { RUNPOD_API_KEY_ENV } from "../../../ggen/session.js";
+import { loadAdapterCatalog } from "../../../core/adapter-catalog.js";
 import { capInline } from "../../format-list.js";
 import type { CheckResult, DoctorVideo, VideoDefinitionSet } from "./types.js";
 
@@ -29,7 +40,7 @@ import type { CheckResult, DoctorVideo, VideoDefinitionSet } from "./types.js";
 // instead of waiting out the client's default request timeout.
 const HEALTH_CHECK_TIMEOUT_MS = 5_000;
 
-export const ALL_BACKEND_KINDS: AssetDefinition["kind"][] = ["comfy", "local", "fal"];
+export const ALL_BACKEND_KINDS: AssetDefinition["kind"][] = ["ggen", "comfy", "local", "fal"];
 
 // Backend connectivity/health checks, scoped to a set of asset kinds. `advisory` downgrades any
 // FAIL to WARN — used for backends surfaced only by `konte doctor --backends`, where an unused,
@@ -39,6 +50,9 @@ export async function runBackendChecks(
   videos: readonly DoctorVideo[],
   kinds: Set<AssetDefinition["kind"]>,
   advisory = false,
+  // The loaded definitions, whose ggen assets a check of what is used reads; a survey reads every
+  // ggen adapter instead.
+  defs: readonly VideoDefinitionSet[] = [],
 ): Promise<CheckResult[]> {
   const checks: CheckResult[] = [];
 
@@ -75,6 +89,10 @@ export async function runBackendChecks(
 
   if (kinds.has("fal")) {
     checks.push(await checkFalConnection());
+  }
+
+  if (kinds.has("ggen")) {
+    checks.push(await checkGGenTargets(workspaceRoot, advisory ? null : defs));
   }
 
   const tagged = checks.map((check): CheckResult => ({ ...check, backend: true }));
@@ -314,6 +332,61 @@ async function checkComfyApiDeployments(workspaceRoot: string): Promise<CheckRes
   } catch (err) {
     return [{ name: "Comfy API deployments", status: "FAIL", message: errorMessage(err) }];
   }
+}
+
+function ggenOperationsOf(defs: readonly VideoDefinitionSet[]): GGenOperation[] {
+  const out: GGenOperation[] = [];
+  for (const set of defs) {
+    for (const [stage, def] of [
+      ["reference", set.reference],
+      ["animatic", set.animatic],
+      ["video", set.video],
+    ] as const) {
+      if (def === null) continue;
+      for (const address of listAddresses(def, stage)) {
+        const entry = getAssetEntry(def, address);
+        if (entry.kind === "ggen") {
+          out.push({ operation: entry.operation, mediaType: entry.mediaType });
+        }
+      }
+    }
+  }
+  return out;
+}
+
+async function checkGGenTargets(
+  workspaceRoot: string,
+  defs: readonly VideoDefinitionSet[] | null,
+): Promise<CheckResult> {
+  const name = "ggen targets";
+  let config: KonteConfig;
+  try {
+    config = await loadKonteConfig(workspaceRoot);
+  } catch (err) {
+    return { name, status: "FAIL", message: errorMessage(err) };
+  }
+  const operations =
+    defs !== null
+      ? ggenOperationsOf(defs)
+      : (await loadAdapterCatalog(workspaceRoot)).entries
+          .filter((e) => e.meta.backend === "ggen")
+          .map((e) => ({ operation: e.meta.ref, mediaType: e.meta.mediaType }));
+  const targets = new Set(operations.map((o) => ggenRoute(config.ggen, o.operation).target));
+  if (targets.has("runpod") && (process.env[RUNPOD_API_KEY_ENV] ?? "") === "") {
+    return { name, status: "WARN", message: backendSetupHint("ggen") };
+  }
+  const advice = await ggenLocalAdvice(config.ggen, operations);
+  if (advice) return { name, status: "WARN", message: advice };
+  const where: string[] = [];
+  if (targets.has("local")) {
+    const found = await localDevice(config.ggen);
+    where.push(`local on ${found.kind === "found" ? describeLocalDevice(found) : "this machine"}`);
+  }
+  if (targets.has("runpod")) {
+    where.push(`runpod on ${[config.ggen!.runpod!.gpu].flat().join(", ")}`);
+  }
+  if (targets.has("url")) where.push(`url at ${config.ggen!.url}`);
+  return { name, status: "PASS", message: where.join("; ") || "no ggen adapter" };
 }
 
 async function checkFalConnection(): Promise<CheckResult> {

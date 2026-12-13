@@ -125,7 +125,7 @@ Examples:
       }
       if (targets.length === 0) checks.push(reducedScopeCheck(selection, opts.allVideos));
 
-      checks.push(...(await runBackendChecks(workspaceRoot, targets, usedKinds)));
+      checks.push(...(await runBackendChecks(workspaceRoot, targets, usedKinds, false, defs)));
 
       // --backends surveys the connectivity of every backend not already probed above (a project
       // with no adapters yet, or no video selected, uses none), so a backend can be weighed before

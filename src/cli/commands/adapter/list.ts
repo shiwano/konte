@@ -9,11 +9,14 @@ import {
   backendSetupAdvice,
   backendSetupHint,
   configuredVendorBackends,
+  isAdapterConfigured,
 } from "../../../backends/backend-policy.js";
 import { loadKonteConfig } from "../../../core/config.js";
+import type { AdapterCatalogEntry } from "../../../core/adapter-catalog.js";
+import { ggenLocalAdvice } from "../../../ggen/devices.js";
 import { KonteError, errorMessage } from "../../../core/errors.js";
 import { singleLine } from "../../../core/truncate.js";
-import type { VendorBackendKind } from "../../../core/types/index.js";
+import type { KonteConfig, VendorBackendKind } from "../../../core/types/index.js";
 import { requireWorkspaceRoot } from "../../context.js";
 import { declareScope } from "../../scope.js";
 import { renderTable } from "../../table.js";
@@ -35,12 +38,13 @@ interface BackendPolicy {
   // null when konte.config.json could not be read: nothing is known about the vendors, so nothing
   // is hidden and nothing is claimed.
   configured: readonly VendorBackendKind[] | null;
+  config: KonteConfig | null;
   error: string | null;
 }
 
 // An adapter no vendor policy speaks about, so it is always listed — the same pair the generate
 // gate exempts (see isVendorBackendAsset).
-export function isExemptAdapter(
+function isExemptAdapter(
   backend: AdapterBackendKind,
 ): backend is Exclude<AdapterBackendKind, VendorBackendKind> {
   return backend === "file" || backend === "local";
@@ -52,9 +56,9 @@ export function isExemptAdapter(
 export async function backendPolicy(workspaceRoot: string): Promise<BackendPolicy> {
   try {
     const config = await loadKonteConfig(workspaceRoot);
-    return { configured: configuredVendorBackends(config), error: null };
+    return { configured: configuredVendorBackends(config), config, error: null };
   } catch (error) {
-    return { configured: null, error: errorMessage(error) };
+    return { configured: null, config: null, error: errorMessage(error) };
   }
 }
 
@@ -90,22 +94,26 @@ export function registerAdapterListCommand(program: Command): void {
       const catalog = await loadAdapterCatalog(workspaceRoot);
       // Read whatever --all does: the flag widens the LISTING, and reporting every vendor as
       // configured because of it would answer "what may this workspace spend on" with a flag.
-      const { configured, error: policyError } = await backendPolicy(workspaceRoot);
+      const { config, error: policyError } = await backendPolicy(workspaceRoot);
       // An explicit --backend is an explicit ask: honour it, and say so if it is unconfigured.
-      const narrow = configured !== null && !opts.all && !backend;
+      const narrow = config !== null && !opts.all && !backend;
       const selected = filterCatalog(catalog.entries, { backend, kind });
-      const hidden = (b: AdapterBackendKind): b is VendorBackendKind =>
-        configured !== null && !isExemptAdapter(b) && !configured.includes(b);
-      const entries = narrow ? selected.filter((e) => !hidden(e.meta.backend)) : selected;
-      const hiddenBackends = narrow
-        ? [...new Set(selected.map((e) => e.meta.backend).filter(hidden))]
-        : [];
+      const unusable = (e: AdapterCatalogEntry): boolean =>
+        config !== null && !isAdapterConfigured(e.meta, config);
+      const vendorsOf = (list: AdapterCatalogEntry[]): VendorBackendKind[] => [
+        ...new Set(list.map((e) => e.meta.backend as VendorBackendKind)),
+      ];
+      const entries = narrow ? selected.filter((e) => !unusable(e)) : selected;
+      const hiddenBackends = narrow ? vendorsOf(selected.filter(unusable)) : [];
       const hiddenByPolicy = selected.length - entries.length;
-      const unconfiguredAsk = !opts.all && backend && hidden(backend) ? backend : null;
+      const unconfiguredAsk =
+        !opts.all && backend && !isExemptAdapter(backend) && selected.some(unusable)
+          ? (backend as VendorBackendKind)
+          : null;
       // A widened listing still has to say what generate would refuse. Without this, --all reads as
       // "all of this is spendable" — the flag would answer "what may this workspace spend on",
       // which is the one question it must not touch.
-      const shownUnconfigured = narrow ? [] : entries.filter((e) => hidden(e.meta.backend));
+      const shownUnconfigured = narrow ? [] : entries.filter(unusable);
       if (entries.length === 0) {
         console.log("No adapters found.");
       } else {
@@ -151,8 +159,16 @@ export function registerAdapterListCommand(program: Command): void {
       } else if (shownUnconfigured.length > 0) {
         footer.push(
           `! ${shownUnconfigured.length} of these are on a backend this workspace has not configured, ` +
-            `so generate will refuse them — ${backendSetupAdvice(shownUnconfigured.map((e) => e.meta.backend).filter(hidden))}`,
+            `so generate will refuse them — ${backendSetupAdvice(vendorsOf(shownUnconfigured))}`,
         );
+      }
+      const ggen = entries.filter((e) => e.meta.backend === "ggen");
+      if (config !== null && ggen.length > 0) {
+        const advice = await ggenLocalAdvice(
+          config.ggen,
+          ggen.map((e) => ({ operation: e.meta.ref, mediaType: e.meta.mediaType })),
+        );
+        if (advice) footer.push(`! ${advice}`);
       }
       for (const error of catalog.errors) {
         footer.push(`! ${error.file} failed to load: ${error.message}`);

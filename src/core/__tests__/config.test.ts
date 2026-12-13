@@ -231,7 +231,7 @@ describe("comfy.adapters", () => {
   });
 });
 
-describe("ggen.runpod", () => {
+describe("ggen", () => {
   it("takes one GPU or a list, with the Pod's own settings", () => {
     for (const runpod of [
       { gpu: "NVIDIA A40" },
@@ -258,13 +258,29 @@ describe("ggen.runpod", () => {
     }
   });
 
-  it("refuses ggen.url and a local run's settings beside it", () => {
-    const parsed = KonteConfigSchema.safeParse({
-      ggen: { runpod: { gpu: "NVIDIA A40" }, url: "http://gpu:8080", device: 0 },
+  it("routes a model only to a target that is configured", () => {
+    const runpod = { gpu: "NVIDIA A40" };
+    expect(
+      KonteConfigSchema.safeParse({
+        ggen: { runpod, device: 0, adapters: { "*": "local", minimax_h3: "runpod" } },
+      }).success,
+    ).toBe(true);
+    const parsed = KonteConfigSchema.safeParse({ ggen: { adapters: { minimax_h3: "url" } } });
+    expect(parsed.error?.issues[0]).toMatchObject({
+      message: '"url" needs ggen.url',
+      path: ["ggen", "adapters", "minimax_h3"],
     });
-    expect(parsed.error?.issues.map((issue) => issue.message)).toEqual([
-      "ggen.url and ggen.runpod each relay every job; keep one",
-      '"device" chooses where a local run happens, and ggen.url relays every job',
-    ]);
+    expect(
+      KonteConfigSchema.safeParse({ ggen: { adapters: { "Minimax-H3": "local" } } }).success,
+    ).toBe(false);
+  });
+
+  it("asks for the default when both remotes are configured", () => {
+    const parsed = KonteConfigSchema.safeParse({
+      ggen: { runpod: { gpu: "NVIDIA A40" }, url: "http://gpu:8080" },
+    });
+    expect(parsed.error?.issues[0]?.message).toBe(
+      'with both ggen.url and ggen.runpod, name the default in ggen.adapters["*"]',
+    );
   });
 });

@@ -1,8 +1,9 @@
 import * as fs from "node:fs/promises";
 import * as http from "node:http";
 import * as path from "node:path";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { JobManager } from "../../core/job-manager.js";
+import { ggenHost } from "../../ggen/devices.js";
 import {
   ctx,
   doctorCheck,
@@ -213,6 +214,50 @@ describe("doctor command (--backends survey)", () => {
 
     expect(surveyed.find((check) => check.name === "FAL connection")?.status).toBe("WARN");
     expect(failNames(surveyed)).toEqual(failNames(plain));
+  });
+});
+
+describe("doctor command (ggen targets)", () => {
+  const host = { ...ggenHost };
+  afterEach(() => {
+    Object.assign(ggenHost, host);
+  });
+
+  it("warns when this machine's GPU is too small for video generation, and names it when not", async () => {
+    const projectDir = await initWithNoBackendVideo();
+    const gb = 2 ** 30;
+    ggenHost.platform = "linux-x64";
+    ggenHost.list = async () => [
+      { backend: "cuda", index: 0, name: "NVIDIA GeForce RTX 4070", memoryTotal: 12 * gb },
+    ];
+    const short = await doctorChecks(projectDir, ["--backends"]);
+    expect(short.find((check) => check.name === "ggen targets")).toMatchObject({
+      status: "WARN",
+      message: expect.stringContaining("short of the 24 GB video generation needs"),
+    });
+
+    ggenHost.list = async () => [
+      { backend: "cuda", index: 0, name: "NVIDIA GeForce RTX 4090", memoryTotal: 23.65 * gb },
+    ];
+    const enough = await doctorChecks(projectDir, ["--backends"]);
+    expect(enough.find((check) => check.name === "ggen targets")).toMatchObject({
+      status: "PASS",
+      message: "local on this machine's NVIDIA GeForce RTX 4090 (24 GB)",
+    });
+  });
+
+  it("warns that what routes to runpod waits on RUNPOD_API_KEY", async () => {
+    const projectDir = await initWithNoBackendVideo();
+    vi.stubEnv("RUNPOD_API_KEY", "");
+    await writeWorkspaceConfig(projectDir, { ggen: { runpod: { gpu: "NVIDIA A40" } } });
+    const checks = await doctorChecks(projectDir, ["--backends"]);
+    expect(checks.find((check) => check.name === "ggen targets")).toMatchObject({
+      status: "WARN",
+      message: expect.stringContaining(
+        "set RUNPOD_API_KEY for what ggen.adapters routes to runpod",
+      ),
+    });
+    vi.unstubAllEnvs();
   });
 });
 

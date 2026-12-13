@@ -32,8 +32,8 @@ const ProvenanceSchema = z.object({
 });
 
 // `comfy-api` runs a comfy asset on Comfy Cloud or a Comfy API deployment; `comfy` on a ComfyUI
-// reached by URL. `ggen` runs a model on this machine's GPU, on the `ggen serve` at `ggen.url`, or
-// on a Runpod Pod (`ggen.runpod`).
+// reached by URL. `ggen` runs a model where `ggen.adapters` routes it: this machine's GPU, the
+// `ggen serve` at `ggen.url`, or a Runpod Pod (`ggen.runpod`).
 const BackendKindSchema = z.enum(["comfy", "comfy-api", "fal", "ggen", "local"]);
 export type BackendKind = z.infer<typeof BackendKindSchema>;
 

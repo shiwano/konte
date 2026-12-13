@@ -217,10 +217,21 @@ const GGenRunpodConfigSchema = z
   })
   .strict();
 
+/** Where a ggen job runs: this machine, the `ggen serve` at `ggen.url`, or a Pod `ggen.runpod` starts. */
+const GGEN_TARGETS = ["local", "url", "runpod"] as const;
+export type GGenTarget = (typeof GGEN_TARGETS)[number];
+
 const GGenConfigSchema = z
   .object({
-    // A `ggen serve` to relay jobs to, authenticated by `GGEN_API_KEY`. Omitted, jobs run on this
-    // machine, and the three below choose where.
+    // Per ggen model (`krea2`, `minimax_h3`), where its jobs run. `*` is the default; a model's own
+    // key replaces it. Omitted, the one of `runpod` and `url` that is configured, else `local`.
+    adapters: z
+      .record(
+        z.string().regex(/^(?:\*|[a-z0-9_]+)$/, "expected * or a ggen model such as minimax_h3"),
+        z.enum(GGEN_TARGETS),
+      )
+      .optional(),
+    // A `ggen serve`, authenticated by `GGEN_API_KEY`.
     url: z
       .string()
       .superRefine((url, ctx) => {
@@ -228,31 +239,29 @@ const GGenConfigSchema = z
         if (issue) ctx.addIssue({ code: z.ZodIssueCode.custom, message: issue });
       })
       .optional(),
-    // Where weights are kept; `.konte/ggen/models/` when omitted.
+    // A `ggen serve` on a Runpod Pod konte's session starts, authenticated by `RUNPOD_API_KEY`.
+    runpod: GGenRunpodConfigSchema.optional(),
+    // Where weights are kept on this machine; `.konte/ggen/models/` when omitted.
     modelDir: z.string().min(1).optional(),
     backend: z.enum(["auto", "cuda", "rocm", "vulkan", "metal", "cpu"]).optional(),
     // The index of a device of the backend, as `ggen devices` lists it.
     device: z.number().int().nonnegative().optional(),
-    // A `ggen serve` on a Runpod Pod konte's session starts, authenticated by `RUNPOD_API_KEY`.
-    runpod: GGenRunpodConfigSchema.optional(),
   })
   .strict()
   .superRefine((ggen, ctx) => {
-    if (ggen.url !== undefined && ggen.runpod !== undefined) {
+    for (const [model, target] of Object.entries(ggen.adapters ?? {})) {
+      if (target === "local" || ggen[target] !== undefined) continue;
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        path: ["runpod"],
-        message: "ggen.url and ggen.runpod each relay every job; keep one",
+        path: ["adapters", model],
+        message: `"${target}" needs ggen.${target}`,
       });
     }
-    const relay = ggen.url !== undefined ? "url" : ggen.runpod !== undefined ? "runpod" : null;
-    if (relay === null) return;
-    for (const key of ["modelDir", "backend", "device"] as const) {
-      if (ggen[key] === undefined) continue;
+    if (ggen.url !== undefined && ggen.runpod !== undefined && ggen.adapters?.["*"] === undefined) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        path: [key],
-        message: `"${key}" chooses where a local run happens, and ggen.${relay} relays every job`,
+        path: ["adapters"],
+        message: 'with both ggen.url and ggen.runpod, name the default in ggen.adapters["*"]',
       });
     }
   });

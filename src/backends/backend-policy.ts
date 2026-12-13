@@ -15,6 +15,7 @@ import { backendCredential, knownCredential } from "../core/types/credentials.js
 import { VendorBackendKindSchema } from "../core/types/job.js";
 import { type DeploymentReadiness, deploymentReadiness } from "../comfy-api/deployment.js";
 import { COMFY_API_KEY_ENV } from "../comfy-api/http.js";
+import { ggenRoute } from "../ggen/routing.js";
 import { RUNPOD_API_KEY_ENV } from "../ggen/session.js";
 import { ComfyRouter, comfyApiKey, deploymentNameOf } from "../comfy-api/routing.js";
 
@@ -40,13 +41,30 @@ type UnconfiguredBackendAsset = { address: string; kind: VendorBackendKind };
  * Never a connectivity probe. This answers the same way offline, and a ComfyUI that is merely down
  * is one konte's jobs already wait out (see `unreachableTimeoutMinutes`).
  */
-function isBackendConfigured(kind: VendorBackendKind, config: KonteConfig): boolean {
+// `operation` is a ggen asset's, whose model `ggen.adapters` may route apart from the default.
+function isBackendConfigured(
+  kind: VendorBackendKind,
+  config: KonteConfig,
+  operation = "*",
+): boolean {
   if (kind === "comfy") return (config.comfy?.comfyui?.url ?? "") !== "" || comfyApiKey() !== null;
   if (kind === "ggen") {
-    return config.ggen?.runpod === undefined || (process.env[RUNPOD_API_KEY_ENV] ?? "") !== "";
+    return (
+      ggenRoute(config.ggen, operation).target !== "runpod" ||
+      (process.env[RUNPOD_API_KEY_ENV] ?? "") !== ""
+    );
   }
   const credential = backendCredential(kind);
   return credential ? (process.env[credential.key] ?? "") !== "" : true;
+}
+
+/** Whether `generate` would take an asset of this adapter: a ggen one by its model's own route. */
+export function isAdapterConfigured(
+  meta: { backend: AssetDefinition["kind"]; ref: string },
+  config: KonteConfig,
+): boolean {
+  if (!isVendorBackendAsset(meta.backend)) return true;
+  return isBackendConfigured(meta.backend, config, meta.backend === "ggen" ? meta.ref : undefined);
 }
 
 export function configuredVendorBackends(config: KonteConfig): VendorBackendKind[] {
@@ -64,7 +82,7 @@ export function backendSetupHint(kind: VendorBackendKind): string {
   }
   if (kind === "ggen") {
     return (
-      `set ${RUNPOD_API_KEY_ENV} for ggen.runpod (\`konte settings\`, Credentials tab, or an ` +
+      `set ${RUNPOD_API_KEY_ENV} for what ggen.adapters routes to runpod (\`konte settings\`, Credentials tab, or an ` +
       `environment variable) — ${knownCredential(RUNPOD_API_KEY_ENV)!.obtainUrl}`
     );
   }
@@ -84,9 +102,10 @@ export function unconfiguredBackendAssets(
 ): UnconfiguredBackendAsset[] {
   const out: UnconfiguredBackendAsset[] = [];
   for (const address of listAddresses(def, stage)) {
-    const kind = getAssetEntry(def, address).kind;
+    const entry = getAssetEntry(def, address);
+    const kind = entry.kind;
     if (!isVendorBackendAsset(kind)) continue;
-    if (!isBackendConfigured(kind, config)) {
+    if (!isBackendConfigured(kind, config, entry.kind === "ggen" ? entry.operation : undefined)) {
       out.push({ address, kind });
     }
   }
@@ -163,7 +182,8 @@ export async function assertSpendAllowed(
       continue;
     }
     if (!isVendorBackendAsset(item.def.kind)) continue;
-    if (isBackendConfigured(item.def.kind, config)) continue;
+    const operation = item.def.kind === "ggen" ? item.def.operation : undefined;
+    if (isBackendConfigured(item.def.kind, config, operation)) continue;
     unconfigured.push({ label: item.label, kind: item.def.kind });
   }
   if (unconfigured.length > 0) {

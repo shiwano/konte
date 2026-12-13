@@ -2,18 +2,24 @@ import * as path from "node:path";
 import { GGen, GGenError, type GGenOptions, type GGenProvision } from "@shiwano/ggen";
 import { KonteError } from "../core/errors.js";
 import { ggenCacheDir, toolCacheShared } from "../core/tool-cache.js";
-import type { GGenConfig } from "../core/types/config.js";
+import type { GGenConfig, GGenTarget } from "../core/types/config.js";
 
 export const GGEN_API_KEY_ENV = "GGEN_API_KEY";
 export const RUNPOD_API_KEY_ENV = "RUNPOD_API_KEY";
 
-function openOptions(config: GGenConfig | undefined): GGenOptions {
-  const binaryDir = path.join(ggenCacheDir(), "bin");
-  const pruneBinaries = !toolCacheShared();
-  if (config?.runpod !== undefined) {
+export const REMOTE_GGEN_HINT =
+  'route it to "runpod" or "url" in ggen.adapters of konte.config.json (config-guide)';
+
+export function ggenBinaryOptions(): { binaryDir: string; pruneBinaries: boolean } {
+  return { binaryDir: path.join(ggenCacheDir(), "bin"), pruneBinaries: !toolCacheShared() };
+}
+
+function openOptions(config: GGenConfig | undefined, target: GGenTarget): GGenOptions {
+  const { binaryDir, pruneBinaries } = ggenBinaryOptions();
+  if (target === "runpod" && config?.runpod !== undefined) {
     return { runpod: config.runpod, binaryDir, pruneBinaries };
   }
-  if (config?.url !== undefined) {
+  if (target === "url" && config?.url !== undefined) {
     return {
       url: config.url,
       apiKey: process.env[GGEN_API_KEY_ENV] || undefined,
@@ -30,15 +36,16 @@ function openOptions(config: GGenConfig | undefined): GGenOptions {
   };
 }
 
-// One `ggen session` per configuration for the life of this process: every job of every video
-// queues on it, and the model a job loaded stays loaded for the next.
+// One `ggen session` per target for the life of this process: every job of every video routed
+// there queues on it, and the model a job loaded stays loaded for the next.
 const sessions = new Map<string, Promise<GGen>>();
 
 export function ggenSession(
   config: GGenConfig | undefined,
+  target: GGenTarget,
   onLog?: (line: string) => void,
 ): Promise<GGen> {
-  const options = openOptions(config);
+  const options = openOptions(config, target);
   const key = JSON.stringify(options);
   const open = sessions.get(key);
   if (open) return open;
@@ -60,23 +67,31 @@ export function ggenSession(
       : { ...options, onDownload },
   ).catch((error: unknown) => {
     sessions.delete(key);
-    throw ggenFailure(error);
+    throw ggenFailure(error, target);
   });
   sessions.set(key, opening);
   return opening;
 }
 
 // A session whose process exited takes no further job; the next one opens another.
-export function forgetGGenSession(config: GGenConfig | undefined): void {
-  sessions.delete(JSON.stringify(openOptions(config)));
+export function forgetGGenSession(config: GGenConfig | undefined, target: GGenTarget): void {
+  sessions.delete(JSON.stringify(openOptions(config, target)));
 }
 
-export function ggenFailure(error: unknown): unknown {
+const MEMORY_ADVICE: Record<GGenTarget, string> = {
+  local: `run it on a GPU with more memory: ${REMOTE_GGEN_HINT}`,
+  runpod: "name a GPU with more memory in ggen.runpod.gpu (config-guide)",
+  url: "the ggen serve at ggen.url needs a GPU with more memory (config-guide)",
+};
+
+export function ggenFailure(error: unknown, target?: GGenTarget): unknown {
   if (!(error instanceof GGenError)) return error;
   const stderr = error.stderr?.trim();
+  const advice =
+    error.code === "OUT_OF_MEMORY" && target !== undefined ? ` — ${MEMORY_ADVICE[target]}` : "";
   return new KonteError(
     "GGEN_ERROR",
-    `ggen ${error.code}${error.field ? ` (${error.field})` : ""}: ${error.message}`,
+    `ggen ${error.code}${error.field ? ` (${error.field})` : ""}: ${error.message}${advice}`,
     stderr ? stderr.split("\n").slice(-10) : [],
   );
 }

@@ -2,6 +2,7 @@ import * as fs from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ggenHost } from "../../../ggen/devices.js";
 import { initWorkspace, run, runCapture } from "../../__tests__/harness.js";
 
 const COLUMNS = [
@@ -23,7 +24,10 @@ beforeEach(async () => {
   ({ workspace: workspaceDir } = await initWorkspace(path.join(tmpDir, "ws")));
 });
 
+const host = { ...ggenHost };
+
 afterEach(async () => {
+  Object.assign(ggenHost, host);
   vi.unstubAllEnvs();
   await fs.rm(tmpDir, { recursive: true, force: true });
 });
@@ -131,6 +135,40 @@ describe("adapter list command", () => {
 
     expect(stdout).toContain("falSeedance25T2v");
     expect(stdout).toContain("konte.config.json failed to load");
+  });
+
+  it("names a GPU too small for video generation, and where ggen can run instead", async () => {
+    const gb = 2 ** 30;
+    ggenHost.platform = "linux-x64";
+    ggenHost.list = async () => [
+      { backend: "cpu", index: 0, name: "CPU", memoryTotal: 64 * gb },
+      { backend: "cuda", index: 0, name: "NVIDIA GeForce RTX 4070", memoryTotal: 12 * gb },
+    ];
+    const { stdout } = await runCapture(["adapter", "list"], workspaceDir);
+    expect(stdout).toContain(
+      "! ggen runs minimax_h3, seedvr2 on this machine's NVIDIA GeForce RTX 4070 (12 GB), short " +
+        'of the 24 GB video generation needs — route it to "runpod" or "url" in ggen.adapters of ' +
+        "konte.config.json (config-guide)",
+    );
+
+    for (const ggen of [{ url: "http://gpu:8080" }, { adapters: { "*": "local" } }]) {
+      await writeConfig({ ggen });
+      expect((await runCapture(["adapter", "list"], workspaceDir)).stdout).not.toContain(
+        "ggen runs",
+      );
+    }
+  });
+
+  it("hides a ggen model routed to runpod until RUNPOD_API_KEY is set, and no other", async () => {
+    vi.stubEnv("RUNPOD_API_KEY", "");
+    await writeConfig({
+      ggen: { runpod: { gpu: "NVIDIA A40" }, adapters: { "*": "local", minimax_h3: "runpod" } },
+    });
+    const rows = await listRows(["--backend", "ggen"]);
+    expect(rowFor(rows, "ggenKrea2")).toBeDefined();
+    const narrowed = await listRows();
+    expect(rowFor(narrowed, "ggenKrea2")).toBeDefined();
+    expect(rowFor(narrowed, "ggenMinimaxH3R2v")).toBeUndefined();
   });
 
   it("lists fal once its credential is set", async () => {

@@ -71,6 +71,7 @@ describe("GGenBackend.submit", () => {
       metadata: {
         ggenRequest: {
           kind: "minimax_h3_image/image.edit",
+          target: "local",
           mediaType: "image",
           inputs: { prompt: "p", images: [path.join(root, "ref.png")] },
           params: { seed: 42 },
@@ -185,6 +186,29 @@ describe("GGenBackend.waitForCompletion", () => {
     });
   });
 
+  it("opens the session ggen.adapters routes the job's model to", async () => {
+    generate.mockResolvedValue({ image: { save: vi.fn() }, request: { params: { seed: 42 } } });
+    const routed = async (adapters: Record<string, string>): Promise<unknown> => {
+      await fs.writeFile(
+        path.join(root, "konte.config.json"),
+        JSON.stringify({ ggen: { runpod: { gpu: "NVIDIA A40" }, adapters } }),
+      );
+      const backend = new GGenBackend(roots(), jobWith({ ggenRequest: stored }));
+      await backend.waitForCompletion("v-1", path.join(root, "out"));
+      return vi.mocked(ggenSession).mock.lastCall?.[1];
+    };
+    expect(await routed({ "*": "local", minimax_h3: "runpod" })).toBe("local");
+    expect(await routed({ "*": "local", krea2: "runpod" })).toBe("runpod");
+
+    // A job keeps the target it was registered on, wherever the model is routed since.
+    const backend = new GGenBackend(
+      roots(),
+      jobWith({ ggenRequest: { ...stored, target: "runpod" } }),
+    );
+    await backend.waitForCompletion("v-1", path.join(root, "out"));
+    expect(vi.mocked(ggenSession).mock.lastCall?.[1]).toBe("runpod");
+  });
+
   it("sends the recorded formats and reports the running fraction alone", async () => {
     const save = vi.fn(async () => {});
     generate.mockImplementation(
@@ -242,6 +266,24 @@ describe("GGenBackend.waitForCompletion", () => {
     expect(error).toBeInstanceOf(KonteError);
     expect((error as KonteError).code).toBe("GGEN_ERROR");
     expect((error as KonteError).message).toContain("INPUT_INVALID (width)");
+  });
+
+  it("points a job out of GPU memory at a larger GPU where it ran", async () => {
+    generate.mockRejectedValue(new GGenError("OUT_OF_MEMORY", "CUDA out of memory"));
+    const failure = async (): Promise<string> => {
+      const backend = new GGenBackend(roots(), jobWith({ ggenRequest: stored }));
+      const error = await backend.waitForCompletion("v-1", path.join(root, "out")).catch((e) => e);
+      return (error as KonteError).message;
+    };
+    expect(await failure()).toBe(
+      "ggen OUT_OF_MEMORY: CUDA out of memory — run it on a GPU with more memory: route it to " +
+        '"runpod" or "url" in ggen.adapters of konte.config.json (config-guide)',
+    );
+    await fs.writeFile(
+      path.join(root, "konte.config.json"),
+      JSON.stringify({ ggen: { runpod: { gpu: "NVIDIA A40" } } }),
+    );
+    expect(await failure()).toContain("— name a GPU with more memory in ggen.runpod.gpu");
   });
 
   it("sends a job once more when the session exited before running it", async () => {

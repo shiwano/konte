@@ -27,6 +27,7 @@ import type { VideoRoots } from "../core/roots.js";
 import type { GGenConfig } from "../core/types/config.js";
 import type { JobRecord } from "../core/types/index.js";
 import { videoCacheDir } from "../core/video-cache.js";
+import { ggenRoute } from "./routing.js";
 import { GGEN_API_KEY_ENV, forgetGGenSession, ggenFailure, ggenSession } from "./session.js";
 
 // What a job's submit records, and its wait sends: the request with every input resolved.
@@ -39,6 +40,8 @@ const StoredRequestSchema = z.object({
   params: z.record(z.string(), z.unknown()),
   formats: z.record(z.string(), z.unknown()).optional(),
   components: z.record(z.string(), z.unknown()).optional(),
+  // Where the job was routed when it was registered; every waiter and a cancel go there.
+  target: z.enum(["local", "url", "runpod"]).optional(),
 });
 type StoredRequest = z.infer<typeof StoredRequestSchema>;
 
@@ -93,6 +96,7 @@ export class GGenBackend implements GenerationBackend {
     await assertSubmitNotCancelled(request);
     const stored: StoredRequest = StoredRequestSchema.parse({
       kind: def.operation,
+      target: ggenRoute(await this.config(), def.operation).target,
       mediaType: def.mediaType,
       inputs: body.inputs ?? {},
       params: body.params ?? {},
@@ -113,6 +117,7 @@ export class GGenBackend implements GenerationBackend {
     }
     const { kind, mediaType, inputs, params, formats, components } = parsed.data;
     const config = await this.config();
+    const target = parsed.data.target ?? ggenRoute(config, kind).target;
 
     // The job lives in this process's session, so a waiter that stops waiting ends it; the next one
     // sends the same request again.
@@ -128,7 +133,7 @@ export class GGenBackend implements GenerationBackend {
       let ggen: GGen;
       let result: Record<string, unknown>;
       for (;;) {
-        ggen = await ggenSession(config, options?.onLog);
+        ggen = await ggenSession(config, target, options?.onLog);
         if (stop.signal.aborted) return { kind: "timedOut" };
         const run = ggen.generate.bind(ggen) as (
           kind: string,
@@ -159,14 +164,14 @@ export class GGenBackend implements GenerationBackend {
         } catch (error) {
           if (stop.signal.aborted || !(error instanceof GGenError)) throw error;
           if (error.code === "PROCESS_EXITED") {
-            forgetGGenSession(config);
+            forgetGGenSession(config, target);
             // A job the process died under before reaching it is sent once more, to a new session.
             if (started || reopened) throw error;
             reopened = true;
             options?.onLog?.(
               "The ggen session exited before this job ran; sending it to a new one",
             );
-          } else if (error.code === "JOB_CONFLICT" && config?.url === undefined) {
+          } else if (error.code === "JOB_CONFLICT" && target !== "url") {
             // The session still holds this id until the engine confirms the run a lost lease ended.
             await new Promise((resolve) => setTimeout(resolve, CONFLICT_RETRY_MS));
           } else {
@@ -191,17 +196,20 @@ export class GGenBackend implements GenerationBackend {
       };
     } catch (error) {
       if (stop.signal.aborted) return { kind: "timedOut" };
-      throw ggenFailure(error);
+      throw ggenFailure(error, target);
     } finally {
       if (timer) clearTimeout(timer);
       options?.signal?.removeEventListener("abort", onLeaseLost);
     }
   }
 
-  // A local job ends with its waiter's lease; only a relayed one outlives this process.
+  // A job in a session ends with its waiter's lease; only one sent to `ggen.url` outlives this
+  // process.
   async cancel(jobId: string): Promise<void> {
     const config = await this.config();
-    if (config?.url === undefined) return;
+    const stored = StoredRequestSchema.safeParse(this.job?.metadata[REQUEST_METADATA_KEY]);
+    if (!stored.success || config?.url === undefined) return;
+    if ((stored.data.target ?? ggenRoute(config, stored.data.kind).target) !== "url") return;
     const client = new GGenClient({
       baseUrl: config.url,
       apiKey: process.env[GGEN_API_KEY_ENV] || undefined,
@@ -218,12 +226,20 @@ export class GGenBackend implements GenerationBackend {
   // of this workspace reuses one Pod.
   private async config(): Promise<GGenConfig | undefined> {
     const config = (await loadKonteConfig(this.roots.workspace)).ggen;
-    if (config?.runpod !== undefined && config.runpod.name === undefined) {
-      const name = `konte-${sha256Hex(path.resolve(this.roots.workspace)).slice(0, 12)}`;
-      return { ...config, runpod: { ...config.runpod, name } };
-    }
-    if (config?.modelDir === undefined) return config;
-    return { ...config, modelDir: path.resolve(this.roots.workspace, config.modelDir) };
+    if (config === undefined) return undefined;
+    const { runpod, modelDir } = config;
+    return {
+      ...config,
+      ...(runpod !== undefined && runpod.name === undefined
+        ? {
+            runpod: {
+              ...runpod,
+              name: `konte-${sha256Hex(path.resolve(this.roots.workspace)).slice(0, 12)}`,
+            },
+          }
+        : {}),
+      ...(modelDir !== undefined ? { modelDir: path.resolve(this.roots.workspace, modelDir) } : {}),
+    };
   }
 
   // Replaces each `{ path, silent: true }` a definition lists with that clip's picture alone.

@@ -5,7 +5,8 @@ import { KonteError } from "../../../core/errors.js";
 import { requireWorkspaceRoot } from "../../context.js";
 import { declareScope } from "../../scope.js";
 import { renderTable } from "../../table.js";
-import { backendPolicy, isExemptAdapter } from "./list.js";
+import { isAdapterConfigured } from "../../../backends/backend-policy.js";
+import { backendPolicy } from "./list.js";
 
 const ADAPTERS_PREFIX = "adapters.";
 
@@ -182,15 +183,12 @@ export function registerAdapterShowCommand(program: Command): void {
       const workspaceRoot = requireWorkspaceRoot();
       const catalog = await loadAdapterCatalog(workspaceRoot);
       const matches = resolveEntries(catalog.entries, name);
-      const { configured } = await backendPolicy(workspaceRoot);
+      const { config } = await backendPolicy(workspaceRoot);
       const decorated = matches.map((entry) => ({
         entry,
         // null when konte.config.json could not be read: nothing is known about the vendors, so the
         // adapter carries no marker.
-        unconfigured:
-          configured === null
-            ? null
-            : !isExemptAdapter(entry.meta.backend) && !configured.includes(entry.meta.backend),
+        unconfigured: config === null ? null : !isAdapterConfigured(entry.meta, config),
       }));
 
       const blocks = decorated.map(({ entry, unconfigured }) => renderEntry(entry, unconfigured));

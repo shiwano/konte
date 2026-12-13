@@ -19,21 +19,27 @@ Configure the required backends; done = those backends pass `konte doctor --back
 
 ## ggen
 
-- No capable GPU here → `ggen.runpod`, `ggen.url`, or the `comfy` adapters on Comfy Cloud (Comfy routing below).
-- A `ggen` adapter runs on this machine's GPU with nothing set; the first take of a model downloads the engine and that model's weights, tens of GB, with progress in the job log.
-- A gated model → `HF_TOKEN` under Credentials.
-- `ggen.url` in `konte.config.json` sends every `ggen` job to the `ggen serve` at that URL instead; its key is `GGEN_API_KEY` under Credentials.
-- `ggen.runpod` sends every `ggen` job to a Pod konte starts on Runpod, billed to the user's account; its key is `RUNPOD_API_KEY` under Credentials. Ask the user which GPUs before writing it:
+- `ggen.adapters` routes each ggen model (`krea2`, `minimax_h3` — the operation before `:` or `/`) to `local` (this machine's GPU), `url` or `runpod`; `*` is the default. Unrouted, a model runs on the one of `ggen.runpod` / `ggen.url` configured, else `local`.
 
   ```json
-  { "ggen": { "runpod": { "gpu": ["NVIDIA A40", "NVIDIA L40S"] } } }
+  {
+    "ggen": {
+      "runpod": { "gpu": ["NVIDIA A40", "NVIDIA L40S"] },
+      "adapters": { "*": "local", "minimax_h3": "runpod" }
+    }
+  }
   ```
 
+- `ggen runs <models> on this machine…` or `on this Mac…` (`adapter list`, `doctor`), or `OUT_OF_MEMORY` on a local job → ask the user to route them to `runpod`, `url`, `local` (keeping this machine), or to use the `comfy` adapters on Comfy Cloud (Comfy routing below); write their pick into `ggen.adapters`. Never write `local` without the user.
+  - `OUT_OF_MEMORY` on `runpod` → ask the user for a larger GPU first in `ggen.runpod.gpu`; on `url` → tell the user that server's GPU is too small.
+- `ggen.backend / ggen.device name …` → set one of the devices it lists.
+- `local` needs nothing set; the first take of a model downloads the engine and that model's weights, tens of GB, with progress in the job log. The engine is kept under `.konte/ggen/bin/`, the weights under `.konte/ggen/models/`; `ggen.modelDir` (relative to the workspace) moves the weights; `ggen.backend` (`cuda`, `rocm`, `vulkan`, `metal`, `cpu`) and `ggen.device` pick the GPU.
+- A gated model → `HF_TOKEN` under Credentials.
+- `url` — the `ggen serve` at `ggen.url`; its key is `GGEN_API_KEY` under Credentials.
+- `runpod` — a Pod konte starts on Runpod, billed to the user's account; its key is `RUNPOD_API_KEY` under Credentials. Ask the user which GPUs before writing `ggen.runpod`.
   - `gpu` — Runpod GPU IDs, tried in order. `containerDisk` — GB holding the weights (100). `unusedTimeout` — seconds the Pod stays once no job uses it (300). `name` — the Pod's name, one per workspace when omitted.
   - The first take on a new Pod downloads the weights there, with the Pod's progress in the job log.
-
-- The engine is kept under `.konte/ggen/bin/`, the weights under `.konte/ggen/models/`; `ggen.modelDir` (relative to the workspace) moves the weights.
-- `ggen.modelDir`, `ggen.backend` (`cuda`, `rocm`, `vulkan`, `metal`, `cpu`) and `ggen.device` are for the local run only; a config naming one beside `ggen.url` or `ggen.runpod`, or naming both, is rejected.
+- A route to `url` or `runpod` without its block, or both blocks without a `*` route, is rejected.
 
 ## ComfyUI connection
 
