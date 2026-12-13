@@ -1,9 +1,7 @@
+import { ggenModelOf } from "../core/ggen-components.js";
 import type { GGenConfig, GGenTarget } from "../core/types/config.js";
 
-/** The model `ggen.adapters` keys an operation by: `minimax_h3` of `minimax_h3:ref2va/video.generate`. */
-export function ggenModelOf(operation: string): string {
-  return operation.split(/[:/]/)[0]!;
-}
+export { ggenModelOf };
 
 export interface GGenRoute {
   target: GGenTarget;

@@ -2,6 +2,8 @@ import type { Command } from "commander";
 import { loadAdapterCatalog, type AdapterCatalogEntry } from "../../../core/adapter-catalog.js";
 import type { AdapterMetaInput } from "../../../core/dsl/adapter.js";
 import { KonteError } from "../../../core/errors.js";
+import { ggenComponentsFor, type GGenModelComponents } from "../../../core/ggen-components.js";
+import type { KonteConfig } from "../../../core/types/config.js";
 import { requireWorkspaceRoot } from "../../context.js";
 import { declareScope } from "../../scope.js";
 import { renderTable } from "../../table.js";
@@ -126,7 +128,24 @@ function renderInputs(
   return renderTable(rows, { maxWidths: { DEFAULT: 60 } });
 }
 
-function renderEntry(entry: AdapterCatalogEntry, unconfigured: boolean | null): string {
+function renderWeights(key: string, components: GGenModelComponents): string[] {
+  return Object.entries(components).map(([slot, c], index) => {
+    const parts = [
+      ...(c.file !== undefined ? [c.file] : []),
+      ...(c.loras ?? []).map(
+        (lora) => `+ LoRA ${lora.file}${lora.strength !== undefined ? ` ×${lora.strength}` : ""}`,
+      ),
+    ];
+    const head = index === 0 ? `weights ggen.components.${key}  ` : "        ";
+    return `${head}${slot}: ${parts.join(", ")}`;
+  });
+}
+
+function renderEntry(
+  entry: AdapterCatalogEntry,
+  unconfigured: boolean | null,
+  config: KonteConfig | null,
+): string {
   const label = entryLabel(entry);
   // A quiet marker: this workspace has not configured that backend, so `generate`
   // would refuse it (BACKEND_NOT_CONFIGURED). How to turn it on is in `adapter list`.
@@ -141,6 +160,10 @@ function renderEntry(entry: AdapterCatalogEntry, unconfigured: boolean | null): 
     const hint = guide.path ? (index === 0 ? `  ${readHint}` : "") : "  (missing)";
     lines.push(`guide   ${guide.path ?? guide.specifier}${hint}`);
   });
+  if (entry.meta.backend === "ggen") {
+    const applied = ggenComponentsFor(config?.ggen?.components ?? {}, entry.meta.ref);
+    if (applied) lines.push(...renderWeights(applied.key, applied.components));
+  }
   lines.push(`sites   ${entry.meta.allowedIn.join(", ")}`);
   if (entry.meta.readsPrevPanel)
     lines.push(
@@ -191,7 +214,9 @@ export function registerAdapterShowCommand(program: Command): void {
         unconfigured: config === null ? null : !isAdapterConfigured(entry.meta, config),
       }));
 
-      const blocks = decorated.map(({ entry, unconfigured }) => renderEntry(entry, unconfigured));
+      const blocks = decorated.map(({ entry, unconfigured }) =>
+        renderEntry(entry, unconfigured, config),
+      );
       const body = blocks.join(`\n\n${"─".repeat(60)}\n\n`);
       console.log(
         matches.length > 1 ? `${matches.length} adapters match "${name}":\n\n${body}` : body,

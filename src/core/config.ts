@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import { writeFileAtomic } from "./atomic-write.js";
@@ -35,6 +36,23 @@ export async function loadKonteConfig(workspaceRoot: string): Promise<KonteConfi
     throw new KonteError("CONFIG_UNREADABLE", `Cannot read "${configPath}": ${errorMessage(err)}`);
   }
 
+  return parseKonteConfig(raw, configPath);
+}
+
+/** `loadKonteConfig` for a caller that cannot await. */
+export function loadKonteConfigSync(workspaceRoot: string): KonteConfig {
+  const configPath = konteConfigPath(workspaceRoot);
+  let raw: string;
+  try {
+    raw = readFileSync(configPath, "utf-8");
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return DEFAULT_CONFIG;
+    throw new KonteError("CONFIG_UNREADABLE", `Cannot read "${configPath}": ${errorMessage(err)}`);
+  }
+  return parseKonteConfig(raw, configPath);
+}
+
+function parseKonteConfig(raw: string, configPath: string): KonteConfig {
   // The file exists, so a typo must not silently revert config to defaults —
   // surface it instead.
   let json: unknown;

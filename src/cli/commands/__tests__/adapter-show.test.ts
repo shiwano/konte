@@ -61,6 +61,28 @@ describe("adapter show command", () => {
     expect(stdout).toContain("ref     minimax_h3:ref2va/video.generate");
   });
 
+  it("names the weights ggen.components lays over a ggen adapter's model", async () => {
+    const configPath = path.join(workspaceDir, "konte.config.json");
+    const config = JSON.parse(await fs.readFile(configPath, "utf-8"));
+    config.ggen = {
+      components: {
+        minimax_h3: {
+          diffusionModel: { loras: [{ file: "loras/style.safetensors", strength: 0.8 }] },
+          vae: { file: "vae/tuned.safetensors" },
+        },
+      },
+    };
+    await fs.writeFile(configPath, JSON.stringify(config));
+
+    const h3 = await runCapture(["adapter", "show", "ggenMinimaxH3R2v"], workspaceDir);
+    expect(h3.stdout).toContain(
+      "weights ggen.components.minimax_h3  diffusionModel: + LoRA loras/style.safetensors ×0.8\n" +
+        "        vae: vae/tuned.safetensors",
+    );
+    const krea = await runCapture(["adapter", "show", "ggenKrea2"], workspaceDir);
+    expect(krea.stdout).not.toContain("weights");
+  });
+
   it("does not fall back to the model reference for an explicit `adapters.` query", async () => {
     await expect(
       run(["adapter", "show", "adapters.image_krea2_turbo_t2i"], workspaceDir),

@@ -200,6 +200,56 @@ function ggenUrlIssue(raw: string): string | null {
   return null;
 }
 
+const WeightUrlSchema = z.string().superRefine((raw, ctx) => {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "not a URL" });
+    return;
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "must be an http:// or https:// URL" });
+  } else if (url.username !== "" || url.password !== "" || url.search !== "") {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: `"${url.origin}${url.pathname}" carries a credential in its user info or query, and konte.config.json holds none`,
+    });
+  }
+});
+
+const WeightIdentity = {
+  // Relative to ggen's model dir.
+  file: z.string().min(1).optional(),
+  url: WeightUrlSchema.optional(),
+  sha256: z
+    .string()
+    .regex(/^[0-9a-f]{64}$/, "expected 64 lowercase hex digits")
+    .optional(),
+};
+
+const GGenLoraSchema = z
+  .object({ ...WeightIdentity, file: z.string().min(1), strength: z.number().optional() })
+  .strict();
+
+const GGenComponentSchema = z
+  .object({ ...WeightIdentity, loras: z.array(GGenLoraSchema).min(1).optional() })
+  .strict()
+  .superRefine((slot, ctx) => {
+    if (slot.file === undefined && (slot.url !== undefined || slot.sha256 !== undefined)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["file"],
+        message: "a url or sha256 needs file",
+      });
+    } else if (slot.file === undefined && slot.loras === undefined) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "expected file or loras",
+      });
+    }
+  });
+
 const GGenRunpodConfigSchema = z
   .object({
     // GPU IDs such as "NVIDIA A40", tried in order until one can be placed.
@@ -241,6 +291,20 @@ const GGenConfigSchema = z
       .optional(),
     // A `ggen serve` on a Runpod Pod konte's session starts, authenticated by `RUNPOD_API_KEY`.
     runpod: GGenRunpodConfigSchema.optional(),
+    // Per ggen model (`qwen3_tts`) or one variant of it (`qwen3_tts:voicedesign`, which then takes
+    // the model's place), per component slot (`diffusionModel`, `vae`, …), the weights to load in
+    // place of the operation's own; `loras` follow any the adapter loads.
+    components: z
+      .record(
+        z
+          .string()
+          .regex(
+            /^[a-z0-9_]+(?::[a-z0-9_]+)?$/,
+            "expected a ggen model such as krea2, or one variant such as qwen3_tts:voicedesign",
+          ),
+        z.record(z.string().min(1), GGenComponentSchema),
+      )
+      .optional(),
     // Where weights are kept on this machine; `.konte/ggen/models/` when omitted.
     modelDir: z.string().min(1).optional(),
     backend: z.enum(["auto", "cuda", "rocm", "vulkan", "metal", "cpu"]).optional(),

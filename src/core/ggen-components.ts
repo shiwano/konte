@@ -1,0 +1,94 @@
+import { statSync } from "node:fs";
+import * as path from "node:path";
+import { loadKonteConfigSync } from "./config.js";
+import { WORKSPACE_MARKER } from "./roots.js";
+import type { GGenConfig } from "./types/config.js";
+import { workspaceRootOrNull } from "./workspace-context.js";
+
+export type GGenComponentOverrides = NonNullable<GGenConfig["components"]>;
+export type GGenModelComponents = GGenComponentOverrides[string];
+type Slot = GGenModelComponents[string];
+
+/** The model `ggen.adapters` and `ggen.components` key an operation by: `minimax_h3` of `minimax_h3:ref2va/video.generate`. */
+export function ggenModelOf(operation: string): string {
+  return operation.split(/[:/]/)[0]!;
+}
+
+interface CacheKey {
+  file: string;
+  ino: number;
+  size: number;
+  mtimeMs: number;
+  ctimeMs: number;
+}
+let cache: (CacheKey & { value: GGenComponentOverrides }) | null = null;
+
+/** The workspace's `ggen.components`; empty when no workspace is entered or it has no config. */
+export function ggenComponentOverrides(): GGenComponentOverrides {
+  const root = workspaceRootOrNull();
+  if (root === null) return {};
+  const file = path.join(root, WORKSPACE_MARKER);
+  let stat: import("node:fs").Stats;
+  try {
+    stat = statSync(file);
+  } catch {
+    return {};
+  }
+  const key: CacheKey = {
+    file,
+    ino: stat.ino,
+    size: stat.size,
+    mtimeMs: stat.mtimeMs,
+    ctimeMs: stat.ctimeMs,
+  };
+  if (cache && (Object.keys(key) as (keyof CacheKey)[]).every((k) => cache![k] === key[k])) {
+    return cache.value;
+  }
+  const value = loadKonteConfigSync(root).ggen?.components ?? {};
+  cache = { ...key, value };
+  return value;
+}
+
+/**
+ * The key of `overrides` that applies to `operation` and what it holds: the operation's own variant
+ * (`qwen3_tts:voicedesign`) when named, else its model (`qwen3_tts`).
+ */
+export function ggenComponentsFor(
+  overrides: GGenComponentOverrides,
+  operation: string,
+): { key: string; components: GGenModelComponents } | undefined {
+  const variant = operation.split("/")[0]!;
+  for (const key of [variant, ggenModelOf(operation)]) {
+    const components = overrides[key];
+    if (components !== undefined) return { key, components };
+  }
+  return undefined;
+}
+
+/**
+ * `override` laid over `base`, slot by slot: the override's `file`, `url` and `sha256` replace the
+ * base's whole when it names any; its `loras` follow the base's.
+ */
+export function mergeGGenComponents(
+  base: Record<string, unknown> | undefined,
+  override: GGenModelComponents | undefined,
+): Record<string, unknown> | undefined {
+  if (override === undefined || Object.keys(override).length === 0) return base;
+  const merged: Record<string, unknown> = { ...base };
+  for (const [slot, over] of Object.entries(override)) {
+    merged[slot] = mergeSlot(base?.[slot] as Slot | undefined, over);
+  }
+  return merged;
+}
+
+function mergeSlot(base: Slot | undefined, over: Slot): Slot {
+  const { loras: baseLoras, ...baseRest } = base ?? {};
+  const { loras: overLoras, ...overRest } = over;
+  const namesWeight =
+    overRest.file !== undefined || overRest.url !== undefined || overRest.sha256 !== undefined;
+  const loras = [...(baseLoras ?? []), ...(overLoras ?? [])];
+  return {
+    ...(namesWeight ? overRest : baseRest),
+    ...(loras.length > 0 ? { loras } : {}),
+  };
+}

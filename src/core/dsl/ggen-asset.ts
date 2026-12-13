@@ -3,6 +3,11 @@ import type { MediaAsset, MediaKind } from "../types/media.js";
 import type { GGenAssetDefinition } from "../types/index.js";
 import { KonteError } from "../errors.js";
 import {
+  ggenComponentOverrides,
+  ggenComponentsFor,
+  mergeGGenComponents,
+} from "../ggen-components.js";
+import {
   assertAllowedIn,
   assertPinInputs,
   assertStemInputs,
@@ -179,7 +184,8 @@ export interface GGenAssetConfig<
   description: string;
   inputs: TInputs;
   // The weights to run in place of the operation's own, from the resolved inputs — a LoRA a switch
-  // turns on. Omitted, or returning undefined, the defaults compiled into ggen run.
+  // turns on. Omitted, or returning undefined, the defaults compiled into ggen run. The workspace's
+  // `ggen.components` for the model is laid over it.
   components?: (inputs: GGenResolvedInputs<TInputs>) => GGenRequest<K>["components"] | undefined;
   deterministic?: boolean;
   guide?: string | readonly string[];
@@ -553,7 +559,12 @@ export function defineGGenAsset<
         }
       }
 
-      const components = config.components?.(resolved as GGenResolvedInputs<TInputs>);
+      const components = mergeGGenComponents(
+        config.components?.(resolved as GGenResolvedInputs<TInputs>) as
+          | Record<string, unknown>
+          | undefined,
+        ggenComponentsFor(ggenComponentOverrides(), config.operation)?.components,
+      );
       if (components !== undefined) body.components = components;
 
       for (const [key, def] of Object.entries(declared)) {

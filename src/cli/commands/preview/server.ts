@@ -21,7 +21,7 @@ import { findLatestHandoff, loadHandoff } from "../../../core/handoff.js";
 import { loadPreviewDefinitions } from "./load-definitions.js";
 import { KonteStateSchema, type Handoff, type KonteState } from "../../../core/types/index.js";
 import { readSongTakes } from "../../../core/song-variant.js";
-import { VIDEO_MARKER } from "../../../core/roots.js";
+import { VIDEO_MARKER, WORKSPACE_MARKER } from "../../../core/roots.js";
 import { REVIEW_DIR, reviewShowedHandoff } from "../../../core/review-record.js";
 import { StateManager } from "../../../core/state/index.js";
 import { syncFileAssets } from "../../../core/file-sync.js";
@@ -52,6 +52,10 @@ import {
 } from "./reel-review.js";
 import type { ReviewContext } from "./review-context.js";
 import { handleSubmit } from "./submit.js";
+import {
+  ggenComponentOverrides,
+  type GGenComponentOverrides,
+} from "../../../core/ggen-components.js";
 import { SUBMIT_PATH } from "../../../core/review-mode.js";
 import type { PreviewSocketMessage } from "../../../core/types/review-state.js";
 
@@ -415,6 +419,20 @@ export async function createPreviewServer(opts: PreviewServerOptions): Promise<{
     if (debounceTimer) clearTimeout(debounceTimer);
     debounceTimer = setTimeout(() => void reloadDefinitions(), DEBOUNCE_MS);
   });
+  // `ggen.components` is part of every ggen definition, and konte.config.json sits outside the video.
+  // Its directory is watched, since an atomic write replaces the file.
+  const configDir = workspaceRootOrNull();
+  let ggenWeights = JSON.stringify(ggenComponentOverridesOrNull());
+  const configWatcher = configDir
+    ? fs.watch(configDir, (_event, filename) => {
+        if (filename !== WORKSPACE_MARKER) return;
+        const weights = JSON.stringify(ggenComponentOverridesOrNull());
+        if (weights === ggenWeights) return;
+        ggenWeights = weights;
+        if (debounceTimer) clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => void reloadDefinitions(), DEBOUNCE_MS);
+      })
+    : null;
   // After the watch is up, so a take a worker settles while the session starts is not missed.
   await remixBoardStems();
 
@@ -455,12 +473,22 @@ export async function createPreviewServer(opts: PreviewServerOptions): Promise<{
   const origShutdown = shutdown;
   const wrappedShutdown = origShutdown.then((result) => {
     watcher.close();
+    configWatcher?.close();
     if (debounceTimer) clearTimeout(debounceTimer);
     if (stateDebounceTimer) clearTimeout(stateDebounceTimer);
     return result;
   });
 
   return { server, shutdown: wrappedShutdown, triggerShutdown };
+}
+
+// A config that does not parse mid-edit leaves the definitions as they are.
+function ggenComponentOverridesOrNull(): GGenComponentOverrides | null {
+  try {
+    return ggenComponentOverrides();
+  } catch {
+    return null;
+  }
 }
 
 async function readSongReading(videoRoot: string): Promise<string> {
