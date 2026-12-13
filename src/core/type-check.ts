@@ -2,7 +2,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { KonteError, errorMessage } from "./errors.js";
 import { execFileAsync, isExecFileError } from "./exec-file.js";
-import { MISSING_ADAPTER_REMEDY } from "./missing-adapter.js";
+import { MISSING_ADAPTER_REMEDY, retiredComfyRemedy } from "./missing-adapter.js";
 import { VIDEO_MARKER, VIDEO_NAME_PATTERN, VIDEOS_DIR } from "./roots.js";
 import { ensureTsc } from "./tsc-binary.js";
 
@@ -100,13 +100,17 @@ export async function typeCheckWorkspace(
   }
 }
 
-const MISSING_ADAPTER_RE = /Cannot find module 'konte\/workspace\/adapters\//;
+const MISSING_MODULE_RE = /Cannot find module '([^']*)'/;
 
 /** What to do about the diagnostics tsc's own message leaves the reader to guess. */
 export function typeErrorRemedies(diagnostics: readonly TypeDiagnostic[]): string[] {
-  return diagnostics.some((d) => d.code === "TS2307" && MISSING_ADAPTER_RE.test(d.message))
-    ? [MISSING_ADAPTER_REMEDY]
-    : [];
+  const missing = diagnostics.flatMap((d) => {
+    const specifier = d.code === "TS2307" ? MISSING_MODULE_RE.exec(d.message)?.[1] : undefined;
+    return specifier === undefined ? [] : [specifier];
+  });
+  const successors = new Set(missing.map(retiredComfyRemedy).filter((r) => r !== null));
+  const aliased = missing.some((s) => s.startsWith("konte/workspace/adapters/"));
+  return [...(aliased ? [MISSING_ADAPTER_REMEDY] : []), ...successors];
 }
 
 // A diagnostic is demoted only when it belongs to another *video* — a directory under `videos/`

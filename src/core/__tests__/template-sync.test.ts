@@ -221,13 +221,13 @@ describe("syncWorkspace retired adapters and guides", () => {
     expect(await lockFiles()).toEqual(expect.arrayContaining(RETIRED));
   });
 
-  it("deletes a ggen or fal adapter konte builds in, even one a video imports", async () => {
-    const BUILT_IN = "adapters/ggen/krea2.ts";
-    await writeFileAt(tmpDir, BUILT_IN, "export const ggenKrea2 = 1;\n");
+  it("deletes a fal adapter konte builds in, even one a video imports", async () => {
+    const BUILT_IN = "adapters/fal/nano-banana-2.ts";
+    await writeFileAt(tmpDir, BUILT_IN, "export const falNanoBanana2 = 1;\n");
     await writeFileAt(
       tmpDir,
       "videos/a/reference.tsx",
-      'import { ggenKrea2 } from "konte/workspace/adapters/ggen/krea2.js";\n',
+      'import { falNanoBanana2 } from "konte/workspace/adapters/fal/nano-banana-2.js";\n',
     );
     await writeLock(tmpDir, { hash: "stale", files: [BUILT_IN] });
     const result = await syncWorkspace(tmpDir);
@@ -244,12 +244,12 @@ describe("syncWorkspace retired adapters and guides", () => {
   });
 
   it("deletes in one sync a retired guide only a deleted built-in copy names", async () => {
-    const COPY = "adapters/ggen/krea2.ts";
+    const COPY = "adapters/fal/nano-banana-2.ts";
     const GUIDE = ".konte/guides/old-krea.md";
     await writeFileAt(
       tmpDir,
       COPY,
-      'export const ggenKrea2 = defineGGenAsset({ guide: "konte/guides/old-krea.md" });\n',
+      'export const falNanoBanana2 = defineFalAsset({ guide: "konte/guides/old-krea.md" });\n',
     );
     await writeFileAt(tmpDir, GUIDE, "# old");
     await writeLock(tmpDir, { hash: "stale", files: [COPY, GUIDE] });
@@ -299,6 +299,72 @@ describe("syncWorkspace retired adapters and guides", () => {
       'import { oldModel } from "konte/workspace/adapters/comfy/old_model";\n',
     );
     expect((await syncWorkspace(tmpDir))?.retained.sort()).toEqual([...RETIRED].sort());
+  });
+
+  it("deletes a ComfyUI adapter a built-in replaced, even one a video imports", async () => {
+    const COMFY = "adapters/comfy/audio_zonos2_voice_clone.ts";
+    const WORKFLOW = "adapters/comfy/audio_zonos2_voice_clone.json";
+    await writeFileAt(tmpDir, COMFY, "export const audioZonos2VoiceClone = 1;\n");
+    await writeFileAt(tmpDir, WORKFLOW, "{}");
+    await writeFileAt(
+      tmpDir,
+      "videos/a/animatic.tsx",
+      'import { audioZonos2VoiceClone } from "konte/workspace/adapters/comfy/audio_zonos2_voice_clone.js";\n',
+    );
+    await writeLock(tmpDir, { hash: "stale", files: [COMFY, WORKFLOW] });
+    const result = await syncWorkspace(tmpDir);
+    expect(result?.removed.sort()).toEqual([WORKFLOW, COMFY].sort());
+    expect(result?.retained).toEqual([]);
+  });
+
+  it("deletes a replaced ComfyUI adapter's unrecorded copy by the comfy sync's header", async () => {
+    const COPY = "adapters/comfy/image_moss_image_t2i.ts";
+    const WORKFLOW = "adapters/comfy/image_moss_image_t2i.json";
+    const OWN = "adapters/comfy/image_z_image_base.ts";
+    await writeFileAt(tmpDir, COPY, "// source-hash: abc\nexport const imageMossImageT2i = 1;\n");
+    await writeFileAt(tmpDir, WORKFLOW, "{}");
+    await writeFileAt(tmpDir, OWN, "// @generated\nexport const imageZImageBase = 1;\n");
+    await writeLock(tmpDir, { hash: "stale", files: [] });
+    const result = await syncWorkspace(tmpDir);
+    expect(result?.removed.sort()).toEqual([WORKFLOW, COPY].sort());
+    expect(await exists(OWN)).toBe(true);
+  });
+
+  it("keeps a replaced ComfyUI adapter's workflow a workspace adapter still runs", async () => {
+    const COMFY = "adapters/comfy/image_moss_image_t2i.ts";
+    const WORKFLOW = "adapters/comfy/image_moss_image_t2i.json";
+    await writeFileAt(tmpDir, COMFY, "// source-hash: abc\nexport const imageMossImageT2i = 1;\n");
+    await writeFileAt(tmpDir, WORKFLOW, "{}");
+    await writeFileAt(
+      tmpDir,
+      "adapters/comfy/mine.ts",
+      'export const mine = defineComfyAsset({ workflow: "image_moss_image_t2i.json" });\n',
+    );
+    const result = await syncWorkspace(tmpDir);
+    expect(result?.removed).toEqual([COMFY]);
+    expect(result?.retained).toEqual([WORKFLOW]);
+  });
+
+  it("keeps a retired adapter a template literal imports", async () => {
+    await retiredWorkspace(RETIRED);
+    await writeFileAt(
+      tmpDir,
+      "videos/a/reference.tsx",
+      "await import(`konte/workspace/adapters/comfy/old_model.js`);\n",
+    );
+    expect((await syncWorkspace(tmpDir))?.retained.sort()).toEqual([...RETIRED].sort());
+  });
+
+  it("does not read a workflow filename as an import of the adapter", async () => {
+    await retiredWorkspace(RETIRED);
+    await writeFileAt(
+      tmpDir,
+      "adapters/comfy/mine.ts",
+      "// source: templates/old_model.json\nexport const mine = 1;\n",
+    );
+    const result = await syncWorkspace(tmpDir);
+    expect(result?.removed).toContain(OLD_ADAPTER);
+    expect(result?.retained).toEqual([OLD_WORKFLOW]);
   });
 
   it("deletes nothing a lock entry reaches outside adapters and guides", async () => {

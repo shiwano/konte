@@ -67,6 +67,32 @@ it("names konte's own adapters when an import misses a file under adapters/", ()
     typeErrorRemedies([
       diagnostic(
         "TS2307",
+        "Cannot find module 'konte/workspace/adapters/comfy/audio_zonos2_voice_clone.js' or its corresponding type declarations.",
+      ),
+    ]),
+  ).toEqual([
+    expect.stringContaining("`konte adapter list` names them"),
+    expect.stringContaining("replaced by `adapters.ggenZonos2` (ggen)"),
+  ]);
+  expect(
+    typeErrorRemedies([
+      diagnostic(
+        "TS2307",
+        "Cannot find module '../../adapters/comfy/image_moss_image_t2i.js' or its corresponding type declarations.",
+      ),
+      diagnostic(
+        "TS2307",
+        "Cannot find module 'konte/workspace/adapters/comfy/constructor.js' or its corresponding type declarations.",
+      ),
+    ]),
+  ).toEqual([
+    expect.stringContaining("`konte adapter list` names them"),
+    expect.stringContaining("replaced by `adapters.ggenMossImage` (ggen)"),
+  ]);
+  expect(
+    typeErrorRemedies([
+      diagnostic(
+        "TS2307",
         "Cannot find module './direction' or its corresponding type declarations.",
       ),
       diagnostic("TS2339", "Property 'x' does not exist on type 'konte/workspace/adapters/'."),

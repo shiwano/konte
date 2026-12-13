@@ -17,6 +17,7 @@ import {
 } from "./generated/template-assets.js";
 import { writeFileAtomic } from "./atomic-write.js";
 import { KonteError } from "./errors.js";
+import { RETIRED_COMFY_ADAPTERS } from "./missing-adapter.js";
 import { WORKSPACE_MARKER } from "./roots.js";
 import { compareVersions, isReleaseVersion } from "./version.js";
 
@@ -135,46 +136,48 @@ const RETIRABLE_AGENT_PREFIXES = [
 ];
 const RETIRABLE_PREFIXES = ["adapters/", ".konte/guides/", ...RETIRABLE_AGENT_PREFIXES];
 
-// SUNSET(0.7.0): the bundled ggen and fal adapters konte now holds as `adapters.*`, deleted even
-// where a video still imports one, so the import fails instead of running a copy no sync updates.
-// A clone carries no lock, so an unrecorded file is konte's copy when it exports an `adapters.*` name.
+// SUNSET(0.7.0): the bundled fal adapters konte now holds as `adapters.*`, and the ComfyUI
+// adapters ggen ones replaced, deleted even where a video still imports one, so the import fails
+// naming its replacement. A clone carries no lock, so an unrecorded file is konte's copy when it
+// exports an `adapters.*` name or carries the comfy sync's `// source-hash:` header.
 const BUILT_IN_ADAPTER_FILES: ReadonlySet<string> = new Set(
   [
+    ...Object.keys(RETIRED_COMFY_ADAPTERS).map((name) => `comfy/${name}.ts`),
     "fal/minimax-h3-max.ts",
     "fal/nano-banana-2.ts",
     "fal/seedance-2-5.ts",
     "fal/video-upscale.ts",
-    "ggen/ace-step.ts",
-    "ggen/drama3.ts",
-    "ggen/krea2.ts",
-    "ggen/minimax-h3-image.ts",
-    "ggen/minimax-h3.ts",
-    "ggen/moss-image.ts",
-    "ggen/qwen-image.ts",
-    "ggen/seedvr2.ts",
-    "ggen/stable-audio.ts",
-    "ggen/yue2.ts",
-    "ggen/zonos2.ts",
   ].map((file) => `adapters/${file}`),
 );
 
-// SUNSET(0.7.0): see BUILT_IN_ADAPTER_FILES.
+// SUNSET(0.7.0): see BUILT_IN_ADAPTER_FILES. Their workflows go by the usual retirement, a
+// workflow of a deleted copy counted retired even unrecorded.
 async function builtInAdapterCopies(
   workspaceRoot: string,
   recorded: readonly string[],
-): Promise<string[]> {
+): Promise<{ copies: string[]; workflows: string[] }> {
   const { modelAdapters } = await import("./dsl/adapters/models.js");
   const exportsBuiltIn = new RegExp(
     `^export const (?:${Object.keys(modelAdapters).join("|")})\\b`,
     "m",
   );
   const copies: string[] = [];
+  const workflows: string[] = [];
   for (const key of BUILT_IN_ADAPTER_FILES) {
     const content = await readFileOrNull(path.join(workspaceRoot, key));
-    if (content === null) continue;
-    if (recorded.includes(key) || exportsBuiltIn.test(content)) copies.push(key);
+    const copy =
+      content !== null &&
+      (recorded.includes(key) ||
+        exportsBuiltIn.test(content) ||
+        (key.startsWith("adapters/comfy/") && content.startsWith("// source-hash: ")));
+    if (copy) copies.push(key);
+    if (!key.startsWith("adapters/comfy/")) continue;
+    const workflow = key.replace(/\.ts$/, ".json");
+    if (!copy && !recorded.includes(workflow)) continue;
+    if ((await readFileOrNull(path.join(workspaceRoot, workflow))) !== null)
+      workflows.push(workflow);
   }
-  return copies;
+  return { copies, workflows };
 }
 
 function isRetirable(key: string): boolean {
@@ -206,7 +209,9 @@ function referenceNeedles(key: string): string[] {
     return [`konte/guides/${key.slice(".konte/guides/".length)}`];
   const base = path.posix.basename(key).replace(/\.[^.]+$/, "");
   if (key.endsWith(".json")) return [`${base}.json`, `"${base}"`];
-  return [".js", ".ts", ".jsx", ".tsx", '"', "'"].map((end) => `/${base}${end}`);
+  return ["", ".js", ".ts", ".jsx", ".tsx"].flatMap((ext) =>
+    ['"', "'", "`"].map((quote) => `/${base}${ext}${quote}`),
+  );
 }
 
 // The directories a retired skill leaves empty, up to its retirable root.
@@ -361,13 +366,16 @@ export async function syncWorkspace(workspaceRoot: string): Promise<WorkspaceSyn
     }
   }
 
-  const builtInCopies = await builtInAdapterCopies(workspaceRoot, lock?.files ?? []);
-  const retiredCandidates: string[] = [];
+  const { copies: builtInCopies, workflows } = await builtInAdapterCopies(
+    workspaceRoot,
+    lock?.files ?? [],
+  );
+  const retiredCandidates = new Set(workflows);
   for (const key of lock?.files ?? []) {
     if (key in contents || !isRetirable(key) || BUILT_IN_ADAPTER_FILES.has(key)) continue;
-    if ((await readFileOrNull(path.join(workspaceRoot, key))) !== null) retiredCandidates.push(key);
+    if ((await readFileOrNull(path.join(workspaceRoot, key))) !== null) retiredCandidates.add(key);
   }
-  const partitioned = await partitionRetired(workspaceRoot, retiredCandidates, builtInCopies);
+  const partitioned = await partitionRetired(workspaceRoot, [...retiredCandidates], builtInCopies);
   const unused = [...partitioned.unused, ...builtInCopies];
   const retained = partitioned.used;
   placed.push(...retained);

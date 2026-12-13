@@ -31,3 +31,17 @@ it("stops on an import of an adapter file konte no longer bundles, naming adapte
     ),
   });
 });
+
+it("names the built-in replacing a retired ComfyUI adapter an import names", async () => {
+  const { video } = await initWorkspace(path.join(tmpDir, "ws"));
+  const reference = path.join(video, "reference.tsx");
+  const source = await fs.readFile(reference, "utf8");
+  await fs.writeFile(
+    reference,
+    `import { imageMossImageT2i } from "konte/workspace/adapters/comfy/image_moss_image_t2i.js";\nvoid imageMossImageT2i;\n${source}`,
+  );
+
+  await expect(run(["status"], video)).rejects.toMatchObject({
+    stderr: expect.stringContaining("replaced by `adapters.ggenMossImage` (ggen)"),
+  });
+});
