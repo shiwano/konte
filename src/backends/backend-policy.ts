@@ -11,10 +11,11 @@ import type {
 } from "../core/types/index.js";
 import { KonteError } from "../core/errors.js";
 import { isVendorBackendAsset } from "../core/vendor-backend.js";
-import { backendCredential } from "../core/types/credentials.js";
+import { backendCredential, knownCredential } from "../core/types/credentials.js";
 import { VendorBackendKindSchema } from "../core/types/job.js";
 import { type DeploymentReadiness, deploymentReadiness } from "../comfy-api/deployment.js";
 import { COMFY_API_KEY_ENV } from "../comfy-api/http.js";
+import { RUNPOD_API_KEY_ENV } from "../ggen/session.js";
 import { ComfyRouter, comfyApiKey, deploymentNameOf } from "../comfy-api/routing.js";
 
 export const spendGateHooks: {
@@ -41,6 +42,9 @@ type UnconfiguredBackendAsset = { address: string; kind: VendorBackendKind };
  */
 function isBackendConfigured(kind: VendorBackendKind, config: KonteConfig): boolean {
   if (kind === "comfy") return (config.comfy?.comfyui?.url ?? "") !== "" || comfyApiKey() !== null;
+  if (kind === "ggen") {
+    return config.ggen?.runpod === undefined || (process.env[RUNPOD_API_KEY_ENV] ?? "") !== "";
+  }
   const credential = backendCredential(kind);
   return credential ? (process.env[credential.key] ?? "") !== "" : true;
 }
@@ -56,6 +60,12 @@ export function backendSetupHint(kind: VendorBackendKind): string {
       'set "comfy.comfyui.url" in konte.config.json (or `konte settings`, Config tab), or ' +
       `${COMFY_API_KEY_ENV} for comfyapi:cloud / comfyapi:<name> — ` +
       backendCredential("comfy-api")!.obtainUrl
+    );
+  }
+  if (kind === "ggen") {
+    return (
+      `set ${RUNPOD_API_KEY_ENV} for ggen.runpod (\`konte settings\`, Credentials tab, or an ` +
+      `environment variable) — ${knownCredential(RUNPOD_API_KEY_ENV)!.obtainUrl}`
     );
   }
   const credential = backendCredential(kind);

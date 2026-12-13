@@ -1013,6 +1013,10 @@ export const en = {
       invalidKey: (key: string) =>
         `"${key}" is not an environment variable name: letters, digits and underscores, not starting with a digit.`,
       known: {
+        RUNPOD_API_KEY: {
+          label: "Runpod API key",
+          help: 'Only needed when "ggen": { "runpod": … } in konte.config.json runs ggen on a Runpod Pod. Starting a Pod bills the Runpod account.',
+        },
         FAL_KEY: {
           label: "fal.ai API key",
           help: "Authenticates every fal.ai generation.",

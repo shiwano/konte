@@ -200,6 +200,23 @@ function ggenUrlIssue(raw: string): string | null {
   return null;
 }
 
+const GGenRunpodConfigSchema = z
+  .object({
+    // GPU IDs such as "NVIDIA A40", tried in order until one can be placed.
+    gpu: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]),
+    // The Pod is `ggen-<name>`, reused by every session of the same name; a name of this
+    // workspace's own when omitted.
+    name: z
+      .string()
+      .regex(/^[a-z0-9-]{1,32}$/, "expected 1 to 32 of a-z, 0-9 and -")
+      .optional(),
+    // GB of the Pod's container disk, which holds the weights.
+    containerDisk: z.number().int().positive().optional(),
+    // Seconds the Pod stays once no session uses it.
+    unusedTimeout: z.number().int().min(60).optional(),
+  })
+  .strict();
+
 const GGenConfigSchema = z
   .object({
     // A `ggen serve` to relay jobs to, authenticated by `GGEN_API_KEY`. Omitted, jobs run on this
@@ -216,16 +233,26 @@ const GGenConfigSchema = z
     backend: z.enum(["auto", "cuda", "rocm", "vulkan", "metal", "cpu"]).optional(),
     // The index of a device of the backend, as `ggen devices` lists it.
     device: z.number().int().nonnegative().optional(),
+    // A `ggen serve` on a Runpod Pod konte's session starts, authenticated by `RUNPOD_API_KEY`.
+    runpod: GGenRunpodConfigSchema.optional(),
   })
   .strict()
   .superRefine((ggen, ctx) => {
-    if (ggen.url === undefined) return;
+    if (ggen.url !== undefined && ggen.runpod !== undefined) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["runpod"],
+        message: "ggen.url and ggen.runpod each relay every job; keep one",
+      });
+    }
+    const relay = ggen.url !== undefined ? "url" : ggen.runpod !== undefined ? "runpod" : null;
+    if (relay === null) return;
     for (const key of ["modelDir", "backend", "device"] as const) {
       if (ggen[key] === undefined) continue;
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: [key],
-        message: `"${key}" chooses where a local run happens, and ggen.url relays every job`,
+        message: `"${key}" chooses where a local run happens, and ggen.${relay} relays every job`,
       });
     }
   });

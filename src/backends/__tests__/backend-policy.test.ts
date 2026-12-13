@@ -88,6 +88,17 @@ describe("configuredVendorBackends", () => {
 
     vi.unstubAllEnvs();
   });
+
+  it("holds ggen on Runpod only once RUNPOD_API_KEY is set", () => {
+    vi.stubEnv("COMFY_API_KEY", "");
+    vi.stubEnv("FAL_KEY", "");
+    const onRunpod: KonteConfig = { ggen: { runpod: { gpu: "NVIDIA A40" } } };
+    vi.stubEnv("RUNPOD_API_KEY", "");
+    expect(configuredVendorBackends(onRunpod)).toEqual([]);
+    vi.stubEnv("RUNPOD_API_KEY", "key");
+    expect(configuredVendorBackends(onRunpod)).toEqual(["ggen"]);
+    vi.unstubAllEnvs();
+  });
 });
 
 describe("assertSpendAllowed", () => {

@@ -882,6 +882,10 @@ export const ja: Messages = {
       invalidKey: (key) =>
         `"${key}" は環境変数名として使えません。使えるのは英数字とアンダースコアだけで、数字からは始められません。`,
       known: {
+        RUNPOD_API_KEY: {
+          label: "Runpod の API キー",
+          help: 'konte.config.json の "ggen": { "runpod": … } で ggen を Runpod の Pod で動かすときだけ必要です。Pod を起動すると Runpod のアカウントに課金されます。',
+        },
         FAL_KEY: {
           label: "fal.ai の API キー",
           help: "fal.ai でのすべての生成の認証に使います。",

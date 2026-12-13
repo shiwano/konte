@@ -47,6 +47,11 @@ export interface KnownCredential {
  * The set is not closed: a custom adapter may write any `${VAR}` into a model URL.
  */
 export const KNOWN_CREDENTIALS = [
+  {
+    // No `backend`: ggen needs it only under `ggen.runpod`.
+    key: "RUNPOD_API_KEY",
+    obtainUrl: "https://console.runpod.io/user/settings",
+  },
   { key: "FAL_KEY", obtainUrl: "https://fal.ai/dashboard/keys", backend: "fal" },
   {
     key: "COMFY_API_KEY",

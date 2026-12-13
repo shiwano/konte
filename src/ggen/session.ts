@@ -1,14 +1,18 @@
 import * as path from "node:path";
-import { GGen, GGenError, type GGenOptions } from "@shiwano/ggen";
+import { GGen, GGenError, type GGenOptions, type GGenProvision } from "@shiwano/ggen";
 import { KonteError } from "../core/errors.js";
 import { ggenCacheDir, toolCacheShared } from "../core/tool-cache.js";
 import type { GGenConfig } from "../core/types/config.js";
 
 export const GGEN_API_KEY_ENV = "GGEN_API_KEY";
+export const RUNPOD_API_KEY_ENV = "RUNPOD_API_KEY";
 
 function openOptions(config: GGenConfig | undefined): GGenOptions {
   const binaryDir = path.join(ggenCacheDir(), "bin");
   const pruneBinaries = !toolCacheShared();
+  if (config?.runpod !== undefined) {
+    return { runpod: config.runpod, binaryDir, pruneBinaries };
+  }
   if (config?.url !== undefined) {
     return {
       url: config.url,
@@ -39,14 +43,22 @@ export function ggenSession(
   const open = sessions.get(key);
   if (open) return open;
   let announced = false;
-  const opening = GGen.open({
-    ...options,
-    onDownload: () => {
-      if (announced) return;
-      announced = true;
-      onLog?.("Downloading the ggen binary");
-    },
-  }).catch((error: unknown) => {
+  const onDownload = (): void => {
+    if (announced) return;
+    announced = true;
+    onLog?.("Downloading the ggen binary");
+  };
+  let provisioned: string | undefined;
+  const onProvision = ({ name, status }: GGenProvision): void => {
+    if (status === provisioned) return;
+    provisioned = status;
+    onLog?.(`Runpod Pod ggen-${name}: ${status}`);
+  };
+  const opening = GGen.open(
+    options.runpod !== undefined
+      ? { ...options, onDownload, onProvision }
+      : { ...options, onDownload },
+  ).catch((error: unknown) => {
     sessions.delete(key);
     throw ggenFailure(error);
   });

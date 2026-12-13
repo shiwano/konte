@@ -230,3 +230,41 @@ describe("comfy.adapters", () => {
     }
   });
 });
+
+describe("ggen.runpod", () => {
+  it("takes one GPU or a list, with the Pod's own settings", () => {
+    for (const runpod of [
+      { gpu: "NVIDIA A40" },
+      {
+        gpu: ["NVIDIA A40", "NVIDIA L40S"],
+        name: "my-pod",
+        containerDisk: 200,
+        unusedTimeout: 600,
+      },
+    ]) {
+      expect(KonteConfigSchema.safeParse({ ggen: { runpod } }).success).toBe(true);
+    }
+  });
+
+  it("refuses what ggen would refuse", () => {
+    for (const runpod of [
+      { gpu: [] },
+      { gpu: "" },
+      { gpu: "NVIDIA A40", name: "My Pod" },
+      { gpu: "NVIDIA A40", unusedTimeout: 30 },
+      { gpu: "NVIDIA A40", disk: 100 },
+    ]) {
+      expect(KonteConfigSchema.safeParse({ ggen: { runpod } }).success).toBe(false);
+    }
+  });
+
+  it("refuses ggen.url and a local run's settings beside it", () => {
+    const parsed = KonteConfigSchema.safeParse({
+      ggen: { runpod: { gpu: "NVIDIA A40" }, url: "http://gpu:8080", device: 0 },
+    });
+    expect(parsed.error?.issues.map((issue) => issue.message)).toEqual([
+      "ggen.url and ggen.runpod each relay every job; keep one",
+      '"device" chooses where a local run happens, and ggen.url relays every job',
+    ]);
+  });
+});

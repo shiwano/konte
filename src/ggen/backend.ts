@@ -214,9 +214,14 @@ export class GGenBackend implements GenerationBackend {
     }
   }
 
-  // A relative `modelDir` is the workspace's.
+  // A relative `modelDir` is the workspace's, and an unnamed Runpod Pod is too, so every session
+  // of this workspace reuses one Pod.
   private async config(): Promise<GGenConfig | undefined> {
     const config = (await loadKonteConfig(this.roots.workspace)).ggen;
+    if (config?.runpod !== undefined && config.runpod.name === undefined) {
+      const name = `konte-${sha256Hex(path.resolve(this.roots.workspace)).slice(0, 12)}`;
+      return { ...config, runpod: { ...config.runpod, name } };
+    }
     if (config?.modelDir === undefined) return config;
     return { ...config, modelDir: path.resolve(this.roots.workspace, config.modelDir) };
   }

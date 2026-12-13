@@ -11,6 +11,7 @@ import { KonteError } from "../../core/errors.js";
 import { ffmpegBin } from "../../core/ffmpeg-binary.js";
 import type { GenerationJob } from "../../core/types/index.js";
 import { GGenBackend } from "../backend.js";
+import { ggenSession } from "../session.js";
 
 const execFileAsync = promisify(execFile);
 const generate = vi.fn();
@@ -157,6 +158,30 @@ describe("GGenBackend.waitForCompletion", () => {
         files: [path.join(outputDir, "output.png")],
         metadata: { ggenKind: "krea2/image.generate", ggenBackend: "cpu", seed: 42 },
       },
+    });
+  });
+
+  it("opens the session on one Runpod Pod per workspace when the config names none", async () => {
+    generate.mockResolvedValue({ image: { save: vi.fn() }, request: { params: { seed: 42 } } });
+    const ask = async (workspace: string, runpod: Record<string, unknown>): Promise<unknown> => {
+      await fs.mkdir(workspace, { recursive: true });
+      await fs.writeFile(
+        path.join(workspace, "konte.config.json"),
+        JSON.stringify({ ggen: { runpod } }),
+      );
+      const backend = new GGenBackend({ workspace, video: root }, jobWith({ ggenRequest: stored }));
+      await backend.waitForCompletion("v-1", path.join(root, "out"));
+      return vi.mocked(ggenSession).mock.lastCall?.[0];
+    };
+
+    const first = await ask(path.join(root, "a"), { gpu: "NVIDIA A40" });
+    expect(first).toEqual({
+      runpod: { gpu: "NVIDIA A40", name: expect.stringMatching(/^konte-[0-9a-f]{12}$/) },
+    });
+    expect(await ask(path.join(root, "a"), { gpu: "NVIDIA A40" })).toEqual(first);
+    expect(await ask(path.join(root, "b"), { gpu: "NVIDIA A40" })).not.toEqual(first);
+    expect(await ask(path.join(root, "a"), { gpu: "NVIDIA A40", name: "mine" })).toEqual({
+      runpod: { gpu: "NVIDIA A40", name: "mine" },
     });
   });
 
