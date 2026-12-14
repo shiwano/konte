@@ -62,11 +62,16 @@ fs.writeFileSync(
   videoPath,
   fs
     .readFileSync(videoPath, "utf8")
-    // `Audio`/`Image` place a cue/layer; `adapters` provides the file adapters.
-    .replace(
-      'asset, upscale } from "konte";',
-      'asset, upscale, Audio, Image, adapters } from "konte";',
-    )
+    // `Audio`/`Image` place a cue/layer; `adapters` provides the file adapters. Only the names the
+    // import lacks are added.
+    .replace(/import \{([^}]*)\} from "konte";/, (_m, names: string) => {
+      const imported = names
+        .split(",")
+        .map((n) => n.trim())
+        .filter(Boolean);
+      const missing = ["Audio", "Image", "adapters"].filter((n) => !imported.includes(n));
+      return `import { ${[...imported, ...missing].join(", ")} } from "konte";`;
+    })
     // Declare the extra assets just above each shot's `return (<Composition>` and layer them in.
     .replace(
       /^( *)return \(\n( *)<Composition>/gm,
