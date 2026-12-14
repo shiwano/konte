@@ -835,18 +835,22 @@ export const ja: Messages = {
         badge: "このマシン",
         badgeUnset: "このマシン: 未設定",
         reset: "共有に戻す",
+        saved: {
+          shared: "共有の設定を保存しました",
+          local: "このマシンの設定を保存しました",
+        },
         otherUnsaved: (layer) =>
           `保存しました。「${layer}」に未保存の変更が残っています。切り替えて保存してください。`,
         overridden: "このマシンでは上書きされています。",
       },
       comfy: {
-        note: "サーバー URL を設定すると、comfy のアダプターを comfyui に振り分けられるようになります。Comfy API（Comfy Cloud と自前のデプロイ）は、Credentials の COMFY_API_KEY を設定すると有効になります。どのアダプターをどこへ送るかは、konte.config.json の comfy.adapters で決まります。",
+        note: "サーバー URL を設定すると、comfy のアダプターを comfyui に振り分けられるようになります。Comfy API（Comfy Cloud と自前のデプロイ）は、Credentials の COMFY_API_KEY を設定すると有効になります。どのアダプターをどこへ送るかは、設定の comfy.adapters で決まります。",
         serverUrl: "サーバー URL",
         headers: "リクエストヘッダー",
         headersNote: (placeholder) => [
           "このサーバーへのすべてのリクエストに付けます。手前に認証を置いた ComfyUI 向けです。値は ",
           placeholder,
-          " の形で書き、変数は Credentials で設定してください。konte.config.json は gitignore の対象ではありません。",
+          " の形で書き、変数は Credentials で設定してください。",
         ],
         headerValuePlaceholder: "値、または ${VAR}",
         addHeader: "ヘッダーを追加",
@@ -867,7 +871,7 @@ export const ja: Messages = {
       },
       preview: {
         title: "プレビューへのアクセス",
-        note: "このマシン以外からのアクセスには、すべて 4 桁の PIN が必要です。PIN はプレビューの起動時に表示されます。konte.config.json は gitignore の対象ではないので、これらの設定はリポジトリと一緒に共有されます。",
+        note: "このマシン以外からのアクセスには、すべて 4 桁の PIN が必要です。PIN はプレビューの起動時に表示されます。",
         host: "バインドアドレス",
         hostNote:
           "0.0.0.0 にするとローカルネットワークからも接続できるようになり、スマートフォンでプレビューを開けます。このマシンのプライベートアドレスも、あわせて許可されます。",

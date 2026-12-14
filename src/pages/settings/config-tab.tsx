@@ -19,7 +19,6 @@ import { closePage } from "../shared/http.js";
 import { useLeaveGuard } from "../shared/leave-guard.js";
 import { Field, Row, Section, Toggle } from "./form.js";
 import { Rich, t } from "../shared/locale.js";
-import { CONFIG_FILES } from "./types.js";
 
 const m = t.settings.config;
 
@@ -217,7 +216,7 @@ export function ConfigTab(props: {
         setStatus({ kind: "error", text: m.layer.otherUnsaved(m.layer.names[other]) });
         return;
       }
-      setStatus({ kind: "saved", text: t.settings.savedTo(CONFIG_FILES[layer]) });
+      setStatus({ kind: "saved", text: m.layer.saved[layer] });
       if (closeAfterSave) await closePage();
     } catch (err) {
       setStatus({ kind: "error", text: (err as Error).message });

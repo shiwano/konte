@@ -966,18 +966,22 @@ export const en = {
         badge: "This machine",
         badgeUnset: "This machine: unset",
         reset: "Reset to shared",
+        saved: {
+          shared: "Saved the shared settings",
+          local: "Saved this machine's settings",
+        },
         otherUnsaved: (layer: string) =>
           `Saved. ${layer} still has unsaved changes; switch to it to save them.`,
         overridden: "Overridden on this machine.",
       },
       comfy: {
-        note: "A server URL is what lets a comfy adapter route to comfyui. Comfy API (Comfy Cloud and your own deployments) is turned on by COMFY_API_KEY under Credentials; which adapter goes where is comfy.adapters in konte.config.json.",
+        note: "A server URL is what lets a comfy adapter route to comfyui. Comfy API (Comfy Cloud and your own deployments) is turned on by COMFY_API_KEY under Credentials; which adapter goes where is comfy.adapters in the config.",
         serverUrl: "Server URL",
         headers: "Request headers",
         headersNote: <T>(placeholder: T): (string | T)[] => [
           "Sent on every request to this server, for a ComfyUI behind an auth front. Write the value as ",
           placeholder,
-          " and set the variable under Credentials; konte.config.json is not gitignored.",
+          " and set the variable under Credentials.",
         ],
         headerValuePlaceholder: "value or ${VAR}",
         addHeader: "Add header",
@@ -998,7 +1002,7 @@ export const en = {
       },
       preview: {
         title: "Preview access",
-        note: "Every route that is not loopback asks for a 4-digit PIN, printed when the preview starts. konte.config.json is not gitignored, so these travel with the repo.",
+        note: "Every route that is not loopback asks for a 4-digit PIN, printed when the preview starts.",
         host: "Bind address",
         hostNote:
           "0.0.0.0 also listens on your local network, which is how a phone reaches the preview. The private addresses it listens on are admitted with it.",
