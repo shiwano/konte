@@ -8,7 +8,7 @@
         "@hyperframes/producer": "^0.9.40",
         "@noble/hashes": "^2.4.0",
         "@puppeteer/browsers": "^3.1.0",
-        "@shiwano/ggen": "0.1.9",
+        "@shiwano/ggen": "0.1.11",
         "@tailwindcss/browser": "4.3.3",
         "commander": "^13",
         "double-metaphone": "2.0.1",
@@ -431,7 +431,7 @@
 
     "@rollup/rollup-win32-x64-msvc": ["@rollup/rollup-win32-x64-msvc@4.60.2", "", { "os": "win32", "cpu": "x64" }, "sha512-Nd/SgG27WoA9e+/TdK74KnHz852TLa94ovOYySo/yMPuTmpckK/jIF2jSwS3g7ELSKXK13/cVdmg1Z/DaCWKxA=="],
 
-    "@shiwano/ggen": ["@shiwano/ggen@0.1.9", "", {}, "sha512-HTr8o/XCEh1zgOrKcpyuYod5gRQ5UxiMof+Vyvpvuu2omRtCO0KrmvjJ+/5PN6tU1wZ7nFOa11RVZ188VGJqew=="],
+    "@shiwano/ggen": ["@shiwano/ggen@0.1.11", "", {}, "sha512-fbpkgJZ7jts+vlh+TpOYQ0I8Gn2M424lO5h0D6EvXRIeGQSdlLbfqWimz0/0s2CZGA10Ox5Gf6qQFY2b91wF6Q=="],
 
     "@tailwindcss/browser": ["@tailwindcss/browser@4.3.3", "", {}, "sha512-fFaqX18SiyiukLoEI7/cVc0B65mkTslDNo2TxazSDZ9rKs5umOEoujmEkpy8z6GrMdoVzBDbWD8j5DTKLyAWWw=="],
 
