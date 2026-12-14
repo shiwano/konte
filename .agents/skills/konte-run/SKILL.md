@@ -98,7 +98,7 @@ bun .agents/skills/konte-run/drive.mjs --url http://127.0.0.1:4658 --out /tmp/no
   --probe "!!document.querySelector('.dir-peek--open textarea')"
 ```
 
-`drive.mjs` launches headless Chrome, clicks each `--click` step in turn — the first `<button>` whose text contains it, or the first match of an `@` selector — evaluates `--probe`, and writes `--out`. A click is real mouse input, so an outside-click listener on `document` sees the DOM React left; `el.click()` in `--probe` does not. Open the PNG — a blank/error frame means it didn't render. Driver-free:
+`drive.mjs` launches headless Chrome, runs each `--click` step in turn — a click on the first `<button>` whose text contains it or the first match of an `@` selector, or `type:<text>` typed into the focused element one character at a time — evaluates `--probe`, and writes `--out`. A click is real mouse input, so an outside-click listener on `document` sees the DOM React left; `el.click()` in `--probe` does not. Open the PNG — a blank/error frame means it didn't render. Driver-free:
 
 ```bash
 google-chrome --headless=new --disable-gpu --no-sandbox --window-size=1400,900 \

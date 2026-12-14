@@ -14,7 +14,8 @@
 // Flags: --url (required) --out (required) --wait <ms before the clicks, default 8000>
 //        --click "<step>[||<step>…]" (1000ms after each, 4000ms after the last)
 //        --probe "<js expression>"
-// A step is a <button>'s visible text, or `@<css selector>`. Each click is real mouse input
+// A step is a <button>'s visible text, `@<css selector>`, or `type:<text>` — typed into the focused
+// element one character at a time. Each click is real mouse input
 // (CDP Input.dispatchMouseEvent): under el.click() React does not re-render before a document
 // listener runs, so an outside-click handler sees a DOM no real click leaves.
 import { spawn } from "node:child_process";
@@ -92,6 +93,15 @@ async function main() {
   if (args.click) {
     const steps = String(args.click).split("||");
     for (const [i, step] of steps.entries()) {
+      if (step.startsWith("type:")) {
+        for (const char of step.slice(5)) {
+          await send("Input.insertText", { text: char });
+          await sleep(100);
+        }
+        console.log(`type(${step.slice(5)}): TYPED`);
+        await sleep(i === steps.length - 1 ? 4000 : 1000);
+        continue;
+      }
       const res = await send("Runtime.evaluate", {
         returnByValue: true,
         expression: `(() => {
