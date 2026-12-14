@@ -783,6 +783,29 @@ describe("status command", () => {
     expect(inspected.stdout).toContain("    its adapter changed since; the accept stands");
   });
 
+  // Restoring would undo the switch; a take of the new adapter is the human's to ask for.
+  it("leaves a human accept standing when its call site switched adapters", async () => {
+    const sm = await seedStaleAccept(DEFINITION_STALE);
+    const accepted = sm.getAcceptedVariant(ADDRESS)!;
+    const definition = await loadDefinitionForAddress(projectDir, ADDRESS);
+    const current = getAssetEntry(definition, ADDRESS) as ComfyAssetDefinition;
+    writeDefinitionSnapshot(projectDir, ADDRESS, accepted, {
+      ...current,
+      workflow: "older.json",
+      inputs: { ...current.inputs, "3.text": "an older prompt" },
+    });
+    await run(["accept", "video:shot.01#composition", "--yes"], projectDir);
+    await run(["accept", "video:shot.01#stem", "--yes"], projectDir);
+
+    const { stdout } = await run(["status"], projectDir);
+    expect(stdout).not.toMatch(/\(\d+ stale\)/);
+    expect(stdout).not.toContain(`konte inspect ${accepted}`);
+
+    const inspected = await run(["inspect", ADDRESS], projectDir);
+    expect(inspected.stdout).toContain("    its adapter was switched since; the accept stands");
+    expect(inspected.stdout).toContain(`    or: \`konte reroll ${ADDRESS}\``);
+  });
+
   it("still offers the restore when the call site's own input moved", async () => {
     const sm = await seedStaleAccept(DEFINITION_STALE);
     const accepted = sm.getAcceptedVariant(ADDRESS)!;

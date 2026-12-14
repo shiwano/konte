@@ -122,14 +122,7 @@ function isAdapterDrift(
   const { snapshot, current } = drift;
   if (current.kind !== "comfy" && current.kind !== "fal" && current.kind !== "ggen") return false;
   // Another adapter at the call site, not the same adapter moving under it.
-  if (snapshot.kind !== current.kind) return false;
-  if (
-    snapshot.workflow !== current.workflow ||
-    snapshot.endpointId !== current.endpointId ||
-    snapshot.operation !== current.operation
-  ) {
-    return false;
-  }
+  if (!sameAdapter(snapshot, current)) return false;
   const then = namedInputs(snapshot);
   const now = namedInputs(current);
   for (const [name, n] of now) {
@@ -145,6 +138,15 @@ function isAdapterDrift(
     if (!now.has(name) && t.byCallSite !== false) return false;
   }
   return true;
+}
+
+function sameAdapter(a: Record<string, unknown>, b: Record<string, unknown>): boolean {
+  return (
+    a.kind === b.kind &&
+    a.workflow === b.workflow &&
+    a.endpointId === b.endpointId &&
+    a.operation === b.operation
+  );
 }
 
 /**
@@ -229,6 +231,10 @@ function createResolutionDefinitions(
     isDeterministic: (address) => isDeterministicAddress(definitions, address),
     adapterDrift: (state, address, variantId) =>
       isAdapterDrift(videoRoot, state, definitions, address, variantId),
+    adapterSwitched: (state, address, variantId) => {
+      const drift = definitionDrift(videoRoot, state, definitions, address, variantId);
+      return drift !== null && !sameAdapter(drift.snapshot, drift.current);
+    },
     videoTakesHold: (state, address) => {
       const built = consumedGraph();
       if (!built) return false;

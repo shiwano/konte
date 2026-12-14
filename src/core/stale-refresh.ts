@@ -54,8 +54,9 @@ export function plateFork(
  * accept, so the refresh is the review of the shot it belongs to.
  *
  * `stands`: a human-accepted take whose inputs alone moved (`upstream`), whose definition moved
- * only under its adapter (`adapter`), or every video take built on which holds a human verdict
- * (`built-on`) — the accept stands; nothing replaces it unless it is cleared.
+ * only under its adapter (`adapter`), whose call site names another adapter since (`switched`), or
+ * every video take built on which holds a human verdict (`built-on`) — the accept stands; nothing
+ * replaces it unless it is cleared.
  *
  * `restore`: a human-accepted take whose own definition moved — the take is the human's pick, so the
  * definition is written back to what made it; a `reroll` would only draw a rival beside it.
@@ -74,7 +75,7 @@ export type StaleRefreshStep =
   | { kind: "prerequisite"; variantId: string; missing: readonly string[]; writeIn: string }
   | { kind: "generate"; stage: Stage }
   | { kind: "review"; stage: Stage }
-  | { kind: "stands"; cause: "upstream" | "adapter" | "built-on" }
+  | { kind: "stands"; cause: "upstream" | "adapter" | "switched" | "built-on" }
   | { kind: "restore"; variantId: string; file: string }
   | { kind: "reroll" };
 
@@ -93,6 +94,7 @@ export function acceptStandsCause(
   const staleness = manager.variantStaleness(address, variantId, view);
   if (staleness?.definitionStale) {
     if (manager.registeredAdapterDrift(address, variantId)) return "adapter";
+    if (manager.registeredAdapterSwitch(address, variantId)) return "switched";
     return manager.registeredVideoTakesHold(address) ? "built-on" : null;
   }
   return staleness?.inputStale ? "upstream" : null;
@@ -222,7 +224,7 @@ export function staleRefreshAction(
       return act(
         null,
         standsNote(step.cause),
-        step.cause === "built-on"
+        step.cause === "built-on" || step.cause === "switched"
           ? `\`konte reroll ${address}\` draws a new take of the current definition beside it`
           : null,
       );
@@ -241,6 +243,8 @@ export function standsNote(cause: StandsCause): string {
   switch (cause) {
     case "adapter":
       return "its adapter changed since; the accept stands";
+    case "switched":
+      return "its adapter was switched since; the accept stands";
     case "upstream":
       return "accepted against an older upstream; the accept stands";
     case "built-on":

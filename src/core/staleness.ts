@@ -110,6 +110,8 @@ export interface ResolutionDefinitions {
   isDeterministic: (address: string) => boolean;
   // Whether a take's definition moved only under its adapter — see `isAdapterDrift`.
   adapterDrift?: (state: KonteState, address: string, variantId: string) => boolean;
+  // Whether the call site names another adapter than the one a take was made by.
+  adapterSwitched?: (state: KonteState, address: string, variantId: string) => boolean;
   // Whether every video take built on the address holds a human verdict — see
   // `videoDependentsHoldVerdicts`.
   videoTakesHold?: (state: KonteState, address: string) => boolean;

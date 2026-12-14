@@ -4,6 +4,7 @@ import { starvedRenditions } from "./rendition-starved.js";
 import * as path from "node:path";
 import { acceptedVariant } from "./accepted-variant.js";
 import { holdsHumanVerdict } from "./accept-cascade.js";
+import { acceptStandsCause } from "./stale-refresh.js";
 import {
   getStage,
   isDeliveryAddress,
@@ -469,15 +470,10 @@ async function buildStatusReport(
     info.staleAcceptStands = manager.registeredVideoTakesHold(info.address);
   }
 
-  // A human accept whose definition moved only under its adapter stands: the stage file holds
-  // nothing to restore, and a reroll would replace the human's pick for a change they never made.
   for (const info of infos) {
     if (info.staleVariants.length === 0 || info.staleAcceptStands) continue;
-    if (!holdsHumanVerdict(manager, info.address)) continue;
-    const accepted = manager.getAcceptedVariant(info.address);
-    const sv = info.staleVariants.find((v) => v.variantId === accepted);
-    if (!sv || sv.patchStale || !sv.definitionStale) continue;
-    info.staleAcceptStands = manager.registeredAdapterDrift(info.address, sv.variantId);
+    const cause = acceptStandsCause(manager, info.address, stalenessView);
+    info.staleAcceptStands = cause === "adapter" || cause === "switched";
   }
 
   const orphans = detectOrphans(state, allJobs);

@@ -468,8 +468,8 @@ export function collectTransitiveDependents(graph: DependencyGraph, root: string
 /**
  * Whether every video take built on `address` holds a human verdict, which a refresh of it leaves
  * standing — false when none is reached, or when a video leaf renders it past every take holding
- * one, since the cut would change. The walk passes through other stages' takes and leaves and a take
- * konte re-bakes over its accept; `verdictOf` is null for an asset no deliverable consumes.
+ * one. The walk passes through other stages' takes and leaves and a take konte re-bakes over its
+ * accept; `verdictOf` is null for an asset no deliverable consumes.
  */
 export function videoDependentsHoldVerdicts(
   graph: DependencyGraph,

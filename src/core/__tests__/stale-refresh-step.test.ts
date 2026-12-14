@@ -195,13 +195,18 @@ describe("staleRefreshStep", () => {
 
 describe("acceptStandsCause", () => {
   // `v-new` accepted, made under a definition since edited.
-  function editedAccept(opts: { videoTakesHold: boolean; patchHashes?: Map<string, string> }) {
+  function editedAccept(opts: {
+    videoTakesHold: boolean;
+    adapterSwitched?: boolean;
+    patchHashes?: Map<string, string>;
+  }) {
     twoVariants();
     manager.setAccepted(ADDRESS, "v-new");
     manager.useResolutionDefinitions({
       definitionHash: () => "CURRENT",
       isDeterministic: () => false,
       videoTakesHold: () => opts.videoTakesHold,
+      adapterSwitched: () => opts.adapterSwitched ?? false,
       patchHashes: opts.patchHashes,
     });
   }
@@ -209,6 +214,19 @@ describe("acceptStandsCause", () => {
   it("stands an edited accept every video take built on holds", () => {
     editedAccept({ videoTakesHold: true });
     expect(acceptStandsCause(manager, ADDRESS)).toBe("built-on");
+  });
+
+  it("stands an accept whose call site switched adapters, offering a take of the new one", () => {
+    editedAccept({ videoTakesHold: false, adapterSwitched: true });
+    expect(acceptStandsCause(manager, ADDRESS)).toBe("switched");
+    const step = staleRefreshStep({
+      manager,
+      address: ADDRESS,
+      variantId: "v-new",
+      animatic: undefined,
+    });
+    expect(step).toEqual({ kind: "stands", cause: "switched" });
+    expect(staleRefreshAction(step, ADDRESS)?.alternative).toContain(`konte reroll ${ADDRESS}`);
   });
 
   it("does not stand an edited accept a video take still awaits", () => {

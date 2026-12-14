@@ -343,6 +343,14 @@ export class StateManager {
   }
 
   /**
+   * Whether the call site names another adapter than the one `variantId` was made by — false when no
+   * definitions are registered.
+   */
+  registeredAdapterSwitch(address: string, variantId: string): boolean {
+    return this.definitions()?.adapterSwitched?.(this.getState(), address, variantId) === true;
+  }
+
+  /**
    * Whether every video take built on `address` holds a human verdict (`videoDependentsHoldVerdicts`)
    * — false when no definitions are registered.
    */
