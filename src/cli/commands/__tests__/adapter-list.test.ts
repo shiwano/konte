@@ -81,7 +81,7 @@ describe("adapter list command", () => {
       BACKEND: "comfy",
       IMPORT: "konte/workspace/adapters/comfy/image_krea2_turbo_t2i.js",
     });
-    expect(rowFor(rows, "jsxImage")?.IMPORT).toBe("konte");
+    expect(rowFor(rows, "jsxImage")).toMatchObject({ IMPORT: "konte", SITES: "any" });
   });
 
   // A fresh workspace configures no vendor and holds no credential file, so ggen, which needs

@@ -4,7 +4,11 @@ import {
   loadAdapterCatalog,
   requiredInputNames,
 } from "../../../core/adapter-catalog.js";
-import type { AdapterBackendKind, AdapterMeta } from "../../../core/dsl/adapter.js";
+import {
+  ASSET_SITES,
+  type AdapterBackendKind,
+  type AdapterMeta,
+} from "../../../core/dsl/adapter.js";
 import {
   backendSetupAdvice,
   backendSetupHint,
@@ -23,6 +27,14 @@ import { renderTable } from "../../table.js";
 
 const BACKENDS: readonly AdapterBackendKind[] = ["ggen", "comfy", "fal", "local", "file"];
 const KINDS: readonly AdapterMeta["mediaType"][] = ["image", "video", "audio"];
+
+export function formatSites(allowedIn: AdapterMeta["allowedIn"], separator: string): string {
+  if (!ASSET_SITES.every((site) => allowedIn.includes(site))) return allowedIn.join(separator);
+  return [
+    "any",
+    ...allowedIn.filter((site) => !(ASSET_SITES as readonly string[]).includes(site)),
+  ].join(separator);
+}
 
 function parseChoice<T extends string>(value: string, choices: readonly T[], flag: string): T {
   if (!(choices as readonly string[]).includes(value)) {
@@ -123,7 +135,7 @@ export function registerAdapterListCommand(program: Command): void {
           MEDIA: entry.meta.mediaType,
           INPUTS: requiredInputNames(entry.meta).join(", ") || "-",
           IMPORT: entry.importFrom,
-          SITES: entry.meta.allowedIn.join(","),
+          SITES: formatSites(entry.meta.allowedIn, ","),
           // The last column, so its length costs the table no alignment.
           DESCRIPTION: singleLine(
             entry.meta.description || "(none — add a description to the adapter)",

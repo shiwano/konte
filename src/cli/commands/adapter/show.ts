@@ -8,7 +8,7 @@ import { requireWorkspaceRoot } from "../../context.js";
 import { declareScope } from "../../scope.js";
 import { renderTable } from "../../table.js";
 import { isAdapterConfigured } from "../../../backends/backend-policy.js";
-import { backendPolicy } from "./list.js";
+import { backendPolicy, formatSites } from "./list.js";
 
 const ADAPTERS_PREFIX = "adapters.";
 
@@ -164,7 +164,7 @@ function renderEntry(
     const applied = ggenComponentsFor(config?.ggen?.components ?? {}, entry.meta.ref);
     if (applied) lines.push(...renderWeights(applied.key, applied.components));
   }
-  lines.push(`sites   ${entry.meta.allowedIn.join(", ")}`);
+  lines.push(`sites   ${formatSites(entry.meta.allowedIn, ", ")}`);
   if (entry.meta.readsPrevPanel)
     lines.push(
       "cut     readsPrevPanel — another shot's panel passed to an image input is the frame the cut comes from",
