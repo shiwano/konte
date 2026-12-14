@@ -343,6 +343,14 @@ export class StateManager {
   }
 
   /**
+   * Whether every video take built on `address` holds a human verdict (`videoDependentsHoldVerdicts`)
+   * — false when no definitions are registered.
+   */
+  registeredVideoTakesHold(address: string): boolean {
+    return this.definitions()?.videoTakesHold?.(this.getState(), address) === true;
+  }
+
+  /**
    * A staleness view of this manager's state under its definitions, for a read-only pass. Drop it
    * on any write. `patchHashes` replaces the registered ones for a pass that has just loaded the
    * patch catalog itself — a patch's hash spans the workspace adapters, which no reload watches.

@@ -4,7 +4,7 @@ import * as path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { StateManager } from "../state/index.js";
 import type { AnimaticDefinition } from "../types/index.js";
-import { staleRefreshAction, staleRefreshStep } from "../stale-refresh.js";
+import { acceptStandsCause, staleRefreshAction, staleRefreshStep } from "../stale-refresh.js";
 
 const ADDRESS = "animatic:shot.01.first";
 let tmpDir: string;
@@ -190,6 +190,40 @@ describe("staleRefreshStep", () => {
         animatic: boardWithMovement("steps in"),
       }),
     ).toEqual({ kind: "clean" });
+  });
+});
+
+describe("acceptStandsCause", () => {
+  // `v-new` accepted, made under a definition since edited.
+  function editedAccept(opts: { videoTakesHold: boolean; patchHashes?: Map<string, string> }) {
+    twoVariants();
+    manager.setAccepted(ADDRESS, "v-new");
+    manager.useResolutionDefinitions({
+      definitionHash: () => "CURRENT",
+      isDeterministic: () => false,
+      videoTakesHold: () => opts.videoTakesHold,
+      patchHashes: opts.patchHashes,
+    });
+  }
+
+  it("stands an edited accept every video take built on holds", () => {
+    editedAccept({ videoTakesHold: true });
+    expect(acceptStandsCause(manager, ADDRESS)).toBe("built-on");
+  });
+
+  it("does not stand an edited accept a video take still awaits", () => {
+    editedAccept({ videoTakesHold: false });
+    expect(acceptStandsCause(manager, ADDRESS)).toBeNull();
+  });
+
+  it("does not stand a patch output whose script moved", () => {
+    editedAccept({ videoTakesHold: true, patchHashes: new Map([["v-old", "edited"]]) });
+    Object.assign(manager.getAssetState(ADDRESS).variants!["v-new"]!, {
+      derivedFrom: "v-old",
+      patchHash: "applied",
+      definitionHash: "CURRENT",
+    });
+    expect(acceptStandsCause(manager, ADDRESS)).toBeNull();
   });
 });
 

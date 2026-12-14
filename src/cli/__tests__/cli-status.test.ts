@@ -679,6 +679,14 @@ describe("status command", () => {
     expect(stdout).not.toContain(`konte reroll ${keyframe}`);
     expect(stdout).not.toMatch(/\(\d+ stale\)/);
     expect(stdout).not.toContain("Stale:");
+
+    const { stdout: listing } = await run(["inspect", "animatic"], projectDir);
+    expect(listing).toContain(
+      `${keyframe} (comfy): accepted: ${kf} — stale (definition-stale); every video take built on it is accepted; the accept stands`,
+    );
+    const { stdout: asset } = await run(["inspect", keyframe], projectDir);
+    expect(asset).toContain("every video take built on it is accepted; the accept stands");
+    expect(asset).toContain(`or: \`konte reroll ${keyframe}\``);
   });
 
   // The loop reads status while jobs run. A refresh already in flight is not work to name again.

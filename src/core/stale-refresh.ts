@@ -53,8 +53,9 @@ export function plateFork(
  * `review`: a materialized leaf — a composition, a stem — is rendered live and materialized by its
  * accept, so the refresh is the review of the shot it belongs to.
  *
- * `stands`: a human-accepted take whose inputs alone moved (`upstream`), or whose definition moved
- * only under its adapter (`adapter`) — the accept stands; nothing replaces it unless it is cleared.
+ * `stands`: a human-accepted take whose inputs alone moved (`upstream`), whose definition moved
+ * only under its adapter (`adapter`), or every video take built on which holds a human verdict
+ * (`built-on`) — the accept stands; nothing replaces it unless it is cleared.
  *
  * `restore`: a human-accepted take whose own definition moved — the take is the human's pick, so the
  * definition is written back to what made it; a `reroll` would only draw a rival beside it.
@@ -73,9 +74,29 @@ export type StaleRefreshStep =
   | { kind: "prerequisite"; variantId: string; missing: readonly string[]; writeIn: string }
   | { kind: "generate"; stage: Stage }
   | { kind: "review"; stage: Stage }
-  | { kind: "stands"; cause: "upstream" | "adapter" }
+  | { kind: "stands"; cause: "upstream" | "adapter" | "built-on" }
   | { kind: "restore"; variantId: string; file: string }
   | { kind: "reroll" };
+
+type StandsCause = Extract<StaleRefreshStep, { kind: "stands" }>["cause"];
+
+/** Why the stale human accept at `address` stands — null when it does not. */
+export function acceptStandsCause(
+  manager: StateManager,
+  address: string,
+  view?: StalenessView,
+): StandsCause | null {
+  const variantId = manager.getAcceptedVariant(address);
+  if (variantId === null || !holdsHumanVerdict(manager, address)) return null;
+  // A patch output is refreshed by its correction (`staleRefreshStep`).
+  if (manager.tryGetAssetState(address)?.variants?.[variantId]?.derivedFrom != null) return null;
+  const staleness = manager.variantStaleness(address, variantId, view);
+  if (staleness?.definitionStale) {
+    if (manager.registeredAdapterDrift(address, variantId)) return "adapter";
+    return manager.registeredVideoTakesHold(address) ? "built-on" : null;
+  }
+  return staleness?.inputStale ? "upstream" : null;
+}
 
 /**
  * The step for one stale take, shared by `path`, `inspect` and `generate` so they never name
@@ -124,13 +145,11 @@ export function staleRefreshStep(opts: {
   if (!matching || opts.animatic === undefined) {
     if (isMaterializedLeafAddress(address)) return { kind: "review", stage: getStage(address) };
     if (accepted === variantId && holdsHumanVerdict(manager, address)) {
-      const staleness = manager.variantStaleness(address, variantId, opts.view);
-      if (staleness?.definitionStale) {
-        return manager.registeredAdapterDrift(address, variantId)
-          ? { kind: "stands", cause: "adapter" }
-          : { kind: "restore", variantId, file: STAGE_ENTRY_FILE[getStage(address)] };
+      const stands = acceptStandsCause(manager, address, opts.view);
+      if (stands !== null) return { kind: "stands", cause: stands };
+      if (manager.variantStaleness(address, variantId, opts.view)?.definitionStale) {
+        return { kind: "restore", variantId, file: STAGE_ENTRY_FILE[getStage(address)] };
       }
-      if (staleness?.inputStale) return { kind: "stands", cause: "upstream" };
     }
     return manager.registeredDeterministic(address)
       ? { kind: "generate", stage: getStage(address) }
@@ -202,9 +221,10 @@ export function staleRefreshAction(
     case "stands":
       return act(
         null,
-        step.cause === "adapter"
-          ? "its adapter changed since; the accept stands"
-          : "accepted against an older upstream; the accept stands",
+        standsNote(step.cause),
+        step.cause === "built-on"
+          ? `\`konte reroll ${address}\` draws a new take of the current definition beside it`
+          : null,
       );
     case "restore":
       return act(
@@ -214,6 +234,17 @@ export function staleRefreshAction(
       );
     case "reroll":
       return act(`konte reroll ${address}`, "rebuilds it");
+  }
+}
+
+export function standsNote(cause: StandsCause): string {
+  switch (cause) {
+    case "adapter":
+      return "its adapter changed since; the accept stands";
+    case "upstream":
+      return "accepted against an older upstream; the accept stands";
+    case "built-on":
+      return "every video take built on it is accepted; the accept stands";
   }
 }
 

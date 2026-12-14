@@ -467,9 +467,9 @@ export function collectTransitiveDependents(graph: DependencyGraph, root: string
 
 /**
  * Whether every video take built on `address` holds a human verdict, which a refresh of it leaves
- * standing — false when none is reached. The walk passes through other stages' takes, materialized
- * leaves and a take konte re-bakes over its accept; `verdictOf` is null for an asset no deliverable
- * consumes.
+ * standing — false when none is reached, or when a video leaf renders it past every take holding
+ * one, since the cut would change. The walk passes through other stages' takes and leaves and a take
+ * konte re-bakes over its accept; `verdictOf` is null for an asset no deliverable consumes.
  */
 export function videoDependentsHoldVerdicts(
   graph: DependencyGraph,
@@ -488,7 +488,18 @@ export function videoDependentsHoldVerdicts(
     if (verdict === "holds") held = true;
     return verdict === "rebakes";
   });
-  return held && !open;
+  if (!held || open) return false;
+  let rendered = false;
+  walkDependents(graph.dependents, address, (p) => {
+    if (isMaterializedLeafAddress(p)) {
+      if (getStage(p) !== "video") return true;
+      rendered = true;
+      return "halt";
+    }
+    const verdict = verdictOf(p);
+    return verdict === "rebakes" || verdict === "open";
+  });
+  return !rendered;
 }
 
 /**

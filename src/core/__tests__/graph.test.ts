@@ -2160,6 +2160,37 @@ describe("videoDependentsHoldVerdicts", () => {
   it("does not hold when no video take is reached", () => {
     expect(videoDependentsHoldVerdicts(graph, "video:shot.01.motion", verdicts({}))).toBe(false);
   });
+
+  it("does not hold when a video leaf renders it past every held take", () => {
+    const direct: DependencyGraph = {
+      ...graph,
+      dependents: new Map([
+        ...graph.dependents,
+        [
+          "animatic:shot.01.first",
+          [...graph.dependents.get("animatic:shot.01.first")!, "video:shot.02#composition"],
+        ],
+      ]),
+    };
+    expect(videoDependentsHoldVerdicts(direct, "animatic:shot.01.first", verdicts({}))).toBe(false);
+  });
+
+  it("holds when a video leaf renders it only through a take holding a verdict", () => {
+    const throughBoard: DependencyGraph = {
+      ...graph,
+      dependents: new Map([
+        ...graph.dependents,
+        ["animatic:shot.02.first", ["video:shot.02.motion", "video:shot.02#composition"]],
+      ]),
+    };
+    expect(
+      videoDependentsHoldVerdicts(
+        throughBoard,
+        "animatic:shot.01.first",
+        verdicts({ "animatic:shot.02.first": "holds" }),
+      ),
+    ).toBe(true);
+  });
 });
 
 describe("listViewAnchorGaps", () => {

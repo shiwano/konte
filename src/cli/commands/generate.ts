@@ -636,6 +636,6 @@ function describeAcceptedStaleStep(
   const action = staleRefreshAction(step, address);
   return {
     step: action ? formatStaleRefreshAction(action) : "the accept stands",
-    reroll: step.kind === "restore",
+    reroll: step.kind === "restore" || (step.kind === "stands" && step.cause === "built-on"),
   };
 }

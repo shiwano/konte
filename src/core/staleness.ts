@@ -110,6 +110,9 @@ export interface ResolutionDefinitions {
   isDeterministic: (address: string) => boolean;
   // Whether a take's definition moved only under its adapter — see `isAdapterDrift`.
   adapterDrift?: (state: KonteState, address: string, variantId: string) => boolean;
+  // Whether every video take built on the address holds a human verdict — see
+  // `videoDependentsHoldVerdicts`.
+  videoTakesHold?: (state: KonteState, address: string) => boolean;
 }
 
 /** Whether `generate` re-bakes an accepted `variant`: an unpatched take of a deterministic asset. */

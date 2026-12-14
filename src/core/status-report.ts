@@ -94,12 +94,7 @@ import { feedbackStaleness, listAllFeedback } from "./feedback/index.js";
 import { syncFileAssets } from "./file-sync.js";
 import { type Finding, reviewHold } from "./finding.js";
 import { listSpendingAssets, liveGenerationVariantIds } from "./generation-selection.js";
-import {
-  type DependencyGraph,
-  videoDependentsHoldVerdicts,
-  buildDependencyGraph,
-  listUnusedAddresses,
-} from "./graph.js";
+import { type DependencyGraph, buildDependencyGraph, listUnusedAddresses } from "./graph.js";
 import { jobStatusFlags } from "./job-diagnosis.js";
 import { JobIndex } from "./job-index.js";
 import { JobManager, isJobTerminal } from "./job-manager.js";
@@ -250,7 +245,6 @@ async function buildStatusReport(
     pendingShotsByStage?: Partial<Record<Stage, number>>;
     /** The loaded video definition — drives the export signature and last-export scope. */
     videoDefinition?: VideoDefinition | null;
-    graph?: DependencyGraph | null;
     /** Shots with a direction waiver their accept would sign off. */
     waiverShotIds?: ReadonlySet<string>;
   },
@@ -469,23 +463,10 @@ async function buildStatusReport(
   });
 
   // A stale accept every video take built on stands over too: its refresh would not change the cut.
-  const graph = options?.graph;
-  if (graph) {
-    const infoByAddress = new Map(infos.map((info) => [info.address, info]));
-    const verdictOf = (address: string): "holds" | "rebakes" | "open" | null => {
-      const info = infoByAddress.get(address);
-      if (!info) return null;
-      if (!info.hasAccepted) return "open";
-      const accepted = acceptedVariant(state, address)?.variant;
-      return accepted && rebakesOverAccept(accepted, manager.registeredDeterministic(address))
-        ? "rebakes"
-        : "holds";
-    };
-    for (const info of infos) {
-      if (info.staleVariants.length === 0 || info.staleAcceptStands) continue;
-      if (isLeafAddress(info.address) || isDeliveryAddress(info.address)) continue;
-      info.staleAcceptStands = videoDependentsHoldVerdicts(graph, info.address, verdictOf);
-    }
+  for (const info of infos) {
+    if (info.staleVariants.length === 0 || info.staleAcceptStands) continue;
+    if (isLeafAddress(info.address) || isDeliveryAddress(info.address)) continue;
+    info.staleAcceptStands = manager.registeredVideoTakesHold(info.address);
   }
 
   // A human accept whose definition moved only under its adapter stands: the stage file holds
@@ -697,7 +678,6 @@ export async function buildAssetStatus(opts: {
       unacceptedCast: opts.unacceptedCast,
       pendingShotsByStage: opts.pendingShotsByStage,
       videoDefinition: video,
-      graph,
       waiverShotIds: opts.waiverShotIds,
     },
   );

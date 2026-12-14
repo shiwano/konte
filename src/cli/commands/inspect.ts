@@ -69,8 +69,10 @@ import {
   loadStageDefinitions,
 } from "../../core/stage-definitions.js";
 import {
+  acceptStandsCause,
   formatStaleRefreshAction,
   staleRefreshAction,
+  standsNote,
   staleRefreshStep,
 } from "../../core/stale-refresh.js";
 import { requireVideoRoot } from "../context.js";
@@ -195,13 +197,17 @@ function staleLine(
 function formatAssetSummary(
   address: string,
   kind: string,
+  manager: StateManager | null,
   view: StalenessView | undefined,
   feedback: readonly FeedbackView[],
 ): string {
   const accepted = view ? acceptedVariantId(view.state, address) : null;
   const status = accepted ? `accepted: ${accepted}` : "-";
   const staleVariants = view ? view.staleVariants(address, "accepted") : [];
-  const staleInfo = staleVariants.length > 0 ? ` — ${formatStaleReason(staleVariants[0]!)}` : "";
+  let staleInfo = staleVariants.length > 0 ? ` — ${formatStaleReason(staleVariants[0]!)}` : "";
+  const stands =
+    staleVariants.length > 0 && manager ? acceptStandsCause(manager, address, view) : null;
+  if (stands !== null) staleInfo += `; ${standsNote(stands)}`;
   return `${address} (${kind}): ${status}${staleInfo}${feedbackTag(feedback)}`;
 }
 
@@ -717,11 +723,11 @@ async function inspectShot(videoRoot: string, stage: ShotStage, shotId: string):
     console.log("Assets:");
     for (const entry of assetEntries) {
       console.log(
-        `  ${formatAssetSummary(entry.address, entry.assetDef.kind, view, readFeedback(entry.address))}`,
+        `  ${formatAssetSummary(entry.address, entry.assetDef.kind, manager, view, readFeedback(entry.address))}`,
       );
     }
     for (const leaf of leaves) {
-      console.log(`  ${formatLeafSummary(leaf, view, readFeedback)}`);
+      console.log(`  ${formatLeafSummary(leaf, manager, view, readFeedback)}`);
     }
   }
 
@@ -730,10 +736,11 @@ async function inspectShot(videoRoot: string, stage: ShotStage, shotId: string):
 
 function formatLeafSummary(
   leaf: LeafEntry,
+  manager: StateManager | null,
   view: StalenessView | undefined,
   readFeedback: FeedbackReader,
 ): string {
-  return formatAssetSummary(leaf.address, leaf.kind, view, readFeedback(leaf.address));
+  return formatAssetSummary(leaf.address, leaf.kind, manager, view, readFeedback(leaf.address));
 }
 
 function printShotBlock(
@@ -753,11 +760,11 @@ function printShotBlock(
   for (const [assetName, assetDef] of Object.entries(shot.assets)) {
     const address = formatAddress(stage, shot.id, assetName);
     console.log(
-      `${indent}  ${formatAssetSummary(address, assetDef.kind, view, readFeedback(address))}`,
+      `${indent}  ${formatAssetSummary(address, assetDef.kind, manager, view, readFeedback(address))}`,
     );
   }
   for (const leaf of shotLeafEntries(stage, shot)) {
-    console.log(`${indent}  ${formatLeafSummary(leaf, view, readFeedback)}`);
+    console.log(`${indent}  ${formatLeafSummary(leaf, manager, view, readFeedback)}`);
   }
 }
 
@@ -782,11 +789,11 @@ function printTimelineBlock(
   for (const [assetName, assetDef] of Object.entries(definition.topLevelAssets ?? {})) {
     const address = poolAssetAddress(stage, assetName);
     console.log(
-      `${indent}  ${formatAssetSummary(address, assetDef.kind, view, readFeedback(address))}`,
+      `${indent}  ${formatAssetSummary(address, assetDef.kind, manager, view, readFeedback(address))}`,
     );
   }
   for (const leaf of timelineLeafEntries(definition)) {
-    console.log(`${indent}  ${formatLeafSummary(leaf, view, readFeedback)}`);
+    console.log(`${indent}  ${formatLeafSummary(leaf, manager, view, readFeedback)}`);
   }
 }
 

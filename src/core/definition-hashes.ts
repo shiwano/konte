@@ -1,12 +1,19 @@
 import { getStage, isDeliveryAddress, isStemAddress, tryParseAddress } from "./address.js";
+import { acceptedVariant } from "./accepted-variant.js";
 import { getAssetEntry } from "./definition-addresses.js";
+import {
+  type DependencyGraph,
+  buildDependencyGraph,
+  listUnusedAddresses,
+  videoDependentsHoldVerdicts,
+} from "./graph.js";
 import { definitionHashForAddress } from "./leaf-hash.js";
 import { diffDefinitions, readDefinitionSnapshot } from "./definition-snapshot.js";
 import { stableStringify } from "./stable-stringify.js";
 import { loadPatchCatalog, patchHashesOf } from "./patch.js";
 import { StateManager } from "./state/index.js";
 import { registerResolutionDefinitions } from "./state/resolution-definitions.js";
-import type { PatchHashes, ResolutionDefinitions } from "./staleness.js";
+import { type PatchHashes, type ResolutionDefinitions, rebakesOverAccept } from "./staleness.js";
 import type {
   KonteState,
   ReferenceDefinition,
@@ -206,10 +213,34 @@ function createResolutionDefinitions(
   definitions: StageDefinitions,
   patchHashes?: PatchHashes,
 ): ResolutionDefinitions {
+  let consumed: { graph: DependencyGraph; unused: ReadonlySet<string> } | null | undefined;
+  const consumedGraph = () => {
+    if (consumed !== undefined) return consumed;
+    try {
+      const { reference = null, animatic = null, video = null } = definitions;
+      const graph = buildDependencyGraph(video, animatic, reference);
+      consumed = { graph, unused: new Set(listUnusedAddresses(video, animatic, graph, reference)) };
+    } catch {
+      consumed = null;
+    }
+    return consumed;
+  };
   return {
     isDeterministic: (address) => isDeterministicAddress(definitions, address),
     adapterDrift: (state, address, variantId) =>
       isAdapterDrift(videoRoot, state, definitions, address, variantId),
+    videoTakesHold: (state, address) => {
+      const built = consumedGraph();
+      if (!built) return false;
+      return videoDependentsHoldVerdicts(built.graph, address, (p) => {
+        if (built.unused.has(p)) return null;
+        const accepted = acceptedVariant(state, p)?.variant;
+        if (!accepted) return "open";
+        return rebakesOverAccept(accepted, isDeterministicAddress(definitions, p))
+          ? "rebakes"
+          : "holds";
+      });
+    },
     definitionHash(address: string): string | null {
       // A `#delivery` asset is synthesized from the resolved source's real dimensions, ffprobed at
       // export — `definitionHashForAddress` would hash its SOURCE and read every delivery take as
