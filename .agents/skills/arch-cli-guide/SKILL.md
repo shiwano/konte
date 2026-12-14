@@ -42,9 +42,9 @@ Write every CLI output for an agent to act on.
 
 ## Settings
 
-- An environment is two workspace files: `konte.config.json` (non-secret) and `konte.credentials.json` (API keys, gitignored). A credentials file the CLI cannot read is an error.
+- An environment is workspace files: `konte.config.json` (non-secret), `konte.config.local.json` (this machine's, gitignored, merged onto it as a JSON Merge Patch; read the config through `loadKonteConfig`, never the file) and `konte.credentials.json` (API keys, gitignored). A credentials file the CLI cannot read is an error.
 - The key set is open — a custom adapter may name any variable — over the keys konte ships with a label and a source.
-- `konte settings` edits both in the browser: one page, a tab per file, each saving on its own. The credentials tab reports whether a key is set, never its value.
+- `konte settings` edits them in the browser: one page, a Config tab that switches between the shared and local layer and a Credentials tab, each saving on its own. The credentials tab reports whether a key is set, never its value.
 
 ## Timestamps
 
