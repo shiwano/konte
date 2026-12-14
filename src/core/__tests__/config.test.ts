@@ -6,7 +6,12 @@ import {
   DEFAULT_COMFYUI_UNREACHABLE_TIMEOUT_MINUTES,
   resolveComfyUIConfig,
 } from "../../comfyui/config.js";
-import { loadKonteConfig } from "../config.js";
+import {
+  loadKonteConfig,
+  loadKonteConfigLayers,
+  loadKonteConfigSync,
+  saveKonteConfigLayer,
+} from "../config.js";
 import {
   allowedHostIssue,
   ComfyTargetSchema,
@@ -72,6 +77,84 @@ describe("loadKonteConfig", () => {
     await fs.writeFile(configPath, JSON.stringify({ comfy: { comfyui: {} } }), "utf-8");
     const config = await loadKonteConfig(tmpDir);
     expect(config).toEqual({ comfy: { comfyui: {} } });
+  });
+});
+
+async function writeLayers(shared: unknown, local?: unknown): Promise<void> {
+  await fs.writeFile(path.join(tmpDir, "konte.config.json"), JSON.stringify(shared));
+  if (local !== undefined) {
+    await fs.writeFile(path.join(tmpDir, "konte.config.local.json"), JSON.stringify(local));
+  }
+}
+
+describe("konte.config.local.json", () => {
+  it("merges onto konte.config.json as a JSON Merge Patch", async () => {
+    await writeLayers(
+      {
+        comfy: { comfyui: { url: "http://shared:8188", headers: { A: "a", B: "b" } } },
+        ggen: { adapters: { "*": "local" }, modelDir: "models" },
+        preview: { allowedHosts: ["a.example.com", "b.example.com"] },
+      },
+      {
+        comfy: { comfyui: { url: null, headers: { B: null, C: "c" } } },
+        ggen: { modelDir: "/mnt/ggen" },
+        preview: { allowedHosts: ["c.example.com"] },
+      },
+    );
+    const expected = {
+      comfy: { comfyui: { headers: { A: "a", C: "c" } } },
+      ggen: { adapters: { "*": "local" }, modelDir: "/mnt/ggen" },
+      preview: { allowedHosts: ["c.example.com"] },
+    };
+    await expect(loadKonteConfig(tmpDir)).resolves.toEqual(expected);
+    expect(loadKonteConfigSync(tmpDir)).toEqual(expected);
+  });
+
+  it("validates the merge, naming both files", async () => {
+    await writeLayers({}, { comfy: { comfyui: { url: 123 } } });
+    await expect(loadKonteConfig(tmpDir)).rejects.toThrow(
+      /konte\.config\.json" \+ ".*konte\.config\.local\.json"/,
+    );
+  });
+
+  it("refuses a file that is not a JSON object", async () => {
+    await writeLayers({}, []);
+    await expect(loadKonteConfig(tmpDir)).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+  });
+
+  it("saves one layer, leaving the other as written", async () => {
+    await writeLayers({ ggen: { modelDir: "models" } }, { ggen: { device: 1 } });
+    await saveKonteConfigLayer(tmpDir, "local", { ggen: { modelDir: null } });
+
+    await expect(loadKonteConfigLayers(tmpDir)).resolves.toEqual({
+      shared: { ggen: { modelDir: "models" } },
+      local: { ggen: { modelDir: null } },
+    });
+    await expect(loadKonteConfig(tmpDir)).resolves.toEqual({ ggen: {} });
+  });
+
+  it("refuses a layer whose merge is invalid, writing nothing", async () => {
+    await writeLayers({ ggen: { url: "http://gpu:8080", adapters: { "*": "url" } } });
+    await expect(
+      saveKonteConfigLayer(tmpDir, "local", { ggen: { url: null } }),
+    ).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    await expect(fs.access(path.join(tmpDir, "konte.config.local.json"))).rejects.toThrow();
+  });
+
+  it("saves one layer at a time, each validated against the other as saved", async () => {
+    await writeLayers({ ggen: { url: "http://gpu:8080" } });
+    const results = await Promise.allSettled([
+      saveKonteConfigLayer(tmpDir, "shared", {}),
+      saveKonteConfigLayer(tmpDir, "local", { ggen: { adapters: { "*": "url" } } }),
+    ]);
+    expect(results.map((r) => r.status)).toEqual(["fulfilled", "rejected"]);
+    await expect(loadKonteConfig(tmpDir)).resolves.toEqual({});
+  });
+
+  it("removes the local file when the saved layer is empty", async () => {
+    await writeLayers({}, { ggen: { device: 1 } });
+    await expect(saveKonteConfigLayer(tmpDir, "local", {})).resolves.toMatchObject({ local: null });
+    await expect(fs.access(path.join(tmpDir, "konte.config.local.json"))).rejects.toThrow();
   });
 });
 

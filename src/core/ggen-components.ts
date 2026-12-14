@@ -1,7 +1,7 @@
 import { statSync } from "node:fs";
 import * as path from "node:path";
 import { loadKonteConfigSync } from "./config.js";
-import { WORKSPACE_MARKER } from "./roots.js";
+import { LOCAL_CONFIG_FILE, WORKSPACE_MARKER } from "./roots.js";
 import type { GGenConfig } from "./types/config.js";
 import { workspaceRootOrNull } from "./workspace-context.js";
 
@@ -14,38 +14,29 @@ export function ggenModelOf(operation: string): string {
   return operation.split(/[:/]/)[0]!;
 }
 
-interface CacheKey {
-  file: string;
-  ino: number;
-  size: number;
-  mtimeMs: number;
-  ctimeMs: number;
+// The stat of each config file, or null for one that does not exist.
+type FileKey = [ino: number, size: number, mtimeMs: number, ctimeMs: number] | null;
+let cache: { key: string; value: GGenComponentOverrides } | null = null;
+
+function fileKey(file: string): FileKey {
+  try {
+    const stat = statSync(file);
+    return [stat.ino, stat.size, stat.mtimeMs, stat.ctimeMs];
+  } catch {
+    return null;
+  }
 }
-let cache: (CacheKey & { value: GGenComponentOverrides }) | null = null;
 
 /** The workspace's `ggen.components`; empty when no workspace is entered or it has no config. */
 export function ggenComponentOverrides(): GGenComponentOverrides {
   const root = workspaceRootOrNull();
   if (root === null) return {};
-  const file = path.join(root, WORKSPACE_MARKER);
-  let stat: import("node:fs").Stats;
-  try {
-    stat = statSync(file);
-  } catch {
-    return {};
-  }
-  const key: CacheKey = {
-    file,
-    ino: stat.ino,
-    size: stat.size,
-    mtimeMs: stat.mtimeMs,
-    ctimeMs: stat.ctimeMs,
-  };
-  if (cache && (Object.keys(key) as (keyof CacheKey)[]).every((k) => cache![k] === key[k])) {
-    return cache.value;
-  }
+  const shared = fileKey(path.join(root, WORKSPACE_MARKER));
+  if (shared === null) return {};
+  const key = JSON.stringify([root, shared, fileKey(path.join(root, LOCAL_CONFIG_FILE))]);
+  if (cache?.key === key) return cache.value;
   const value = loadKonteConfigSync(root).ggen?.components ?? {};
-  cache = { ...key, value };
+  cache = { key, value };
   return value;
 }
 

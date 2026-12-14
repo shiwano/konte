@@ -1,145 +1,27 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import type { ConfigLayer, KonteConfigLayers } from "../../core/config.js";
+import { isSecretHeader } from "../../core/types/config.js";
 import {
-  allowedHostIssue,
-  comfyHeaderIssue,
-  comfyUrlIssue,
-  isSecretHeader,
-  type KonteConfig,
-} from "../../core/types/config.js";
+  changedFields,
+  type Draft,
+  type Drafts,
+  type FieldKey,
+  type HeaderRow,
+  isBlank,
+  isDirty,
+  localPatch,
+  type Overrides,
+  sharedPatch,
+  toDrafts,
+} from "./config-draft.js";
 import { fetchConfig, saveConfig } from "./api.js";
 import { closePage } from "../shared/http.js";
 import { useLeaveGuard } from "../shared/leave-guard.js";
 import { Field, Row, Section, Toggle } from "./form.js";
 import { Rich, t } from "../shared/locale.js";
+import { CONFIG_FILES } from "./types.js";
 
 const m = t.settings.config;
-
-// Rows, not a record: a header being renamed passes through states with a duplicate or empty
-// name, which a record would silently collapse mid-keystroke.
-type HeaderRow = { name: string; value: string };
-
-interface Draft {
-  comfyUrl: string;
-  comfyHeaders: HeaderRow[];
-  autoInstallModels: boolean;
-  autoInstallNodes: boolean;
-  autoRebootAfterNodeInstall: boolean;
-  unreachableTimeoutMinutes: string;
-  ffmpegPath: string;
-  ffprobePath: string;
-  previewHost: string;
-  previewAllowedHosts: string;
-}
-
-function num(value: number | undefined): string {
-  return value === undefined ? "" : String(value);
-}
-
-function toDraft(config: KonteConfig): Draft {
-  return {
-    comfyUrl: config.comfy?.comfyui?.url ?? "",
-    comfyHeaders: Object.entries(config.comfy?.comfyui?.headers ?? {}).map(([name, value]) => ({
-      name,
-      value,
-    })),
-    autoInstallModels: config.comfy?.comfyui?.autoInstallModels ?? true,
-    autoInstallNodes: config.comfy?.comfyui?.autoInstallNodes ?? true,
-    autoRebootAfterNodeInstall: config.comfy?.comfyui?.autoRebootAfterNodeInstall ?? true,
-    unreachableTimeoutMinutes: num(config.comfy?.comfyui?.unreachableTimeoutMinutes),
-    ffmpegPath: config.local?.ffmpegPath ?? "",
-    ffprobePath: config.local?.ffprobePath ?? "",
-    previewHost: config.preview?.host ?? "",
-    previewAllowedHosts: (config.preview?.allowedHosts ?? []).join(", "),
-  };
-}
-
-class DraftError extends Error {}
-
-function integer(label: string, raw: string): number | undefined {
-  const trimmed = raw.trim();
-  if (trimmed === "") return undefined;
-  const parsed = Number(trimmed);
-  if (!Number.isInteger(parsed)) throw new DraftError(m.wholeNumber(label));
-  return parsed;
-}
-
-function text(raw: string): string | undefined {
-  const trimmed = raw.trim();
-  return trimmed === "" ? undefined : trimmed;
-}
-
-function comfyUrl(raw: string): string | undefined {
-  const url = text(raw);
-  const issue = url === undefined ? null : comfyUrlIssue(url);
-  if (issue) throw new DraftError(issue);
-  return url;
-}
-
-// Mirrors the schema's own rule (comfyHeaderIssue), so a bad header is caught before the save.
-function headers(rows: HeaderRow[]): Record<string, string> | undefined {
-  const out: Record<string, string> = {};
-  for (const row of rows) {
-    const name = row.name.trim();
-    const value = row.value.trim();
-    if (name === "" && value === "") continue;
-    if (name === "") throw new DraftError(m.headerNeedsName);
-    // Case-insensitive: two spellings of one field name would be joined into one value.
-    if (Object.keys(out).some((k) => k.toLowerCase() === name.toLowerCase())) {
-      throw new DraftError(m.headerSetTwice(name));
-    }
-    const issue = comfyHeaderIssue(name, value);
-    if (issue) throw new DraftError(issue);
-    out[name] = value;
-  }
-  return Object.keys(out).length === 0 ? undefined : out;
-}
-
-// Mirrors the schema's own rule (allowedHostIssue), so a bad pattern is caught before the save.
-function allowedHosts(raw: string): string[] | undefined {
-  const patterns = raw
-    .split(/[,\s]+/)
-    .map((p) => p.trim())
-    .filter((p) => p !== "");
-  for (const pattern of patterns) {
-    const issue = allowedHostIssue(pattern);
-    if (issue) throw new DraftError(issue);
-  }
-  return patterns.length === 0 ? undefined : patterns;
-}
-
-// `base` is the config as loaded: what this page has no field for — comfy.adapters, the Comfy API
-// deployments — is kept as it is.
-function fromDraft(draft: Draft, base: KonteConfig): KonteConfig {
-  return {
-    ...base,
-    comfy: {
-      ...base.comfy,
-      comfyui: {
-        url: comfyUrl(draft.comfyUrl),
-        headers: headers(draft.comfyHeaders),
-        autoInstallModels: draft.autoInstallModels,
-        autoInstallNodes: draft.autoInstallNodes,
-        autoRebootAfterNodeInstall: draft.autoRebootAfterNodeInstall,
-        unreachableTimeoutMinutes: integer(
-          m.comfy.unreachableTimeout,
-          draft.unreachableTimeoutMinutes,
-        ),
-      },
-    },
-    local: section({
-      ffmpegPath: text(draft.ffmpegPath),
-      ffprobePath: text(draft.ffprobePath),
-    }),
-    preview: section({
-      host: text(draft.previewHost),
-      allowedHosts: allowedHosts(draft.previewAllowedHosts),
-    }),
-  };
-}
-
-function section<T extends object>(fields: T): T | undefined {
-  return Object.values(fields).some((v) => v !== undefined) ? fields : undefined;
-}
 
 function HeaderRows(props: { rows: HeaderRow[]; onChange: (rows: HeaderRow[]) => void }) {
   const update = (index: number, patch: Partial<HeaderRow>) =>
@@ -190,24 +72,32 @@ function HeaderRows(props: { rows: HeaderRow[]; onChange: (rows: HeaderRow[]) =>
   );
 }
 
-export function ConfigTab() {
-  const [draft, setDraft] = useState<Draft | null>(null);
-  const [base, setBase] = useState<KonteConfig>({});
+export function ConfigTab(props: {
+  layer: ConfigLayer;
+  onLayerChange: (layer: ConfigLayer) => void;
+}) {
+  const { layer } = props;
+  const [layers, setLayers] = useState<KonteConfigLayers | null>(null);
+  const [drafts, setDrafts] = useState<Drafts | null>(null);
   const [status, setStatus] = useState<{ kind: "error" | "saved"; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     fetchConfig()
-      .then((config) => {
-        setBase(config);
-        setDraft(toDraft(config));
+      .then((loaded) => {
+        setLayers(loaded);
+        setDrafts(toDrafts(loaded));
       })
       .catch((err: Error) => setStatus({ kind: "error", text: err.message }));
   }, []);
 
-  useLeaveGuard(draft !== null && JSON.stringify(draft) !== JSON.stringify(toDraft(base)));
+  useLeaveGuard(
+    drafts !== null &&
+      layers !== null &&
+      (isDirty(drafts, toDrafts(layers), "shared") || isDirty(drafts, toDrafts(layers), "local")),
+  );
 
-  if (!draft) {
+  if (!drafts || !layers) {
     return (
       <div className="tab-body">
         {status ? <p className="status status-error">{status.text}</p> : <p className="muted">…</p>}
@@ -215,18 +105,119 @@ export function ConfigTab() {
     );
   }
 
-  const set = <K extends keyof Draft>(key: K, value: Draft[K]) => {
-    setDraft({ ...draft, [key]: value });
+  const saved = toDrafts(layers);
+  const shown = (key: FieldKey): Draft[FieldKey] =>
+    layer === "shared"
+      ? drafts.shared[key]
+      : drafts.overrides[key]
+        ? drafts.local[key]
+        : saved.shared[key];
+
+  // On this machine, an edit is what makes a field an override.
+  const set = <K extends FieldKey>(key: K, value: Draft[K]) => {
+    setDrafts(
+      layer === "shared"
+        ? { ...drafts, shared: { ...drafts.shared, [key]: value } }
+        : {
+            ...drafts,
+            local: { ...drafts.local, [key]: value },
+            overrides: { ...drafts.overrides, [key]: true },
+          },
+    );
     setStatus(null);
   };
+
+  const reset = (key: FieldKey) => {
+    setDrafts({
+      ...drafts,
+      local: { ...drafts.local, [key]: saved.shared[key] },
+      overrides: { ...drafts.overrides, [key]: false },
+    });
+    setStatus(null);
+  };
+
+  // One shape whether the field is inherited or overridden, so the first keystroke that makes it an
+  // override does not remount the input under the cursor.
+  const layered = (key: FieldKey, node: ReactNode) => {
+    if (layer === "shared") {
+      return (
+        <div className="layered">
+          {node}
+          {saved.overrides[key] && (
+            <span className="field-note layered-note">{m.layer.overridden}</span>
+          )}
+        </div>
+      );
+    }
+    const overridden = drafts.overrides[key];
+    return (
+      <div className={overridden ? "layered layered-override" : "layered layered-inherited"}>
+        {node}
+        <div className="layered-bar">
+          {overridden && (
+            <>
+              <span className="layered-badge">
+                {isBlank(drafts.local[key]) ? m.layer.badgeUnset : m.layer.badge}
+              </span>
+              <button type="button" className="link" onClick={() => reset(key)}>
+                {m.layer.reset}
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  const field = (
+    key: Exclude<
+      FieldKey,
+      "comfyHeaders" | "autoInstallModels" | "autoInstallNodes" | "autoRebootAfterNodeInstall"
+    >,
+    props: { label: string; placeholder?: string; note?: ReactNode; type?: "number" },
+  ) =>
+    layered(key, <Field {...props} value={shown(key) as string} onChange={(v) => set(key, v)} />);
+
+  const toggle = (
+    key: "autoInstallModels" | "autoInstallNodes" | "autoRebootAfterNodeInstall",
+    props: { label: string; note?: string },
+  ) =>
+    layered(
+      key,
+      <Toggle {...props} checked={shown(key) as boolean} onChange={(v) => set(key, v)} />,
+    );
 
   const save = async (closeAfterSave = false) => {
     setSaving(true);
     try {
-      const saved = await saveConfig(fromDraft(draft, base));
-      setBase(saved);
-      setDraft(toDraft(saved));
-      setStatus({ kind: "saved", text: t.settings.savedTo("konte.config.json") });
+      const patch = layer === "shared" ? sharedPatch(drafts, layers) : localPatch(drafts, layers);
+      const next = await saveConfig(layer, patch);
+      const nextSaved = toDrafts(next);
+      // The layer not saved keeps the fields it changed; the rest follow what was saved.
+      const other: ConfigLayer = layer === "shared" ? "local" : "shared";
+      const kept = new Set(changedFields(drafts, saved, other));
+      const follow = <T extends Draft | Overrides>(mine: T, theirs: T): T => ({
+        ...theirs,
+        ...Object.fromEntries([...kept].map((key) => [key, mine[key]])),
+      });
+      setLayers(next);
+      setDrafts(
+        layer === "shared"
+          ? {
+              shared: nextSaved.shared,
+              local: follow(drafts.local, nextSaved.local),
+              overrides: follow(drafts.overrides, nextSaved.overrides),
+            }
+          : {
+              ...nextSaved,
+              shared: follow(drafts.shared, nextSaved.shared),
+            },
+      );
+      if (kept.size > 0) {
+        setStatus({ kind: "error", text: m.layer.otherUnsaved(m.layer.names[other]) });
+        return;
+      }
+      setStatus({ kind: "saved", text: t.settings.savedTo(CONFIG_FILES[layer]) });
       if (closeAfterSave) await closePage();
     } catch (err) {
       setStatus({ kind: "error", text: (err as Error).message });
@@ -237,68 +228,62 @@ export function ConfigTab() {
 
   return (
     <div className="tab-body">
+      <div className="layer-switch">
+        {(["shared", "local"] as const).map((name) => (
+          <button
+            key={name}
+            type="button"
+            className={name === layer ? "tab tab-active" : "tab"}
+            onClick={() => {
+              props.onLayerChange(name);
+              setStatus(null);
+            }}
+          >
+            {m.layer.names[name]}
+          </button>
+        ))}
+      </div>
+      <p className="section-note">{m.layer.notes[layer]}</p>
+
       <Section title="ComfyUI" note={m.comfy.note}>
-        <Field
-          label={m.comfy.serverUrl}
-          value={draft.comfyUrl}
-          placeholder="http://127.0.0.1:8188"
-          onChange={(v) => set("comfyUrl", v)}
-        />
-        <HeaderRows rows={draft.comfyHeaders} onChange={(rows) => set("comfyHeaders", rows)} />
-        <Toggle
-          label={m.comfy.autoInstallModels}
-          checked={draft.autoInstallModels}
-          onChange={(v) => set("autoInstallModels", v)}
-        />
-        <Toggle
-          label={m.comfy.autoInstallNodes}
-          checked={draft.autoInstallNodes}
-          onChange={(v) => set("autoInstallNodes", v)}
-        />
-        <Toggle
-          label={m.comfy.autoReboot}
-          note={m.comfy.autoRebootNote}
-          checked={draft.autoRebootAfterNodeInstall}
-          onChange={(v) => set("autoRebootAfterNodeInstall", v)}
-        />
-        <Field
-          label={m.comfy.unreachableTimeoutLabel}
-          type="number"
-          value={draft.unreachableTimeoutMinutes}
-          placeholder="15"
-          note={m.comfy.unreachableTimeoutNote}
-          onChange={(v) => set("unreachableTimeoutMinutes", v)}
-        />
+        {field("comfyUrl", { label: m.comfy.serverUrl, placeholder: "http://127.0.0.1:8188" })}
+        {layered(
+          "comfyHeaders",
+          <HeaderRows
+            rows={shown("comfyHeaders") as HeaderRow[]}
+            onChange={(rows) => set("comfyHeaders", rows)}
+          />,
+        )}
+        {toggle("autoInstallModels", { label: m.comfy.autoInstallModels })}
+        {toggle("autoInstallNodes", { label: m.comfy.autoInstallNodes })}
+        {toggle("autoRebootAfterNodeInstall", {
+          label: m.comfy.autoReboot,
+          note: m.comfy.autoRebootNote,
+        })}
+        {field("unreachableTimeoutMinutes", {
+          label: m.comfy.unreachableTimeoutLabel,
+          type: "number",
+          placeholder: "15",
+          note: m.comfy.unreachableTimeoutNote,
+        })}
       </Section>
 
       <Section title={m.local.title} note={m.local.note}>
-        <Field
-          label={m.local.ffmpegPath}
-          value={draft.ffmpegPath}
-          onChange={(v) => set("ffmpegPath", v)}
-        />
-        <Field
-          label={m.local.ffprobePath}
-          value={draft.ffprobePath}
-          onChange={(v) => set("ffprobePath", v)}
-        />
+        {field("ffmpegPath", { label: m.local.ffmpegPath })}
+        {field("ffprobePath", { label: m.local.ffprobePath })}
       </Section>
 
       <Section title={m.preview.title} note={m.preview.note}>
-        <Field
-          label={m.preview.host}
-          value={draft.previewHost}
-          placeholder="127.0.0.1"
-          note={m.preview.hostNote}
-          onChange={(v) => set("previewHost", v)}
-        />
-        <Field
-          label={m.preview.allowedHosts}
-          value={draft.previewAllowedHosts}
-          placeholder="review.example.com"
-          note={m.preview.allowedHostsNote}
-          onChange={(v) => set("previewAllowedHosts", v)}
-        />
+        {field("previewHost", {
+          label: m.preview.host,
+          placeholder: "127.0.0.1",
+          note: m.preview.hostNote,
+        })}
+        {field("previewAllowedHosts", {
+          label: m.preview.allowedHosts,
+          placeholder: "review.example.com",
+          note: m.preview.allowedHostsNote,
+        })}
       </Section>
 
       <footer className="tab-footer">

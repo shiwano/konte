@@ -6,6 +6,8 @@ user-invocable: false
 
 Configure the required backends; done = those backends pass `konte doctor --backends`.
 
+A setting only this machine needs (`ggen.modelDir`, `ggen.backend`, `ggen.device`, `local.*`, a ComfyUI on this machine) goes in `konte.config.local.json`, gitignored and merged onto `konte.config.json` key by key; `null` there unsets a key.
+
 ## API keys
 
 1. Run `konte doctor --backends` — each unconfigured backend prints the variable name and where to obtain it.

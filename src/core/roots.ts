@@ -5,7 +5,8 @@ import { KonteError } from "./errors.js";
 
 // Which root a piece of code belongs to, in one rule:
 //
-//   konte.config.json / konte.credentials.json / konte.version / adapters/ / tsconfig.json / node_modules/ /
+//   konte.config.json / konte.config.local.json / konte.credentials.json / konte.version /
+//   adapters/ / tsconfig.json / node_modules/ /
 //   .konte/{mod.ts,template.lock.json,tools,current-video}   → workspaceRoot
 //
 //   konte.state.json / .konte/{jobs,logs,cache,frame-src} / assets/ / dist/ / review/ /
@@ -14,6 +15,7 @@ import { KonteError } from "./errors.js";
 // Only `resolveBackend` and `ComfyUIBackend` — and the call paths that reach them — need both.
 
 export const WORKSPACE_MARKER = "konte.config.json";
+export const LOCAL_CONFIG_FILE = "konte.config.local.json";
 export const VIDEO_MARKER = "konte.state.json";
 export const VIDEOS_DIR = "videos";
 const CURRENT_VIDEO_FILE = path.join(".konte", "current-video");

@@ -364,3 +364,12 @@ export const KonteConfigSchema = z.object({
 });
 
 export type KonteConfig = z.infer<typeof KonteConfigSchema>;
+
+type ConfigPatch<T> = T extends readonly unknown[]
+  ? T
+  : T extends object
+    ? { [K in keyof T]?: ConfigPatch<NonNullable<T[K]>> | null }
+    : T;
+
+/** One config file as written, merged onto the layer below it as a JSON Merge Patch (RFC 7396). */
+export type KonteConfigPatch = ConfigPatch<KonteConfig>;

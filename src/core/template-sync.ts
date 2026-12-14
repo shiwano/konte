@@ -18,7 +18,7 @@ import {
 import { writeFileAtomic } from "./atomic-write.js";
 import { KonteError } from "./errors.js";
 import { RETIRED_COMFY_ADAPTERS } from "./missing-adapter.js";
-import { WORKSPACE_MARKER } from "./roots.js";
+import { LOCAL_CONFIG_FILE, WORKSPACE_MARKER } from "./roots.js";
 import { compareVersions, isReleaseVersion } from "./version.js";
 
 declare const KONTE_COMPILED: boolean | undefined;
@@ -235,7 +235,7 @@ async function partitionRetired(
 ): Promise<{ unused: string[]; used: string[] }> {
   if (retired.length === 0) return { unused: [], used: [] };
   const sources = new Map<string, string>();
-  const keys = [WORKSPACE_MARKER, ...(await listSourceFiles(workspaceRoot))];
+  const keys = [WORKSPACE_MARKER, LOCAL_CONFIG_FILE, ...(await listSourceFiles(workspaceRoot))];
   for (const key of keys) {
     const content = await readFileOrNull(path.join(workspaceRoot, key));
     if (content !== null) sources.set(key, content);

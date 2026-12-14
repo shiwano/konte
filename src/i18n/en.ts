@@ -953,6 +953,23 @@ export const en = {
       headerNeedsName: "A header needs a name",
       headerSetTwice: (name: string) =>
         `"${name}" is set twice (header names are case-insensitive)`,
+      layer: {
+        names: {
+          shared: "Shared",
+          local: "This machine",
+        },
+        notes: {
+          shared: "Shared through the repo with everyone who works on it.",
+          local:
+            "Only this machine, never shared through the repo. A field you edit here overrides the shared value; cleared, it unsets it.",
+        },
+        badge: "This machine",
+        badgeUnset: "This machine: unset",
+        reset: "Reset to shared",
+        otherUnsaved: (layer: string) =>
+          `Saved. ${layer} still has unsaved changes; switch to it to save them.`,
+        overridden: "Overridden on this machine.",
+      },
       comfy: {
         note: "A server URL is what lets a comfy adapter route to comfyui. Comfy API (Comfy Cloud and your own deployments) is turned on by COMFY_API_KEY under Credentials; which adapter goes where is comfy.adapters in konte.config.json.",
         serverUrl: "Server URL",

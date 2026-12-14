@@ -160,6 +160,25 @@ describe("ggen.components in a definition", () => {
     expect(plain.kind === "ggen" && "components" in plain.inputs).toBe(false);
   });
 
+  it("follows konte.config.local.json appearing and going", async () => {
+    const localPath = path.join(ws.root, "konte.config.local.json");
+    await writeConfig({ components: { krea2: { diffusionModel: { file: "a.safetensors" } } } });
+    still.createDefinition({ prompt: "p" });
+    await fs.writeFile(
+      localPath,
+      JSON.stringify({
+        ggen: { components: { krea2: { diffusionModel: { file: "b.safetensors" } } } },
+      }),
+    );
+    expect(still.createDefinition({ prompt: "p" })).toMatchObject({
+      inputs: { components: { diffusionModel: { file: "b.safetensors" } } },
+    });
+    await fs.rm(localPath);
+    expect(still.createDefinition({ prompt: "p" })).toMatchObject({
+      inputs: { components: { diffusionModel: { file: "a.safetensors" } } },
+    });
+  });
+
   it("follows an edit that keeps the file's size and mtime", async () => {
     const configPath = path.join(ws.root, "konte.config.json");
     await writeConfig({ components: { krea2: { diffusionModel: { file: "a.safetensors" } } } });

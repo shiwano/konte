@@ -338,3 +338,48 @@ button.link:hover {
   padding: 3px 6px;
   cursor: pointer;
 }
+
+.layer-switch {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.layered {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.layered-note {
+  color: var(--orange);
+}
+
+.layered-inherited input,
+.layered-inherited .toggle {
+  color: var(--text-muted);
+}
+
+.layered-override {
+  padding-left: 12px;
+  margin-left: -14px;
+  border-left: 2px solid var(--accent);
+}
+
+.layered-bar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+}
+
+.layered-badge {
+  color: var(--accent-hover);
+  background: var(--accent-soft);
+  border-radius: var(--radius-sm);
+  padding: 1px 6px;
+}

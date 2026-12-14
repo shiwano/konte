@@ -377,6 +377,7 @@
                   "!**/core/address.js",
                   "!**/core/format-duration.js",
                   "!**/core/kept-via.js",
+                  "!**/core/merge-patch.js",
                   "!**/core/review-mode.js",
                   "!**/core/shot-acceptable.js",
                   "!**/core/song-grid.js",

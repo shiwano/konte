@@ -21,7 +21,7 @@ import { findLatestHandoff, loadHandoff } from "../../../core/handoff.js";
 import { loadPreviewDefinitions } from "./load-definitions.js";
 import { KonteStateSchema, type Handoff, type KonteState } from "../../../core/types/index.js";
 import { readSongTakes } from "../../../core/song-variant.js";
-import { VIDEO_MARKER, WORKSPACE_MARKER } from "../../../core/roots.js";
+import { LOCAL_CONFIG_FILE, VIDEO_MARKER, WORKSPACE_MARKER } from "../../../core/roots.js";
 import { REVIEW_DIR, reviewShowedHandoff } from "../../../core/review-record.js";
 import { StateManager } from "../../../core/state/index.js";
 import { syncFileAssets } from "../../../core/file-sync.js";
@@ -419,13 +419,13 @@ export async function createPreviewServer(opts: PreviewServerOptions): Promise<{
     if (debounceTimer) clearTimeout(debounceTimer);
     debounceTimer = setTimeout(() => void reloadDefinitions(), DEBOUNCE_MS);
   });
-  // `ggen.components` is part of every ggen definition, and konte.config.json sits outside the video.
+  // `ggen.components` is part of every ggen definition, and the config files sit outside the video.
   // Its directory is watched, since an atomic write replaces the file.
   const configDir = workspaceRootOrNull();
   let ggenWeights = JSON.stringify(ggenComponentOverridesOrNull());
   const configWatcher = configDir
     ? fs.watch(configDir, (_event, filename) => {
-        if (filename !== WORKSPACE_MARKER) return;
+        if (filename !== WORKSPACE_MARKER && filename !== LOCAL_CONFIG_FILE) return;
         const weights = JSON.stringify(ggenComponentOverridesOrNull());
         if (weights === ggenWeights) return;
         ggenWeights = weights;

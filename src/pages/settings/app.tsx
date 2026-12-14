@@ -3,14 +3,10 @@ import { ConfigTab } from "./config-tab.js";
 import { CredentialsTab } from "./credentials-tab.js";
 import { SESSION_LOST_EVENT, type SessionState } from "./session.js";
 import { LocaleSelect, Rich, t } from "../shared/locale.js";
-import { SETTINGS_TABS, type SettingsTab } from "./types.js";
+import type { ConfigLayer } from "../../core/config.js";
+import { CONFIG_FILES, SETTINGS_TABS, type SettingsTab } from "./types.js";
 
 const m = t.settings;
-
-const TAB_FILES: Record<SettingsTab, string> = {
-  config: "konte.config.json",
-  credentials: "konte.credentials.json",
-};
 
 function initialTab(): SettingsTab {
   const requested = new URLSearchParams(location.search).get("tab");
@@ -19,6 +15,7 @@ function initialTab(): SettingsTab {
 
 export function App({ initialSession }: { initialSession: SessionState }) {
   const [tab, setTab] = useState<SettingsTab>(initialTab);
+  const [configLayer, setConfigLayer] = useState<ConfigLayer>("shared");
   const [ended, setEnded] = useState(false);
   const [session, setSession] = useState(initialSession);
 
@@ -78,10 +75,16 @@ export function App({ initialSession }: { initialSession: SessionState }) {
             </button>
           ))}
         </nav>
-        <code className="app-file">{TAB_FILES[tab]}</code>
+        <code className="app-file">
+          {tab === "config" ? CONFIG_FILES[configLayer] : "konte.credentials.json"}
+        </code>
         <LocaleSelect label={m.language} />
       </header>
-      {tab === "config" ? <ConfigTab /> : <CredentialsTab />}
+      {tab === "config" ? (
+        <ConfigTab layer={configLayer} onLayerChange={setConfigLayer} />
+      ) : (
+        <CredentialsTab />
+      )}
     </div>
   );
 }

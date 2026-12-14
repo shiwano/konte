@@ -1,6 +1,6 @@
 import * as fs from "node:fs/promises";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { loadKonteConfig, saveKonteConfig } from "../../../../core/config.js";
+import { loadKonteConfig, saveKonteConfigLayer } from "../../../../core/config.js";
 import {
   applyCredentials,
   credentialsPath,
@@ -30,7 +30,7 @@ function entry(list: CredentialEntry[], key: string): CredentialEntry {
 
 describe("config", () => {
   it("round-trips what the Config tab saves", async () => {
-    await saveKonteConfig(ws.root, {
+    await saveKonteConfigLayer(ws.root, "shared", {
       comfy: { comfyui: { url: "http://comfy:9000" } },
       preview: { host: "127.0.0.1" },
     });
@@ -43,7 +43,7 @@ describe("config", () => {
 
   it("refuses a config the schema rejects, leaving the file as it was", async () => {
     await expect(
-      saveKonteConfig(ws.root, { comfy: { comfyui: { url: 42 } } } as never),
+      saveKonteConfigLayer(ws.root, "shared", { comfy: { comfyui: { url: 42 } } } as never),
     ).rejects.toThrow();
 
     await expect(loadKonteConfig(ws.root)).resolves.toMatchObject({

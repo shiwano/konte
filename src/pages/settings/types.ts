@@ -1,7 +1,13 @@
+import type { ConfigLayer } from "../../core/config.js";
 import type { BackendKind } from "../../core/types/job.js";
 
 export const SETTINGS_TABS = ["config", "credentials"] as const;
 export type SettingsTab = (typeof SETTINGS_TABS)[number];
+
+export const CONFIG_FILES: Record<ConfigLayer, string> = {
+  shared: "konte.config.json",
+  local: "konte.config.local.json",
+};
 
 /** The page shows whether a key is set, never what it is set to. */
 export interface CredentialEntry {

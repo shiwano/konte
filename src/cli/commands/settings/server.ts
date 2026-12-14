@@ -1,5 +1,10 @@
-import { loadKonteConfig, saveKonteConfig } from "../../../core/config.js";
-import { KonteConfigSchema } from "../../../core/types/config.js";
+import {
+  type ConfigLayer,
+  loadKonteConfigLayers,
+  saveKonteConfigLayer,
+} from "../../../core/config.js";
+import { isJsonObject } from "../../../core/merge-patch.js";
+import type { KonteConfigPatch } from "../../../core/types/config.js";
 import { REDEEM_TOKEN_PATH, type CredentialsResponse } from "../../../pages/settings/types.js";
 import { UI_ASSETS } from "../../../core/generated/ui-assets.js";
 import { createAssetHandler } from "../../page-host/assets.js";
@@ -17,7 +22,7 @@ import type { PageServerHandle } from "../../page-host/run.js";
 import { CredentialsPatchSchema } from "../../../core/types/credentials.js";
 import { createSettingsSession } from "./session.js";
 import { credentialEntries, saveCredentialsPatch } from "./state.js";
-import { errorMessage } from "../../../core/errors.js";
+import { KonteError, errorMessage } from "../../../core/errors.js";
 
 interface SettingsServerOptions {
   workspaceRoot: string;
@@ -82,17 +87,34 @@ export async function createSettingsServer(opts: SettingsServerOptions): Promise
           }
 
           if (pathname === "/api/config") {
-            if (req.method === "GET") return jsonResponse(await loadKonteConfig(workspaceRoot));
+            if (req.method === "GET")
+              return jsonResponse(await loadKonteConfigLayers(workspaceRoot));
             if (req.method === "PUT") {
+              const layer = new URL(req.url).searchParams.get("layer");
+              if (layer !== "shared" && layer !== "local") {
+                return errorResponse('layer must be "shared" or "local"', "VALIDATION_FAILED", 400);
+              }
               const body = await parseJsonBody<unknown>(req);
-              const parsed = KonteConfigSchema.safeParse(body);
-              if (!parsed.success) {
-                return errorResponse(parsed.error.message, "VALIDATION_FAILED", 400);
+              if (!isJsonObject(body)) {
+                return errorResponse("expected a JSON object", "VALIDATION_FAILED", 400);
               }
               // Tracked: a window closed on the save must not take the write with it.
-              return await lifecycle.track(async () =>
-                jsonResponse(await saveKonteConfig(workspaceRoot, parsed.data)),
-              );
+              return await lifecycle.track(async () => {
+                try {
+                  return jsonResponse(
+                    await saveKonteConfigLayer(
+                      workspaceRoot,
+                      layer satisfies ConfigLayer,
+                      body as KonteConfigPatch,
+                    ),
+                  );
+                } catch (err) {
+                  if (err instanceof KonteError && err.code === "VALIDATION_FAILED") {
+                    return errorResponse(err.message, err.code, 400);
+                  }
+                  throw err;
+                }
+              });
             }
           }
 

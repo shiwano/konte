@@ -822,6 +822,23 @@ export const ja: Messages = {
       headerNeedsName: "ヘッダーには名前が必要です",
       headerSetTwice: (name) =>
         `"${name}" が 2 回設定されています（ヘッダー名では大文字と小文字を区別しません）`,
+      layer: {
+        names: {
+          shared: "共有",
+          local: "このマシン",
+        },
+        notes: {
+          shared: "リポジトリを通じて、一緒に作業する全員と共有される設定です。",
+          local:
+            "このマシンだけの設定です。リポジトリでは共有されません。ここで編集した欄は共有の値を上書きします。空にすると未設定になります。",
+        },
+        badge: "このマシン",
+        badgeUnset: "このマシン: 未設定",
+        reset: "共有に戻す",
+        otherUnsaved: (layer) =>
+          `保存しました。「${layer}」に未保存の変更が残っています。切り替えて保存してください。`,
+        overridden: "このマシンでは上書きされています。",
+      },
       comfy: {
         note: "サーバー URL を設定すると、comfy のアダプターを comfyui に振り分けられるようになります。Comfy API（Comfy Cloud と自前のデプロイ）は、Credentials の COMFY_API_KEY を設定すると有効になります。どのアダプターをどこへ送るかは、konte.config.json の comfy.adapters で決まります。",
         serverUrl: "サーバー URL",

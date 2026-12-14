@@ -75,3 +75,26 @@ it("does not spend the launch token on a wrong one", async () => {
   expect((await redeem("x".repeat(43))).status).toBe(401);
   expect((await redeem(TOKEN)).status).toBe(200);
 });
+
+it("saves the layer the request names", async () => {
+  const { session } = (await (await redeem(TOKEN)).json()) as { session: string };
+  const put = (layer: string, body: unknown) =>
+    fetch(`${base}/api/config?layer=${layer}`, {
+      method: "PUT",
+      headers: { origin: base, "content-type": "application/json", [SESSION_HEADER]: session },
+      body: JSON.stringify(body),
+    });
+
+  expect((await put("shared", { preview: { host: "127.0.0.1" } })).status).toBe(200);
+  const res = await put("local", { preview: { host: "0.0.0.0" } });
+  expect(res.status).toBe(200);
+  expect(await res.json()).toEqual({
+    shared: { preview: { host: "127.0.0.1" } },
+    local: { preview: { host: "0.0.0.0" } },
+  });
+
+  expect((await put("other", {})).status).toBe(400);
+  const invalid = await put("local", { preview: { host: 42 } });
+  expect(invalid.status).toBe(400);
+  expect(await invalid.json()).toMatchObject({ code: "VALIDATION_FAILED" });
+});
