@@ -11,6 +11,8 @@ interface RunPageOptions {
   startupLine: (url: string, port: number) => string;
   /** Path and query the browser opens at. */
   path?: string;
+  /** False leaves opening the URL to the caller. */
+  openBrowser?: boolean;
   start: () => Promise<PageServerHandle>;
 }
 
@@ -36,7 +38,7 @@ export async function runPage(opts: RunPageOptions): Promise<void> {
   process.on("SIGINT", () => handleSignal("SIGINT"));
   process.on("SIGTERM", () => handleSignal("SIGTERM"));
 
-  launchBrowser(url);
+  if (opts.openBrowser ?? true) launchBrowser(url);
 
   const result = await server.shutdown;
   // Non-zero when work was cut short: the session cannot say what that work finished, and a caller

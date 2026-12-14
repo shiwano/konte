@@ -11,6 +11,7 @@ export function registerSettingsCommand(program: Command): void {
       .description("Edit this workspace's config and API credentials in the browser")
       .option("--tab <name>", `Tab to open (${SETTINGS_TABS.join(", ")})`, "config")
       .option("--port <port>", "Server port (default: 4649, or a free port if it is taken)")
+      .option("--no-open", "Print the URL without opening a browser")
       .addHelpText(
         "after",
         `
@@ -24,9 +25,10 @@ Every file belongs to the workspace, so the command needs no video.
 
 Examples:
   konte settings                      Open on the Config tab
-  konte settings --tab credentials    Open on the Credentials tab`,
+  konte settings --tab credentials    Open on the Credentials tab
+  konte settings --no-open            Print the URL for a browser of your own`,
       )
-      .action(async (options: { tab: string; port?: string }) => {
+      .action(async (options: { tab: string; port?: string; open: boolean }) => {
         if (!(SETTINGS_TABS as readonly string[]).includes(options.tab)) {
           throw new KonteError(
             "INVALID_OPTION",
@@ -36,6 +38,7 @@ Examples:
         await launchSettings({
           port: options.port,
           tab: options.tab as SettingsTab,
+          open: options.open,
         });
       }),
     { scope: "workspace" },
