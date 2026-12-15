@@ -122,7 +122,7 @@ export const ggenMinimaxH3R2i = defineGGenAsset({
         '"match" scales each reference to the generation\'s pixel area; "max" holds a 2048px short edge — stronger identity, several times the cost.',
     },
     seed: { field: "params.seed", type: "seed" },
-    steps: { field: "params.steps", type: "number", default: 20 },
+    steps: { field: "params.steps", type: "number", default: 14 },
     length: { field: "params.length", type: "number" },
     frameIndex: { field: "formats.frame", type: "number" },
   },
