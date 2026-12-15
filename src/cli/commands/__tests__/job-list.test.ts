@@ -217,11 +217,42 @@ describe("job list", () => {
     const running = await seedJob("running");
     await jobManager.updateJob(running, {
       backendJobId: "prompt-1",
+      processingStartedAt: new Date().toISOString(),
       lease: { owner: "w-dead", expiresAt: new Date(Date.now() - 60_000).toISOString() },
     });
 
     const { stdout: text } = await run(["job", "list"], projectDir);
     expect(text).toContain("running ⚠ unwatched");
+  });
+
+  it("reads a ggen job by the phase it reported until it executes, with no elapsed time", async () => {
+    const downloading = await seedJob("running", { backendKind: "ggen" });
+    const waiting = await seedJob("running", { backendKind: "ggen" });
+    const executing = await seedJob("running", { backendKind: "ggen" });
+    for (const id of [downloading, waiting, executing]) {
+      await jobManager.updateJob(id, { backendJobId: id, progress: 40 });
+      await claim(id);
+    }
+    await jobManager.updateJob(downloading, { backendPhase: "downloading" });
+    await jobManager.updateJob(waiting, { backendPhase: "loading" });
+    await jobManager.updateJob(executing, {
+      backendPhase: "loading",
+      processingStartedAt: new Date().toISOString(),
+    });
+
+    const rows = await listRows();
+    const row = (id: string) => rows.find((r) => r.ID === id);
+    expect(row(downloading)).toMatchObject({
+      STATUS: "downloading",
+      PROGRESS: "40%",
+      ELAPSED: "-",
+    });
+    expect(row(waiting)).toMatchObject({ STATUS: "loading", PROGRESS: "-", ELAPSED: "-" });
+    expect(row(executing)).toMatchObject({ STATUS: "running", PROGRESS: "40%" });
+    expect(row(executing)?.ELAPSED).not.toBe("-");
+
+    expect((await listRows(["--status", "loading"])).map((r) => r.ID)).toEqual([waiting]);
+    expect((await listRows(["--status", "running"])).map((r) => r.ID)).toEqual([executing]);
   });
 
   it("reports a waiting comfy prompt's queue position instead of an empty progress", async () => {

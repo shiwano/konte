@@ -182,14 +182,12 @@ export class JobWatcher {
           }
           continue;
         }
-        if (job.status === "running" || job.status === "queued") {
+        if (job.status === "running") {
           this.startWaitingForJob(job.id);
         }
-        // "queued" too: a job registered with nothing to wait on is the cascade's to submit —
-        // waitForJob can't claim it. A stranded submit (crashed
-        // mid-submit: "running", no backendJobId, lapsed lease) likewise needs the cascade to
-        // reclaim and re-submit it — on its own it never leaves "running".
-        if (job.status === "pending" || job.status === "queued" || isStrandedSubmit(job)) {
+        // A stranded submit (crashed mid-submit: "running", no backendJobId, lapsed lease) needs
+        // the cascade to reclaim and re-submit it — on its own it never leaves "running".
+        if (job.status === "pending" || isStrandedSubmit(job)) {
           hasPending = true;
         }
       }
@@ -281,12 +279,11 @@ export class JobWatcher {
           await this.emitCompleted(completionOf(job));
           continue;
         }
-        if (job.status === "running" || job.status === "queued") {
+        if (job.status === "running") {
           this.startWaitingForJob(job.id);
         }
-        // See initialScan: a "queued" job and a stranded submit both need the cascade
-        // to submit them; neither ever leaves its state on its own.
-        if (job.status === "pending" || job.status === "queued" || isStrandedSubmit(job)) {
+        // See initialScan: a stranded submit needs the cascade to re-submit it.
+        if (job.status === "pending" || isStrandedSubmit(job)) {
           hasPending = true;
         }
       }
@@ -495,8 +492,7 @@ export class JobWatcher {
     const byId = new Map(jobs.map((j) => [j.id, j]));
     const pending = jobs.filter(
       (j): j is GenerationJob =>
-        j.kind === "generation" &&
-        (j.status === "pending" || j.status === "queued" || isStrandedSubmit(j)),
+        j.kind === "generation" && (j.status === "pending" || isStrandedSubmit(j)),
     );
     for (const job of pending) {
       if (prerequisiteVerdict(job.dependsOnJobs, (id) => byId.get(id)).verdict !== "wait") {

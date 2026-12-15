@@ -37,7 +37,7 @@ describe("JobWatcher active job counting", () => {
     expect(watching(watcher)).toEqual([]);
   });
 
-  it("counts queued/running jobs as active", async () => {
+  it("counts pending/running jobs as active", async () => {
     const manager = new JobManager(tmpDir);
     await manager.createJob({
       address: "video:shot.01.motion",
@@ -114,14 +114,14 @@ describe("JobWatcher fs.watch fast path", () => {
     const db = new Database(jobsDbPath(tmpDir));
     db.run("INSERT INTO jobs (id, status, created_at, data) VALUES (?, ?, ?, ?)", [
       "v-evt00001",
-      "queued",
+      "pending",
       now,
       JSON.stringify({
         kind: "generation",
         id: "v-evt00001",
         address: "video:shot.01.motion",
         variantId: "v-evt00001",
-        status: "queued",
+        status: "pending",
         dependsOnAssets: [],
         backendKind: "comfy",
         backendJobId: null,

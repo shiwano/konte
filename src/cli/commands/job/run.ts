@@ -65,7 +65,7 @@ Examples:
       const found = await findingsOf(roots.video, results);
 
       if (results.length === 0) {
-        console.log("No running, queued, or pending jobs — run `konte status`");
+        console.log("No running or pending jobs — run `konte status`");
       } else {
         // Problems first, outcome last: the outcome line is the one a piped caller keeps.
         if (printProblemLines(results, found)) console.log("");

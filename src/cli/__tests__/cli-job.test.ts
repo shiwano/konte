@@ -65,7 +65,7 @@ describe("job run command", () => {
 
   // A model download carries no variant, so it is the one class of work the run drives without
   // a result of its own. Left out, a run whose only failure was a multi-GB download reports
-  // "no running, queued, or pending jobs" and exits 0.
+  // "no running or pending jobs" and exits 0.
   it("reports a standalone model-download job it drove to failure", async () => {
     // What fails the install is not the subject — that the run drives it and reports the failure
     // is. Stub it, because the honest failure needs a ComfyUI to reach: an unreachable one is
@@ -117,7 +117,7 @@ describe("job run command", () => {
     // A reported failure is prior history. Exit 0 — nothing failed here.
     const { stdout } = await run(["job", "run"], projectDir);
 
-    expect(stdout).toContain("No running, queued, or pending jobs — run `konte status`");
+    expect(stdout).toContain("No running or pending jobs — run `konte status`");
     expect(stdout).not.toContain("Job video:shot.01.motion (v-fail0001): failed");
   });
 
@@ -131,7 +131,7 @@ describe("job run command", () => {
     expect(stdout).toMatch(/2 job\(s\) settled: 2 completed \(\S+, 2 of them before this run\)/);
 
     const again = await run(["job", "run"], projectDir);
-    expect(again.stdout).toContain("No running, queued, or pending jobs — run `konte status`");
+    expect(again.stdout).toContain("No running or pending jobs — run `konte status`");
   });
 
   describe("a landed take heard to drop words of its line", () => {
@@ -215,12 +215,12 @@ describe("job run command", () => {
     expect(err.stdout).toContain("1 job(s) settled: 0 completed, 1 failed");
 
     const { stdout } = await run(["job", "run"], projectDir);
-    expect(stdout).toContain("No running, queued, or pending jobs — run `konte status`");
+    expect(stdout).toContain("No running or pending jobs — run `konte status`");
   });
 
-  // A fresh job sits "queued" with no backendJobId between createJob and its creator's claim, and
+  // A fresh job sits "pending" with no backendJobId between createJob and its creator's claim, and
   // stays so when the creator dies there.
-  it("submits an unclaimed queued job instead of reporting nothing to do", async () => {
+  it("submits an unclaimed pending job instead of reporting nothing to do", async () => {
     vi.spyOn(ComfyUIBackend.prototype, "submit").mockRejectedValue(new Error("comfy down"));
     const jobManager = new JobManager(projectDir);
     await jobManager.createJob({
@@ -235,13 +235,13 @@ describe("job run command", () => {
       stdout: string;
     };
 
-    expect(err.stdout).not.toContain("No running, queued, or pending jobs");
-    expect((await jobManager.getJob("v-orphan01")).status).not.toBe("queued");
+    expect(err.stdout).not.toContain("No running or pending jobs");
+    expect((await jobManager.getJob("v-orphan01")).status).not.toBe("pending");
   });
 
   it("still reports an empty result when there are genuinely no jobs", async () => {
     const { stdout } = await run(["job", "run"], projectDir);
-    expect(stdout).toContain("No running, queued, or pending jobs");
+    expect(stdout).toContain("No running or pending jobs");
   });
 
   // A submitter killed mid-transaction leaves a "running" job with no backendJobId and
@@ -328,7 +328,7 @@ describe("job run command", () => {
     const { stdout } = await run(["job", "run"], projectDir);
     await settle;
 
-    expect(stdout).not.toContain("No running, queued, or pending jobs");
+    expect(stdout).not.toContain("No running or pending jobs");
     expect(stdout).toContain("1 job(s) settled: 1 completed");
   });
 
@@ -544,7 +544,7 @@ describe("job cancel command", () => {
     expect((await jobManager.getJob("v-scope003")).status).not.toBe("cancelled");
   });
 
-  it("narrows to jobs not yet submitted with --queued", async () => {
+  it("narrows to jobs not yet submitted with --pending", async () => {
     await createRunningJob("v-queue001");
     const jobManager = new JobManager(projectDir);
     await jobManager.createJob({
@@ -554,16 +554,16 @@ describe("job cancel command", () => {
       backendKind: "comfy",
     });
 
-    const { stdout } = await runCapture(["job", "cancel", "--queued", "--yes"], projectDir);
+    const { stdout } = await runCapture(["job", "cancel", "--pending", "--yes"], projectDir);
 
     expect(stdout).toContain("Generation job v-queue002 cancelled.");
     expect((await jobManager.getJob("v-queue001")).status).toBe("running");
   });
 
-  it("leaves a named job that is no longer queued out of a --queued confirmation", async () => {
+  it("leaves a named job that is no longer pending out of a --pending confirmation", async () => {
     await createRunningJob("v-queue003");
-    const { stdout } = await runCapture(["job", "cancel", "v-queue003", "--queued"], projectDir);
-    expect(stdout).toContain('Skipped v-queue003: "running", not queued');
+    const { stdout } = await runCapture(["job", "cancel", "v-queue003", "--pending"], projectDir);
+    expect(stdout).toContain('Skipped v-queue003: "running", not pending');
     expect((await new JobManager(projectDir).getJob("v-queue003")).status).toBe("running");
   });
 
@@ -579,7 +579,7 @@ describe("job cancel command", () => {
     expect(stdout).toContain("died before saving a backend job id");
   });
 
-  it("leaves a queued job whose submit already began out of --queued", async () => {
+  it("leaves a pending job whose submit already began out of --pending", async () => {
     const jobManager = new JobManager(projectDir);
     await jobManager.createJob({
       address,
@@ -589,10 +589,10 @@ describe("job cancel command", () => {
     });
     await jobManager.updateJob("v-queue004", { submissionStartedAt: new Date().toISOString() });
 
-    const { stdout } = await runCapture(["job", "cancel", "--queued", "--yes"], projectDir);
+    const { stdout } = await runCapture(["job", "cancel", "--pending", "--yes"], projectDir);
 
-    expect(stdout).toContain("No queued job in this video.");
-    expect((await jobManager.getJob("v-queue004")).status).toBe("queued");
+    expect(stdout).toContain("No pending job in this video.");
+    expect((await jobManager.getJob("v-queue004")).status).toBe("pending");
   });
 
   it("reports a scope with no active job without failing", async () => {
@@ -600,7 +600,7 @@ describe("job cancel command", () => {
     expect(stdout).toContain("No active job under video:shot.01.");
   });
 
-  it("refuses with no target and no --queued", async () => {
+  it("refuses with no target and no --pending", async () => {
     const err = (await run(["job", "cancel", "--yes"], projectDir).catch((e) => e)) as {
       code: number;
     };

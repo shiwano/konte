@@ -12,14 +12,14 @@ import { makeWorkspace, type Workspace } from "../../core/__tests__/helpers/work
 import type { VideoRoots } from "../../core/roots.js";
 
 // A generation job record for submit(); ComfyUIBackend.submit only reads it via the interface,
-// so the fields default to an empty just-created "queued" job unless overridden.
+// so the fields default to an empty just-created "pending" job unless overridden.
 function makeJobRecord(overrides: Partial<GenerationJob> = {}): GenerationJob {
   return {
     kind: "generation",
     id: "v001",
     address: "video:shot.01.firstFrame",
     variantId: "v001",
-    status: "queued",
+    status: "pending",
     backendKind: "comfy",
     backendJobId: null,
     comfyTarget: null,
@@ -40,6 +40,7 @@ function makeJobRecord(overrides: Partial<GenerationJob> = {}): GenerationJob {
     createdAt: new Date().toISOString(),
     startedAt: null,
     processingStartedAt: null,
+    backendPhase: null,
     updatedAt: new Date().toISOString(),
     completedAt: null,
     reportedAt: null,

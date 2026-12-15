@@ -93,16 +93,15 @@ export async function submitReadyPendingJobs(
     const allJobs = await jobManager.listJobs();
     const jobIndex = new JobIndex(allJobs);
     // Only generation jobs are submitted here. comfy-model-download jobs are run
-    // by the worker (run-comfy-install-job), not queued to a backend. Besides "pending" and
-    // "queued" jobs (a "queued" one was registered with nothing to wait on), reclaim any whose
-    // submitter crashed mid-transaction (stranded "running"
+    // by the worker (run-comfy-install-job), not queued to a backend. Besides "pending" jobs,
+    // reclaim any whose submitter crashed mid-transaction (stranded "running"
     // with no backendJobId and a lapsed lease) — claimForSubmission flips them back to a
     // fresh-leased "running". beginSubmission refuses an uncertain external submission.
     const pendingJobs = allJobs.filter(
       (j): j is GenerationJob =>
         j.kind === "generation" &&
         (scope === undefined || scope.only.has(j.id)) &&
-        (j.status === "pending" || j.status === "queued" || isStrandedSubmit(j)),
+        (j.status === "pending" || isStrandedSubmit(j)),
     );
     if (pendingJobs.length === 0) break;
 

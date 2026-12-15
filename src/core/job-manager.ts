@@ -144,6 +144,7 @@ function newJobBase() {
     createdAt: now,
     startedAt: null,
     processingStartedAt: null,
+    backendPhase: null,
     updatedAt: now,
     completedAt: null,
     reportedAt: null,
@@ -229,6 +230,14 @@ function dropLegacyColumns(db: Database): void {
   }).immediate();
 }
 
+// SUNSET(0.7.0): jobs queued status
+function mergeQueuedIntoPending(db: Database): void {
+  db.run(
+    "UPDATE jobs SET status = 'pending', data = json_set(data, '$.status', 'pending') " +
+      "WHERE status = 'queued' AND json_valid(data)",
+  );
+}
+
 function openDatabase(dbPath: string): Database {
   const cached = connections.get(dbPath);
   if (cached) {
@@ -255,6 +264,7 @@ function openDatabase(dbPath: string): Database {
     db.run("PRAGMA journal_mode = WAL");
     db.run(SCHEMA);
     dropLegacyColumns(db);
+    mergeQueuedIntoPending(db);
     connections.set(dbPath, { db, ino: statSync(dbPath).ino });
     return db;
   } catch (err) {
@@ -323,11 +333,6 @@ export class JobManager {
     compositionCacheKeys?: Record<string, string>;
   }): Promise<GenerationJob> {
     await this.ensureDirs();
-    // A job waits as "pending" when it depends on anything not yet available —
-    // either upstream asset variants or other jobs (e.g. model downloads). With no
-    // deps it is immediately submittable ("queued").
-    const hasPendingDeps =
-      (opts.dependsOnAssets?.length ?? 0) > 0 || (opts.dependsOnJobs?.length ?? 0) > 0;
     const sourceFingerprint = await this.definitionSourceFingerprint();
     const job: GenerationJob = {
       ...newJobBase(),
@@ -335,7 +340,7 @@ export class JobManager {
       id: opts.variantId,
       address: opts.address,
       variantId: opts.variantId,
-      status: hasPendingDeps ? "pending" : "queued",
+      status: "pending",
       dependsOnAssets: opts.dependsOnAssets ?? [],
       dependsOnJobs: opts.dependsOnJobs ?? [],
       sourceFingerprint,
@@ -665,8 +670,7 @@ export class JobManager {
   /**
    * Atomically claim a generation job for submission, taking a time-bounded lease so a
    * crashed submitter is recoverable. In one write transaction, re-reads the job and
-   * claims it when submittable but not yet under way — "pending" (deps not yet resolved at
-   * creation) or "queued" (registered with nothing to wait on) — or when a previous submitter
+   * claims it when submittable but not yet under way — "pending" — or when a previous submitter
    * died mid-transaction (isStrandedSubmit), transitioning it to "running" under a fresh lease.
    * Returns null if another submitter (a re-entrant cascade or a separate process) holds it —
    * no longer claimable, or "running" with a live lease the owner keeps renewing across its
@@ -682,7 +686,7 @@ export class JobManager {
   ): Promise<JobRecord | null> {
     return this.transaction(() => {
       const job = this.readOrThrow(jobId);
-      if (job.status !== "pending" && job.status !== "queued" && !isStrandedSubmit(job)) {
+      if (job.status !== "pending" && !isStrandedSubmit(job)) {
         return null;
       }
       this.claimed.set(jobId, workerId);

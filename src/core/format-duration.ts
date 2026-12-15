@@ -26,7 +26,7 @@ export function formatSecondsRange(start: number, end: number, digits = 1): stri
 
 // Elapsed time for a job, measured from actual processing start: live (now − start)
 // while running, final (completedAt − start) once terminal, or "-" if it never started.
-// The basis is processingStartedAt when set (comfy, after its serial-queue wait) and
+// The basis is processingStartedAt when set (comfy and ggen, after their serial-queue wait) and
 // startedAt otherwise (cloud/local, whose startedAt already is the real start) — so the
 // value is queue-independent per-job runtime across every backend, not inflated by jobs
 // queued ahead of it. Total submit-to-now is read from createdAt instead.

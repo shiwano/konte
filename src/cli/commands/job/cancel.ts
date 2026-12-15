@@ -13,9 +13,6 @@ import { requireVideoRoots } from "../../context.js";
 import type { VideoRoots } from "../../../core/roots.js";
 import type { JobRecord } from "../../../core/types/index.js";
 
-const QUEUED_STATUSES: JobRecord["status"][] = ["pending", "queued"];
-const isQueued = (job: JobRecord): boolean => QUEUED_STATUSES.includes(job.status);
-
 type CancelResult = {
   jobId: string;
   outcome: "cancelled" | "skipped" | "failed";
@@ -26,15 +23,15 @@ function skipped(jobId: string, reason: string): CancelResult {
   return { jobId, outcome: "skipped", message: `Skipped ${jobId}: ${reason}` };
 }
 
-// Under --queued, a job whose submit began may have reached its backend.
-function refusal(job: JobRecord, queuedOnly: boolean): string | null {
+// Under --pending, a job whose submit began may have reached its backend.
+function refusal(job: JobRecord, pendingOnly: boolean): string | null {
   if (isJobTerminal(job.status)) return `already in terminal state "${job.status}"`;
-  if (!queuedOnly) return null;
-  if (!isQueued(job)) return `"${job.status}", not queued`;
+  if (!pendingOnly) return null;
+  if (job.status !== "pending") return `"${job.status}", not pending`;
   if (job.kind === "generation" && job.submissionStartedAt != null) {
     return (
       `its submit to ${job.backendKind} began at ${job.submissionStartedAt} and may have reached ` +
-      `it; check the backend, then cancel it by id without --queued`
+      `it; check the backend, then cancel it by id without --pending`
     );
   }
   return null;
@@ -43,14 +40,14 @@ function refusal(job: JobRecord, queuedOnly: boolean): string | null {
 async function skippedRace(
   jobManager: JobManager,
   listed: JobRecord,
-  queuedOnly: boolean,
+  pendingOnly: boolean,
 ): Promise<CancelResult> {
   const current = await jobManager.getJob(listed.id).catch(() => null);
   if (!current) return skipped(listed.id, "no longer exists");
   if (current.createdAt !== listed.createdAt) {
     return skipped(listed.id, "replaced by a new job since it was listed");
   }
-  return skipped(listed.id, refusal(current, queuedOnly) ?? `moved to "${current.status}"`);
+  return skipped(listed.id, refusal(current, pendingOnly) ?? `moved to "${current.status}"`);
 }
 
 async function cancelOnBackend(job: JobRecord, roots: VideoRoots): Promise<void> {
@@ -134,24 +131,24 @@ export function registerJobCancelCommand(program: Command): void {
     .addHelpText(
       "after",
       "\nEach target is a job id or an address-scope; a scope names every active job whose\n" +
-        "address falls under it. --queued narrows to jobs not yet submitted (pending, queued)\n" +
+        "address falls under it. --pending narrows to jobs not yet submitted (pending)\n" +
         "and, with no target, takes every such job in the video.\n" +
         "\nExamples:\n" +
         "  konte job cancel v-abc123 v-def456         Cancel two jobs\n" +
         "  konte job cancel video:shot.03             Every active job under shot 03\n" +
-        "  konte job cancel video --queued            Video-stage jobs not yet submitted\n" +
-        "  konte job cancel --queued                  Every job in the video not yet submitted",
+        "  konte job cancel video --pending           Video-stage jobs not yet submitted\n" +
+        "  konte job cancel --pending                 Every job in the video not yet submitted",
     )
-    .option("--queued", "Only jobs not yet submitted (pending, queued)")
+    .option("--pending", "Only jobs not yet submitted (pending)")
     .option("--no", NO_FLAG_DESCRIPTION)
-    .action(async (targets: string[], opts: { yes?: boolean; no?: boolean; queued?: boolean }) => {
-      if (targets.length === 0 && !opts.queued) {
+    .action(async (targets: string[], opts: { yes?: boolean; no?: boolean; pending?: boolean }) => {
+      if (targets.length === 0 && !opts.pending) {
         throw new KonteError(
           "INVALID_OPTION",
-          "Name a job id or address-scope to cancel, or pass --queued for every job not yet submitted",
+          "Name a job id or address-scope to cancel, or pass --pending for every job not yet submitted",
         );
       }
-      const queuedOnly = opts.queued === true;
+      const pendingOnly = opts.pending === true;
       const roots = requireVideoRoots();
       const jobManager = new JobManager(roots.video);
 
@@ -170,7 +167,7 @@ export function registerJobCancelCommand(program: Command): void {
           refused.push({ jobId: id, outcome: "failed", message: `Skipped ${id}: ${reason}` });
           continue;
         }
-        const reason = refusal(job, queuedOnly);
+        const reason = refusal(job, pendingOnly);
         if (reason) refused.push(skipped(id, reason));
         else listed.set(id, job);
       }
@@ -178,7 +175,7 @@ export function registerJobCancelCommand(program: Command): void {
       const emptyScopes: string[] = [];
       if (scopes.length > 0 || targets.length === 0) {
         const active = (await jobManager.listJobs()).filter(
-          (job) => refusal(job, queuedOnly) === null,
+          (job) => refusal(job, pendingOnly) === null,
         );
         if (targets.length === 0) for (const job of active) listed.set(job.id, job);
         for (const scope of scopes) {
@@ -193,7 +190,7 @@ export function registerJobCancelCommand(program: Command): void {
       const uniqueIds = [...listed.keys()];
 
       for (const r of refused) console.log(r.message);
-      const what = queuedOnly ? "queued job" : "active job";
+      const what = pendingOnly ? "pending job" : "active job";
       for (const scope of emptyScopes) console.log(`No ${what} under ${scope}.`);
       if (targets.length === 0 && uniqueIds.length === 0) console.log(`No ${what} in this video.`);
       if (refused.some((r) => r.outcome === "failed")) process.exitCode = 1;
@@ -215,13 +212,13 @@ export function registerJobCancelCommand(program: Command): void {
       const flipped = await jobManager.cancelWhere(
         uniqueIds,
         (job) =>
-          job.createdAt === listed.get(job.id)?.createdAt && refusal(job, queuedOnly) === null,
+          job.createdAt === listed.get(job.id)?.createdAt && refusal(job, pendingOnly) === null,
       );
       const cancelledJobs: { after: JobRecord; stranded: boolean }[] = [];
       for (const id of uniqueIds) {
         const entry = flipped.get(id);
         if (!entry) {
-          console.log((await skippedRace(jobManager, listed.get(id)!, queuedOnly)).message);
+          console.log((await skippedRace(jobManager, listed.get(id)!, pendingOnly)).message);
           continue;
         }
         cancelledJobs.push({ after: entry.after, stranded: isStrandedSubmit(entry.before) });

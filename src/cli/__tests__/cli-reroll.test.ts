@@ -54,7 +54,7 @@ describe("reroll command", () => {
     expect(
       jobs.map((job) => [job.kind === "generation" && job.address, job.status]).sort(),
     ).toEqual([
-      ["reference:latent", "queued"],
+      ["reference:latent", "pending"],
       ["reference:plate", "failed"],
     ]);
   });

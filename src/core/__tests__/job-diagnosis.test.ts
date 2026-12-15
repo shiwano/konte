@@ -3,6 +3,7 @@ import {
   comfyQueueAhead,
   computeJobTiming,
   diagnoseJob,
+  jobDisplayStatus,
   jobStatusFlags,
 } from "../job-diagnosis.js";
 import type { JobStatBucket } from "../job-stats.js";
@@ -40,6 +41,7 @@ function generationJob(patch: Partial<GenerationJob> = {}): GenerationJob {
     metadata: {},
     createdAt: iso(HOUR),
     startedAt: iso(HOUR),
+    backendPhase: null,
     processingStartedAt: iso(59 * MIN),
     updatedAt: iso(MIN),
     completedAt: null,
@@ -337,6 +339,9 @@ describe("comfyQueueAhead", () => {
     const peers = [waiting("v-first", 20 * MIN)];
     expect(comfyQueueAhead(generationJob({ backendKind: "fal" }), peers)).toBeNull();
     expect(comfyQueueAhead(modelDownloadJob(), peers)).toBeNull();
+    expect(
+      comfyQueueAhead(generationJob({ backendKind: "ggen", processingStartedAt: null }), peers),
+    ).toBeNull();
     expect(comfyQueueAhead(waiting("v-done", 20 * MIN), [])).toBe(0);
   });
 
@@ -354,5 +359,52 @@ describe("comfyQueueAhead", () => {
       }),
     ];
     expect(comfyQueueAhead(job, peers)).toBe(0);
+  });
+});
+
+describe("jobDisplayStatus", () => {
+  it("reads queued for a comfy or ggen job its backend has not started executing", () => {
+    for (const backendKind of ["comfy", "ggen"] as const) {
+      expect(jobDisplayStatus(generationJob({ backendKind, processingStartedAt: null }))).toBe(
+        "queued",
+      );
+      expect(jobDisplayStatus(generationJob({ backendKind }))).toBe("running");
+    }
+  });
+
+  it("reads the phase ggen reported before it executes the job", () => {
+    for (const backendPhase of ["downloading", "queued", "loading"] as const) {
+      expect(
+        jobDisplayStatus(
+          generationJob({ backendKind: "ggen", processingStartedAt: null, backendPhase }),
+        ),
+      ).toBe(backendPhase);
+    }
+    expect(jobDisplayStatus(generationJob({ backendKind: "ggen", backendPhase: "loading" }))).toBe(
+      "running",
+    );
+  });
+
+  it("keeps running for a job whose submit has not committed a backend job id", () => {
+    expect(
+      jobDisplayStatus(
+        generationJob({ backendKind: "ggen", backendJobId: null, processingStartedAt: null }),
+      ),
+    ).toBe("running");
+  });
+
+  it("keeps running for a backend that never reports an execution start", () => {
+    expect(jobDisplayStatus(generationJob({ backendKind: "fal", processingStartedAt: null }))).toBe(
+      "running",
+    );
+    expect(jobDisplayStatus(modelDownloadJob())).toBe("running");
+  });
+
+  it("reads submitted for a job no worker holds, whether or not it is executing", () => {
+    expect(
+      jobDisplayStatus(
+        generationJob({ backendKind: "ggen", processingStartedAt: null, lease: null }),
+      ),
+    ).toBe("submitted");
   });
 });

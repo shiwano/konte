@@ -26,7 +26,7 @@ export function registerStatusCommand(program: Command): void {
         "\nThe sections are `-v` only. Progress, Playbook, Next steps and Findings always print.\n" +
         "Playbook names the skill the video's state calls for — in a workspace with no\n" +
         "videos, the one that starts a piece.\n" +
-        "\nRunning, queued and pending jobs are not listed — `konte job list` reports them.",
+        "\nRunning and pending jobs are not listed — `konte job list` reports them.",
     )
     .option("-v, --verbose", "Print the sections — every address behind the counts and steps above")
     .action(async (opts: { verbose?: boolean }, command: Command) => {

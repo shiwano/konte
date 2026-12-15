@@ -49,6 +49,7 @@ export {
 } from "./definition.js";
 export {
   type BackendKind,
+  type BackendPhase,
   type ComfyModelDownloadJob,
   type ComfyNodeActivateJob,
   type ComfyNodeInstallJob,

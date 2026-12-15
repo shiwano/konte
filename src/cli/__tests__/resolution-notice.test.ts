@@ -35,7 +35,7 @@ describe("resolutionNotices", () => {
       currentVariant,
       { address: ADDRESS, variantId: "v-eI11yofR" },
       undefined,
-      [job("v-other000", "video:shot.13.motion", "queued")],
+      [job("v-other000", "video:shot.13.motion", "pending")],
     );
     expect(notices).toEqual([]);
   });

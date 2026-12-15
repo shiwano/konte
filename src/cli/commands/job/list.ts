@@ -3,7 +3,8 @@ import { jobElapsed } from "../../../core/format-duration.js";
 import { formatRelativeTime } from "../../../core/format-timestamp.js";
 import {
   comfyQueueAhead,
-  isSubmittedUnclaimed,
+  isAwaitingExecution,
+  jobDisplayStatus,
   jobStatusFlags,
 } from "../../../core/job-diagnosis.js";
 import { JobManager } from "../../../core/job-manager.js";
@@ -51,11 +52,14 @@ export function registerJobListCommand(program: Command): void {
   )
     .addHelpText(
       "after",
-      "\nLists jobs newest-first. By default only active jobs (pending, queued, running)\n" +
+      "\nLists jobs newest-first. By default only active jobs (pending, running)\n" +
         "and failures are shown; completed and cancelled jobs are hidden. Pass --verbose to\n" +
         "include them, or --status <status> to show exactly one status.\n" +
         "\nA running job reads `submitted` while it is with its backend and no `konte job run`\n" +
-        "has claimed it yet.\n" +
+        "has claimed it yet. Until its backend starts executing it, a comfy job reads `queued`\n" +
+        "and a ggen job the phase ggen reports (`downloading`, `queued`, `loading`); ELAPSED\n" +
+        "counts from the start of execution. --status matches the status shown; `running` also\n" +
+        "matches `submitted`.\n" +
         "\nA ⚠ beside a status marks a job that is not progressing: unconfirmed (the backend\n" +
         "stopped answering), unwatched (its worker stopped renewing its run lease), stranded\n" +
         "(its submit died mid-transaction). Run `konte job show <id>` for the full diagnosis.\n" +
@@ -84,9 +88,12 @@ export function registerJobListCommand(program: Command): void {
         // reverse so the newest jobs lead.
         const allJobs = await jobManager.listJobs();
         const stats = indexJobStats(allJobs);
-        const fetched = [...allJobs]
-          .filter((job) => !opts.status || job.status === opts.status)
-          .reverse();
+        const matchesStatus = (job: JobRecord): boolean => {
+          if (!opts.status) return true;
+          const shown = jobDisplayStatus(job);
+          return shown === opts.status || (shown === "submitted" && job.status === opts.status);
+        };
+        const fetched = [...allJobs].filter(matchesStatus).reverse();
 
         // An explicit --status or --verbose opts out of the default terminal-status filter.
         const selected =
@@ -105,9 +112,12 @@ export function registerJobListCommand(program: Command): void {
         const queueAheadOf = (job: JobRecord): number | null => comfyQueueAhead(job, allJobs);
 
         // What a comfy prompt still waiting its turn puts in PROGRESS: the reason it has no
-        // percent and no execution time yet.
+        // percent and no execution time yet. Before execution only a download's percent is current.
         const progressCell = (job: JobRecord): string => {
-          if (job.progress !== null) return `${job.progress}%`;
+          const awaiting = isAwaitingExecution(job);
+          if (job.progress !== null && (!awaiting || job.backendPhase === "downloading")) {
+            return `${job.progress}%`;
+          }
           const ahead = queueAheadOf(job);
           if (ahead === null) return "-";
           return ahead === 0 ? "next" : `${ahead} ahead`;
@@ -130,7 +140,7 @@ export function registerJobListCommand(program: Command): void {
           // died mid-transaction — reads as plain "running" here, and only `job show` or
           // `doctor` knows otherwise.
           const flags = flagsOf(job);
-          const status = isSubmittedUnclaimed(job) ? "submitted" : job.status;
+          const status = jobDisplayStatus(job);
           return {
             ID: job.id,
             KIND: job.kind,
@@ -138,7 +148,7 @@ export function registerJobListCommand(program: Command): void {
             BACKEND: job.backendKind,
             STATUS: flags.length > 0 ? `${status} ⚠ ${flags.join(", ")}` : status,
             PROGRESS: progressCell(job),
-            ELAPSED: jobElapsed(job, now),
+            ELAPSED: isAwaitingExecution(job) ? "-" : jobElapsed(job, now),
             CREATED: formatRelativeTime(job.createdAt),
             ...(anyError
               ? { ERROR: job.error ? truncateSingleLine(job.error, ERROR_GLIMPSE_WIDTH) : "-" }

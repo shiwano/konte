@@ -134,6 +134,7 @@ export class GGenBackend implements GenerationBackend {
         if (stop.signal.aborted) return { kind: "timedOut" };
       }
       let started = false;
+      let downloaded = false;
       let reopened = false;
       let ggen: GGen;
       let result: Record<string, unknown>;
@@ -153,11 +154,20 @@ export class GGenBackend implements GenerationBackend {
             ...(components !== undefined ? { components } : {}),
             signal: stop.signal,
             onProgress: (progress: GGenProgress) => {
-              if (progress.status !== "running") return;
-              started = true;
-              options?.onExecutionStarted?.();
-              if (progress.fraction !== null) {
-                options?.onProgress?.({ value: progress.fraction, max: 1 });
+              const { status, fraction } = progress;
+              if (status === "downloading" || status === "queued" || status === "loading") {
+                options?.onBackendPhase?.(status);
+              } else if (status === "running") {
+                // A download's percent would otherwise stand until the run reports its own.
+                if (!started && downloaded) options?.onProgress?.({ value: 0, max: 1 });
+                started = true;
+                options?.onExecutionStarted?.();
+              } else {
+                return;
+              }
+              if (fraction !== null && (status === "downloading" || status === "running")) {
+                if (status === "downloading") downloaded = true;
+                options?.onProgress?.({ value: fraction, max: 1 });
               }
             },
             // The engine's debug lines are per graph segment, several a second.

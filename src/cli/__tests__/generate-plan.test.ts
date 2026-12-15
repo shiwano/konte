@@ -224,21 +224,21 @@ describe("inFlightVariantIds", () => {
 describe("liveGenerationVariantIds", () => {
   const address = "video:shot.01.motion";
 
-  async function withJob(status: "queued" | "completed" | "failed") {
+  async function withJob(status: "pending" | "completed" | "failed") {
     const dir = await fs.mkdtemp(path.join(tmpdir(), "konte-genorch-"));
     const manager = await StateManager.init(dir);
     const vid = manager.reserveVariantId(address);
     await manager.save();
     const jobManager = new JobManager(dir);
     await jobManager.createJob({ address, variantId: vid, resolvedDeps: {}, backendKind: "comfy" });
-    if (status !== "queued") {
+    if (status !== "pending") {
       await jobManager.putJob({ ...(await jobManager.getJob(vid)), status } as never);
     }
     return { dir, manager, vid, jobs: await jobManager.listJobs() };
   }
 
   it("counts a job not yet finished", async () => {
-    const { dir, manager, vid, jobs } = await withJob("queued");
+    const { dir, manager, vid, jobs } = await withJob("pending");
     expect(await liveGenerationVariantIds(dir, jobs, manager.getState())).toEqual(new Set([vid]));
   });
 

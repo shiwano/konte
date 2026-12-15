@@ -14,9 +14,9 @@ type JobTiming = {
   /** The window `jobElapsed` reports, and what it is measured from — see `elapsedFrom`. */
   elapsedMs: number | null;
   /**
-   * "execution" once the backend reported work starting (processingStartedAt, comfy only),
-   * "submit" when the job is running but only startedAt is known — for a cloud backend that
-   * already is the real start, for comfy it means execution has not begun. Null while pending.
+   * "execution" once the backend reported work starting (processingStartedAt), "submit" when the
+   * job is running but only startedAt is known — for a cloud backend that already is the real
+   * start, for comfy and ggen it means execution has not begun. Null while pending.
    */
   elapsedFrom: "execution" | "submit" | null;
 };
@@ -40,18 +40,30 @@ export function computeJobTiming(job: JobRecord, now: number = Date.now()): JobT
 const OUTLIER_P90_MULTIPLE = 3;
 const OUTLIER_MIN_SAMPLES = 3;
 
-// A running comfy prompt the backend has not reported executing: submitted, and waiting its turn
-// in ComfyUI's serial queue. Comfy stamps an execution start on its first "executing" event; the
-// cloud backends never do, so their null is uninformative and only comfy is read here. Only a
-// generation job runs as a prompt — a model download or a node install is konte's own work with
-// no prompt to wait for, so its null processing start says nothing.
-function isAwaitingExecution(job: JobRecord): boolean {
+// A running generation job its backend holds but has not reported executing: waiting its turn in ComfyUI's
+// serial queue, or downloading, queued or loading in ggen. Comfy stamps an execution start on its
+// first "executing" event, ggen when the job reaches "running"; the cloud backends never do, so
+// their null is uninformative. A model download or a node install is konte's own work with no
+// backend queue, so its null processing start says nothing.
+export function isAwaitingExecution(job: JobRecord): boolean {
   return (
     job.status === "running" &&
-    job.backendKind === "comfy" &&
+    (job.backendKind === "comfy" || job.backendKind === "ggen") &&
     job.kind === "generation" &&
+    job.backendJobId != null &&
     job.processingStartedAt === null
   );
+}
+
+/**
+ * The status a listing shows: `submitted` for a job with its backend and no worker; for one its
+ * backend has not started executing, the phase it reported (`downloading`, `queued`, `loading`),
+ * else `queued`; otherwise the stored status.
+ */
+export function jobDisplayStatus(job: JobRecord): string {
+  if (isSubmittedUnclaimed(job)) return "submitted";
+  if (isAwaitingExecution(job)) return job.backendPhase ?? "queued";
+  return job.status;
 }
 
 // When a prompt entered ComfyUI's queue. startedAt is the enqueue instant for comfy; createdAt
@@ -79,7 +91,7 @@ function enqueuedBefore(a: JobRecord, b: JobRecord): boolean {
  * prompt with no waiter to catch it is already called `unwatched`.
  */
 export function comfyQueueAhead(job: JobRecord, peers: readonly JobRecord[]): number | null {
-  if (!isAwaitingExecution(job)) return null;
+  if (job.backendKind !== "comfy" || !isAwaitingExecution(job)) return null;
   return peers.filter(
     (p) =>
       p.id !== job.id &&
@@ -92,7 +104,7 @@ export function comfyQueueAhead(job: JobRecord, peers: readonly JobRecord[]): nu
 
 // A generation job handed to its backend with its lease let go — by the spend command that
 // submitted it, or by a `konte job run` that reached its deadline. The next `konte job run` collects it.
-export function isSubmittedUnclaimed(job: JobRecord): boolean {
+function isSubmittedUnclaimed(job: JobRecord): boolean {
   return (
     job.kind === "generation" &&
     job.status === "running" &&

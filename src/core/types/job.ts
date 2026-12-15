@@ -82,9 +82,13 @@ const JobLeaseSchema = z.object({
   expiresAt: z.string(),
 });
 
+const BackendPhaseSchema = z.enum(["downloading", "queued", "loading"]);
+export type BackendPhase = z.infer<typeof BackendPhaseSchema>;
+
 const JobRecordBaseSchema = z.object({
   id: JobIdSchema,
-  status: z.enum(["pending", "queued", "running", "completed", "failed", "cancelled"]),
+  // "pending" until claimed for submission, whether or not it still waits on a dependency.
+  status: z.enum(["pending", "running", "completed", "failed", "cancelled"]),
   backendKind: BackendKindSchema,
   // Ids of other jobs this job waits on before it can submit (looked up by filename).
   dependsOnJobs: z.array(JobIdSchema).default([]),
@@ -93,19 +97,22 @@ const JobRecordBaseSchema = z.object({
   error: z.string().nullable(),
   metadata: z.record(z.string(), z.unknown()),
   createdAt: z.string(),
-  // Stamped the first time the job enters "running"; null while pending/queued.
+  // Stamped the first time the job enters "running"; null while pending.
   // Used to compute elapsed time (see JobManager.updateJobUnlocked). For a serial-queue
   // backend (comfy) this is the enqueue instant, not when work actually started — every
   // batched job gets ~the same startedAt, so its run window is inflated by the jobs ahead
   // of it. Use processingStartedAt for a queue-independent per-job runtime.
   startedAt: z.string().nullable().default(null),
   // Stamped once, the first time the backend reports work has actually begun (ComfyUI's first
-  // "executing" event) — i.e. after any serial-queue wait. Set-once (see updateJobUnlocked) so a
-  // reclaimer can't overwrite an earlier true start. Currently stamped for comfy only; null for
-  // cloud backends (whose submit-time startedAt already is the right basis) and for jobs that
-  // finished without emitting progress. Job duration stats measure from this when set, so a comfy
-  // job's per-job runtime isn't inflated by however many jobs were queued ahead of it.
+  // "executing" event, ggen's "running") — i.e. after any serial-queue wait. Set-once (see
+  // updateJobUnlocked) so a reclaimer can't overwrite an earlier true start. Null for cloud
+  // backends (whose submit-time startedAt already is the right basis) and for jobs that finished
+  // without emitting progress. Job duration stats measure from this when set, so a job's per-job
+  // runtime isn't inflated by however many jobs were queued ahead of it.
   processingStartedAt: z.string().nullable().default(null),
+  // What a backend reports doing before it executes the job: ggen's model download, its queue,
+  // its model load. Null for a backend that reports none.
+  backendPhase: BackendPhaseSchema.nullable().default(null),
   updatedAt: z.string(),
   completedAt: z.string().nullable(),
   // Stamped when a command printed this terminal outcome (`job run`, `job cancel`, a submit that

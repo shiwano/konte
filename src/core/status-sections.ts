@@ -83,7 +83,7 @@ export interface AddressInfo {
    * variant — its first-review need is this live signal, not `readyCount`. False for non-leaves.
    */
   leafReadyForReview: boolean;
-  generatingJobs: { variantId: string; status: "running" | "queued"; progress: number | null }[];
+  generatingJobs: { variantId: string; status: "running"; progress: number | null }[];
   blockedJobs: {
     variantId: string;
     waitingOn: string[];
@@ -192,7 +192,7 @@ export interface ExportReadiness {
    * too, so Next steps must offer it. Kept apart from `notGenerated`, which means no output at all.
    */
   needsRegenerate: string[];
-  /** Generation assets with a running, queued, or pending job — already handled; do not generate. */
+  /** Generation assets with a running or pending job — already handled; do not generate. */
   inFlight: number;
   /**
    * Accepted-but-stale assets with no fresher take yet — the refresh is a `reroll`, or a definition
@@ -444,7 +444,7 @@ export function buildAddressInfo(
 
   for (const [variantId, v] of variants) {
     const job = jobsByVariantId.get(variantId);
-    if (job && (job.status === "running" || job.status === "queued")) {
+    if (job?.status === "running") {
       generatingJobs.push({ variantId, status: job.status, progress: job.progress });
     } else if (job && job.kind === "generation" && job.status === "pending") {
       const reason = describePendingJob(job, jobs, view);

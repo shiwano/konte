@@ -106,7 +106,7 @@ describe("clean command: orphans", () => {
       resolvedDeps: {},
       backendKind: "fal",
     });
-    // A fresh no-deps job is "queued" (active) — move it terminal so prune may reclaim it.
+    // A fresh no-deps job is "pending" (active) — move it terminal so prune may reclaim it.
     await jm.updateJob(orphanJobVid, {
       status: "failed",
       completedAt: new Date().toISOString(),
@@ -126,7 +126,7 @@ describe("clean command: orphans", () => {
     const vid = sm.reserveVariantId(orphanAddress);
     await sm.save();
     const jm = new JobManager(projectDir);
-    // A fresh no-deps job is "queued" (active): deleting the target would strand it.
+    // A fresh no-deps job is "pending" (active): deleting the target would strand it.
     await jm.createJob({
       address: orphanAddress,
       variantId: vid,
@@ -160,7 +160,7 @@ describe("clean command: orphans", () => {
     await jm.getJob("v-scopejob97");
   });
 
-  it("does not prune an active (queued) orphaned job", async () => {
+  it("does not prune an active (pending) orphaned job", async () => {
     const jm = new JobManager(projectDir);
     const activeJobVid = "v-activejob01";
     await jm.createJob({

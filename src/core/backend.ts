@@ -1,5 +1,5 @@
 import { KonteError } from "./errors.js";
-import type { AssetDefinition, BackendKind, JobRecord } from "./types/index.js";
+import type { AssetDefinition, BackendKind, BackendPhase, JobRecord } from "./types/index.js";
 
 export type GenerationRequest = {
   address: string;
@@ -59,6 +59,8 @@ export type WaitOptions = {
   // it (their submit-time start already is the real basis). Distinct from onProgress because
   // the polling paths observe "running" without any progress tick to carry it.
   onExecutionStarted?: () => void;
+  // Fired on each change of what the backend is doing before it executes the job (ggen only).
+  onBackendPhase?: (phase: BackendPhase) => void;
   timeoutMs?: number;
   // Aborted when the waiter stops waiting — its lease lost to a `job cancel` or a reclaimer. A
   // backend whose job lives in this process ends it.

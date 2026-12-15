@@ -244,13 +244,15 @@ describe("GGenBackend.waitForCompletion", () => {
     expect(generate).not.toHaveBeenCalled();
   });
 
-  it("sends the recorded formats and reports the running fraction alone", async () => {
+  it("sends the recorded formats and reports each phase, with a download's and a run's fraction", async () => {
     const save = vi.fn(async () => {});
     generate.mockImplementation(
       async (
         _kind: string,
         options: { onProgress: (p: { status: string; fraction: number | null }) => void },
       ) => {
+        options.onProgress({ status: "downloading", fraction: 0.75 });
+        options.onProgress({ status: "queued", fraction: null });
         options.onProgress({ status: "loading", fraction: 0.5 });
         options.onProgress({ status: "running", fraction: null });
         options.onProgress({ status: "running", fraction: 0.25 });
@@ -265,14 +267,26 @@ describe("GGenBackend.waitForCompletion", () => {
       formats: { image: "png", frame: 17 },
     };
     const onProgress = vi.fn();
+    const onBackendPhase = vi.fn();
+    const onExecutionStarted = vi.fn();
     const backend = new GGenBackend(roots(), jobWith({ ggenRequest: framed }));
-    const result = await backend.waitForCompletion("v-1", path.join(root, "out"), { onProgress });
+    const result = await backend.waitForCompletion("v-1", path.join(root, "out"), {
+      onProgress,
+      onBackendPhase,
+      onExecutionStarted,
+    });
     expect(result.kind).toBe("done");
     expect(generate).toHaveBeenCalledWith(
       "minimax_h3:ref2va/video.generate",
       expect.objectContaining({ formats: { image: "png", frame: 17 } }),
     );
-    expect(onProgress.mock.calls).toEqual([[{ value: 0.25, max: 1 }]]);
+    expect(onBackendPhase.mock.calls).toEqual([["downloading"], ["queued"], ["loading"]]);
+    expect(onExecutionStarted).toHaveBeenCalled();
+    expect(onProgress.mock.calls).toEqual([
+      [{ value: 0.75, max: 1 }],
+      [{ value: 0, max: 1 }],
+      [{ value: 0.25, max: 1 }],
+    ]);
   });
 
   it("stops with timedOut when its waiter loses the lease", async () => {

@@ -26,7 +26,7 @@ function insertRaw(id: string, data: string): void {
   const db = new Database(jobsDbPath(tmpDir));
   db.run("INSERT INTO jobs (id, status, created_at, data) VALUES (?, ?, ?, ?)", [
     id,
-    "queued",
+    "pending",
     "2026-01-01T00:00:00.000Z",
     data,
   ]);
@@ -87,6 +87,53 @@ describe("ensureDirs", () => {
     expect(columns).toEqual(["id", "status", "created_at", "data"]);
     expect(indexes).not.toContain("jobs_address");
   });
+
+  // SUNSET(0.7.0): jobs queued status
+  it("reads a job an earlier konte left queued as pending", async () => {
+    const old = await new JobManager(path.join(tmpDir, "scratch")).createJob({
+      address: "video:shot.01.motion",
+      variantId: "v-old00001",
+      resolvedDeps: {},
+      backendKind: "comfy",
+    });
+    const legacy = new Database(jobsDbPath(tmpDir), { create: true });
+    legacy.run(
+      "CREATE TABLE jobs (id TEXT PRIMARY KEY, status TEXT NOT NULL, created_at TEXT NOT NULL, data TEXT NOT NULL)",
+    );
+    legacy.run("INSERT INTO jobs (id, status, created_at, data) VALUES (?, ?, ?, ?)", [
+      old.id,
+      "queued",
+      old.createdAt,
+      JSON.stringify({ ...old, status: "queued" }),
+    ]);
+    legacy.close();
+
+    expect((await manager.getJob(old.id)).status).toBe("pending");
+    expect((await manager.listJobs({ status: "pending" })).map((job) => job.id)).toEqual([old.id]);
+  });
+
+  // SUNSET(0.7.0): jobs queued status
+  it("still opens an earlier jobs database holding a damaged queued row", async () => {
+    const legacy = new Database(jobsDbPath(tmpDir), { create: true });
+    legacy.run(
+      "CREATE TABLE jobs (id TEXT PRIMARY KEY, status TEXT NOT NULL, created_at TEXT NOT NULL, data TEXT NOT NULL)",
+    );
+    legacy.run("INSERT INTO jobs (id, status, created_at, data) VALUES (?, ?, ?, ?)", [
+      "v-gone9999",
+      "queued",
+      "2026-01-01T00:00:00.000Z",
+      "not json",
+    ]);
+    legacy.close();
+
+    const created = await manager.createJob({
+      address: "video:shot.01.motion",
+      variantId: "v-new00001",
+      resolvedDeps: {},
+      backendKind: "comfy",
+    });
+    expect((await manager.listJobs()).map((job) => job.id)).toEqual([created.id]);
+  });
 });
 
 describe("Job CRUD", () => {
@@ -100,7 +147,7 @@ describe("Job CRUD", () => {
 
     expect(job.address).toBe("video:shot.01.motion");
     expect(job.variantId).toBe("v-abc12345");
-    expect(job.status).toBe("queued");
+    expect(job.status).toBe("pending");
     expect(job.backendJobId).toBeNull();
 
     expect((await manager.getJob("v-abc12345")).id).toBe("v-abc12345");
@@ -209,11 +256,11 @@ describe("Job CRUD", () => {
     if (readyJob.kind !== "generation") throw new Error("expected generation job");
     expect(readyJob.variantId).toBe("v-aaa11111");
 
-    const queuedJobs = await manager.listJobs({ status: "queued" });
-    expect(queuedJobs).toHaveLength(1);
-    const queuedJob = queuedJobs[0]!;
-    if (queuedJob.kind !== "generation") throw new Error("expected generation job");
-    expect(queuedJob.variantId).toBe("v-bbb22222");
+    const pendingJobs = await manager.listJobs({ status: "pending" });
+    expect(pendingJobs).toHaveLength(1);
+    const pendingJob = pendingJobs[0]!;
+    if (pendingJob.kind !== "generation") throw new Error("expected generation job");
+    expect(pendingJob.variantId).toBe("v-bbb22222");
   });
 
   it("skips a row that is not a job record instead of crashing", async () => {
@@ -457,11 +504,11 @@ describe("cancelWhere", () => {
 
     const results = await manager.cancelWhere(
       ["v-only0001", "v-only0002", "v-missing1"],
-      (job) => job.status === "queued",
+      (job) => job.status === "pending",
     );
 
     expect(results.get("v-only0001")).toBeNull();
-    expect(results.get("v-only0002")?.before.status).toBe("queued");
+    expect(results.get("v-only0002")?.before.status).toBe("pending");
     expect(results.get("v-only0002")?.after.status).toBe("cancelled");
     expect(results.get("v-missing1")).toBeNull();
     expect((await manager.getJob("v-only0001")).status).toBe("running");

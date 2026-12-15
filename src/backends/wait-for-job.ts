@@ -3,6 +3,7 @@ import { getStage, isDeliveryAddress } from "../core/address.js";
 import { getAssetEntry } from "../core/definition-addresses.js";
 import type {
   AssetStageDefinition,
+  BackendPhase,
   GenerationJob,
   JobKind,
   JobRecord,
@@ -272,6 +273,13 @@ async function runAsOwner(
 
   const progressWriter = startProgressWriter(jobManager, variantId, job.progress);
 
+  let backendPhase = job.backendPhase;
+  const recordBackendPhase = (phase: BackendPhase): void => {
+    if (phase === backendPhase || leaseLost.aborted) return;
+    backendPhase = phase;
+    jobManager.updateJob(variantId, { backendPhase: phase }).catch(() => {});
+  };
+
   const onUnconfirmedChange: NonNullable<WaitOptions["onUnconfirmedChange"]> = ({
     unconfirmed,
     lastError,
@@ -305,6 +313,7 @@ async function runAsOwner(
         result: await backend.waitForCompletion(backendJobId, outputDir, {
           outputNodeId,
           onExecutionStarted: () => stampProcessingStart(),
+          onBackendPhase: recordBackendPhase,
           onProgress: (progress) => progressWriter.write(progress.value, progress.max),
           timeoutMs: deadline ? Math.max(1, deadline - Date.now()) : undefined,
           signal: leaseLost,

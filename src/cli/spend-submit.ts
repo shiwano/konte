@@ -142,7 +142,7 @@ export async function submitRegisteredJobs(
     const job = await jobManager.getJob(id).catch(() => null);
     if (job?.kind !== "generation") continue;
     const row = rowOf.get(id);
-    if (row && job.status !== "pending" && job.status !== "queued") row.status = job.status;
+    if (row && job.status !== "pending") row.status = job.status;
     if (job.status === "failed") {
       failures.push({
         variantId: job.id,

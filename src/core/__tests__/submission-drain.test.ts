@@ -126,5 +126,5 @@ it("lets a submit in flight commit its backend job id, and starts no other", asy
   const job = await jobManager.getJob(sent);
   expect(job.kind === "generation" && job.backendJobId).toBe(`fake-${sent}`);
   const other = sent === first ? second : first;
-  expect((await jobManager.getJob(other)).status).toBe("queued");
+  expect((await jobManager.getJob(other)).status).toBe("pending");
 });

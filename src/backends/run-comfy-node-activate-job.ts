@@ -43,7 +43,7 @@ async function resolveRebootLockDir(): Promise<string> {
 
 /**
  * A konte job whose work is ABOUT to reach the server but is not in its queue yet: claimed for
- * submission, no prompt id committed. The server cannot report it, so only the job record can.
+ * submission with no prompt id committed, or registered with nothing to wait on. The server cannot report it, so only the job record can.
  *
  * A job that HAS a prompt id is deliberately not counted here — the server's own queue is the
  * authority on whether that prompt is still alive. Reading it from the record instead is what let
@@ -54,8 +54,11 @@ function isAboutToSubmit(job: JobRecord): boolean {
   if (job.kind === "generation") {
     return (
       job.backendKind === "comfy" &&
-      (job.status === "running" || job.status === "queued") &&
-      job.backendJobId == null
+      job.backendJobId == null &&
+      (job.status === "running" ||
+        (job.status === "pending" &&
+          job.dependsOnJobs.length === 0 &&
+          job.dependsOnAssets.length === 0))
     );
   }
   // Manager work has no prompt id and no queue konte can read per-project, so the record is all

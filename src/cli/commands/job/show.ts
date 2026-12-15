@@ -3,7 +3,12 @@ import type { Command } from "commander";
 import { ADAPTER_KEY_METADATA_KEY } from "../../../core/adapter-key.js";
 import { formatDuration } from "../../../core/format-duration.js";
 import { formatRelativeTime, formatTimestamp } from "../../../core/format-timestamp.js";
-import { comfyQueueAhead, computeJobTiming, diagnoseJob } from "../../../core/job-diagnosis.js";
+import {
+  comfyQueueAhead,
+  computeJobTiming,
+  diagnoseJob,
+  jobDisplayStatus,
+} from "../../../core/job-diagnosis.js";
 import { isJobTerminal, JobManager } from "../../../core/job-manager.js";
 import { indexJobStats, type JobStatBucket, statsForJob } from "../../../core/job-stats.js";
 import type { JobRecord } from "../../../core/types/index.js";
@@ -29,8 +34,8 @@ function timestampCell(iso: string | null, now: number): string {
   return `${formatTimestamp(iso)} (${formatRelativeTime(iso, new Date(now))})`;
 }
 
-// The `executing` line for a comfy prompt that has not started: why it has not, in the terms the
-// wait is actually measured in — how much of ComfyUI's serial queue is still ahead of it.
+// The `executing` line for a job its backend has not started: for a comfy prompt, how much of
+// ComfyUI's serial queue is still ahead of it.
 function notStartedLine(queueAhead: number | null): string {
   if (queueAhead === null) return "not started";
   if (queueAhead === 0) return "not started — next in ComfyUI's queue";
@@ -51,7 +56,7 @@ function printJob(
 
   console.log(`Job: ${job.id}`);
   console.log(`Kind: ${job.kind}`);
-  console.log(`Status: ${job.status}`);
+  console.log(`Status: ${jobDisplayStatus(job)}`);
   console.log(`Target: ${jobTarget(job)}`);
   console.log(`Backend: ${job.backendKind}`);
   const adapterKey = adapterKeyOf(job);
@@ -66,7 +71,7 @@ function printJob(
   console.log("Timing:");
   console.log(`  created    ${timestampCell(job.createdAt, now)}`);
   console.log(`  started    ${timestampCell(job.startedAt, now)}`);
-  // The single most diagnostic line for a comfy job: an execution start that never arrived
+  // The single most diagnostic line for a comfy or ggen job: an execution start that never arrived
   // separates "the model is slow" from "the prompt never ran".
   console.log(
     `  executing  ${
@@ -74,7 +79,7 @@ function printJob(
         ? `${timestampCell(job.processingStartedAt, now)}${
             timing.queuedMs !== null ? ` — ${formatDuration(timing.queuedMs)} queued` : ""
           }`
-        : job.backendKind === "comfy" && job.startedAt
+        : (job.backendKind === "comfy" || job.backendKind === "ggen") && job.startedAt
           ? notStartedLine(queueAhead)
           : "-"
     }`,

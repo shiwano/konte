@@ -143,14 +143,14 @@ describe("JobManager.claimForSubmission", () => {
     expect(job.lease?.owner).toBe(winners[0]?.lease?.owner);
   });
 
-  it("claims a fresh queued job (no deps)", async () => {
+  it("claims a fresh pending job (no deps)", async () => {
     await jobManager.createJob({
       address: "video:shot.01.motion",
       variantId: "v-bbb22222",
       resolvedDeps: {},
       backendKind: "comfy",
     });
-    // Created without deps → status "queued". It is claimed under a lease before submitting, so a
+    // Created without deps → status "pending". It is claimed under a lease before submitting, so a
     // crash mid-submit strands a reclaimable "running" job.
     const claimed = await jobManager.claimForSubmission("v-bbb22222", "w-x", 60_000);
     expect(claimed?.status).toBe("running");
@@ -389,7 +389,7 @@ describe("submitReadyPendingJobs concurrency", () => {
     );
     expect(result.submitted).toEqual(["v-mine1111"]);
     expect([...counts.keys()]).toEqual(["v-mine1111"]);
-    expect((await jobManager.getJob("v-earlier1")).status).toBe("queued");
+    expect((await jobManager.getJob("v-earlier1")).status).toBe("pending");
     const mine = await jobManager.getJob("v-mine1111");
     expect(mine.status).toBe("running");
     expect(mine.lease).toBeNull();
@@ -440,7 +440,7 @@ describe("submitReadyPendingJobs concurrency", () => {
     expect(counts.size).toBe(0);
     expect((await jobManager.getJob("v-mine2222")).status).toBe("pending");
     expect((await jobManager.getJob("v-earlier2")).status).toBe("pending");
-    expect((await jobManager.getJob("v-upstream")).status).toBe("queued");
+    expect((await jobManager.getJob("v-upstream")).status).toBe("pending");
   });
 
   it("submits each pending job exactly once across concurrent submitters", async () => {

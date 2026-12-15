@@ -172,7 +172,7 @@ describe("rename command", () => {
     await new JobManager(projectDir).putJob({
       kind: "song-analysis",
       id: "job-song-1",
-      status: "queued",
+      status: "pending",
       address: from,
       variantId: variant,
       lang: "en",
