@@ -5,7 +5,14 @@ import {
 } from "../../../core/config.js";
 import { isJsonObject } from "../../../core/merge-patch.js";
 import type { KonteConfigPatch } from "../../../core/types/config.js";
-import { REDEEM_TOKEN_PATH, type CredentialsResponse } from "../../../pages/settings/types.js";
+import {
+  REDEEM_TOKEN_PATH,
+  type CredentialsResponse,
+  type GGenInfo,
+} from "../../../pages/settings/types.js";
+import { builtInGGenOperations } from "../../../core/dsl/adapters/models.js";
+import { ggenModelOf } from "../../../core/ggen-components.js";
+import { chosenBackend, ggenHost, installedDevices } from "../../../ggen/devices.js";
 import { UI_ASSETS } from "../../../core/generated/ui-assets.js";
 import { createAssetHandler } from "../../page-host/assets.js";
 import {
@@ -34,6 +41,17 @@ interface SettingsServerOptions {
 }
 
 const serveSpa = createAssetHandler(UI_ASSETS.settings);
+
+async function ggenInfo(): Promise<GGenInfo> {
+  const models = [...new Set(builtInGGenOperations.map(ggenModelOf))].sort();
+  const devices = await installedDevices().catch(() => null);
+  return {
+    models,
+    devices,
+    autoBackend:
+      devices === null ? null : (chosenBackend(devices, undefined, ggenHost.platform) ?? null),
+  };
+}
 
 export async function createSettingsServer(opts: SettingsServerOptions): Promise<PageServerHandle> {
   const { workspaceRoot, port } = opts;
@@ -116,6 +134,10 @@ export async function createSettingsServer(opts: SettingsServerOptions): Promise
                 }
               });
             }
+          }
+
+          if (pathname === "/api/ggen" && req.method === "GET") {
+            return jsonResponse(await ggenInfo());
           }
 
           if (pathname === "/api/credentials") {

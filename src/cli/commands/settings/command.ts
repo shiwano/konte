@@ -15,8 +15,8 @@ export function registerSettingsCommand(program: Command): void {
       .addHelpText(
         "after",
         `
-Opens one page with two tabs. Config edits the ComfyUI connection, the local ffmpeg paths and
-preview network access, in konte.config.json or, for this machine only, konte.config.local.json.
+Opens one page with two tabs. Config edits where ggen models run, the ComfyUI connection, the
+local ffmpeg paths and preview network access, in konte.config.json or, for this machine only, konte.config.local.json.
 Credentials writes konte.credentials.json — the API keys, which konte loads into the
 environment on every run. A stored credential's value is never shown, only whether it is set;
 a real environment variable of the same name always wins over the file.

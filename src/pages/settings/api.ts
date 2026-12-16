@@ -3,7 +3,7 @@ import type { KonteConfigPatch } from "../../core/types/config.js";
 import type { CredentialsPatch } from "../../core/types/credentials.js";
 import { jsonBody, requestJson } from "../shared/http.js";
 import { reportSessionLoss, withSession } from "./session.js";
-import type { CredentialsResponse } from "./types.js";
+import type { CredentialsResponse, GGenInfo } from "./types.js";
 
 function call<T>(url: string, init?: RequestInit): Promise<T> {
   return requestJson<T>(url, withSession(init)).catch(reportSessionLoss);
@@ -26,4 +26,8 @@ export function fetchCredentials(): Promise<CredentialsResponse> {
 
 export function saveCredentials(patch: CredentialsPatch): Promise<CredentialsResponse> {
   return call<CredentialsResponse>("/api/credentials", jsonBody("PUT", patch));
+}
+
+export function fetchGGenInfo(): Promise<GGenInfo> {
+  return call<GGenInfo>("/api/ggen");
 }

@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { KonteConfigLayers } from "../../../core/config.js";
-import { type Drafts, isDirty, localPatch, sharedPatch, toDrafts } from "../config-draft.js";
+import {
+  type Drafts,
+  ggenIssues,
+  isDirty,
+  localPatch,
+  sharedPatch,
+  toDrafts,
+} from "../config-draft.js";
 
 function edit(layers: KonteConfigLayers, change: (drafts: Drafts) => void): Drafts {
   const drafts = structuredClone(toDrafts(layers));
@@ -112,5 +119,106 @@ describe("isDirty", () => {
     const before: KonteConfigLayers = { shared: { preview: { host: "a" } }, local: null };
     const after: KonteConfigLayers = { shared: { preview: { host: "b" } }, local: null };
     expect(isDirty(toDrafts(before), toDrafts(after), "local")).toBe(false);
+  });
+});
+
+describe("ggen fields", () => {
+  it("writes the routes with the default as *, and one GPU as a string", () => {
+    const layers: KonteConfigLayers = { shared: {}, local: null };
+    const drafts = edit(layers, (d) => {
+      d.shared.ggenRoutes = {
+        fallback: "runpod",
+        rows: [
+          { model: "qwen3_tts", target: "local" },
+          { model: "", target: "" },
+        ],
+      };
+      d.shared.runpodGpus = ["NVIDIA A40", " "];
+      d.shared.runpodUnusedTimeout = "600";
+    });
+    expect(sharedPatch(drafts, layers)).toEqual({
+      ggen: {
+        adapters: { "*": "runpod", qwen3_tts: "local" },
+        runpod: { gpu: "NVIDIA A40", unusedTimeout: 600 },
+      },
+    });
+  });
+
+  it("keeps the GPUs in order as a list", () => {
+    const layers: KonteConfigLayers = { shared: {}, local: null };
+    const drafts = edit(layers, (d) => {
+      d.shared.runpodGpus = ["NVIDIA L40S", "NVIDIA A40"];
+    });
+    expect(sharedPatch(drafts, layers)).toEqual({
+      ggen: { runpod: { gpu: ["NVIDIA L40S", "NVIDIA A40"] } },
+    });
+  });
+
+  it("replaces the shared routes as a whole on this machine", () => {
+    const layers: KonteConfigLayers = {
+      shared: { ggen: { adapters: { "*": "url", krea2: "local" }, url: "http://gpu:8080" } },
+      local: null,
+    };
+    const drafts = edit(layers, (d) => {
+      d.local.ggenRoutes = { fallback: "local", rows: [] };
+      d.overrides.ggenRoutes = true;
+    });
+    expect(localPatch(drafts, layers)).toEqual({
+      ggen: { adapters: { "*": "local", krea2: null } },
+    });
+  });
+
+  it("unsets the shared Runpod block once every Runpod field is cleared on this machine", () => {
+    const layers: KonteConfigLayers = {
+      shared: { ggen: { runpod: { gpu: "NVIDIA A40", unusedTimeout: 600 } } },
+      local: null,
+    };
+    const drafts = edit(layers, (d) => {
+      d.local.runpodGpus = [];
+      d.overrides.runpodGpus = true;
+      d.local.runpodUnusedTimeout = "";
+      d.overrides.runpodUnusedTimeout = true;
+    });
+    expect(localPatch(drafts, layers)).toEqual({ ggen: { runpod: null } });
+  });
+
+  it("refuses a model row with no target, and one listed twice", () => {
+    const layers: KonteConfigLayers = { shared: {}, local: null };
+    const missing = edit(layers, (d) => {
+      d.shared.ggenRoutes = { fallback: "", rows: [{ model: "krea2", target: "" }] };
+    });
+    expect(() => sharedPatch(missing, layers)).toThrow("krea2");
+    const twice = edit(layers, (d) => {
+      d.shared.ggenRoutes = {
+        fallback: "",
+        rows: [
+          { model: "krea2", target: "local" },
+          { model: "krea2", target: "url" },
+        ],
+      };
+    });
+    expect(() => sharedPatch(twice, layers)).toThrow("krea2");
+  });
+
+  it("refuses a Runpod unused timeout under a minute", () => {
+    const layers: KonteConfigLayers = { shared: {}, local: null };
+    const drafts = edit(layers, (d) => {
+      d.shared.runpodGpus = ["NVIDIA A40"];
+      d.shared.runpodUnusedTimeout = "30";
+    });
+    expect(() => sharedPatch(drafts, layers)).toThrow("60");
+  });
+
+  it("reads an explicit auto backend as unset", () => {
+    const drafts = toDrafts({ shared: { ggen: { backend: "auto", device: 1 } }, local: null });
+    expect(drafts.shared.ggenBackend).toBe("");
+    expect(drafts.shared.ggenDevice).toBe("1");
+  });
+
+  it("flags a target with nothing configured", () => {
+    const of = (ggen: object) => toDrafts({ shared: { ggen }, local: null }).shared;
+    expect(ggenIssues(of({ adapters: { krea2: "url" } }))).toHaveLength(1);
+    expect(ggenIssues(of({ adapters: { krea2: "runpod" } }))).toHaveLength(1);
+    expect(ggenIssues(of({ url: "http://gpu:8080", runpod: { gpu: "NVIDIA A40" } }))).toEqual([]);
   });
 });

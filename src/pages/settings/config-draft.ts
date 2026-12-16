@@ -4,8 +4,14 @@ import {
   allowedHostIssue,
   comfyHeaderIssue,
   comfyUrlIssue,
+  GGEN_TARGETS,
+  type GGenConfig,
+  type GGenTarget,
+  ggenUrlIssue,
   type KonteConfig,
   type KonteConfigPatch,
+  RUNPOD_MIN_UNUSED_TIMEOUT,
+  RUNPOD_NAME_PATTERN,
 } from "../../core/types/config.js";
 import { t } from "../shared/locale.js";
 
@@ -15,7 +21,23 @@ const m = t.settings.config;
 // name, which a record would silently collapse mid-keystroke.
 export type HeaderRow = { name: string; value: string };
 
+// Rows for the same reason as HeaderRow. `fallback` is the `*` key.
+type RouteRow = { model: string; target: GGenTarget | "" };
+export interface GGenRoutes {
+  fallback: GGenTarget | "";
+  rows: RouteRow[];
+}
+
 export interface Draft {
+  ggenRoutes: GGenRoutes;
+  ggenUrl: string;
+  runpodGpus: string[];
+  runpodName: string;
+  runpodContainerDisk: string;
+  runpodUnusedTimeout: string;
+  ggenBackend: string;
+  ggenDevice: string;
+  ggenModelDir: string;
   comfyUrl: string;
   comfyHeaders: HeaderRow[];
   autoInstallModels: boolean;
@@ -29,8 +51,18 @@ export interface Draft {
 }
 
 export type FieldKey = keyof Draft;
+export type TextKey = { [K in FieldKey]: Draft[K] extends string ? K : never }[FieldKey];
 
 const FIELD_PATHS: Record<FieldKey, string[]> = {
+  ggenRoutes: ["ggen", "adapters"],
+  ggenUrl: ["ggen", "url"],
+  runpodGpus: ["ggen", "runpod", "gpu"],
+  runpodName: ["ggen", "runpod", "name"],
+  runpodContainerDisk: ["ggen", "runpod", "containerDisk"],
+  runpodUnusedTimeout: ["ggen", "runpod", "unusedTimeout"],
+  ggenBackend: ["ggen", "backend"],
+  ggenDevice: ["ggen", "device"],
+  ggenModelDir: ["ggen", "modelDir"],
   comfyUrl: ["comfy", "comfyui", "url"],
   comfyHeaders: ["comfy", "comfyui", "headers"],
   autoInstallModels: ["comfy", "comfyui", "autoInstallModels"],
@@ -46,6 +78,13 @@ const FIELD_PATHS: Record<FieldKey, string[]> = {
 const FIELD_KEYS = Object.keys(FIELD_PATHS) as FieldKey[];
 
 export type Overrides = Record<FieldKey, boolean>;
+
+/** The draft a layer shows, field by field. */
+export function viewDraft(shown: <K extends FieldKey>(key: K) => Draft[K]): Draft {
+  const view: Partial<Record<FieldKey, unknown>> = {};
+  for (const key of FIELD_KEYS) view[key] = shown(key);
+  return view as Draft;
+}
 
 export interface Drafts {
   shared: Draft;
@@ -63,15 +102,50 @@ function bool(value: unknown): boolean {
   return typeof value === "boolean" ? value : true;
 }
 
+function num(value: unknown): string {
+  return typeof value === "number" ? String(value) : "";
+}
+
+function target(value: unknown): GGenTarget | "" {
+  return GGEN_TARGETS.includes(value as GGenTarget) ? (value as GGenTarget) : "";
+}
+
+function toRoutes(adapters: unknown): GGenRoutes {
+  const entries = Object.entries(isJsonObject(adapters) ? adapters : {});
+  return {
+    fallback: target(entries.find(([model]) => model === "*")?.[1]),
+    rows: entries
+      .filter(([model]) => model !== "*")
+      .map(([model, value]) => ({ model, target: target(value) })),
+  };
+}
+
+function toGpus(gpu: unknown): string[] {
+  if (typeof gpu === "string") return [gpu];
+  return Array.isArray(gpu) ? gpu.filter((g) => typeof g === "string") : [];
+}
+
 function toDraft(config: KonteConfig): Draft {
   const comfyui: Record<string, unknown> = isJsonObject(config.comfy?.comfyui)
     ? config.comfy.comfyui
     : {};
   const local: Record<string, unknown> = isJsonObject(config.local) ? config.local : {};
   const preview: Record<string, unknown> = isJsonObject(config.preview) ? config.preview : {};
+  const ggen: Record<string, unknown> = isJsonObject(config.ggen) ? config.ggen : {};
+  const runpod: Record<string, unknown> = isJsonObject(ggen.runpod) ? ggen.runpod : {};
   const headers = isJsonObject(comfyui.headers) ? comfyui.headers : {};
   const hosts = Array.isArray(preview.allowedHosts) ? preview.allowedHosts : [];
   return {
+    ggenRoutes: toRoutes(ggen.adapters),
+    ggenUrl: str(ggen.url),
+    runpodGpus: toGpus(runpod.gpu),
+    runpodName: str(runpod.name),
+    runpodContainerDisk: num(runpod.containerDisk),
+    runpodUnusedTimeout: num(runpod.unusedTimeout),
+    // "auto" is what an unset backend means; the page offers the one choice.
+    ggenBackend: ggen.backend === "auto" ? "" : str(ggen.backend),
+    ggenDevice: num(ggen.device),
+    ggenModelDir: str(ggen.modelDir),
     comfyUrl: str(comfyui.url),
     comfyHeaders: Object.entries(headers).map(([name, value]) => ({ name, value: str(value) })),
     autoInstallModels: bool(comfyui.autoInstallModels),
@@ -94,6 +168,21 @@ function sharedConfig(layers: KonteConfigLayers): KonteConfig {
 
 function effectiveConfig(layers: KonteConfigLayers): KonteConfig {
   return applyMergePatch(sharedConfig(layers), layers.local ?? {}) as KonteConfig;
+}
+
+/** The `ggen.components` a layer's view of the config holds. */
+export function ggenComponents(
+  layers: KonteConfigLayers,
+  layer: ConfigLayer,
+): NonNullable<GGenConfig["components"]> {
+  const config = layer === "shared" ? sharedConfig(layers) : effectiveConfig(layers);
+  const components: unknown = isJsonObject(config.ggen) ? config.ggen.components : undefined;
+  return isJsonObject(components) ? (components as NonNullable<GGenConfig["components"]>) : {};
+}
+
+function valueAt(node: unknown, keys: string[]): unknown {
+  for (const key of keys) node = isJsonObject(node) ? node[key] : undefined;
+  return node;
 }
 
 /** Whether the local layer sets the field: its own value, or a `null` at it or above it. */
@@ -156,10 +245,15 @@ export function toDrafts(layers: KonteConfigLayers): Drafts {
   };
 }
 
+function blankRow(row: string | HeaderRow | RouteRow): boolean {
+  if (typeof row === "string") return row.trim() === "";
+  return Object.values(row).every((v) => v.trim() === "");
+}
+
 export function isBlank(value: Draft[FieldKey]): boolean {
   if (typeof value === "string") return value.trim() === "";
-  if (Array.isArray(value))
-    return value.every((row) => row.name.trim() === "" && row.value.trim() === "");
+  if (Array.isArray(value)) return value.every(blankRow);
+  if (typeof value === "object") return value.fallback === "" && value.rows.every(blankRow);
   return false;
 }
 
@@ -171,6 +265,12 @@ function integer(label: string, raw: string): number | undefined {
   const parsed = Number(trimmed);
   if (!Number.isInteger(parsed)) throw new DraftError(m.wholeNumber(label));
   return parsed;
+}
+
+function atLeast(label: string, raw: string, min: number): number | undefined {
+  const value = integer(label, raw);
+  if (value !== undefined && value < min) throw new DraftError(m.atLeast(label, min));
+  return value;
 }
 
 function text(raw: string): string | undefined {
@@ -204,6 +304,41 @@ function headers(rows: HeaderRow[]): Record<string, string> | undefined {
   return Object.keys(out).length === 0 ? undefined : out;
 }
 
+function ggenUrl(raw: string): string | undefined {
+  const url = text(raw);
+  const issue = url === undefined ? null : ggenUrlIssue(url);
+  if (issue) throw new DraftError(issue);
+  return url;
+}
+
+function routes(draft: GGenRoutes): Record<string, GGenTarget> | undefined {
+  const out: Record<string, GGenTarget> = {};
+  if (draft.fallback !== "") out["*"] = draft.fallback;
+  for (const row of draft.rows) {
+    const model = row.model.trim();
+    if (model === "" && row.target === "") continue;
+    if (model === "") throw new DraftError(m.ggen.routeNeedsModel);
+    if (row.target === "") throw new DraftError(m.ggen.routeNeedsTarget(model));
+    if (Object.hasOwn(out, model)) throw new DraftError(m.ggen.routeSetTwice(model));
+    out[model] = row.target;
+  }
+  return Object.keys(out).length === 0 ? undefined : out;
+}
+
+function gpus(rows: string[]): string | string[] | undefined {
+  const ids = rows.map((g) => g.trim()).filter((g) => g !== "");
+  if (ids.length === 0) return undefined;
+  return ids.length === 1 ? ids[0] : ids;
+}
+
+function runpodName(raw: string): string | undefined {
+  const name = text(raw);
+  if (name !== undefined && !RUNPOD_NAME_PATTERN.test(name)) {
+    throw new DraftError(m.ggen.runpod.nameInvalid);
+  }
+  return name;
+}
+
 // Mirrors the schema's own rule (allowedHostIssue), so a bad pattern is caught before the save.
 function allowedHosts(raw: string): string[] | undefined {
   const patterns = raw
@@ -220,6 +355,27 @@ function allowedHosts(raw: string): string[] | undefined {
 /** A field's value as the config holds it; undefined for a blank one. */
 function encode(key: FieldKey, draft: Draft): unknown {
   switch (key) {
+    case "ggenRoutes":
+      return routes(draft.ggenRoutes);
+    case "ggenUrl":
+      return ggenUrl(draft.ggenUrl);
+    case "runpodGpus":
+      return gpus(draft.runpodGpus);
+    case "runpodName":
+      return runpodName(draft.runpodName);
+    case "runpodContainerDisk":
+      return atLeast(m.ggen.runpod.containerDisk, draft.runpodContainerDisk, 1);
+    case "runpodUnusedTimeout":
+      return atLeast(
+        m.ggen.runpod.unusedTimeout,
+        draft.runpodUnusedTimeout,
+        RUNPOD_MIN_UNUSED_TIMEOUT,
+      );
+    case "ggenDevice":
+      return atLeast(m.ggen.local.device, draft.ggenDevice, 0);
+    case "ggenBackend":
+    case "ggenModelDir":
+      return text(draft[key]);
     case "comfyUrl":
       return comfyUrl(draft.comfyUrl);
     case "comfyHeaders":
@@ -262,22 +418,34 @@ export function sharedPatch(drafts: Drafts, layers: KonteConfigLayers): KonteCon
   return patch as KonteConfigPatch;
 }
 
-// A field no longer overridden is left to the shared layer; an overridden blank one unsets it. The
-// headers replace the shared ones as a whole, so a shared header the rows drop is unset.
+// Edited on this machine, these replace the shared record as a whole, so a key the rows drop is unset.
+const WHOLE_RECORDS = new Set<FieldKey>(["comfyHeaders", "ggenRoutes"]);
+
+// A field no longer overridden is left to the shared layer; an overridden blank one unsets it.
 export function localPatch(drafts: Drafts, layers: KonteConfigLayers): KonteConfigPatch {
   const patch = structuredClone(layers.local ?? {}) as JsonObject;
   const shared = sharedConfig(layers);
-  for (const key of changedFields(drafts, toDrafts(layers), "local")) {
+  const changed = changedFields(drafts, toDrafts(layers), "local");
+  for (const key of changed) {
     if (!drafts.overrides[key]) {
       deletePath(patch, FIELD_PATHS[key], shared);
       continue;
     }
     let value = encode(key, drafts.local) ?? null;
-    if (key === "comfyHeaders" && value !== null) {
-      const sharedHeaders = shared.comfy?.comfyui?.headers ?? {};
-      value = { ...Object.fromEntries(Object.keys(sharedHeaders).map((k) => [k, null])), ...value };
+    if (WHOLE_RECORDS.has(key) && value !== null) {
+      const sharedRecord = valueAt(shared, FIELD_PATHS[key]);
+      const keys = Object.keys(isJsonObject(sharedRecord) ? sharedRecord : {});
+      value = { ...Object.fromEntries(keys.map((k) => [k, null])), ...(value as object) };
     }
     setPath(patch, FIELD_PATHS[key], value, shared);
+  }
+  // Nulling each field would leave the shared block an empty `runpod: {}`, which has no `gpu`.
+  if (
+    changed.some((key) => RUNPOD_FIELDS.includes(key)) &&
+    !runpodSet(drafts.local) &&
+    valueAt(shared, ["ggen", "runpod"]) !== undefined
+  ) {
+    setPath(patch, ["ggen", "runpod"], null, shared);
   }
   return patch as KonteConfigPatch;
 }
@@ -285,4 +453,25 @@ export function localPatch(drafts: Drafts, layers: KonteConfigLayers): KonteConf
 /** Whether a layer holds edits its file does not. */
 export function isDirty(drafts: Drafts, saved: Drafts, layer: ConfigLayer): boolean {
   return changedFields(drafts, saved, layer).length > 0;
+}
+
+const RUNPOD_FIELDS: FieldKey[] = [
+  "runpodGpus",
+  "runpodName",
+  "runpodContainerDisk",
+  "runpodUnusedTimeout",
+];
+
+function runpodSet(draft: Draft): boolean {
+  return RUNPOD_FIELDS.some((key) => !isBlank(draft[key]));
+}
+
+/** What the schema would refuse across the ggen fields, before a save sends them. */
+export function ggenIssues(draft: Draft): string[] {
+  const issues: string[] = [];
+  const used = new Set([draft.ggenRoutes.fallback, ...draft.ggenRoutes.rows.map((r) => r.target)]);
+  if (used.has("url") && isBlank(draft.ggenUrl)) issues.push(m.ggen.needsUrl);
+  if (used.has("runpod") && isBlank(draft.runpodGpus)) issues.push(m.ggen.needsRunpod);
+  else if (runpodSet(draft) && isBlank(draft.runpodGpus)) issues.push(m.ggen.runpod.needsGpu);
+  return issues;
 }

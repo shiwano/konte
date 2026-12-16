@@ -358,12 +358,11 @@ describe("ggen", () => {
     ).toBe(false);
   });
 
-  it("asks for the default when both remotes are configured", () => {
-    const parsed = KonteConfigSchema.safeParse({
-      ggen: { runpod: { gpu: "NVIDIA A40" }, url: "http://gpu:8080" },
-    });
-    expect(parsed.error?.issues[0]?.message).toBe(
-      'with both ggen.url and ggen.runpod, name the default in ggen.adapters["*"]',
-    );
+  it("takes both remotes with no default", () => {
+    expect(
+      KonteConfigSchema.safeParse({
+        ggen: { runpod: { gpu: "NVIDIA A40" }, url: "http://gpu:8080" },
+      }).success,
+    ).toBe(true);
   });
 });

@@ -15,6 +15,11 @@ export const ggenHost: { platform: string; list: () => Promise<GGenDevice[]> } =
   list: () => GGen.devices(ggenBinaryOptions()),
 };
 
+/** This machine's devices from the ggen binaries already installed; never downloads one. */
+export function installedDevices(): Promise<GGenDevice[]> {
+  return GGen.devices({ ...ggenBinaryOptions(), download: false });
+}
+
 export interface GGenOperation {
   operation: string;
   mediaType: string;
@@ -26,7 +31,7 @@ export type LocalDevice =
   | { kind: "misnamed"; backend: string; index: number; devices: GGenDevice[] }
   | { kind: "found"; device: GGenDevice | undefined; gb: number };
 
-function chosenBackend(
+export function chosenBackend(
   devices: readonly GGenDevice[],
   config: GGenConfig | undefined,
   platform: string,

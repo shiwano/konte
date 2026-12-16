@@ -22,5 +22,9 @@ describe("ggenRoute", () => {
     expect(ggenRoute({ runpod }, H3)).toEqual({ target: "runpod", explicit: false });
     expect(ggenRoute({ url: "http://gpu:8080" }, H3)).toEqual({ target: "url", explicit: false });
     expect(ggenRoute(undefined, H3)).toEqual({ target: "local", explicit: false });
+    expect(ggenRoute({ url: "http://gpu:8080", runpod }, H3)).toEqual({
+      target: "url",
+      explicit: false,
+    });
   });
 });

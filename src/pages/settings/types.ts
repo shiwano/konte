@@ -1,5 +1,6 @@
 import type { ConfigLayer } from "../../core/config.js";
 import type { BackendKind } from "../../core/types/job.js";
+import type { GGenDevice } from "@shiwano/ggen";
 
 export const SETTINGS_TABS = ["config", "credentials"] as const;
 export type SettingsTab = (typeof SETTINGS_TABS)[number];
@@ -30,4 +31,13 @@ export const SESSION_HEADER = "X-Konte-Settings-Session";
 
 export interface RedeemTokenResponse {
   session: string;
+}
+
+export interface GGenInfo {
+  /** The ggen models konte's own adapters run. */
+  models: string[];
+  /** This machine's devices, or null when no installed ggen binary could list them. */
+  devices: GGenDevice[] | null;
+  /** The backend `auto` picks on this machine. */
+  autoBackend: string | null;
 }

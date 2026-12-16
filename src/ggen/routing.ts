@@ -14,6 +14,6 @@ export function ggenRoute(config: GGenConfig | undefined, operation: string): GG
   const named = adapters[ggenModelOf(operation)] ?? adapters["*"];
   if (named !== undefined) return { target: named, explicit: true };
   const target =
-    config?.runpod !== undefined ? "runpod" : config?.url !== undefined ? "url" : "local";
+    config?.url !== undefined ? "url" : config?.runpod !== undefined ? "runpod" : "local";
   return { target, explicit: false };
 }

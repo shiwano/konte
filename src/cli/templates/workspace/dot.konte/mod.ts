@@ -13966,7 +13966,7 @@ export declare const adapters: {
         readonly steps: {
           readonly field: "params.steps";
           readonly type: "number";
-          readonly default: 20;
+          readonly default: 14;
         };
         readonly length: {
           readonly field: "params.length";

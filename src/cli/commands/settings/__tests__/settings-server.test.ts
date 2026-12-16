@@ -98,3 +98,12 @@ it("saves the layer the request names", async () => {
   expect(invalid.status).toBe(400);
   expect(await invalid.json()).toMatchObject({ code: "VALIDATION_FAILED" });
 });
+
+it("lists the ggen models konte's own adapters run", async () => {
+  const { session } = (await (await redeem(TOKEN)).json()) as { session: string };
+  const res = await fetch(`${base}/api/ggen`, { headers: { [SESSION_HEADER]: session } });
+  expect(res.status).toBe(200);
+  const info = (await res.json()) as { models: string[] };
+  expect(info.models).toContain("minimax_h3");
+  expect(info.models).not.toContain("minimax_h3:ref2va");
+});

@@ -6,15 +6,20 @@ import {
   type Draft,
   type Drafts,
   type FieldKey,
+  ggenComponents,
   type HeaderRow,
   isBlank,
   isDirty,
   localPatch,
   type Overrides,
   sharedPatch,
+  type TextKey,
   toDrafts,
+  viewDraft,
 } from "./config-draft.js";
-import { fetchConfig, saveConfig } from "./api.js";
+import { fetchConfig, fetchCredentials, fetchGGenInfo, saveConfig } from "./api.js";
+import { GGenSection } from "./ggen-section.js";
+import type { CredentialEntry, GGenInfo } from "./types.js";
 import { closePage } from "../shared/http.js";
 import { useLeaveGuard } from "../shared/leave-guard.js";
 import { Field, Row, Section, Toggle } from "./form.js";
@@ -80,6 +85,8 @@ export function ConfigTab(props: {
   const [drafts, setDrafts] = useState<Drafts | null>(null);
   const [status, setStatus] = useState<{ kind: "error" | "saved"; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
+  const [ggenInfo, setGGenInfo] = useState<GGenInfo | null>(null);
+  const [keys, setKeys] = useState<CredentialEntry[] | null>(null);
 
   useEffect(() => {
     fetchConfig()
@@ -88,6 +95,13 @@ export function ConfigTab(props: {
         setDrafts(toDrafts(loaded));
       })
       .catch((err: Error) => setStatus({ kind: "error", text: err.message }));
+    // Optional: without them the ggen fields fall back to free text and hide the key states.
+    fetchGGenInfo()
+      .then(setGGenInfo)
+      .catch(() => {});
+    fetchCredentials()
+      .then((res) => setKeys(res.entries))
+      .catch(() => {});
   }, []);
 
   useLeaveGuard(
@@ -105,7 +119,7 @@ export function ConfigTab(props: {
   }
 
   const saved = toDrafts(layers);
-  const shown = (key: FieldKey): Draft[FieldKey] =>
+  const shown = <K extends FieldKey>(key: K): Draft[K] =>
     layer === "shared"
       ? drafts.shared[key]
       : drafts.overrides[key]
@@ -169,13 +183,9 @@ export function ConfigTab(props: {
   };
 
   const field = (
-    key: Exclude<
-      FieldKey,
-      "comfyHeaders" | "autoInstallModels" | "autoInstallNodes" | "autoRebootAfterNodeInstall"
-    >,
+    key: TextKey,
     props: { label: string; placeholder?: string; note?: ReactNode; type?: "number" },
-  ) =>
-    layered(key, <Field {...props} value={shown(key) as string} onChange={(v) => set(key, v)} />);
+  ) => layered(key, <Field {...props} value={shown(key)} onChange={(v) => set(key, v)} />);
 
   const toggle = (
     key: "autoInstallModels" | "autoInstallNodes" | "autoRebootAfterNodeInstall",
@@ -243,6 +253,16 @@ export function ConfigTab(props: {
         ))}
       </div>
       <p className="section-note">{m.layer.notes[layer]}</p>
+
+      <GGenSection
+        shown={shown}
+        set={set}
+        layered={layered}
+        view={viewDraft(shown)}
+        info={ggenInfo}
+        keys={keys}
+        components={ggenComponents(layers, layer)}
+      />
 
       <Section title="ComfyUI" note={m.comfy.note}>
         {field("comfyUrl", { label: m.comfy.serverUrl, placeholder: "http://127.0.0.1:8188" })}

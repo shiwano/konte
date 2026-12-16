@@ -41,7 +41,7 @@ A setting only this machine needs (`ggen.modelDir`, `ggen.backend`, `ggen.device
 - `runpod` — a Pod konte starts on Runpod, billed to the user's account; its key is `RUNPOD_API_KEY` under Credentials. Ask the user which GPUs before writing `ggen.runpod`.
   - `gpu` — Runpod GPU IDs, tried in order. `containerDisk` — GB holding the weights (100). `unusedTimeout` — seconds the Pod stays once no job uses it (300). `name` — the Pod's name, one per workspace when omitted.
   - The first take on a new Pod downloads the weights there, with the Pod's progress in the job log.
-- A route to `url` or `runpod` without its block, or both blocks without a `*` route, is rejected.
+- A model with no route runs on `url` if it is set, else `runpod` if it is set, else `local`. A route to `url` or `runpod` without its block is rejected.
 - `ggen.components` swaps the weights a built-in (`adapters.*`) ggen adapter loads — a workspace adapter writes its own `components` — keyed by model (`minimax_h3`) or one variant (`minimax_h3:ref2va`, which then replaces the model's; `{}` opts it out), per component slot as the operation's request names it (`diffusionModel`, `vae`, `llm`, …): `file` (relative to the model dir; `url` downloads it when missing, `sha256` checks it), and `loras` (`{ file, url?, sha256?, strength? }`, applied after any the adapter loads). Write it only on the user's word: every take of that model goes definition-stale. `konte adapter show` lists what is set; a LoRA's trigger words go in the prompt.
 
   ```json

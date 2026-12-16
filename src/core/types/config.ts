@@ -181,7 +181,7 @@ const ComfyConfigSchema = z
   });
 
 /** What is wrong with this `ggen serve` URL, or null if nothing is. */
-function ggenUrlIssue(raw: string): string | null {
+export function ggenUrlIssue(raw: string): string | null {
   let url: URL;
   try {
     url = new URL(raw);
@@ -250,31 +250,32 @@ const GGenComponentSchema = z
     }
   });
 
+export const GGEN_BACKENDS = ["auto", "cuda", "rocm", "vulkan", "metal", "cpu"] as const;
+export const RUNPOD_NAME_PATTERN = /^[a-z0-9-]{1,32}$/;
+export const RUNPOD_MIN_UNUSED_TIMEOUT = 60;
+
 const GGenRunpodConfigSchema = z
   .object({
     // GPU IDs such as "NVIDIA A40", tried in order until one can be placed.
     gpu: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]),
     // The Pod is `ggen-<name>`, reused by every session of the same name; a name of this
     // workspace's own when omitted.
-    name: z
-      .string()
-      .regex(/^[a-z0-9-]{1,32}$/, "expected 1 to 32 of a-z, 0-9 and -")
-      .optional(),
+    name: z.string().regex(RUNPOD_NAME_PATTERN, "expected 1 to 32 of a-z, 0-9 and -").optional(),
     // GB of the Pod's container disk, which holds the weights.
     containerDisk: z.number().int().positive().optional(),
     // Seconds the Pod stays once no session uses it.
-    unusedTimeout: z.number().int().min(60).optional(),
+    unusedTimeout: z.number().int().min(RUNPOD_MIN_UNUSED_TIMEOUT).optional(),
   })
   .strict();
 
 /** Where a ggen job runs: this machine, the `ggen serve` at `ggen.url`, or a Pod `ggen.runpod` starts. */
-const GGEN_TARGETS = ["local", "url", "runpod"] as const;
+export const GGEN_TARGETS = ["local", "url", "runpod"] as const;
 export type GGenTarget = (typeof GGEN_TARGETS)[number];
 
 const GGenConfigSchema = z
   .object({
     // Per ggen model (`krea2`, `minimax_h3`), where its jobs run. `*` is the default; a model's own
-    // key replaces it. Omitted, the one of `runpod` and `url` that is configured, else `local`.
+    // key replaces it. Omitted, `url` if configured, else `runpod` if configured, else `local`.
     adapters: z
       .record(
         z.string().regex(/^(?:\*|[a-z0-9_]+)$/, "expected * or a ggen model such as minimax_h3"),
@@ -307,7 +308,7 @@ const GGenConfigSchema = z
       .optional(),
     // Where weights are kept on this machine; `.konte/ggen/models/` when omitted.
     modelDir: z.string().min(1).optional(),
-    backend: z.enum(["auto", "cuda", "rocm", "vulkan", "metal", "cpu"]).optional(),
+    backend: z.enum(GGEN_BACKENDS).optional(),
     // The index of a device of the backend, as `ggen devices` lists it.
     device: z.number().int().nonnegative().optional(),
   })
@@ -319,13 +320,6 @@ const GGenConfigSchema = z
         code: z.ZodIssueCode.custom,
         path: ["adapters", model],
         message: `"${target}" needs ggen.${target}`,
-      });
-    }
-    if (ggen.url !== undefined && ggen.runpod !== undefined && ggen.adapters?.["*"] === undefined) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["adapters"],
-        message: 'with both ggen.url and ggen.runpod, name the default in ggen.adapters["*"]',
       });
     }
   });
