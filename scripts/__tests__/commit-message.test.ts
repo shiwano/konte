@@ -34,12 +34,23 @@ describe("checkCommitMessage", () => {
     ["a body on line 2", `${SUBJECT}\nA browser gets a 403.`],
     ["an attribution trailer", `${SUBJECT}\n\n${BODY}\n\nCo-Authored-By: Agent <a@example.com>`],
     ["a generated-with line", `${SUBJECT}\n\nGenerated with an agent`],
+    [
+      "a Claude-Session trailer",
+      `${SUBJECT}\n\n${BODY}\n\nClaude-Session: https://claude.ai/code/session_01ABC`,
+    ],
+    ["a Claude session link", `${SUBJECT}\n\n${BODY}\n\nhttps://claude.ai/code/session_01ABC`],
   ])("refuses %s in the body", (_name, message) => {
     expect(checkCommitMessage(message)).toHaveLength(1);
   });
 
   it("leaves the body's form free", () => {
-    const body = ["## Summary", "", "- src/cli/preview.ts ✨", "word ".repeat(17)].join("\n");
+    const body = [
+      "## Summary",
+      "",
+      "- src/cli/preview.ts ✨",
+      "word ".repeat(17),
+      "A link to `claude.ai/code/session_` fails.",
+    ].join("\n");
     expect(checkCommitMessage(`${SUBJECT}\n\n${body}`)).toEqual([]);
   });
 

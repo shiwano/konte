@@ -16,7 +16,8 @@ const REVERT = /^Revert "/;
 const PR_SUFFIX = / \(#\d+\)$/;
 const TYPE_PREFIX = /^[A-Za-z]+(?:\([^)]*\))?!?: /;
 const EMOJI = /\p{Extended_Pictographic}/u;
-const ATTRIBUTION = /^(?:co-authored-by:|generated[- ](?:by|with)\b)/i;
+const ATTRIBUTION = /^(?:co-authored-by:|claude-session:|generated[- ](?:by|with)\b)/i;
+const SESSION_LINK = /claude\.ai\/code\/session_\w/i;
 const SCISSORS = /^# -+ >8 -+$/;
 
 /** A `commit-msg` file as git hands it to the hook, minus what git itself drops. */
@@ -69,6 +70,8 @@ export function checkCommitMessage(message: string, options: CommitMessageOption
   body.forEach((line, index) => {
     if (ATTRIBUTION.test(line))
       errors.push(`line ${index + 2} is an attribution trailer — remove it`);
+    else if (SESSION_LINK.test(line))
+      errors.push(`line ${index + 2} links a Claude session — remove it`);
   });
   return errors;
 }
