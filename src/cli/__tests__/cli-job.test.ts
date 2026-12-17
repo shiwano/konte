@@ -203,6 +203,17 @@ describe("job run command", () => {
     });
   });
 
+  it("prints what the backend noted of a take that landed", async () => {
+    const note = "figures[0].hands.R ends 12 cm short of its place";
+    const variantId = await createSettledJob("v-note0001", {
+      status: "completed",
+      reported: false,
+      metadata: { notes: [note] },
+    });
+    const { stdout } = await run(["job", "run"], projectDir);
+    expect(stdout).toContain(`Job ${address} (${variantId}): completed\n  ${note}\n`);
+  });
+
   it("reports a failure no command reported yet, then keeps it as history", async () => {
     const variantId = await createFailedJob("Backend rejected: bad node", { reported: false });
 

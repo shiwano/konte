@@ -450,6 +450,7 @@ const SEAM_SECTIONS: readonly SeamSection[] = [
               panel: panelAddress("01", "first"),
               refs: ["a"],
               generative: true,
+              posed: true,
             },
             {
               shotId: "01",
@@ -457,6 +458,7 @@ const SEAM_SECTIONS: readonly SeamSection[] = [
               panel: panelAddress("01", "last"),
               refs: ["a"],
               generative: true,
+              posed: true,
             },
             {
               shotId: "02",
@@ -464,6 +466,7 @@ const SEAM_SECTIONS: readonly SeamSection[] = [
               panel: panelAddress("02", "first"),
               refs: ["a", "b"],
               generative: true,
+              posed: true,
             },
           ],
         },
@@ -484,6 +487,7 @@ const SEAM_SECTIONS: readonly SeamSection[] = [
               panel: panelAddress("01", "first"),
               refs: ["a"],
               generative: true,
+              posed: true,
             },
             {
               shotId: "01",
@@ -491,6 +495,7 @@ const SEAM_SECTIONS: readonly SeamSection[] = [
               panel: panelAddress("01", "last"),
               refs: ["a"],
               generative: true,
+              posed: true,
             },
             {
               shotId: "02",
@@ -498,6 +503,7 @@ const SEAM_SECTIONS: readonly SeamSection[] = [
               panel: panelAddress("02", "first"),
               refs: ["a", "b"],
               generative: true,
+              posed: true,
             },
           ],
         },

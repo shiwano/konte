@@ -158,7 +158,7 @@ export const LocalAssetDefinitionSchema = z.object({
     "frame",
     "render",
     "cutFrame",
-    "orbit",
+    "layout",
   ]),
   mediaType: z.enum(["image", "video", "audio"]),
   inputs: z.record(z.string(), z.unknown()),

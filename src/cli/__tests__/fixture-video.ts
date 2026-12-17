@@ -81,6 +81,10 @@ export default defineDirection({
     "setup-unconsumed_deskWide": "fixture board is anchored on a latent, not the location",
     "setup-unconsumed_deskMedium": "fixture board is anchored on a latent, not the location",
     "setup-unconsumed_deskClose": "fixture board is anchored on a latent, not the location",
+    "plate-unlaid_deskWide": "fixture board is anchored on a latent, not the location",
+    "plate-unlaid_deskMedium": "fixture board is anchored on a latent, not the location",
+    "plate-unlaid_deskClose": "fixture board is anchored on a latent, not the location",
+    "panel-unposed_02": "fixture board is anchored on a latent, not the location",
     // Same reason one step further: the board declares no plates, so the axial push-in from 01 to
     // 02 has nothing nesting its two frames.
     "axis-unrealized_deskMedium.deskWide": "fixture board declares no plates",

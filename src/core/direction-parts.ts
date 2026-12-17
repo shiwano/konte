@@ -95,6 +95,8 @@ export type DirectionPartContent =
       // The noun a prompt calls this entry by — a character's own, null on the two rosters no check
       // reads one for.
       promptDepiction: string | null;
+      // A character no layout figure stands in for. Outside the part's hash.
+      figure?: false;
       // What only this place has, in roster order. Null on the two rosters that declare none.
       landmarks: readonly DirectionLandmarkContent[] | null;
       // Each way a camera faces in this place and the landmark ids it sees. Null on the two rosters
@@ -552,6 +554,7 @@ export function directionParts(direction: Direction): Map<string, DirectionPart>
         name: c.name,
         description: c.description,
         promptDepiction: c.promptDepiction ?? null,
+        ...(c.figure === false ? { figure: false as const } : {}),
         landmarks: null,
         views: null,
       },

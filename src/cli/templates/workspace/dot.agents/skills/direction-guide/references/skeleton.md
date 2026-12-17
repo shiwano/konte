@@ -35,6 +35,7 @@ export default defineDirection({
       name: "the tabby",
       promptDepiction: "tabby",
       description: "A heavy-set brown tabby, entirely composed.",
+      figure: false,
     },
   },
   props: {

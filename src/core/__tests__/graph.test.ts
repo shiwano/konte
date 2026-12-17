@@ -1902,6 +1902,168 @@ describe("listSetupAnchorGaps", () => {
 
 // The containment walk behind `plate-unnested`. The finding itself is `checkSetups`' business
 // (direction.test.ts); what is pinned here is what the walk can see.
+describe("the layout behind a frame", () => {
+  const STUDIO = "__konte:reference:studio__";
+  const WIDE = "__konte:animatic:plate.wide__";
+  const generated = (inputs: Record<string, unknown>): AssetDefinition =>
+    ({ kind: "comfy", workflow: "a.json", inputs }) as unknown as AssetDefinition;
+  const local = (operation: string, inputs: Record<string, unknown>): AssetDefinition =>
+    ({
+      kind: "local",
+      operation,
+      mediaType: "image",
+      inputs,
+      deterministic: true,
+    }) as unknown as AssetDefinition;
+  const layout = (picture: string): AssetDefinition =>
+    local("layout", { picture, camera: { crop: [0, 0, 640, 360] }, width: 1280, height: 720 });
+  const gapsOf = (
+    plates: Record<string, AssetDefinition>,
+    shots: Record<string, Record<string, AssetDefinition>> = {},
+    setups: Record<string, string> = {},
+  ) =>
+    listSetupAnchorGaps(
+      {
+        stage: "animatic",
+        plates,
+        exposedPlateIds: Object.keys(plates).filter((id) => !id.startsWith("_")),
+        shots: Object.entries(shots).map(([id, assets]) => ({
+          id,
+          duration: 1,
+          assets,
+          panels: [{ assetName: "key", address: `animatic:shot.${id}.key`, start: 0, duration: 1 }],
+        })),
+      } as unknown as AnimaticDefinition,
+      Object.entries(setups).map(([shotId, setup]) => ({ shotId, lane: "main" as const, setup })),
+      new Map(["wide", "close", "desk"].map((id) => [id, "studio"])),
+    );
+
+  it("flags a plate generated from words alone, and takes one through a layout", () => {
+    expect(gapsOf({ wide: generated({ image: STUDIO }) }).unlaidPlates).toEqual(["wide"]);
+    expect(
+      gapsOf({
+        wide: generated({ image1: "__konte:animatic:plate._laid__", image2: STUDIO }),
+        _laid: layout(STUDIO),
+      }).unlaidPlates,
+    ).toEqual([]);
+  });
+
+  it("does not count a layout of another place", () => {
+    expect(
+      gapsOf({
+        wide: generated({ image1: "__konte:animatic:plate._laid__", image2: STUDIO }),
+        _laid: layout("__konte:reference:yard__"),
+      }).unlaidPlates,
+    ).toEqual(["wide"]);
+    expect(
+      gapsOf({
+        wide: generated({ image1: "__konte:animatic:plate._laid__" }),
+        _laid: layout("__konte:reference:view.studio.back__"),
+      }).unlaidPlates,
+    ).toEqual([]);
+  });
+
+  it("leaves a crop and a file alone, a crop of a generated plate with them", () => {
+    const plates = {
+      wide: generated({ image1: "__konte:animatic:plate._laid__" }),
+      _laid: layout(STUDIO),
+      close: local("crop", { image: WIDE }),
+      desk: { kind: "file", path: "a.png", type: "image", deterministic: true } as never,
+    };
+    expect(gapsOf(plates).unlaidPlates).toEqual([]);
+  });
+
+  it("does not count the layout another plate was built from", () => {
+    const wide = {
+      wide: generated({ image1: "__konte:animatic:plate._laid__" }),
+      _laid: layout(STUDIO),
+    };
+    expect(gapsOf({ ...wide, close: generated({ image1: WIDE }) }).unlaidPlates).toEqual(["close"]);
+    expect(
+      gapsOf({
+        ...wide,
+        close: generated({ image1: "__konte:animatic:plate._in__", image2: WIDE }),
+        _in: layout(WIDE),
+      }).unlaidPlates,
+    ).toEqual([]);
+  });
+
+  it("takes a layout the reference stage declares, not one a generated image there was built from", () => {
+    const unlaid = (image1: string) =>
+      listSetupAnchorGaps(
+        {
+          stage: "animatic",
+          plates: { wide: generated({ image1, image2: STUDIO }) },
+          exposedPlateIds: ["wide"],
+          shots: [],
+        } as unknown as AnimaticDefinition,
+        [],
+        new Map([["wide", "studio"]]),
+        new Map(),
+        {
+          topLevelAssets: {
+            studio: generated({}),
+            laid: layout(STUDIO),
+            turned: generated({ image1: "__konte:reference:laid__" }),
+          },
+        },
+      ).unlaidPlates;
+    expect(unlaid("__konte:reference:laid__")).toEqual([]);
+    expect(unlaid("__konte:reference:turned__")).toEqual(["wide"]);
+  });
+
+  it("holds a plate-less setup's keyframe to one of its own camera", () => {
+    const laid = {
+      key: generated({ image1: "__konte:animatic:shot.01.laid__" }),
+      laid: layout(STUDIO),
+    };
+    const after = (extra = {}) => ({
+      key: generated({ image1: "__konte:animatic:shot.01.key__", image2: STUDIO, ...extra }),
+    });
+    expect(gapsOf({}, { "01": laid, "02": after() }, { "01": "desk", "02": "desk" })).toMatchObject(
+      { unlaidShots: new Map() },
+    );
+    const turned = gapsOf({}, { "01": laid, "02": after() }, { "01": "desk", "02": "close" });
+    expect(turned.unlaidShots).toEqual(new Map([["close", ["02"]]]));
+    expect(turned.unlaidPanels).toEqual(new Map([["close", ["animatic:shot.02.key"]]]));
+  });
+
+  it("reads each keyframe of a shot apart", () => {
+    const shot = {
+      key: generated({ image1: "__konte:animatic:shot.01.laid__" }),
+      laid: layout(STUDIO),
+      last: generated({ image1: STUDIO }),
+      after: generated({ image1: "__konte:animatic:shot.01.key__" }),
+    };
+    const panel = (name: string) => ({
+      assetName: name,
+      address: `animatic:shot.01.${name}`,
+      start: 0,
+      duration: 1,
+    });
+    const gaps = listSetupAnchorGaps(
+      {
+        stage: "animatic",
+        shots: [
+          { id: "01", duration: 1, assets: shot, panels: ["key", "last", "after"].map(panel) },
+        ],
+      } as unknown as AnimaticDefinition,
+      [{ shotId: "01", lane: "main", setup: "desk" }],
+      new Map([["desk", "studio"]]),
+    );
+    expect(gaps.unlaidPanels).toEqual(new Map([["desk", ["animatic:shot.01.last"]]]));
+  });
+
+  it("leaves a keyframe on a plated setup to its plate", () => {
+    const gaps = gapsOf(
+      { wide: local("crop", { image: STUDIO }) },
+      { "01": { key: generated({ image1: WIDE }) } },
+      { "01": "wide" },
+    );
+    expect(gaps.unlaidShots).toEqual(new Map());
+  });
+});
+
 describe("listSetupNestGaps", () => {
   const MASTER = "__konte:reference:studio__";
   const WIDE_PLATE = "__konte:animatic:plate.wide__";
@@ -1965,6 +2127,42 @@ describe("listSetupNestGaps", () => {
       nested,
     );
     expect(gaps).toEqual([]);
+  });
+
+  it("reads a layout's crop as the window it is, and one that turns as none", () => {
+    const laid = (camera: Record<string, unknown>, picture = WIDE_PLATE): AssetDefinition =>
+      ({
+        kind: "local",
+        operation: "layout",
+        mediaType: "image",
+        inputs: { picture, camera, width: 1280, height: 720 },
+        deterministic: true,
+      }) as unknown as AssetDefinition;
+    const from = (layout: AssetDefinition) =>
+      listSetupNestGaps(
+        boardOf({
+          wide,
+          close: generated({ image1: "__konte:animatic:plate.closeLayout__" }),
+          closeLayout: layout,
+        }),
+        nested,
+      );
+    expect(from(laid({ crop: [0, 0, 512, 288] }))).toEqual([]);
+    expect(from(laid({ crop: [200, 150, 400, 225] }, MASTER))).toEqual([]);
+    expect(from(laid({ crop: [700, 150, 400, 225] }, MASTER))).toEqual(["close"]);
+    const orbit = { about: [9, 9], yaw: 38, distance: 2, fovY: 45 };
+    expect(from(laid(orbit))).toEqual(["close"]);
+
+    const close = (width: number) =>
+      listSetupNestGaps(
+        boardOf({
+          wide: laid(orbit, MASTER),
+          close: crop(WIDE_PLATE, 0, 0, width, width * 0.5625),
+        }),
+        nested,
+      );
+    expect(close(1280)).toEqual(["close"]);
+    expect(close(640)).toEqual([]);
   });
 
   // The window is in the PARENT's pixels, so the degenerate case is judged against the PARENT's own

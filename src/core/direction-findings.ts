@@ -357,6 +357,18 @@ const DIRECTION_FINDINGS = {
       "faces (named) — a plate may instead be cut in from a plate that is — or waive it by its key " +
       "where the frame stands on the other view",
   }),
+  "plate-unlaid": spec({
+    traits: judged(waive("stage+downstream", ROSTER)),
+    class: "setups",
+    waiverScope: null,
+    fixStage: "animatic",
+    remedy:
+      "draw an `adapters.imageLayout` of the picture named from the setup's camera — `camera: " +
+      "{ crop }` where it only steps in, `{ about, yaw, … }` where it turns — and pass it as the " +
+      "first image input (`konte adapter show imageLayout`); a frame that is a plain window of the " +
+      "picture is an `adapters.imageCrop`; waive it by its key where the place " +
+      "has no room to lay out",
+  }),
   "view-unanchored": spec({
     traits: waive("stage+downstream"),
     class: "setups",
@@ -475,6 +487,17 @@ const DIRECTION_FINDINGS = {
     remedy:
       "take `reference.<characterId>` as an input image of the keyframe holding them, or waive it " +
       "by its key where they are drawn from no reference",
+  }),
+  "panel-unposed": spec({
+    traits: judged(waive("stage+downstream")),
+    class: "staging",
+    waiverScope: "shot",
+    fixStage: "animatic",
+    remedy:
+      "draw an `adapters.imageLayout` of the setup's frame — the picture, camera and set its plate is " +
+      "laid out with — with each of them in `figures`, and pass it as the keyframe's first image " +
+      "input (`konte adapter show imageLayout`); declare `figure: false` on a character with no " +
+      "human body; or waive it by its key where no figure reads, such as a crowd or a silhouette",
   }),
   "slot-order-mismatch": spec({
     traits: judged(waive("stage+downstream")),

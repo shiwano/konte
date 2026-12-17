@@ -40,7 +40,7 @@ prompt: {
 
 ## Plates and Views
 
-- A closer plate is the parent plate as `image1`, `{ partially }` — its walls, furniture and light remain, while the camera moves in — sized against the set ("the sofa's arm fills the left third of the frame").
+- A closer plate is the `imageLayout` crop of the parent plate as `image1`, `{ partially }` — its camera and framing remain, while its surfaces are redrawn sharp — and the parent plate as `image2`, sized against the set ("the sofa's arm fills the left third of the frame").
 - A view image passes `reference.<location>` as `image1`, `{ partially }` — its walls, furniture and light remain, while the camera moves — `target` saying where the camera now stands ("seen from straight above the desk").
 
 ## Literal reading

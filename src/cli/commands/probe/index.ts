@@ -6,6 +6,7 @@ import { registerProbeExportCommand } from "./export.js";
 import { registerProbeImageCommand } from "./image.js";
 import { registerProbeJsxCommand } from "./jsx.js";
 import { registerProbeMotionCommand } from "./motion.js";
+import { registerProbePointsCommand } from "./points.js";
 import { registerProbeThumbnailsCommand } from "./thumbnails.js";
 import { registerProbeReelAudioCommand } from "./reel-audio.js";
 import { registerProbeReelLinesCommand } from "./reel-lines.js";
@@ -19,6 +20,7 @@ export function registerProbeCommand(program: Command): void {
   registerProbeContactSheetCommand(probe);
   registerProbeImageCommand(probe);
   registerProbeCropCommand(probe);
+  registerProbePointsCommand(probe);
   registerProbeJsxCommand(probe);
   registerProbeMotionCommand(probe);
   registerProbeAudioCommand(probe);

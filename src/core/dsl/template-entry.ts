@@ -84,7 +84,14 @@ export {
 } from "./stage-chain.js";
 export { jsxImage, type JsxImageInputs, type JsxImageCanvas } from "./adapters/index.js";
 export { jsxVideo, type JsxVideoInputs } from "./adapters/index.js";
-export { imageOrbit, type ImageOrbitInputs } from "./adapters/index.js";
+export {
+  imageLayout,
+  type FigureLook,
+  type ImageLayoutInputs,
+  type LayoutFigure,
+  type LayoutFrame,
+  type LayoutSet,
+} from "./adapters/index.js";
 export { upscale } from "./delivery-upscale.js";
 export {
   asset,
@@ -231,7 +238,7 @@ import {
   videoFile,
   videoFrame,
   videoTrim,
-  imageOrbit,
+  imageLayout,
 } from "./adapters/index.js";
 
 import { modelAdapters } from "./adapters/models.js";
@@ -249,7 +256,7 @@ export const adapters = {
   videoFrame,
   jsxImage,
   jsxVideo,
-  imageOrbit,
+  imageLayout,
   ...modelAdapters,
 };
 type KontePlaceholder = string & { readonly __brand: "KontePlaceholder" };

@@ -609,6 +609,11 @@ function checkStaging(
         ? {
             panelSlots: stage.panelSlots,
             panelReach: stage.panelReach,
+            figureIds: new Set(
+              Object.entries(direction.characters ?? {}).flatMap(([id, c]) =>
+                c.figure === false ? [] : [id],
+              ),
+            ),
             plateRecrops: stage.plateRecrops,
             placeRefs: new Map(setupRefs(direction.setups).map((s) => [s.id, placeRefOf(s)])),
             panelPrompts: stage.panelPrompts,

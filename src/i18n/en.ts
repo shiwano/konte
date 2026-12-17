@@ -98,6 +98,12 @@ export const en = {
       `shot ${quoted(p.shots)} sits on setup "${p.setup}", ` +
       `which faces "${p.view}", but its keyframe stands on another view of ` +
       `"${p.location}" — build from \`${p.placeRef}\``,
+    plateUnlaid: (p: { setup: string; picture: string }) =>
+      `the plate for setup "${p.setup}" is generated with no layout of its camera — lay out ` +
+      `\`${p.picture}\``,
+    keyframeUnlaid: (p: { shots: readonly string[]; setup: string; picture: string }) =>
+      `shot ${quoted(p.shots)} sits on setup "${p.setup}", which has no plate, and its keyframe is ` +
+      `generated with no layout of that camera — lay out \`${p.picture}\``,
     plateUnnested: (p: { setup: string; within: string }) =>
       `setup "${p.setup}" is within "${p.within}", but its plate is neither a cut from ` +
       `\`plates.${p.within}.image\` nor a window inside it`,
@@ -261,6 +267,9 @@ export const en = {
     characterUnconsumed: (p: { frame: FrameRef; id: string }) =>
       `${frame(p.frame)} frames "${p.id}" but the keyframe holding them is built from no reference ` +
       `to them`,
+    panelUnposed: (p: { frame: FrameRef; panels: readonly string[]; ids: readonly string[] }) =>
+      `${frame(p.frame)} frames ${quoted(p.ids)} but ${p.panels.join(", ")} is generated with no ` +
+      `layout posing them`,
     passerUnconsumed: (p: { frame: FrameRef; id: string }) =>
       `${quotedFrame(p.frame)} passes "${p.id}" but a video take's input chain does not reach reference:${p.id}`,
     passerUnnamed: (p: { frame: FrameRef; id: string; depiction: string }) =>

@@ -89,6 +89,9 @@ export interface GenerationBackend {
   cancel(jobId: string): Promise<void>;
 }
 
+/** Where a submit's metadata says how the take came out, in lines `konte job run` prints under it. */
+export const NOTES_METADATA_KEY = "notes";
+
 type BackendCaps = {
   // A repeated submission cannot start a second backend job: local regenerates in place, and a
   // comfy-api submission carries the variant id as its Idempotency-Key.

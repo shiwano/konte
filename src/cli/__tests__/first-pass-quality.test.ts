@@ -32,7 +32,7 @@ describe("passing stage", () => {
       ...directionDefaults,
       sequence: { lens: "mini-drama", pleasure: "cute", shots: [shot] },
     } as Direction;
-    const staging = (d: Direction) => stagingStageState(d, board, video);
+    const staging = (d: Direction) => stagingStageState(d, board, video, null);
     expect(staging(direction).videoPassers).toBeUndefined();
     direction.sequence.shots = [{ ...shot, passing: ["crow"] }];
     expect(staging(direction).videoPassers).toEqual([]);

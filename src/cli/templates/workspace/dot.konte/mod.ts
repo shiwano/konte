@@ -581,7 +581,7 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                         "frame",
                         "render",
                         "cutFrame",
-                        "orbit",
+                        "layout",
                       ]
                     >;
                     mediaType: z.ZodEnum<["image", "video", "audio"]>;
@@ -603,7 +603,7 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                       | "frame"
                       | "render"
                       | "cutFrame"
-                      | "orbit";
+                      | "layout";
                     deterministic?: boolean | undefined;
                   },
                   {
@@ -620,7 +620,7 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                       | "frame"
                       | "render"
                       | "cutFrame"
-                      | "orbit";
+                      | "layout";
                     deterministic?: boolean | undefined;
                   }
                 >,
@@ -931,7 +931,7 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                   | "frame"
                   | "render"
                   | "cutFrame"
-                  | "orbit";
+                  | "layout";
                 deterministic?: boolean | undefined;
               }
           >;
@@ -1083,7 +1083,7 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                   | "frame"
                   | "render"
                   | "cutFrame"
-                  | "orbit";
+                  | "layout";
                 deterministic?: boolean | undefined;
               }
           >;
@@ -1446,7 +1446,7 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                     "frame",
                     "render",
                     "cutFrame",
-                    "orbit",
+                    "layout",
                   ]
                 >;
                 mediaType: z.ZodEnum<["image", "video", "audio"]>;
@@ -1468,7 +1468,7 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                   | "frame"
                   | "render"
                   | "cutFrame"
-                  | "orbit";
+                  | "layout";
                 deterministic?: boolean | undefined;
               },
               {
@@ -1485,7 +1485,7 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                   | "frame"
                   | "render"
                   | "cutFrame"
-                  | "orbit";
+                  | "layout";
                 deterministic?: boolean | undefined;
               }
             >,
@@ -1838,7 +1838,7 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                     "frame",
                     "render",
                     "cutFrame",
-                    "orbit",
+                    "layout",
                   ]
                 >;
                 mediaType: z.ZodEnum<["image", "video", "audio"]>;
@@ -1860,7 +1860,7 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                   | "frame"
                   | "render"
                   | "cutFrame"
-                  | "orbit";
+                  | "layout";
                 deterministic?: boolean | undefined;
               },
               {
@@ -1877,7 +1877,7 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                   | "frame"
                   | "render"
                   | "cutFrame"
-                  | "orbit";
+                  | "layout";
                 deterministic?: boolean | undefined;
               }
             >,
@@ -1987,7 +1987,7 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
               | "frame"
               | "render"
               | "cutFrame"
-              | "orbit";
+              | "layout";
             deterministic?: boolean | undefined;
           }
       >;
@@ -2136,7 +2136,7 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                 | "frame"
                 | "render"
                 | "cutFrame"
-                | "orbit";
+                | "layout";
               deterministic?: boolean | undefined;
             }
         >
@@ -2240,7 +2240,7 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                 | "frame"
                 | "render"
                 | "cutFrame"
-                | "orbit";
+                | "layout";
               deterministic?: boolean | undefined;
             }
         >
@@ -2345,7 +2345,7 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
               | "frame"
               | "render"
               | "cutFrame"
-              | "orbit";
+              | "layout";
             deterministic?: boolean | undefined;
           }
       >;
@@ -2494,7 +2494,7 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                 | "frame"
                 | "render"
                 | "cutFrame"
-                | "orbit";
+                | "layout";
               deterministic?: boolean | undefined;
             }
         >
@@ -2598,7 +2598,7 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                 | "frame"
                 | "render"
                 | "cutFrame"
-                | "orbit";
+                | "layout";
               deterministic?: boolean | undefined;
             }
         >
@@ -2992,7 +2992,7 @@ declare const LocalAssetDefinitionSchema: z.ZodObject<
         "frame",
         "render",
         "cutFrame",
-        "orbit",
+        "layout",
       ]
     >;
     mediaType: z.ZodEnum<["image", "video", "audio"]>;
@@ -3014,7 +3014,7 @@ declare const LocalAssetDefinitionSchema: z.ZodObject<
       | "frame"
       | "render"
       | "cutFrame"
-      | "orbit";
+      | "layout";
     deterministic?: boolean | undefined;
   },
   {
@@ -3031,7 +3031,7 @@ declare const LocalAssetDefinitionSchema: z.ZodObject<
       | "frame"
       | "render"
       | "cutFrame"
-      | "orbit";
+      | "layout";
     deterministic?: boolean | undefined;
   }
 >;
@@ -3326,7 +3326,7 @@ declare const AssetDefinitionSchema: z.ZodDiscriminatedUnion<
             "frame",
             "render",
             "cutFrame",
-            "orbit",
+            "layout",
           ]
         >;
         mediaType: z.ZodEnum<["image", "video", "audio"]>;
@@ -3348,7 +3348,7 @@ declare const AssetDefinitionSchema: z.ZodDiscriminatedUnion<
           | "frame"
           | "render"
           | "cutFrame"
-          | "orbit";
+          | "layout";
         deterministic?: boolean | undefined;
       },
       {
@@ -3365,7 +3365,7 @@ declare const AssetDefinitionSchema: z.ZodDiscriminatedUnion<
           | "frame"
           | "render"
           | "cutFrame"
-          | "orbit";
+          | "layout";
         deterministic?: boolean | undefined;
       }
     >,
@@ -3699,7 +3699,7 @@ declare const ShotDefinitionSchema: z.ZodObject<
                   "frame",
                   "render",
                   "cutFrame",
-                  "orbit",
+                  "layout",
                 ]
               >;
               mediaType: z.ZodEnum<["image", "video", "audio"]>;
@@ -3721,7 +3721,7 @@ declare const ShotDefinitionSchema: z.ZodObject<
                 | "frame"
                 | "render"
                 | "cutFrame"
-                | "orbit";
+                | "layout";
               deterministic?: boolean | undefined;
             },
             {
@@ -3738,7 +3738,7 @@ declare const ShotDefinitionSchema: z.ZodObject<
                 | "frame"
                 | "render"
                 | "cutFrame"
-                | "orbit";
+                | "layout";
               deterministic?: boolean | undefined;
             }
           >,
@@ -4049,7 +4049,7 @@ declare const ShotDefinitionSchema: z.ZodObject<
             | "frame"
             | "render"
             | "cutFrame"
-            | "orbit";
+            | "layout";
           deterministic?: boolean | undefined;
         }
     >;
@@ -4201,7 +4201,7 @@ declare const ShotDefinitionSchema: z.ZodObject<
             | "frame"
             | "render"
             | "cutFrame"
-            | "orbit";
+            | "layout";
           deterministic?: boolean | undefined;
         }
     >;
@@ -4987,7 +4987,7 @@ declare const VideoDefinitionSchema: z.ZodObject<
                         "frame",
                         "render",
                         "cutFrame",
-                        "orbit",
+                        "layout",
                       ]
                     >;
                     mediaType: z.ZodEnum<["image", "video", "audio"]>;
@@ -5009,7 +5009,7 @@ declare const VideoDefinitionSchema: z.ZodObject<
                       | "frame"
                       | "render"
                       | "cutFrame"
-                      | "orbit";
+                      | "layout";
                     deterministic?: boolean | undefined;
                   },
                   {
@@ -5026,7 +5026,7 @@ declare const VideoDefinitionSchema: z.ZodObject<
                       | "frame"
                       | "render"
                       | "cutFrame"
-                      | "orbit";
+                      | "layout";
                     deterministic?: boolean | undefined;
                   }
                 >,
@@ -5337,7 +5337,7 @@ declare const VideoDefinitionSchema: z.ZodObject<
                   | "frame"
                   | "render"
                   | "cutFrame"
-                  | "orbit";
+                  | "layout";
                 deterministic?: boolean | undefined;
               }
           >;
@@ -5489,7 +5489,7 @@ declare const VideoDefinitionSchema: z.ZodObject<
                   | "frame"
                   | "render"
                   | "cutFrame"
-                  | "orbit";
+                  | "layout";
                 deterministic?: boolean | undefined;
               }
           >;
@@ -5852,7 +5852,7 @@ declare const VideoDefinitionSchema: z.ZodObject<
                     "frame",
                     "render",
                     "cutFrame",
-                    "orbit",
+                    "layout",
                   ]
                 >;
                 mediaType: z.ZodEnum<["image", "video", "audio"]>;
@@ -5874,7 +5874,7 @@ declare const VideoDefinitionSchema: z.ZodObject<
                   | "frame"
                   | "render"
                   | "cutFrame"
-                  | "orbit";
+                  | "layout";
                 deterministic?: boolean | undefined;
               },
               {
@@ -5891,7 +5891,7 @@ declare const VideoDefinitionSchema: z.ZodObject<
                   | "frame"
                   | "render"
                   | "cutFrame"
-                  | "orbit";
+                  | "layout";
                 deterministic?: boolean | undefined;
               }
             >,
@@ -6213,7 +6213,7 @@ declare const VideoDefinitionSchema: z.ZodObject<
               | "frame"
               | "render"
               | "cutFrame"
-              | "orbit";
+              | "layout";
             deterministic?: boolean | undefined;
           }
       >;
@@ -6362,7 +6362,7 @@ declare const VideoDefinitionSchema: z.ZodObject<
                 | "frame"
                 | "render"
                 | "cutFrame"
-                | "orbit";
+                | "layout";
               deterministic?: boolean | undefined;
             }
         >
@@ -6511,7 +6511,7 @@ declare const VideoDefinitionSchema: z.ZodObject<
               | "frame"
               | "render"
               | "cutFrame"
-              | "orbit";
+              | "layout";
             deterministic?: boolean | undefined;
           }
       >;
@@ -6660,7 +6660,7 @@ declare const VideoDefinitionSchema: z.ZodObject<
                 | "frame"
                 | "render"
                 | "cutFrame"
-                | "orbit";
+                | "layout";
               deterministic?: boolean | undefined;
             }
         >
@@ -7076,16 +7076,420 @@ export type JsxVideoInputs = {
  *   });
  */
 export declare const jsxVideo: AssetAdapter<JsxVideoInputs, "video">;
-export type ImageOrbitInputs = {
-  master: MediaAsset<"image">;
-  yaw: number;
+export type Vec3 = [number, number, number];
+/** A row-major 3×3 rotation. */
+export type Mat3 = [number, number, number, number, number, number, number, number, number];
+/** Two opposite corners, in metres of the room frame. */
+export type Box = {
+  min: Vec3;
+  max: Vec3;
+};
+/** A box of one colour (`#rrggbb`), turned `yaw` degrees about its own centre. */
+export type Block = Box & {
+  color: string;
+  yaw?: number;
+};
+export type Build = {
+  hip: number;
+  hipWidth: number;
+  shoulder: number;
+  shoulderWidth: number;
+  neck: number;
+  head: number;
+  arm: [number, number];
+  leg: [number, number];
+  ankle: number;
+  hand: number;
+  stoop: number;
+  girth: number;
+};
+declare const BODY: {
+  adult: Build;
+  child: {
+    hip: number;
+    hipWidth: number;
+    shoulder: number;
+    shoulderWidth: number;
+    neck: number;
+    head: number;
+    arm: [number, number];
+    leg: [number, number];
+    ankle: number;
+    hand: number;
+    stoop: number;
+    girth: number;
+  };
+  elderly: {
+    stoop: number;
+    girth: number;
+    hip: number;
+    hipWidth: number;
+    shoulder: number;
+    shoulderWidth: number;
+    neck: number;
+    head: number;
+    arm: [number, number];
+    leg: [number, number];
+    ankle: number;
+    hand: number;
+  };
+  stocky: {
+    hipWidth: number;
+    shoulderWidth: number;
+    neck: number;
+    girth: number;
+    hip: number;
+    shoulder: number;
+    head: number;
+    arm: [number, number];
+    leg: [number, number];
+    ankle: number;
+    hand: number;
+    stoop: number;
+  };
+};
+export type Side = "L" | "R";
+export type HeldThing = {
+  /** Width, height and depth in metres. */
+  size: Vec3;
+  color: string;
+  at: "chest" | "face";
+};
+export type Footing = {
+  at: Vec3;
+  knee?: Vec3;
   pitch?: number;
-  distance?: number;
+  toe?: number;
+  off?: "seat";
+};
+export type Stance = Record<Side, Footing> & {
+  lift?: number;
+};
+declare const STAND: {
+  together: {
+    L: {
+      at: [number, number, number];
+    };
+    R: {
+      at: [number, number, number];
+    };
+  };
+  apart: Stance;
+  stepL: {
+    L: {
+      at: [number, number, number];
+      knee?: Vec3;
+      pitch?: number;
+      toe?: number;
+      off?: "seat";
+    };
+    R: Footing;
+  };
+  stepR: {
+    L: Footing;
+    R: {
+      at: [number, number, number];
+      knee?: Vec3;
+      pitch?: number;
+      toe?: number;
+      off?: "seat";
+    };
+  };
+};
+declare const SIT: {
+  together: Stance;
+  apart: Stance;
+  crossedL: {
+    L: Footing;
+    R: Footing;
+  };
+  crossedR: {
+    L: Footing;
+    R: Footing;
+  };
+  stretched: Stance;
+  tucked: Stance;
+  crossLegged: {
+    L: {
+      at: [number, number, number];
+      knee: [number, number, number];
+      toe: number;
+      off: "seat";
+    };
+    R: {
+      at: [number, number, number];
+      knee: [number, number, number];
+      toe: number;
+      off: "seat";
+    };
+  };
+  kneeling: {
+    lift: number;
+    L: Footing;
+    R: Footing;
+  };
+  kneesUp: Stance;
+};
+export type StandLegs = keyof typeof STAND;
+export type SitLegs = keyof typeof SIT;
+export type Shift = {
+  out?: number;
+  up?: number;
+  forward?: number;
+};
+export type BodyShift = {
+  left?: number;
+  up?: number;
+  forward?: number;
+};
+/**
+ * What a figure does beyond its named pose, each added to what the pose gives. Shifts are metres
+ * and turns degrees, left and right its own. `hips` moves the body over feet that stay; `elbows` and
+ * `knees` swing the joint outward while the hand or foot stays; `toes` turns them out. A `lean` is
+ * forward, a `nod` down, a `turn` and a `tilt` to its left.
+ */
+export type FigureAdjust = {
+  hips?: BodyShift;
+  torso?: {
+    lean?: number;
+    turn?: number;
+    tilt?: number;
+  };
+  head?: {
+    nod?: number;
+    turn?: number;
+    tilt?: number;
+  };
+  held?: BodyShift;
+  hands?: Partial<Record<Side, Shift>>;
+  elbows?: Partial<Record<Side, number>>;
+  feet?: Partial<Record<Side, Shift>>;
+  knees?: Partial<Record<Side, number>>;
+  toes?: Partial<Record<Side, number>>;
+};
+export type Limb = {
+  root: Vec3;
+  bend: Vec3;
+  end: Vec3;
+};
+export type Spine = (t: number) => {
+  p: Vec3;
+  turn: Mat3;
+};
+export type Reach = `${"hands" | "feet"}.${Side}`;
+export type Joints = {
+  build: Build;
+  height: number;
+  seated: boolean;
+  hip: Vec3;
+  spine: Spine;
+  head: Vec3;
+  headRotation: Mat3;
+  chestRotation: Mat3;
+  arms: Record<
+    Side,
+    Limb & {
+      tip: Vec3;
+    }
+  >;
+  legs: Record<
+    Side,
+    Limb & {
+      foot: Mat3;
+    }
+  >;
+  grip: Vec3 | null;
+  misses: Partial<Record<Reach, number>>;
+};
+export type Surface = {
+  positions: Vec3[];
+  normals: Vec3[];
+  indices: number[];
+  color: string;
+};
+export type Profile = readonly (readonly [number, number, number?, number?])[];
+declare class Dresser {
+  readonly joints: Joints;
+  readonly surfaces: Surface[];
+  private readonly m;
+  constructor(joints: Joints);
+  private tube;
+  ellipsoid(centre: Vec3, radii: Vec3, color: string, turn?: Mat3): void;
+  bone(a: Vec3, b: Vec3, profile: Profile, color: string): void;
+  torso(profile: Profile, color: string, open?: number): void;
+  hang(profile: Profile, color: string, open?: number): void;
+  limb({ root, bend, end }: Limb, upper: string, lower: string, r: number, ends: number): void;
+  hand(side: Side, color: string): void;
+  shoe(side: Side, color: string): void;
+  head(at: Vec3, radii: Vec3, color: string): void;
+  headRound(profile: readonly (readonly [number, number])[], back: number, color: string): void;
+  headHoop(at: Vec3, radius: number, thickness: number, color: string): void;
+  strip(points: readonly (readonly [number, number])[], half: number, color: string): void;
+  held({ size, color, at }: HeldThing): void;
+}
+export type Draw = (d: Dresser, color: string) => void;
+declare const HAIR: {
+  short: Draw;
+  balding: (d: Dresser, color: string) => void;
+  bob: Draw;
+  long: (d: Dresser, color: string) => void;
+  bun: (d: Dresser, color: string) => void;
+};
+declare const TOP: {
+  shirt: (d: Dresser, color: string) => void;
+  hoodie: (d: Dresser, color: string) => void;
+  jacket: (d: Dresser, color: string, inner: string) => void;
+  longCoat: (d: Dresser, color: string, inner: string) => void;
+};
+declare const BOTTOM: {
+  trousers: (d: Dresser, color: string) => void;
+  skirt: (d: Dresser, color: string, skin: string, shins: string) => void;
+  longSkirt: (d: Dresser, color: string, skin: string, shins: string) => void;
+};
+declare const EXTRA: {
+  roundGlasses: {
+    color: string;
+    draw: (d: Dresser, color: string) => void;
+  };
+  hat: {
+    color: string;
+    draw: (d: Dresser, color: string) => void;
+  };
+  beard: {
+    color: string;
+    draw: (d: Dresser, color: string) => void;
+  };
+  tie: {
+    color: string;
+    draw: (d: Dresser, color: string) => void;
+  };
+};
+/**
+ * How a character reads as an outline and rough colours, one per character. Every colour is
+ * `#rrggbb` and `height` is metres. A `top`'s third entry is what shows under a jacket or coat;
+ * `legs` colours the legs under a skirt, `skin` when absent. `attach` adds an ellipsoid to the head
+ * for an outline no part gives, `at` and `size` in radii of the head from its centre: +x its left,
+ * +y up, +z where it faces.
+ */
+export type FigureLook = {
+  body: keyof typeof BODY;
+  height: number;
+  skin: string;
+  hair: readonly [keyof typeof HAIR, string];
+  top: readonly [keyof typeof TOP, string, string?];
+  bottom: readonly [keyof typeof BOTTOM, string];
+  legs?: string;
+  shoes?: string;
+  extras?: readonly (readonly [keyof typeof EXTRA, string?])[];
+  attach?: readonly {
+    at: Vec3;
+    size: Vec3;
+    color: string;
+  }[];
+};
+/** A pixel of the picture. */
+export type PicturePoint = [x: number, y: number];
+/**
+ * One real height, which sets the room's scale: `from` a pixel on the floor, `to` one straight above
+ * it on the same thing, `metres` the height between them.
+ */
+export type LayoutMeasure = {
+  from: PicturePoint;
+  to: PicturePoint;
+  metres: number;
+};
+/** What a location's picture does not say about its room, in metres of the room's frame. */
+export type LayoutSet = {
+  measure?: LayoutMeasure;
+  drop?: Box[];
+  blocks?: Block[];
+};
+/** A pixel of the picture, standing for what it shows, or a place in the room in metres. */
+export type LayoutPoint = PicturePoint | Vec3;
+/**
+ * A person in the room. `standAt` is the floor under a standing one, `seatAt` a place on the seat of
+ * a seated one. `facing` is degrees from the picture's camera: 0 toward it, positive toward the
+ * picture's right. `legs` names how they are placed, `together` when absent — `crossedL` the left
+ * over the right, `stepL` the left ahead; `crossLegged`, `kneeling` and `kneesUp` rest on the seat
+ * itself, the floor or a couch. `hands` puts its own left or right hand on a thing, over what `arms`
+ * and `holds` say, the body leaning as far as that needs; `feet` stands a foot on one, over `legs`.
+ * `looksAt` turns the head. `adjust` moves what all of these give.
+ */
+export type LayoutFigure = {
+  look: FigureLook;
+  facing: number;
+  holds?: HeldThing;
+  hands?: {
+    L?: LayoutPoint;
+    R?: LayoutPoint;
+  };
+  feet?: {
+    L?: LayoutPoint;
+    R?: LayoutPoint;
+  };
+  looksAt?: LayoutPoint;
+  adjust?: FigureAdjust;
+} & (
+  | {
+      pose: "stand";
+      standAt: LayoutPoint;
+      legs?: StandLegs;
+      arms?: "down";
+    }
+  | {
+      pose: "sit";
+      seatAt: LayoutPoint;
+      legs?: SitLegs;
+      arms?: "down" | "lap";
+    }
+);
+/**
+ * `about` is the point the camera turns around and looks at — a pixel of the picture, or a place in
+ * the room in metres — and `aim` the height it looks at there instead. `yaw` turns it from the
+ * picture's camera in degrees, rightward; `distance` is how far off it stands on the floor, `eye`
+ * how high (the picture camera's height when absent). What is nearer than `near` is not drawn.
+ */
+export type LayoutCamera = {
+  about: PicturePoint | Vec3;
+  yaw: number;
+  distance: number;
+  eye?: number;
+  aim?: number;
+  fovY: number;
+  near?: number;
+};
+/** A window of the picture, in its pixels, from the picture's own camera; people stand in it. */
+export type LayoutCrop = {
+  crop: [x: number, y: number, width: number, height: number];
+};
+export type OrbitCamera = Omit<LayoutCamera, "fovY"> & {
   fovY?: number;
+};
+export type MeasuredSet = LayoutSet & {
+  measure: LayoutMeasure;
+};
+/** A setup's frame, which its plate's layout and its keyframes' share. */
+export type LayoutFrame = {
+  picture: MediaAsset<"image">;
+  camera: OrbitCamera | LayoutCrop;
+  set: MeasuredSet;
+};
+export type ImageLayoutInputs = {
+  picture: MediaAsset<"image">;
+  camera: OrbitCamera | LayoutCrop;
   width?: number;
   height?: number;
-};
-export declare const imageOrbit: AssetAdapter<ImageOrbitInputs, "image">;
+} & (
+  | {
+      set?: LayoutSet;
+      figures?: undefined;
+    }
+  | {
+      set: MeasuredSet;
+      figures: LayoutFigure[];
+    }
+);
+export declare const imageLayout: AssetAdapter<ImageLayoutInputs, "image">;
 declare const ScriptLineSchema: z.ZodUnion<
   [
     z.ZodObject<
@@ -7327,6 +7731,7 @@ declare const DIRECTION_FINDINGS: {
   "setup-atomized": DirectionFindingSpec<"waive", true>;
   "view-unrealized": DirectionFindingSpec<"waive", false>;
   "plate-unviewed": DirectionFindingSpec<"waive", false>;
+  "plate-unlaid": DirectionFindingSpec<"waive", true>;
   "view-unanchored": DirectionFindingSpec<"waive", false>;
   "view-unnamed": DirectionFindingSpec<"waive", true>;
   "multi-sentence-action": DirectionFindingSpec<"waive", false>;
@@ -7339,6 +7744,7 @@ declare const DIRECTION_FINDINGS: {
   "lineup-inconsistent": DirectionFindingSpec<"waive", false>;
   "location-backtrack": DirectionFindingSpec<"waive", false>;
   "character-unconsumed": DirectionFindingSpec<"waive", true>;
+  "panel-unposed": DirectionFindingSpec<"waive", true>;
   "slot-order-mismatch": DirectionFindingSpec<"waive", true>;
   "plate-recropped": DirectionFindingSpec<"waive", true>;
   "landmark-flipped": DirectionFindingSpec<"waive", false>;
@@ -8629,6 +9035,7 @@ export type Character = {
   promptDepiction: string;
   description: string;
   voice?: Voice;
+  figure?: false;
 };
 export type Prop = {
   name: string;
@@ -15046,7 +15453,7 @@ export declare const adapters: {
   videoFrame: AssetAdapter<VideoFrameInputs, "image">;
   jsxImage: AssetAdapter<JsxImageInputs, "image">;
   jsxVideo: AssetAdapter<JsxVideoInputs, "video">;
-  imageOrbit: AssetAdapter<ImageOrbitInputs, "image">;
+  imageLayout: AssetAdapter<ImageLayoutInputs, "image">;
 };
 export type KontePlaceholder = string & {
   readonly __brand: "KontePlaceholder";

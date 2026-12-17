@@ -8,11 +8,12 @@ import type {
   WaitForCompletionResult,
   WaitOptions,
 } from "../core/backend.js";
+import { NOTES_METADATA_KEY } from "../core/backend.js";
 import { assertRetimeRate, atempoChain, retimeRate } from "../core/audio-retime.js";
 import { parsePlaceholder } from "../core/dsl/shot-context.js";
 import { KonteError } from "../core/errors.js";
 import { SINGLE_FRAME_INPUT_ARGS, SINGLE_FRAME_OUTPUT_ARGS } from "../core/ffmpeg-binary.js";
-import { runFfmpeg } from "../core/ffmpeg-exec.js";
+import { runFfmpeg, stillCropFilter } from "../core/ffmpeg-exec.js";
 import { extractFrameAt, lastSeekableTime } from "../core/frame-extract.js";
 import { requireFileWithinRoot } from "../core/path-containment.js";
 import {
@@ -25,7 +26,7 @@ import { trimVideo } from "../core/ffmpeg.js";
 import { probeMediaDuration, probeVideo } from "../core/video-probe.js";
 import type { LocalAssetDefinition } from "../core/types/index.js";
 import { formatSeconds } from "../core/format-duration.js";
-import { videoCacheDir } from "../core/video-cache.js";
+import { pointMapDir } from "../core/video-cache.js";
 import { type LocalInputs, localInputs } from "./inputs.js";
 
 // A middle take carries a fade at each end, the first and last one at one.
@@ -60,22 +61,27 @@ export class LocalBackend implements GenerationBackend {
   }
 
   async submit(request: GenerationRequest): Promise<SubmitResult> {
-    await this.generate(request);
-    return { backendJobId: `local-${request.variantId}` };
+    const { metadata } = await this.generate(request);
+    return { backendJobId: `local-${request.variantId}`, metadata };
   }
 
   // Local media ops run synchronously inside submit() (there is no external job to poll), so this
   // is a private helper, not part of GenerationBackend.
   private async generate(request: GenerationRequest): Promise<GenerationResult> {
     const def = this.assertLocalDef(request.assetDefinition);
+    const notes: string[] = [];
     const outputFile = await this.executeOperation(
       def,
       request.outputDir,
       request.resolvedDependencies,
       request.address,
+      notes,
       request.onLog,
     );
-    return { files: [outputFile], metadata: {} };
+    return {
+      files: [outputFile],
+      metadata: notes.length > 0 ? { [NOTES_METADATA_KEY]: notes } : {},
+    };
   }
 
   async waitForCompletion(
@@ -130,6 +136,7 @@ export class LocalBackend implements GenerationBackend {
     outputDir: string,
     resolvedDependencies: Record<string, string>,
     address: string,
+    notes: string[],
     onLog?: (line: string) => void,
   ): Promise<string> {
     await fs.mkdir(outputDir, { recursive: true });
@@ -175,8 +182,14 @@ export class LocalBackend implements GenerationBackend {
         });
         break;
       }
-      case "orbit":
-        await this.renderOrbit(localInputs(def, "orbit"), outputFile, resolvedDependencies);
+      case "layout":
+        notes.push(
+          ...(await this.renderLayout(
+            localInputs(def, "layout"),
+            outputFile,
+            resolvedDependencies,
+          )),
+        );
         break;
       case "render":
         if (def.mediaType === "video") {
@@ -213,19 +226,39 @@ export class LocalBackend implements GenerationBackend {
     return requireFileWithinRoot(this.videoRoot, resolvedDependencies[key] ?? placeholder);
   }
 
-  private async renderOrbit(
-    inputs: LocalInputs<"orbit">,
+  private async renderLayout(
+    inputs: LocalInputs<"layout">,
     outputFile: string,
     resolvedDependencies: Record<string, string>,
-  ): Promise<void> {
-    const { renderOrbit } = await import("../core/image-orbit.js");
-    await renderOrbit({
-      masterFile: await this.resolveDependencyFile(inputs.master, resolvedDependencies),
-      pose: inputs.pose,
+  ): Promise<string[]> {
+    if ("crop" in inputs.camera && !inputs.figures?.length) {
+      const [x, y, width, height] = inputs.camera.crop;
+      await this.cropImage(
+        {
+          image: inputs.picture,
+          x,
+          y,
+          width,
+          height,
+          outWidth: inputs.width,
+          outHeight: inputs.height,
+        },
+        outputFile,
+        resolvedDependencies,
+      );
+      return [];
+    }
+    const { renderLayout } = await import("../core/image-layout.js");
+    const { notes } = await renderLayout({
+      pictureFile: await this.resolveDependencyFile(inputs.picture, resolvedDependencies),
+      camera: inputs.camera,
+      set: inputs.set ?? {},
+      figures: inputs.figures,
       size: { width: inputs.width, height: inputs.height },
       outputFile,
-      cacheDir: videoCacheDir(this.videoRoot, "moge"),
+      cacheDir: pointMapDir(this.videoRoot),
     });
+    return notes;
   }
 
   private async resizeImage(
@@ -250,17 +283,23 @@ export class LocalBackend implements GenerationBackend {
     const inputFile = await this.resolveDependencyFile(inputs.image, resolvedDependencies);
 
     // One filtergraph, so the window is cut at the master's own resolution and the scale down to
-    // the canvas is the only resampling the pixels see.
+    // the canvas is the only resampling the pixels see. ffmpeg slides a window that runs past an
+    // edge back inside, but fails one larger than the picture, so an overrun is sized past it.
+    const within = (size: number, start: number, full: string): string =>
+      `if(gt(${start + size}\\,${full})\\,${full}+1\\,${size})`;
     const args = [
       "-y",
       "-i",
       inputFile,
       "-vf",
-      `crop=${width}:${height}:${x}:${y},scale=${outWidth}:${outHeight}`,
+      `${stillCropFilter(within(width, x, "iw"), within(height, y, "ih"), x, y)},scale=${outWidth}:${outHeight}`,
       outputFile,
     ];
 
-    await runFfmpeg(args, "ffmpeg cropImage failed");
+    await runFfmpeg(
+      args,
+      `ffmpeg could not cut ${width}x${height} at ${x},${y}, which must lie inside the picture`,
+    );
   }
 
   // konte's own primitive, reachable only through the `internalTestImage` fixture — there is no

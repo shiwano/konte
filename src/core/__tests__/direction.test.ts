@@ -1154,6 +1154,8 @@ describe("checkDirection setups", () => {
       deterministicPlates?: readonly string[];
       unviewed?: readonly string[];
       unviewedBy?: Record<string, string[]>;
+      unlaid?: readonly string[];
+      unlaidBy?: Record<string, string[]>;
       unanchoredViews?: readonly string[];
       referenceImageTexts?: Record<string, string[]>;
       accepted?: readonly string[];
@@ -1176,6 +1178,11 @@ describe("checkDirection setups", () => {
     deterministicPlateIds: gaps.deterministicPlates ?? [],
     unviewedPlateIds: gaps.unviewed ?? [],
     unviewedBy: new Map(Object.entries(gaps.unviewedBy ?? {})),
+    unlaidPlateIds: gaps.unlaid ?? [],
+    unlaidBy: new Map(Object.entries(gaps.unlaidBy ?? {})),
+    unlaidPanels: new Map(
+      Object.entries(gaps.unlaidBy ?? {}).map(([setupId, ids]) => [setupId, ids.map(keyOf)]),
+    ),
     unanchoredViews: gaps.unanchoredViews ?? [],
     referenceImageTexts: gaps.referenceImageTexts ?? {},
     acceptedPlateIds: gaps.accepted ?? [],
@@ -1958,7 +1965,7 @@ describe("checkDirection setups", () => {
       state: AnimaticSetupState = plates(["top"]),
     ) =>
       checkDirection(d, { referenceAssetNames, animaticSetups: state }).active.filter((f) =>
-        ["view-unrealized", "plate-unviewed", "view-unanchored"].includes(f.code),
+        ["view-unrealized", "plate-unviewed", "view-unanchored", "plate-unlaid"].includes(f.code),
       );
 
     it("demands an image of every view a location declares but front", () => {
@@ -2008,6 +2015,43 @@ describe("checkDirection setups", () => {
       expect(findings.map((f) => [f.code, f.subject])).toEqual([["plate-unviewed", "desk"]]);
       expect(findings[0]?.message).toContain('"01"');
       expect(findings[0]?.message).toContain("`reference.here`");
+    });
+
+    it("asks a generated plate for a layout of its view's image", () => {
+      const state = plates(["top"], { unlaid: ["top"] });
+      const findings = codes(viewed, ["here", "view.here.top"], state);
+      expect(findings.map((f) => [f.code, f.subject])).toEqual([["plate-unlaid", "top"]]);
+      expect(findings[0]?.message).toContain("`reference.view.here.top`");
+      expect(findings[0]?.judgedBy).toEqual(["animatic:plate.top"]);
+      const signed = checkDirection(viewed, {
+        referenceAssetNames: ["here", "view.here.top"],
+        animaticSetups: state,
+        accepted: (address) => address === "animatic:plate.top",
+      });
+      expect(signed.active.map((f) => f.code)).not.toContain("plate-unlaid");
+    });
+
+    it("asks the plate only a closer setup stands on for one", () => {
+      const onlyMedium = axis([{ ...shot("01", "ordinary", 3), setup: "medium" }]);
+      const state = plates(["wide", "medium"], { unlaid: ["wide", "medium"] });
+      const findings = codes(onlyMedium, ["here"], state);
+      expect(findings.map((f) => [f.code, f.subject])).toEqual([
+        ["plate-unlaid", "wide"],
+        ["plate-unlaid", "medium"],
+      ]);
+      expect(findings[0]?.message).toContain("`reference.here`");
+      expect(findings[1]?.message).toContain("`plates.wide`");
+    });
+
+    it("asks a plate-less setup's keyframes for one, and waits for the picture", () => {
+      const state = plates(["top"], { unlaid: ["top"], unlaidBy: { desk: ["01"] } });
+      const findings = codes(viewed, ["here"], state);
+      expect(findings.map((f) => [f.code, f.subject])).toEqual([
+        ["view-unrealized", "here.top"],
+        ["plate-unlaid", "desk"],
+      ]);
+      expect(findings[1]?.message).toContain('"01"');
+      expect(findings[1]?.judgedBy).toEqual([keyOf("01")]);
     });
 
     it("waits for the view image before naming it", () => {

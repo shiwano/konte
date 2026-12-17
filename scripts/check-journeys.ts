@@ -48,6 +48,11 @@ import { adapterGuides, GUIDE_SPECIFIER_PREFIX } from "../src/core/dsl/adapter.j
 // passed. A cut is logged the same way and drops that journey's older entries.
 //
 // Budget log:
+// - adaptation 36,700 → 36,750, persuasion 35,950 → 36,000: `panel-unposed` — a character no figure
+//   stands in for, declared `figure: false`.
+// - adaptation 36,450 → 36,700, persuasion 35,700 → 35,950: a keyframe drawn over a layout with its
+//   people posed in it, from the frame its plate is laid out from.
+// - imageLayout 1,500 → 2,550: `figures` — the people in a layout, and where a note on their pose goes.
 // - dev-render 10,900 → 11,000: the pages' languages — a page string as a dictionary entry, a
 //   direction finding's message composed from it.
 // - konte-prompt-critic 4,050 → 4,150: `turbo-misfit` — the take's turbo side against the conditions
@@ -233,12 +238,12 @@ const SHIPPED_JOURNEYS = [
   },
   {
     name: "adaptation",
-    budget: 36_450,
+    budget: 36_750,
     files: [...VIDEO_FILES, `${SKILLS}/scenario-guide/references/adaptation.md`],
   },
   {
     name: "persuasion",
-    budget: 35_700,
+    budget: 36_000,
     files: VIDEO_FILES.map((file) =>
       file.endsWith("/story.md") ? `${SKILLS}/scenario-guide/references/persuasion.md` : file,
     ),
@@ -456,6 +461,7 @@ const ADAPTER_BUDGETS: Record<string, number> = {
   falSeedance25R2v: 550,
   falSeedance25T2v: 550,
   imageCrop: 650,
+  imageLayout: 2_550,
   jsxImage: 1_100,
   jsxVideo: 1_550,
   videoFrame: 350,

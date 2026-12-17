@@ -93,16 +93,65 @@ type SetupAnchorGaps = {
   framePanels: Map<string, Map<string, string[]>>;
   // Setup ids whose plate has no generative step.
   deterministicPlates: string[];
+  // Setup ids whose plate is generated with no layout of its camera behind it.
+  unlaidPlates: string[];
+  // The same of the shots on a setup with no plate, and the keyframes of those frames.
+  unlaidShots: Map<string, string[]>;
+  unlaidPanels: Map<string, string[]>;
 };
+
+// The animatic's entries and what the reference stage derives without a model.
+function withDeterministicReference(
+  entryOf: (address: string) => AssetDefinition | undefined,
+  referenceOf: (address: string) => AssetDefinition | undefined,
+): (address: string) => AssetDefinition | undefined {
+  return (address) => {
+    const own = entryOf(address);
+    if (own) return own;
+    const entry = referenceOf(address);
+    return entry?.deterministic === true ? entry : undefined;
+  };
+}
+
+// Whether a picture is generated, and whether an `imageLayout` of `place` is behind it, on either
+// stage. The walk stops at a picture of another camera: another setup's, or one the reference stage
+// generates.
+function walkLayout(
+  root: string,
+  place: string,
+  otherCamera: (address: string) => boolean,
+  entryOf: (address: string) => AssetDefinition | undefined,
+  referenceOf: (address: string) => AssetDefinition | undefined,
+): { generative: boolean; laid: boolean } {
+  const either = withDeterministicReference(entryOf, referenceOf);
+  const entries = orderedChainAddresses(
+    [root],
+    either,
+    (address) => address !== root && otherCamera(address),
+  ).flatMap((address) => either(address) ?? []);
+  return {
+    generative: entries.some((entry) => entry.deterministic !== true),
+    laid: entries.some(
+      (entry) =>
+        entry.kind === "local" &&
+        entry.operation === "layout" &&
+        walkPictureChain([...extractRefs(entry)], place, either).reached,
+    ),
+  };
+}
 
 export function listSetupAnchorGaps(
   animatic: AnimaticDefinition,
   frames: readonly BoardFrame[],
   locationBySetup: ReadonlyMap<string, string>,
   viewBySetup: ReadonlyMap<string, View> = new Map(),
+  reference: { topLevelAssets?: Record<string, AssetDefinition> } | null = null,
 ): SetupAnchorGaps {
   const plates = platesOf(animatic);
   const entryOf = animaticEntryResolver(animatic);
+  const referenceOf = referenceEntryResolver(reference?.topLevelAssets ?? {});
+  const plateAddresses = new Set(exposedPlateIdsOf(animatic).map((id) => formatPlateAddress(id)));
+  const isPlate = (address: string): boolean => plateAddresses.has(address);
   const viewImageOf = (setupId: string, location: string): string | undefined => {
     const view = viewBySetup.get(setupId);
     if (view === undefined) return undefined;
@@ -114,6 +163,7 @@ export function listSetupAnchorGaps(
   const unanchoredPlates: string[] = [];
   const unviewedPlates: string[] = [];
   const deterministicPlates: string[] = [];
+  const unlaidPlates: string[] = [];
   for (const setupId of Object.keys(plates)) {
     // An unknown setup id is the direction's own finding (`unused-setup` / a plate keyed off-roster);
     // reporting it again as unanchored would name the wrong fix.
@@ -129,11 +179,21 @@ export function listSetupAnchorGaps(
     if ((walk.generative || walk.touchedReference) && !walk.reached) unanchoredPlates.push(setupId);
     if (walk.reached && viewImage !== undefined && !walk.reachedView) unviewedPlates.push(setupId);
     if (!walk.generative) deterministicPlates.push(setupId);
+    const layout = walkLayout(
+      formatPlateAddress(setupId),
+      formatReferenceAddress(location),
+      isPlate,
+      entryOf,
+      referenceOf,
+    );
+    if (layout.generative && !layout.laid) unlaidPlates.push(setupId);
   }
 
   const unviewedShots = new Map<string, string[]>();
   const unanchoredShots = new Map<string, string[]>();
   const unanchoredPanels = new Map<string, string[]>();
+  const unlaidShots = new Map<string, string[]>();
+  const unlaidPanels = new Map<string, string[]>();
   const deterministicShots = new Map<string, number>();
   const framePanels = new Map<string, Map<string, string[]>>();
   const addPanels = (setupId: string, shotId: string, panels: readonly string[]) => {
@@ -142,6 +202,14 @@ export function listSetupAnchorGaps(
     bySetup.set(shotId, [...(bySetup.get(shotId) ?? []), ...panels]);
   };
   const shotById = new Map(animatic.shots.map((shot) => [shot.id, shot]));
+  const setupsByPanel = new Map<string, Set<string>>();
+  for (const { shotId, lane, setup } of frames) {
+    const shot = shotById.get(shotId);
+    if (shot === undefined || isPendingAnimaticShot(shot)) continue;
+    for (const { address } of lanePanels(shot, lane)) {
+      setupsByPanel.set(address, (setupsByPanel.get(address) ?? new Set()).add(setup));
+    }
+  }
   for (const frame of frames) {
     const shot = shotById.get(frame.shotId);
     const setupId = frame.setup;
@@ -183,6 +251,19 @@ export function listSetupAnchorGaps(
     addPanels(setupId, shot.id, panels);
     if (!walk.reached)
       unanchoredPanels.set(setupId, [...(unanchoredPanels.get(setupId) ?? []), ...panels]);
+    if (!(setupId in plates) && location !== undefined) {
+      const place = formatReferenceAddress(location);
+      const otherCamera = (address: string): boolean =>
+        isPlate(address) || setupsByPanel.get(address)?.has(setupId) === false;
+      const unlaid = panels.filter((panel) => {
+        const layout = walkLayout(panel, place, otherCamera, entryOf, referenceOf);
+        return layout.generative && !layout.laid;
+      });
+      if (unlaid.length > 0) {
+        unlaidPanels.set(setupId, [...(unlaidPanels.get(setupId) ?? []), ...unlaid]);
+        unlaidShots.set(setupId, [...new Set([...(unlaidShots.get(setupId) ?? []), shot.id])]);
+      }
+    }
     const gaps = !walk.reached
       ? unanchoredShots
       : viewImage !== undefined && !walk.reachedView
@@ -203,12 +284,15 @@ export function listSetupAnchorGaps(
     deterministicShots,
     framePanels,
     deterministicPlates,
+    unlaidPlates,
+    unlaidShots,
+    unlaidPanels,
   };
 }
 
 /**
- * One `imageCrop` as the nesting check reads it: the address it cuts and the window it takes, in that
- * source's own pixels.
+ * One `imageCrop`, or `imageLayout` from the picture's own camera, as the nesting check reads it: the
+ * address it cuts and the window it takes, in that source's own pixels.
  */
 type CropWindow = {
   image: string;
@@ -220,9 +304,23 @@ type CropWindow = {
   outHeight: number;
 };
 
-export function cropWindowOf(inputs: Record<string, unknown>): CropWindow | null {
-  const image = typeof inputs.image === "string" ? parsePlaceholder(inputs.image) : null;
-  const geometry = ["x", "y", "width", "height", "outWidth", "outHeight"].map((key) => inputs[key]);
+export function cropWindowOf(entry: AssetDefinition): CropWindow | null {
+  if (entry.kind !== "local") return null;
+  const { inputs } = entry;
+  let source: unknown;
+  let geometry: unknown[];
+  if (entry.operation === "crop") {
+    source = inputs.image;
+    geometry = ["x", "y", "width", "height", "outWidth", "outHeight"].map((key) => inputs[key]);
+  } else if (entry.operation === "layout") {
+    const { crop } = inputs.camera as { crop?: unknown };
+    if (!Array.isArray(crop)) return null;
+    source = inputs.picture;
+    geometry = [...crop, inputs.width, inputs.height];
+  } else {
+    return null;
+  }
+  const image = typeof source === "string" ? parsePlaceholder(source) : null;
   if (!image || image === "seed" || geometry.some((n) => typeof n !== "number")) return null;
   const [x, y, width, height, outWidth, outHeight] = geometry as number[];
   return {
@@ -251,10 +349,8 @@ function cropsInChain(
     seen.add(address);
     const entry = entryOf(address);
     if (!entry) continue;
-    if (entry.kind === "local" && entry.operation === "crop") {
-      const window = cropWindowOf(entry.inputs);
-      if (window) out.push(window);
-    }
+    const window = cropWindowOf(entry);
+    if (window) out.push(window);
     queue.push(...extractRefs(entry));
   }
   return out;
@@ -292,12 +388,19 @@ function cutSources(animatic: AnimaticDefinition): Map<string, Set<string>> {
   return out;
 }
 
+function sizeInputs({
+  width,
+  height,
+}: Record<string, unknown>): { width: number; height: number } | undefined {
+  return typeof width === "number" && typeof height === "number" ? { width, height } : undefined;
+}
+
 // The parent plate's own frame, where the definition states it: a crop is rendered at its
-// `outWidth`/`outHeight`. A generated or handed-over plate has no size on the graph, and the canvas
-// is a guess that would report a legal window as a gap.
+// `outWidth`/`outHeight`, a layout at its `width`/`height`. A generated or handed-over plate has no
+// size on the graph, and the canvas is a guess that would report a legal window as a gap.
 function parentFrameSize(plate: AssetDefinition): { width: number; height: number } | undefined {
-  if (plate.kind !== "local" || plate.operation !== "crop") return undefined;
-  const own = cropWindowOf(plate.inputs);
+  if (plate.kind === "local" && plate.operation === "layout") return sizeInputs(plate.inputs);
+  const own = cropWindowOf(plate);
   return own ? { width: own.outWidth, height: own.outHeight } : undefined;
 }
 
@@ -356,8 +459,7 @@ export function listSetupNestGaps(
 
 function statedFrameSize(entry: AssetDefinition): { width: number; height: number } | undefined {
   if (entry.kind !== "local" || entry.operation !== "resize") return parentFrameSize(entry);
-  const { width, height } = entry.inputs;
-  return typeof width === "number" && typeof height === "number" ? { width, height } : undefined;
+  return sizeInputs(entry.inputs);
 }
 
 // A crop on the path from a panel back to its plate — not the plate's own crop of its master, which
@@ -371,13 +473,11 @@ function recropsPlate(
   return [...chain].some((address) => {
     if (address === plate) return false;
     const entry = entryOf(address);
-    if (entry?.kind !== "local" || entry.operation !== "crop") return false;
-    if (!chainAddresses([address], entryOf).has(plate)) return false;
-    const window = cropWindowOf(entry.inputs);
-    const source = window ? entryOf(window.image) : undefined;
+    const window = entry && cropWindowOf(entry);
+    if (!window || !chainAddresses([address], entryOf).has(plate)) return false;
+    const source = entryOf(window.image);
     const frame = source ? statedFrameSize(source) : undefined;
     return !(
-      window &&
       frame &&
       window.x === 0 &&
       window.y === 0 &&
@@ -939,8 +1039,12 @@ export function listPanelReferenceSlots(animatic: AnimaticDefinition): PanelSlot
 // The references each developed animatic shot's keyframes stand on — what `character-unconsumed`
 // reads. Unlike `listPanelReferenceSlots`, this walks the CHAIN behind each panel rather than its own
 // inputs: a keyframe drawn from an earlier keyframe carries that frame's subjects in the picture.
-export function listPanelReferenceReach(animatic: AnimaticDefinition): PanelReach[] {
+export function listPanelReferenceReach(
+  animatic: AnimaticDefinition,
+  reference: { topLevelAssets?: Record<string, AssetDefinition> } | null = null,
+): PanelReach[] {
   const entryOf = animaticEntryResolver(animatic);
+  const posed = posedPanels(animatic, reference);
   const out: PanelReach[] = [];
   for (const shot of animatic.shots) {
     if (isPendingAnimaticShot(shot)) continue;
@@ -951,11 +1055,64 @@ export function listPanelReferenceReach(animatic: AnimaticDefinition): PanelReac
           lane,
           panel: panel.address,
           ...walkReferenceReach(panel.address, entryOf),
+          posed: posed(panel.address, shot.id, lane),
         });
       }
     }
   }
   return out;
+}
+
+// Whether a keyframe's people stand in a layout with figures, on either stage, or were settled by the
+// keyframe its frame opens on. Another shot's keyframe shown as is answers there. The walk
+// stops at what draws another frame: a plate, and any other frame's keyframe.
+function posedPanels(
+  animatic: AnimaticDefinition,
+  reference: { topLevelAssets?: Record<string, AssetDefinition> } | null,
+): (root: string, shotId: string, lane: PanelLane) => boolean {
+  const plates = new Set(exposedPlateIdsOf(animatic).map((id) => formatPlateAddress(id)));
+  const panels = new Map(
+    animatic.shots.flatMap((shot) =>
+      isPendingAnimaticShot(shot)
+        ? []
+        : LANES.flatMap((lane) =>
+            lanePanels(shot, lane).map(
+              ({ address }, i) =>
+                [address, { frame: `${shot.id}/${lane}`, opens: i === 0 }] as const,
+            ),
+          ),
+    ),
+  );
+  const entryOf = withDeterministicReference(
+    animaticEntryResolver(animatic),
+    referenceEntryResolver(reference?.topLevelAssets ?? {}),
+  );
+  return (root, shotId, lane) => {
+    const owner = tryParseAddress(root);
+    if (owner?.stage === "animatic" && owner.kind === "shot" && owner.shotId !== shotId) {
+      return true;
+    }
+    let goesOn = false;
+    const chain = orderedChainAddresses([root], entryOf, (address) => {
+      if (address === root) return false;
+      const panel = panels.get(address);
+      if (panel?.frame !== `${shotId}/${lane}`) return panel !== undefined || plates.has(address);
+      if (panel.opens) goesOn = true;
+      return panel.opens;
+    });
+    return (
+      goesOn ||
+      chain.some((address) => {
+        const entry = entryOf(address);
+        return (
+          entry?.kind === "local" &&
+          entry.operation === "layout" &&
+          Array.isArray(entry.inputs.figures) &&
+          entry.inputs.figures.length > 0
+        );
+      })
+    );
+  };
 }
 
 // A `reference:<id>` is a leaf: what is behind a reference sheet is the sheet's business.
@@ -985,6 +1142,17 @@ function walkReferenceReach(
 }
 
 // One address → its declaration, over the animatic's plates, timeline and shots.
+function referenceEntryResolver(
+  assets: Record<string, AssetDefinition>,
+): (address: string) => AssetDefinition | undefined {
+  return (address) => {
+    const parsed = tryParseAddress(address);
+    return parsed?.stage === "reference" && parsed.kind === "reference"
+      ? assets[parsed.assetName]
+      : undefined;
+  };
+}
+
 function animaticEntryResolver(
   animatic: AnimaticDefinition,
 ): (address: string) => AssetDefinition | undefined {
@@ -1049,12 +1217,7 @@ export function listViewAnchorGaps(reference: {
   topLevelAssets?: Record<string, AssetDefinition>;
 }): string[] {
   const assets = reference.topLevelAssets ?? {};
-  const entryOf = (address: string): AssetDefinition | undefined => {
-    const parsed = tryParseAddress(address);
-    return parsed?.stage === "reference" && parsed.kind === "reference"
-      ? assets[parsed.assetName]
-      : undefined;
-  };
+  const entryOf = referenceEntryResolver(assets);
   const out: string[] = [];
   for (const name of Object.keys(assets)) {
     const view = parseViewName(name);
@@ -1122,6 +1285,7 @@ export function animaticSetupState(
     collectShotFrames(direction),
     locationBySetup,
     viewBySetup,
+    reference,
   );
   // Only the declared windows: a root (`within: null`) and an undeclared one are cut from whatever
   // they like.
@@ -1142,6 +1306,9 @@ export function animaticSetupState(
     deterministicPlateIds: gaps.deterministicPlates,
     unviewedPlateIds: gaps.unviewedPlates,
     unviewedBy: gaps.unviewedShots,
+    unlaidPlateIds: gaps.unlaidPlates,
+    unlaidBy: gaps.unlaidShots,
+    unlaidPanels: gaps.unlaidPanels,
     unanchoredViews: reference ? listViewAnchorGaps(reference) : [],
     referenceImageTexts: reference ? listReferenceImageTexts(reference) : {},
     acceptedPlateIds: plateIds.filter(
@@ -1156,13 +1323,14 @@ export function stagingStageState(
   direction: Direction,
   animatic: AnimaticDefinition,
   video: VideoDefinition | null,
+  reference: ReferenceDefinition | null,
 ): StagingStageState {
   const frames = collectShotFrames(direction);
   const passers = frames.some((f) => (f.passing?.length ?? 0) > 0);
   const plateTexts = listPlateTexts(animatic);
   return {
     panelSlots: listPanelReferenceSlots(animatic),
-    panelReach: listPanelReferenceReach(animatic),
+    panelReach: listPanelReferenceReach(animatic, reference),
     plateRecrops: listPlateRecrops(animatic, frames),
     panelPrompts: listPanelPromptText(animatic),
     plateTexts,

@@ -13,7 +13,7 @@ import {
 import { definitionForAddress } from "../../../core/definition-hashes.js";
 import { KonteError } from "../../../core/errors.js";
 import { ensureFfmpeg } from "../../../core/ffmpeg.js";
-import { runFfmpeg } from "../../../core/ffmpeg-exec.js";
+import { runFfmpeg, stillCropFilter } from "../../../core/ffmpeg-exec.js";
 import { SINGLE_FRAME_INPUT_ARGS, SINGLE_FRAME_OUTPUT_ARGS } from "../../../core/ffmpeg-binary.js";
 import { cropWindowOf } from "../../../core/board-analysis.js";
 import { inferMediaType } from "../../../core/media-type.js";
@@ -125,7 +125,7 @@ outlined in its own color; the second is each window as imageCrop would render i
 output size, its cell naming its color and geometry. Writes nothing to the definition or state.
 
 <image> is a variant id (v-…) or an address, standing for the take it resolves to. When it is an
-imageCrop asset (a plate cut from a master), its master is the source, its own window is shown as
+imageCrop asset (a plate cut from a master), or an imageLayout with a camera.crop, its master is the source, its own window is shown as
 "current", and every --rect is on the master and rendered at that asset's output size. Otherwise
 the image itself is the source and each window is rendered at the animatic's canvas (the video's,
 with no animatic). A window whose aspect differs from the output's is reported: imageCrop stretches it.
@@ -164,12 +164,16 @@ Examples:
       }
 
       let own: ReturnType<typeof cropWindowOf> = null;
+      let ownInput = "";
       const definition = definitions && definitionForAddress(definitions, address);
       if (definition) {
         try {
           const entry = getAssetEntry(definition, address);
-          if (entry.kind === "local" && entry.operation === "crop")
-            own = cropWindowOf(entry.inputs);
+          own = cropWindowOf(entry);
+          ownInput =
+            entry.kind === "local" && entry.operation === "layout"
+              ? "imageLayout's camera.crop to its x, y, width, height"
+              : "imageCrop's x/y/width/height to its values";
         } catch {
           // An address no loaded stage declares has no window of its own.
         }
@@ -193,7 +197,7 @@ Examples:
         if (rects.length === 0) {
           throw new KonteError(
             "INVALID_OPTION",
-            `${address} is not an imageCrop — pass --rect x,y,width,height`,
+            `${address} is neither an imageCrop nor an imageLayout with a camera.crop — pass --rect x,y,width,height`,
           );
         }
         source = { address, variantId, file: variant.file };
@@ -265,12 +269,9 @@ Examples:
       const crops = await Promise.all(
         colored.map(async (w) => {
           const out = output ?? { width: w.width, height: w.height };
-          const file = path.join(
-            cropDir,
-            `window-${digest([sourceKey, w.x, w.y, w.width, w.height, out])}.png`,
-          );
+          const filter = `${stillCropFilter(w.width, w.height, w.x, w.y)},scale=${out.width}:${out.height}`;
+          const file = path.join(cropDir, `window-${digest([sourceKey, filter])}.png`);
           if (!reuse || !existsSync(file)) {
-            // The filtergraph imageCrop runs.
             await runFfmpeg(
               [
                 "-y",
@@ -279,7 +280,7 @@ Examples:
                 sourceFile,
                 ...SINGLE_FRAME_OUTPUT_ARGS,
                 "-vf",
-                `crop=${w.width}:${w.height}:${w.x}:${w.y},scale=${out.width}:${out.height}`,
+                filter,
                 "-frames:v",
                 "1",
                 file,
@@ -343,16 +344,14 @@ Examples:
       for (const c of stretched) {
         console.error(
           `warning: window ${c.label} is ${(c.width / c.height).toFixed(2)}:1 and its output ` +
-            `${(c.output.width / c.output.height).toFixed(2)}:1 — imageCrop stretches it to fit`,
+            `${(c.output.width / c.output.height).toFixed(2)}:1 — it is stretched to fit`,
         );
       }
       if (!overviewSheet.labelled || !windowSheet.labelled) {
         console.error("warning: ffmpeg has no usable font — cells are unlabelled");
       }
       if (own) {
-        console.error(
-          `To take a window, set x/y/width/height on ${address}'s imageCrop to its values.`,
-        );
+        console.error(`To take a window, set ${address}: ${ownInput}.`);
       }
     });
 }

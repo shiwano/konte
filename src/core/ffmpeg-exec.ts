@@ -153,3 +153,16 @@ export function ffmpegCanDrawText(): Promise<boolean> {
   );
   return drawTextSupport;
 }
+
+/**
+ * The filter cutting one window of a still to the pixel. In RGB, since ffmpeg cuts a
+ * chroma-subsampled picture at even pixels only. A size may be an ffmpeg expression.
+ */
+export function stillCropFilter(
+  width: number | string,
+  height: number | string,
+  x: number,
+  y: number,
+): string {
+  return `format=rgb24|rgba|gbrp|gbrap,crop=${width}:${height}:${x}:${y}`;
+}

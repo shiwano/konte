@@ -1,5 +1,6 @@
 import * as path from "node:path";
 import type { Command } from "commander";
+import { NOTES_METADATA_KEY } from "../../../core/backend.js";
 import { formatDuration } from "../../../core/format-duration.js";
 import { isJobTerminal, JobManager } from "../../../core/job-manager.js";
 import { sleep } from "../../../core/sleep.js";
@@ -86,6 +87,7 @@ interface Outcome {
   error: string | null;
   // The take a patch step's output becomes, whose lines it owes; absent on every other job.
   patchSourceAddress?: string;
+  notes: string[];
   // Still in flight when the deadline passed — not a failure.
   timedOut: boolean;
 }
@@ -181,8 +183,14 @@ function outcomeOf(job: JobRecord, timedOut: boolean, videoRoot: string): Outcom
             : [],
     error: timedOut ? null : job.error,
     timedOut,
+    notes: timedOut || job.status !== "completed" ? [] : notesOf(job),
     ...(patchSourceOf(job) ? { patchSourceAddress: patchSourceOf(job) } : {}),
   };
+}
+
+function notesOf(job: JobRecord): string[] {
+  const notes = job.kind === "generation" ? job.metadata[NOTES_METADATA_KEY] : undefined;
+  return Array.isArray(notes) ? notes.map(String) : [];
 }
 
 function patchSourceOf(job: JobRecord): string | undefined {
@@ -299,7 +307,9 @@ function formatRunSummary(results: Outcome[], elapsedMs: number, settledBefore: 
 function printProblemLines(results: Outcome[], found: ReadonlyMap<string, string>): boolean {
   let printed = false;
   for (const r of results) {
-    if (!r.timedOut && r.status === "completed" && !found.has(r.id)) continue;
+    if (!r.timedOut && r.status === "completed" && !found.has(r.id) && r.notes.length === 0) {
+      continue;
+    }
     printResultLine(r, found.get(r.id));
     printed = true;
   }
@@ -360,6 +370,7 @@ function printResultLine(r: Outcome, found?: string): void {
   }
   const label = r.address ? `${r.address} (${r.id})` : r.id;
   console.log(`Job ${label}: ${r.status}${found ? `, but ${found}` : ""}`);
+  for (const note of r.notes) console.log(`  ${note}`);
   printExportOutput(r);
   if (r.error) {
     console.log(`  Error: ${r.error}`);

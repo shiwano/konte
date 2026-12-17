@@ -35,6 +35,7 @@ Write every CLI output for an agent to act on.
 
 - `audio` / `contact-sheet` / `image` / `motion` / `thumbnails` — on one or more, in any mix, of a `<variantId>`, an address, or an `<address-scope>` sweeping every matching variant it can read. `motion` also takes a `<stage>:shot.<id>#composition`, drawn live from the definition and never swept. `contact-sheet` / `motion` take `--needs-review` in their place, with at most one `<address-scope>` to narrow it.
 - `crop` — one still, rendering `--rect` windows as `imageCrop` would (an `imageCrop` asset's own window and master derived).
+- `points` — where pixels of one still lie in its room, in the metres an `imageLayout`'s `set` is written in, scaled by the `set.measure` of the layouts drawn from it.
 - `reel-audio` / `reel-lines` — an `<animatic|video[:shot.<id>]>` scope.
 - `reel-thumbnails` — one `<stage>:shot.<id>`; a whole stage is `contact-sheet`'s.
 - `jsx` — renders a `jsxImage` from its definition, writing nothing.

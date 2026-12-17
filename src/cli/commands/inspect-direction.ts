@@ -312,6 +312,7 @@ function printContent(
       console.log(`  Name:        ${content.name}`);
       if (content.promptDepiction) console.log(`  Prompt depiction: ${content.promptDepiction}`);
       console.log(`  Description: ${content.description}`);
+      if (content.figure === false) console.log(`  Figure:      none`);
       console.log(`  Reference:   reference:${content.id}`);
       for (const landmark of content.landmarks ?? []) {
         console.log(

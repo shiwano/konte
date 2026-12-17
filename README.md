@@ -192,7 +192,7 @@ Your agent creates an adapter with typed inputs, dependencies, and a prompting g
 
 ### Image and video
 
-- **Camera angles.** konte uses depth estimates from [MoGe-2](https://github.com/microsoft/MoGe) to render a rough view of a location from a new angle. An image model uses that view as a reference.
+- **Camera angles.** konte uses depth estimates from [MoGe-2](https://github.com/microsoft/MoGe) to render a rough view of a location from a new angle, and your agent stands plain 3D blocks where the picture shows nothing. An image model uses that view as a reference.
 - **Long takes.** To extend a shot beyond the model's duration limit, your agent starts the next clip from the last frame.
 - **Upscaling.** At export, upscale individual video layers or the final frame to the delivery resolution.
 - **Local edits.** Crop, resize, and trim with ffmpeg. Your agent can also patch a single take without regenerating it.

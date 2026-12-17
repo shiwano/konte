@@ -309,6 +309,7 @@ describe("cutin staging", () => {
           panel: "animatic:shot.01.presenter",
           refs: [],
           generative: true,
+          posed: true,
         },
       ],
       panelPrompts: [
@@ -401,6 +402,9 @@ describe("cutin setups", () => {
     framePanels: new Map(),
     deterministicPlateIds: [],
     unviewedPlateIds: [],
+    unlaidPlateIds: [],
+    unlaidBy: new Map(),
+    unlaidPanels: new Map(),
     unviewedBy: new Map(),
     unanchoredViews: [],
     referenceImageTexts: {},

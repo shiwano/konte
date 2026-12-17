@@ -79,6 +79,10 @@ export const ja: Messages = {
       `セットアップ "${p.setup}" のプレートは "${p.view}" 向きですが、"${p.location}" の別のビューの画像を元にしています。\`${p.placeRef}\` から作ってください`,
     keyframeUnviewed: (p) =>
       `ショット ${quoted(p.shots)} のセットアップ "${p.setup}" は "${p.view}" 向きですが、キーフレームが "${p.location}" の別のビューの画像を元にしています。\`${p.placeRef}\` から作ってください`,
+    plateUnlaid: (p) =>
+      `セットアップ "${p.setup}" のプレートが、カメラのレイアウトなしで生成されます。\`${p.picture}\` からレイアウトを作ってください`,
+    keyframeUnlaid: (p) =>
+      `ショット ${quoted(p.shots)} のセットアップ "${p.setup}" にはプレートがなく、キーフレームがカメラのレイアウトなしで生成されます。\`${p.picture}\` からレイアウトを作ってください`,
     plateUnnested: (p) =>
       `セットアップ "${p.setup}" は "${p.within}" の内側にありますが、プレートが \`plates.${p.within}.image\` の切り抜きでも、その内側の範囲でもありません`,
     plateUnconsumed: (p) =>
@@ -147,6 +151,8 @@ export const ja: Messages = {
         .join("；"),
     characterUnconsumed: (p) =>
       `${frame(p.frame)} には "${p.id}" が写りますが、そのキーフレームが "${p.id}" の参照画像から作られていません`,
+    panelUnposed: (p) =>
+      `${frame(p.frame)} には ${quoted(p.ids)} が写りますが、${p.panels.join("、")} が人形を置いたレイアウトなしで生成されます`,
     passerUnconsumed: (p) =>
       `${quotedFrame(p.frame)} を "${p.id}" が通り過ぎますが、Video のテイクの入力をたどっても reference:${p.id} に届きません`,
     passerUnnamed: (p) =>

@@ -270,6 +270,25 @@ describe("LocalBackend crop", () => {
     expect(r).toBeLessThan(50);
   });
 
+  it("draws a layout from the picture's own camera as its window", async () => {
+    const source = await makeTwoToneImage("assets/two-tone.png");
+
+    const file = await generate(
+      localDef("layout", "image", {
+        picture: "__konte:reference:room__",
+        camera: { crop: [4, 0, 4, 4] },
+        width: 32,
+        height: 32,
+      }),
+      { "reference:room": source },
+    );
+
+    expect(await probe(file)).toMatchObject({ width: 32, height: 32 });
+    const [r, , b] = await pixelColor(file);
+    expect(b).toBeGreaterThan(200);
+    expect(r).toBeLessThan(50);
+  });
+
   it("fails with FFMPEG_ERROR when the window runs past the source", async () => {
     const source = await makeSourceImage("assets/small.png");
 
@@ -286,6 +305,27 @@ describe("LocalBackend crop", () => {
         }),
       ),
     ).rejects.toMatchObject({ code: "FFMPEG_ERROR" });
+  });
+
+  it("fails a window that fits the source but runs past its edge", async () => {
+    const source = await makeTwoToneImage("assets/edge.png");
+    for (const crop of [
+      [6, 0, 4, 4],
+      [0, 6, 4, 4],
+    ]) {
+      await expect(
+        generate(
+          localDef("layout", "image", { picture: source, camera: { crop }, width: 8, height: 8 }),
+        ),
+      ).rejects.toThrow(/must lie inside the picture/);
+    }
+    const jpeg = await makeTwoToneImage("assets/edge.jpg");
+    const cut = (crop: number[]) =>
+      generate(
+        localDef("layout", "image", { picture: jpeg, camera: { crop }, width: 8, height: 8 }),
+      );
+    await expect(cut([1, 0, 8, 4])).rejects.toThrow(/must lie inside the picture/);
+    expect(await probe(await cut([1, 1, 3, 3]))).toMatchObject({ width: 8, height: 8 });
   });
 });
 

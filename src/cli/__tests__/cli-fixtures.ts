@@ -658,6 +658,7 @@ export default defineDirection({
   waivers: {
     "location-unreferenced_studio": "fixture has no reference stage exposing it",
     "setup-unconsumed_front": "fixture board is anchored on nothing",
+    "plate-unlaid_front": "fixture board is anchored on nothing",
     "missing-role_ordinary": "single-shot fixture",
     "missing-role_disruption": "single-shot fixture",
     "missing-role_pressure": "single-shot fixture",

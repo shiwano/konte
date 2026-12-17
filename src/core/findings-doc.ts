@@ -156,6 +156,11 @@ const DIRECTION_FINDING_DOCS: Record<DirectionFindingCode, DirectionFindingDoc> 
       "A plate, or a keyframe on a setup with no plate, reaches its location through another view's image, not its own view's.",
     subject: "setup id",
   },
+  "plate-unlaid": {
+    flags:
+      "A plate, or a keyframe on a setup with no plate, is generated with no `imageLayout` behind it. Exempt once the plate, or every such keyframe, is accepted against its current definition.",
+    subject: "setup id",
+  },
   "view-unanchored": {
     flags: "A view image is built from no location master.",
     subject: "`<locationId>.<view>`",
@@ -215,6 +220,11 @@ const DIRECTION_FINDING_DOCS: Record<DirectionFindingCode, DirectionFindingDoc> 
   "slot-order-mismatch": {
     flags:
       "A keyframe passes its reference images in an order its `lineup` does not declare. Exempt once every such keyframe of the frame is accepted against its current definition.",
+    subject: "frame",
+  },
+  "panel-unposed": {
+    flags:
+      "A keyframe framing a character is generated with no `imageLayout` with `figures` behind it. One drawn from the keyframe its frame opens on, and a character declared `figure: false`, are exempt. So is a keyframe accepted against its current definition.",
     subject: "frame",
   },
   "plate-recropped": {

@@ -1,11 +1,24 @@
 import type { PointMap } from "./moge.js";
 import type { RgbImage } from "./rgb-image.js";
+import {
+  add,
+  apply,
+  cross,
+  dot,
+  mul,
+  norm,
+  rotationY,
+  scale,
+  sub,
+  type Mat3,
+  type Vec3,
+} from "./vec3.js";
 
-// A location's master turned into a textured mesh in a room frame — floor at y = 0, +Y up, the
-// master's camera on the y axis looking down -Z — and drawn from another camera by a software
+// A location's picture turned into a textured mesh in a room frame — floor at y = 0, +Y up, the
+// picture's camera on the y axis looking down -Z — and drawn from another camera by a software
 // rasterizer.
 
-export type Vec3 = [number, number, number];
+export type { Vec3 } from "./vec3.js";
 
 /**
  * Triangles over a point map's pixels, positions in a right-handed frame (x right, y up, -z
@@ -97,17 +110,6 @@ function vertex(mesh: Mesh, i: number): Vec3 {
   return [mesh.positions[i * 3]!, mesh.positions[i * 3 + 1]!, mesh.positions[i * 3 + 2]!];
 }
 
-const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const add = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
-const scale = (a: Vec3, s: number): Vec3 => [a[0] * s, a[1] * s, a[2] * s];
-const dot = (a: Vec3, b: Vec3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const cross = (a: Vec3, b: Vec3): Vec3 => [
-  a[1] * b[2] - a[2] * b[1],
-  a[2] * b[0] - a[0] * b[2],
-  a[0] * b[1] - a[1] * b[0],
-];
-const norm = (a: Vec3): Vec3 => scale(a, 1 / (Math.hypot(a[0], a[1], a[2]) || 1));
-
 /**
  * Drops each triangle seen nearly edge-on from the camera at the origin (|cos| between its normal
  * and the line of sight under `minCos`): a surface the camera barely saw, stretched across depth.
@@ -195,25 +197,6 @@ function fitFloor(points: number[], tol: number): { n: Vec3; d: number } | null 
   return best;
 }
 
-/** A row-major 3×3 rotation. */
-type Mat3 = [number, number, number, number, number, number, number, number, number];
-
-const apply = (m: Mat3, v: Vec3): Vec3 => [
-  m[0] * v[0] + m[1] * v[1] + m[2] * v[2],
-  m[3] * v[0] + m[4] * v[1] + m[5] * v[2],
-  m[6] * v[0] + m[7] * v[1] + m[8] * v[2],
-];
-
-const mul = (a: Mat3, b: Mat3): Mat3 => {
-  const out = new Array<number>(9);
-  for (let r = 0; r < 3; r++) {
-    for (let c = 0; c < 3; c++) {
-      out[r * 3 + c] = a[r * 3]! * b[c]! + a[r * 3 + 1]! * b[3 + c]! + a[r * 3 + 2]! * b[6 + c]!;
-    }
-  }
-  return out as Mat3;
-};
-
 /** The shortest rotation taking unit `from` onto unit `to`. */
 function rotationBetween(from: Vec3, to: Vec3): Mat3 {
   const v = cross(from, to);
@@ -232,26 +215,21 @@ function rotationBetween(from: Vec3, to: Vec3): Mat3 {
   ];
 }
 
-function rotationY(angle: number): Mat3 {
-  const c = Math.cos(angle);
-  const s = Math.sin(angle);
-  return [c, 0, s, 0, 1, 0, -s, 0, c];
-}
+/** What turns the picture camera's frame into the room's, `eye` that camera's height. */
+export type RoomFrame = { eye: number; rotation: Mat3 };
+
+export const directionToRoom = (frame: RoomFrame, v: Vec3): Vec3 => apply(frame.rotation, v);
+
+export const toRoom = (frame: RoomFrame, p: Vec3): Vec3 =>
+  add(apply(frame.rotation, p), [0, frame.eye, 0]);
 
 /**
- * The room the master shows, its extent read off the mesh: `x` and `z` its 1st–99th percentiles
- * (`z[0]` the far wall, `z[1]` never past the master's camera), `ceiling` the 99th of y, `eye` the
- * master camera's height.
- */
-export type Room = { eye: number; x: [number, number]; z: [number, number]; ceiling: number };
-
-/**
- * The master's mesh moved into the room frame: the floor — a RANSAC plane through the upward-facing
- * vertices below the median height — rotated onto y = 0, then turned about Y so the master's camera
- * looks down -Z. With no floor found, the master's camera is taken as level and the floor as the
+ * The picture's mesh moved into the room frame: the floor — a RANSAC plane through the upward-facing
+ * vertices below the median height — rotated onto y = 0, then turned about Y so the picture's
+ * camera looks down -Z. With no floor found, that camera is taken as level and the floor as the
  * mesh's 1st percentile of height, at least `MIN_EYE` below the camera.
  */
-export function roomFrame(mesh: Mesh): { mesh: Mesh; room: Room } {
+export function roomFrame(mesh: Mesh): { mesh: Mesh; frame: RoomFrame } {
   const normals = vertexNormals(mesh);
   const count = mesh.positions.length / 3;
   const ys = new Float32Array(count);
@@ -271,35 +249,120 @@ export function roomFrame(mesh: Mesh): { mesh: Mesh; room: Room } {
   const align = rotationBetween(floor.n, [0, 1, 0]);
   const forward = apply(align, [0, 0, -1]);
   const yaw = Math.atan2(forward[0], -forward[2]);
-  const rotation = mul(rotationY(yaw), align);
+  const frame: RoomFrame = { eye: floor.d, rotation: mul(rotationY(yaw), align) };
   const positions = new Float32Array(mesh.positions.length);
-  for (let i = 0; i < count; i++) {
-    const p = apply(rotation, vertex(mesh, i));
-    positions[i * 3] = p[0];
-    positions[i * 3 + 1] = p[1] + floor.d;
-    positions[i * 3 + 2] = p[2];
-  }
-  const xs = new Float32Array(count);
-  const zs = new Float32Array(count);
-  const hs = new Float32Array(count);
-  for (let i = 0; i < count; i++) {
-    xs[i] = positions[i * 3]!;
-    hs[i] = positions[i * 3 + 1]!;
-    zs[i] = positions[i * 3 + 2]!;
+  for (let i = 0; i < count; i++) positions.set(toRoom(frame, vertex(mesh, i)), i * 3);
+  return { mesh: { ...mesh, positions }, frame };
+}
+
+export function scaleMesh(mesh: Mesh, k: number): Mesh {
+  return { ...mesh, positions: mesh.positions.map((v) => v * k) };
+}
+
+/** Two opposite corners, in metres of the room frame. */
+export type Box = { min: Vec3; max: Vec3 };
+
+/** A box of one colour (`#rrggbb`), turned `yaw` degrees about its own centre. */
+export type Block = Box & { color: string; yaw?: number };
+
+/** Drops each triangle with a corner inside one of `boxes`. */
+export function dropInside(mesh: Mesh, boxes: readonly Box[]): Mesh {
+  if (boxes.length === 0) return mesh;
+  const inside = (p: Vec3): boolean =>
+    boxes.some((b) => p.every((v, i) => v >= b.min[i]! && v <= b.max[i]!));
+  return filterTriangles(
+    mesh,
+    (t) => ![0, 1, 2].some((k) => inside(vertex(mesh, mesh.indices[t * 3 + k]!))),
+  );
+}
+
+// How light a block's +x, -x, +y, -y, +z and -z faces are, against its colour in linear light.
+const FACE_LIGHT = [1.15, 0.7, 1.35, 0.5, 1, 0.8];
+
+function shade(color: string, k: number): Vec3 {
+  return [1, 3, 5].map((i) => {
+    const c = Number.parseInt(color.slice(i, i + 2), 16) / 255;
+    const linear = Math.min(1, k * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    const lit = linear <= 0.0031308 ? linear * 12.92 : 1.055 * linear ** (1 / 2.4) - 0.055;
+    return Math.round(lit * 255);
+  }) as Vec3;
+}
+
+export function boxMesh(block: Block): Mesh {
+  const centre = scale(add(block.min, block.max), 0.5);
+  const half = scale(sub(block.max, block.min), 0.5);
+  const turn = rotationY(((block.yaw ?? 0) * Math.PI) / 180);
+  const positions: number[] = [];
+  const uv: number[] = [];
+  const indices: number[] = [];
+  for (let face = 0; face < 6; face++) {
+    const axis = face >> 1;
+    const base = positions.length / 3;
+    for (const [a, b] of [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ] as const) {
+      const corner: Vec3 = [0, 0, 0];
+      corner[axis] = (face % 2 === 0 ? 1 : -1) * half[axis]!;
+      corner[(axis + 1) % 3] = a * half[(axis + 1) % 3]!;
+      corner[(axis + 2) % 3] = b * half[(axis + 2) % 3]!;
+      positions.push(...add(centre, apply(turn, corner)));
+      uv.push(face + 0.5, 0.5);
+    }
+    indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
   }
   return {
-    mesh: { ...mesh, positions },
-    room: {
-      eye: floor.d,
-      x: [percentile(xs, 1), percentile(xs, 99)],
-      z: [percentile(zs, 1), Math.min(0, percentile(zs, 99))],
-      ceiling: percentile(hs, 99),
+    positions: Float32Array.from(positions),
+    uv: Float32Array.from(uv),
+    indices: Uint32Array.from(indices),
+    texture: {
+      width: 6,
+      height: 1,
+      data: Uint8Array.from(FACE_LIGHT.flatMap((k) => shade(block.color, k))),
     },
   };
 }
 
+const LIGHT: Vec3 = norm([2, 4, 3]);
+const SHADES = 64;
+const BRIGHTEST = 1.15;
+
+// The light on a surface facing `n`: a bright sky over a dimmer floor, and a lamp from above.
+const lightOn = (n: Vec3): number =>
+  0.4 + 0.2 * (n[1] * 0.5 + 0.5) + 0.5 * Math.max(0, dot(n, LIGHT));
+
+/** A smooth surface of one colour (`#rrggbb`), lit by its unit vertex `normals`. */
+export function shadedMesh(
+  positions: readonly Vec3[],
+  normals: readonly Vec3[],
+  indices: readonly number[],
+  color: string,
+): Mesh {
+  const ramp = Array.from({ length: SHADES }, (_, i) =>
+    shade(color, (i / (SHADES - 1)) * BRIGHTEST),
+  );
+  return {
+    positions: Float32Array.from(positions.flat()),
+    uv: Float32Array.from(
+      normals.flatMap((n) => [0.5 + (lightOn(n) / BRIGHTEST) * (SHADES - 1), 0.5]),
+    ),
+    indices: Uint32Array.from(indices),
+    texture: { width: SHADES, height: 1, data: Uint8Array.from(ramp.flat()) },
+  };
+}
+
 /** A pinhole camera: `fovY` the vertical field of view in degrees, `near` its clipping distance. */
-export type Camera = { position: Vec3; target: Vec3; up?: Vec3; fovY: number; near?: number };
+export type Camera = {
+  position: Vec3;
+  target: Vec3;
+  up?: Vec3;
+  fovY: number;
+  near?: number;
+  // The part of the frame drawn, in pixels of a frame sized `of`; the whole when absent.
+  window?: { x: number; y: number; width: number; height: number; of: Target };
+};
 
 /** World → camera (right-handed, looking down -Z), as rows of a 3×4 matrix. */
 function viewMatrix(camera: Camera): { r: Mat3; t: Vec3 } {
@@ -311,9 +374,6 @@ function viewMatrix(camera: Camera): { r: Mat3; t: Vec3 } {
 }
 
 type Target = { width: number; height: number };
-
-/** A clip plane in world space: what lies where `dot(normal, p) > offset` is not drawn. */
-export type ClipPlane = { normal: Vec3; offset: number };
 
 type Raster = {
   width: number;
@@ -366,18 +426,14 @@ function sampleBilinear(tex: RgbImage, u: number, v: number, out: Float32Array, 
   }
 }
 
-function rasterize(raster: Raster, mesh: Mesh, camera: Camera, clip: ClipPlane | undefined): void {
+function rasterize(raster: Raster, mesh: Mesh, camera: Camera): void {
   const { width: W, height: H, color } = raster;
   const { r, t } = viewMatrix(camera);
   const f = 1 / Math.tan(((camera.fovY / 2) * Math.PI) / 180);
-  const aspect = W / H;
+  const window = camera.window ?? { x: 0, y: 0, width: W, height: H, of: { width: W, height: H } };
+  const { of } = window;
+  const aspect = of.width / of.height;
   const near = camera.near ?? 0.01;
-  const clipCam = clip
-    ? (() => {
-        const n = apply(r, clip.normal);
-        return { n, offset: clip.offset + dot(n, t) };
-      })()
-    : null;
   const pos = mesh.positions;
   const toCam = (i: number): Vec3 =>
     add(apply(r, [pos[i * 3]!, pos[i * 3 + 1]!, pos[i * 3 + 2]!]), t);
@@ -393,15 +449,12 @@ function rasterize(raster: Raster, mesh: Mesh, camera: Camera, clip: ClipPlane |
       poly.push({ c: toCam(i), u: mesh.uv[i * 2]!, v: mesh.uv[i * 2 + 1]! });
     }
     poly = clipPolygon(poly, (p) => -p.c[2] - near);
-    if (clipCam && poly.length >= 3) {
-      poly = clipPolygon(poly, (p) => clipCam.offset - dot(clipCam.n, p.c));
-    }
     if (poly.length < 3) continue;
     for (let k = 0; k < poly.length; k++) {
       const p = poly[k]!;
       const z = -p.c[2];
-      sx[k] = ((((f / aspect) * p.c[0]) / z + 1) / 2) * W;
-      sy[k] = ((1 - (f * p.c[1]) / z) / 2) * H;
+      sx[k] = (((((f / aspect) * p.c[0]) / z + 1) / 2) * of.width - window.x) * (W / window.width);
+      sy[k] = (((1 - (f * p.c[1]) / z) / 2) * of.height - window.y) * (H / window.height);
       iz[k] = 1 / z;
       uz[k] = p.u / z;
       vz[k] = p.v / z;
@@ -459,27 +512,59 @@ function drawTriangle(
 
 const SUPERSAMPLE = 2;
 
+/** What stands behind the meshes: a colour, or a picture with the depth of each of its pixels. */
+export type Backdrop =
+  | Vec3
+  | {
+      picture: RgbImage;
+      window: { x: number; y: number; width: number; height: number };
+      depth: (x: number, y: number) => number;
+    };
+
+function backdrop(raster: Raster, behind: Backdrop): void {
+  const { width: W, height: H, color, depth } = raster;
+  if (Array.isArray(behind)) {
+    for (let i = 0; i < W * H; i++) color.set(behind, i * 3);
+    return;
+  }
+  const { picture, window } = behind;
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const u = window.x + ((x + 0.5) / W) * window.width;
+      const v = window.y + ((y + 0.5) / H) * window.height;
+      // Within half a pixel of the window's edge, a sample would blend what the window leaves out.
+      const inU = Math.max(window.x + 0.5, Math.min(window.x + window.width - 0.5, u));
+      const inV = Math.max(window.y + 0.5, Math.min(window.y + window.height - 0.5, v));
+      sampleBilinear(picture, inU, inV, color, (y * W + x) * 3);
+      depth[y * W + x] = behind.depth(
+        Math.min(picture.width - 1, Math.floor(u)),
+        Math.min(picture.height - 1, Math.floor(v)),
+      );
+    }
+  }
+}
+
 /**
- * The meshes drawn unlit from `camera` at `target`'s size, `background` where nothing is, each
+ * The meshes drawn unlit from `camera` at `target`'s size, `behind` where nothing is, each
  * pixel the mean of a 2×2 supersample.
  */
 export function renderColor(
   meshes: readonly Mesh[],
   camera: Camera,
   target: Target,
-  options: { background: Vec3; clip?: ClipPlane },
+  behind: Backdrop,
 ): RgbImage {
   const W = target.width * SUPERSAMPLE;
   const H = target.height * SUPERSAMPLE;
   const color = new Float32Array(W * H * 3);
-  for (let i = 0; i < W * H; i++) color.set(options.background, i * 3);
   const raster: Raster = {
     width: W,
     height: H,
     depth: new Float32Array(W * H).fill(Infinity),
     color,
   };
-  for (const mesh of meshes) rasterize(raster, mesh, camera, options.clip);
+  backdrop(raster, behind);
+  for (const mesh of meshes) rasterize(raster, mesh, camera);
   const data = new Uint8Array(target.width * target.height * 3);
   const n = SUPERSAMPLE * SUPERSAMPLE;
   for (let y = 0; y < target.height; y++) {

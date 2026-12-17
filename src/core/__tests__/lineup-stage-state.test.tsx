@@ -138,6 +138,7 @@ describe("listPanelReferenceReach", () => {
         panel: "animatic:shot.01.first",
         refs: ["ane", "imouto"],
         generative: true,
+        posed: false,
       },
       {
         shotId: "01",
@@ -145,6 +146,7 @@ describe("listPanelReferenceReach", () => {
         panel: "animatic:shot.01.last",
         refs: ["ane", "imouto"],
         generative: true,
+        posed: true,
       },
     ]);
   });
@@ -175,6 +177,7 @@ describe("listPanelReferenceReach", () => {
         panel: "animatic:shot.01.first",
         refs: ["ferryDeck"],
         generative: true,
+        posed: false,
       },
     ]);
   });
@@ -235,8 +238,80 @@ describe("listPanelReferenceReach", () => {
     } as unknown as Parameters<typeof listPanelReferenceReach>[0];
 
     expect(listPanelReferenceReach(looped)).toEqual([
-      { shotId: "01", lane: "main", panel: "animatic:shot.01.a", refs: [], generative: true },
+      {
+        shotId: "01",
+        lane: "main",
+        panel: "animatic:shot.01.a",
+        refs: [],
+        generative: true,
+        posed: false,
+      },
     ]);
+  });
+
+  it("reads a keyframe posed by a layout with figures, its own or the keyframe it goes on from", () => {
+    const local = (figures?: unknown[]) => ({
+      kind: "local",
+      operation: "layout",
+      deterministic: true,
+      inputs: { picture: "__konte:reference:ferryDeck__", ...(figures && { figures }) },
+    });
+    const drawn = (...images: string[]) => ({
+      kind: "comfy",
+      inputs: Object.fromEntries(
+        images.map((a, i) => [
+          `image${i + 1}`,
+          `__konte:${a.includes(":") ? a : `animatic:${a}`}__`,
+        ]),
+      ),
+    });
+    const posed = (
+      shots: Record<string, Record<string, unknown>>,
+      plates: Record<string, unknown> = {},
+      references: Record<string, unknown> = {},
+    ) =>
+      listPanelReferenceReach(
+        {
+          stage: "animatic",
+          plates,
+          exposedPlateIds: Object.keys(plates),
+          shots: Object.entries(shots).map(([id, assets]) => ({
+            id,
+            assets,
+            panels: Object.keys(assets)
+              .filter((name) => name.startsWith("key"))
+              .map((name) => ({ assetName: name, address: `animatic:shot.${id}.${name}` })),
+          })),
+        } as unknown as Parameters<typeof listPanelReferenceReach>[0],
+        {
+          topLevelAssets: references,
+        } as Parameters<typeof listPanelReferenceReach>[1],
+      ).map((p) => p.posed);
+
+    expect(posed({ "01": { laid: local([{}]), key: drawn("shot.01.laid") } })).toEqual([true]);
+    expect(posed({ "01": { laid: local(), key: drawn("shot.01.laid") } })).toEqual([false]);
+    expect(posed({ "01": { laid: local([]), key: drawn("shot.01.laid") } })).toEqual([false]);
+    // The keyframe it goes on from answers for itself.
+    expect(posed({ "01": { key: drawn(), key2: drawn("shot.01.key") } })).toEqual([false, true]);
+    // A later keyframe answers for nothing the opening one is drawn from.
+    expect(posed({ "01": { key: drawn("shot.01.key2"), key2: drawn() } })).toEqual([false, false]);
+    expect(
+      posed(
+        { "01": { laid: drawn("reference:posed"), key: drawn("shot.01.laid") } },
+        {},
+        {
+          posed: local([{}]),
+        },
+      ),
+    ).toEqual([true]);
+    // Another shot's keyframe, and a plate, are other frames.
+    expect(
+      posed({
+        "01": { laid: local([{}]), key: drawn("shot.01.laid") },
+        "02": { key: drawn("shot.01.key") },
+      }),
+    ).toEqual([true, false]);
+    expect(posed({ "01": { key: drawn("plate.front") } }, { front: local([{}]) })).toEqual([false]);
   });
 });
 
@@ -297,6 +372,29 @@ describe("listPlateRecrops", () => {
     const animatic = board((plate) => (
       <Composition>
         <Panel src={asset("first", adapters.imageCrop, { image: plate, ...window })} {...moves} />
+      </Composition>
+    ));
+
+    expect(listPlateRecrops(animatic, frames)).toEqual([
+      { setupId: "front", shotId: "01", lane: "main", panel: "animatic:shot.01.first" },
+    ]);
+  });
+
+  it("lists a keyframe laid out on a window of the plate", () => {
+    const animatic = board((plate) => (
+      <Composition>
+        <Panel
+          src={asset("first", plated, {
+            image1: asset("closer", adapters.imageLayout, {
+              picture: plate,
+              camera: { crop: [8, 8, 32, 32] },
+              width: 64,
+              height: 64,
+            }),
+            prompt: "her at the desk",
+          })}
+          {...moves}
+        />
       </Composition>
     ));
 

@@ -260,6 +260,7 @@ describe("passing", () => {
             panel: "animatic:shot.01.first",
             refs: ["cat"],
             generative: true,
+            posed: true,
           },
         ],
         panelPrompts: [

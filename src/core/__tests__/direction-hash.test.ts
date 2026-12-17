@@ -182,6 +182,12 @@ describe("directionHash", () => {
       expect(directionHash(d as Direction)).toBe(directionHash(flat()));
     });
 
+    it("ignores a character declared to have no layout figure", () => {
+      const d = flat();
+      d.characters!.cat = { ...d.characters!.cat!, figure: false };
+      expect(directionHash(d)).toBe(directionHash(flat()));
+    });
+
     it("reads a view left undefined as undeclared", () => {
       const d = flat();
       d.locations.bedroom!.views.back = undefined;

@@ -558,6 +558,79 @@ describe("lineup-gap", () => {
   });
 });
 
+describe("panel-unposed", () => {
+  const panel = (name: string, posed: boolean, generative = true) => ({
+    shotId: "01",
+    lane: "main" as const,
+    panel: `animatic:shot.01.${name}`,
+    refs: ["ane", "imouto", "ferryDeck"],
+    generative,
+    posed,
+  });
+  const found = (
+    d: Direction,
+    panels: StagingStageState["panelReach"],
+    {
+      accepted = [],
+      refs = ["ane", "imouto", "ferryDeck"],
+    }: { accepted?: string[]; refs?: string[] } = {},
+  ) =>
+    checkDirection(d, {
+      stagingStage: { ...noStage, panelReach: panels },
+      referenceAssetNames: refs,
+      accepted: (a) => accepted.includes(a),
+    }).active.filter((f) => f.code === "panel-unposed");
+  const two = direction({ shots: [shot("01", "deck", { lineup: ["ane", "imouto"] })] });
+
+  it("flags a generated keyframe holding people over no posed layout, once for the frame", () => {
+    const [finding, ...rest] = found(two, [panel("first", false)]);
+    expect(rest).toEqual([]);
+    expect(finding!.subject).toBe("01");
+    expect(finding!.message).toContain('"ane", "imouto"');
+  });
+
+  it("asks nothing of a posed one, one that generates nothing, or one accepted as drawn", () => {
+    expect(found(two, [panel("first", true)])).toEqual([]);
+    expect(found(two, [panel("first", false, false)])).toEqual([]);
+    expect(found(two, [panel("first", false)], { accepted: ["animatic:shot.01.first"] })).toEqual(
+      [],
+    );
+  });
+
+  it("waits for the place to have a picture", () => {
+    expect(found(two, [panel("first", false)], { refs: ["ane", "imouto"] })).toEqual([]);
+  });
+
+  it("asks nothing of an empty frame, and reads the last keyframe against the `lineupTo`", () => {
+    const empty = direction({ shots: [shot("01", "deck", { lineup: [] })] });
+    expect(found(empty, [panel("first", false)])).toEqual([]);
+    const enters = direction({ shots: [shot("01", "deck", { lineup: [], lineupTo: ["ane"] })] });
+    expect(found(enters, [panel("first", false), panel("last", true)])).toEqual([]);
+    expect(found(enters, [panel("first", false), panel("last", false)])).toHaveLength(1);
+  });
+
+  it("asks nothing for a character no figure stands in for", () => {
+    const bodies = (ids: string[]): Direction => ({
+      ...two,
+      characters: Object.fromEntries(
+        Object.entries(two.characters!).map(([id, c]) => [
+          id,
+          ids.includes(id) ? { ...c, figure: false as const } : c,
+        ]),
+      ),
+    });
+    expect(found(bodies(["ane", "imouto"]), [panel("first", false)])).toEqual([]);
+    const [finding] = found(bodies(["ane"]), [panel("first", false)]);
+    expect(finding!.message).toContain('"imouto"');
+    expect(finding!.message).not.toContain('"ane"');
+  });
+
+  it("is waived by the frame's key", () => {
+    const waived = { ...two, waivers: { "panel-unposed_01": "a crowd" } } as Direction;
+    expect(found(waived, [panel("first", false)])).toEqual([]);
+  });
+});
+
 describe("character-unconsumed", () => {
   const dir = direction({ shots: [shot("01", "deck", { lineup: ["ane", "imouto"] })] });
   const refs = ["ane", "imouto", "ferryDeck"];
@@ -566,7 +639,14 @@ describe("character-unconsumed", () => {
     panelSlots: [],
     plateRecrops: [],
     panelReach: [
-      { shotId: "01", lane: "main", panel: "animatic:shot.01.first", refs: refsHeld, generative },
+      {
+        shotId: "01",
+        lane: "main",
+        panel: "animatic:shot.01.first",
+        refs: refsHeld,
+        generative,
+        posed: true,
+      },
     ],
   });
   const found = (d: Direction, stagingStage: StagingStageState, accepted: readonly string[] = []) =>
@@ -620,6 +700,7 @@ describe("character-unconsumed", () => {
           panel: "animatic:shot.01.first",
           refs: ["ane"],
           generative: true,
+          posed: true,
         },
         {
           shotId: "01",
@@ -627,6 +708,7 @@ describe("character-unconsumed", () => {
           panel: "animatic:shot.01.last",
           refs: ["ane"],
           generative: true,
+          posed: true,
         },
       ],
     });
@@ -648,6 +730,7 @@ describe("character-unconsumed", () => {
       panel: `animatic:shot.${shotId}.${name}`,
       refs,
       generative: true,
+      posed: true,
     });
     const stage = (opening: string[]): StagingStageState => ({
       ...noStage,
@@ -670,8 +753,22 @@ describe("character-unconsumed", () => {
       panelSlots: [],
       plateRecrops: [],
       panelReach: [
-        { shotId: "01", lane: "main", panel: "animatic:shot.01.first", refs: [], generative: true },
-        { shotId: "01", lane: "main", panel: "animatic:shot.01.last", refs: [], generative: true },
+        {
+          shotId: "01",
+          lane: "main",
+          panel: "animatic:shot.01.first",
+          refs: [],
+          generative: true,
+          posed: true,
+        },
+        {
+          shotId: "01",
+          lane: "main",
+          panel: "animatic:shot.01.last",
+          refs: [],
+          generative: true,
+          posed: true,
+        },
       ],
     });
     expect(findings.map((f) => f.subject)).toEqual(["01.ane"]);

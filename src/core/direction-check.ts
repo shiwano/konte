@@ -301,6 +301,11 @@ export type AnimaticSetupState = {
   deterministicPlateIds: readonly string[];
   unviewedPlateIds: readonly string[];
   unviewedBy: ReadonlyMap<string, readonly string[]>;
+  // What is generated with no `imageLayout` behind it: the plates, then the shots on a setup with no
+  // plate and the keyframes of those frames, keyed by setup.
+  unlaidPlateIds: readonly string[];
+  unlaidBy: ReadonlyMap<string, readonly string[]>;
+  unlaidPanels: ReadonlyMap<string, readonly string[]>;
   unanchoredViews: readonly string[];
   referenceImageTexts: Readonly<Record<string, readonly string[]>>;
   // Setup ids whose plate has an accepted take.
@@ -526,6 +531,9 @@ export function checkViewImages(
 // `plate-unnested` rides alongside them on the other axis the direction declares: where `within` says
 // this frame is a step in from a wider one, the plate must be built from that one's plate.
 //
+// `plate-unlaid` asks the same two pictures — the plate, or a plate-less setup's keyframe — for a
+// layout of the setup's camera.
+//
 // `setup-unrealized` stops the other two for that setup: there is no anchor yet to ignore, and the
 // plate it asks for is what the shots will stand on. So waiving a setup out of owing a plate waives
 // its shots out of standing on anything. An unanchored plate is still the frame its shots owe, so
@@ -736,11 +744,29 @@ export function checkSetups(
       ? (anchored?.has(setup.location) ?? false)
       : viewImages.has(`${setup.location}.${setup.view}`);
   const unviewed = animatic === undefined ? undefined : new Set(animatic.unviewedPlateIds);
+  const unlaid = animatic === undefined ? undefined : new Set(animatic.unlaidPlateIds);
   const shotsPerLocation = new Map<string, number>();
   for (const setup of setups) {
     const n = (shotsPerLocation.get(setup.location) ?? 0) + (shotsPerSetup.get(setup.id) ?? 0);
     shotsPerLocation.set(setup.location, n);
   }
+  const unlaidPlate = (setup: SetupRef): DirectionFinding[] =>
+    unlaid?.has(setup.id) && hasOwnView(setup)
+      ? [
+          {
+            code: "plate-unlaid",
+            subject: setup.id,
+            ...say("plateUnlaid", {
+              setup: setup.id,
+              picture:
+                setup.within && plates!.has(setup.within)
+                  ? `plates.${setup.within}`
+                  : placeRef(setup),
+            }),
+            judgedBy: [formatPlateAddress(setup.id)],
+          },
+        ]
+      : [];
   const used = usedSetupIds(setups, shotsPerSetup);
   for (const setup of setups) {
     const shots = shotsPerSetup.get(setup.id) ?? 0;
@@ -751,6 +777,9 @@ export function checkSetups(
           subject: setup.id,
           ...say("unusedSetup", { setup: setup.id }),
         });
+      } else {
+        // No shot stands on it, but a closer frame's plate is built from its own.
+        findings.push(...unlaidPlate(setup));
       }
       continue;
     }
@@ -798,6 +827,21 @@ export function checkSetups(
           location: setup.location,
           placeRef: placeRef(setup),
         }),
+      });
+    }
+    const unlaidShots = plated ? [] : (animatic!.unlaidBy.get(setup.id) ?? []);
+    if (plated) {
+      findings.push(...unlaidPlate(setup));
+    } else if (hasOwnView(setup) && unlaidShots.length > 0) {
+      findings.push({
+        code: "plate-unlaid",
+        subject: setup.id,
+        ...say("keyframeUnlaid", {
+          shots: unlaidShots,
+          setup: setup.id,
+          picture: placeRef(setup),
+        }),
+        judgedBy: [...(animatic!.unlaidPanels.get(setup.id) ?? [])],
       });
     }
     if (plated && setup.within && unnested!.has(setup.id)) {
@@ -955,6 +999,9 @@ export type PanelReach = {
   // A set in list form, in no meaningful order.
   refs: readonly string[];
   generative: boolean;
+  // A layout with figures in it is behind the panel, or the panel goes on from the keyframe its
+  // frame opens on.
+  posed: boolean;
 };
 
 function panelsByFrame<T extends { shotId: string; lane: PanelLane }>(
@@ -1199,6 +1246,8 @@ export function checkLineups(
     // The board's keyframe reference reach, in panel order. Undefined leaves `character-unconsumed`
     // silent.
     panelReach?: readonly PanelReach[];
+    // The characters an `imageLayout` figure can stand in for. Read only with `panelReach`.
+    figureIds?: ReadonlySet<string>;
     // The keyframes that crop their setup's plate. Undefined leaves `plate-recropped` silent.
     plateRecrops?: readonly PlateRecrop[];
     // What `plate-recropped` names as the picture each setup stands on in its place (`placeRefOf`).
@@ -1347,6 +1396,12 @@ export function checkLineups(
   if (options.panelReach) {
     findings.push(
       ...checkCharacterAnchors(shots, options.panelReach, options.referenceAssetNames ?? []),
+      ...checkPosedPanels(
+        shots,
+        options.panelReach,
+        options.figureIds ?? new Set(),
+        options.referenceAssetNames ?? [],
+      ),
     );
   }
   if (options.plateRecrops) {
@@ -2007,6 +2062,56 @@ function checkSlotOrder(
   return findings;
 }
 
+// Each keyframe a shot's declared frames are read off, with who that frame holds.
+function framedPanels(
+  shot: LineupShot,
+  panels: readonly PanelReach[],
+): { panel: PanelReach; order: readonly string[] }[] {
+  const [first] = panels;
+  if (!first) return [];
+  const last = panels[panels.length - 1]!;
+  return [
+    { panel: first, order: shot.lineup },
+    ...(shot.lineupTo && last !== first && shot.continuedBy === undefined
+      ? [{ panel: last, order: shot.lineupTo }]
+      : []),
+  ];
+}
+
+// A generated keyframe holding people against the layout that settles where they stand and how.
+// Held back until the place has a picture to lay out.
+function checkPosedPanels(
+  shots: readonly LineupShot[],
+  panelReach: readonly PanelReach[],
+  figureIds: ReadonlySet<string>,
+  referenceAssetNames: readonly string[],
+): DirectionFinding[] {
+  const anchored = new Set(referenceAssetNames);
+  const panelsOf = panelsByFrame(panelReach);
+  return shots.flatMap((shot) => {
+    if (shot.location === undefined || !anchored.has(shot.location)) return [];
+    const unposed = framedPanels(shot, panelsOf(shot) ?? []).flatMap(({ panel, order }) => {
+      const people = order.filter((id) => figureIds.has(id));
+      return panel.generative && !panel.posed && people.length > 0
+        ? [{ panel: panel.panel, people }]
+        : [];
+    });
+    if (unposed.length === 0) return [];
+    return [
+      {
+        code: "panel-unposed" as const,
+        subject: frameSubject(shot),
+        ...say("panelUnposed", {
+          frame: frameOf(shot),
+          panels: unposed.map((u) => u.panel),
+          ids: [...new Set(unposed.flatMap((u) => u.people))],
+        }),
+        judgedBy: unposed.map((u) => u.panel),
+      },
+    ];
+  });
+}
+
 // A subject the frame holds, against the references the keyframe drawing that frame stands on. The
 // twin of `slot-order-mismatch`: that one reads the ORDER a panel passes its references in, this one
 // whether it passes them at all. Same panel rule — the first answers for the `lineup`, the last for
@@ -2027,14 +2132,7 @@ function checkCharacterAnchors(
   const panelsOf = panelsByFrame(panelReach);
   const findings: DirectionFinding[] = [];
   for (const shot of shots) {
-    const panels = panelsOf(shot);
-    if (!panels || panels.length === 0) continue;
-    const against: { panel: PanelReach; order: readonly string[] }[] = [
-      { panel: panels[0]!, order: shot.lineup },
-    ];
-    if (shot.lineupTo && panels.length > 1 && shot.continuedBy === undefined) {
-      against.push({ panel: panels[panels.length - 1]!, order: shot.lineupTo });
-    }
+    const against = framedPanels(shot, panelsOf(shot) ?? []);
     const missing = new Map<string, string[]>();
     for (const { panel, order } of against) {
       if (!panel.generative) continue;

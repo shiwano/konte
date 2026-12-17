@@ -54,26 +54,41 @@ export default defineReference(direction, {
 The board on the direction's clock, required for shots consuming keyframes or spoken lines.
 
 ```tsx
-import { defineAnimatic, asset, Audio, Composition, Panel } from "konte";
+import { defineAnimatic, adapters, asset, Audio, Composition, Panel } from "konte";
+import type { LayoutFrame } from "konte";
+import { girl } from "./looks"; // one FigureLook per character
 import { imageGen } from "konte/workspace/adapters/comfy/image_gen.js";
 import { ttsAdapter } from "konte/workspace/adapters/comfy/tts_adapter.js";
 import direction from "./direction";
 import reference from "./reference";
 
+// The setup's frame: its plate and its keyframes are laid out from the one.
+const cabinWide: LayoutFrame = {
+  picture: reference.cabin,
+  camera: { about: [1180, 760], yaw: 35, distance: 4, eye: 0.6 },
+  set: { measure: { from: [940, 1010], to: [940, 820], metres: 0.75 } },
+};
+
 export default defineAnimatic(direction, {
   plates: () => ({
     cabinWide: asset("cabinWide", imageGen, {
-      image1: reference.cabin,
+      image1: asset("cabinWideLayout", adapters.imageLayout, cabinWide),
+      image2: reference.cabin,
       prompt:
-        "the cabin from a low three-quarter angle, wide, empty, the bunk left, the window at the far end",
+        "<Picture 1> is a rough layout of the frame, <Picture 2> the cabin it shows. … the cabin from a low three-quarter angle, wide, empty, the bunk left, the window at the far end",
     }),
   }),
   timeline: ({ shot, plates }) => ({
     shots: shot("01", ({ script }) => {
       const key = asset("key", imageGen, {
-        image1: plates.cabinWide,
+        image1: asset("keyLayout", adapters.imageLayout, {
+          ...cabinWide,
+          figures: [{ look: girl, pose: "stand", standAt: [1420, 900], facing: 160 }],
+        }),
         image2: reference.character,
-        prompt: "<Picture 1> is the empty frame. … the character at the window, back to the room",
+        image3: plates.cabinWide,
+        prompt:
+          "<Picture 1> is a rough layout of the frame, a mannequin in the character's place, <Picture 3> the empty frame. … the character at the window, back to the room",
       });
       return (
         <Composition>

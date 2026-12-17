@@ -63,11 +63,15 @@ export type Voice = { id: string; description: string };
 // this one from the others in the piece ("girl in a purple hoodie" where a bare "girl" is two
 // people), and no adapter notation. No declared depiction may contain another
 // (`prompt-depiction-conflict`).
+//
+// `figure: false` says no `imageLayout` figure can stand in for them — an animal, a mascot with no
+// human body — so a keyframe holding them owes no posed layout (`panel-unposed`).
 export type Character = {
   name: string;
   promptDepiction: string;
   description: string;
   voice?: Voice;
+  figure?: false;
 };
 
 // A declared recurring prop — an object (a handheld item, a set piece) whose look must stay

@@ -29,6 +29,7 @@ Stage each shot's frame, cut and motion from its `action`; done = the read-test 
 ## Stage the frame
 
 - The plate fixes the place and the camera; the panel prompt composes — where each figure sits and faces, what fills the frame they leave open, what is nearest the lens, what the edges cut, chosen from what the `action` has to show. Naming only who is left and right leaves the frame to the model.
+- Draw a keyframe that holds people over an `imageLayout` with `figures` posed in it, from the setup's camera (`konte adapter show imageLayout`) — place, size, facing, pose and contacts are settled there, free, and the prompt says the same frame. Not a panel drawn from the one before it (`panel-unposed`).
 - Each panel prompt writes one state of the `action` — the opening frame its starting state, a landing frame its final state, a key the moment the shot reads, a change landed.
 - A key stages the opening state instead where the landing cannot carry the start — a rise and exit, a figure leaving frame. The take moves out of it; its `blocking` writes the move.
 - Make the setup's `framing` concrete — within the frame its plate holds, write the subject's crop or share of the image: "waist-up", "her head fills a third of the frame's height".
@@ -90,6 +91,7 @@ Stage each shot's frame, cut and motion from its `action`; done = the read-test 
 ## On a staging note, re-derive the whole staging
 
 - The note names a symptom — re-ask what the `action` needs and regenerate the frame, the blocking and the camera from it, or the next hole stays open.
+- A note on where someone is or how they hold themselves changes their figure in the layout first, then the prompt's words for it.
 - An `action` that has drifted from the project is a direction revision — raise it with the human (`direction-guide`); never quietly redefine it.
 
 ## Pitfalls

@@ -53,7 +53,7 @@ export async function loadCheckContext(opts: {
     ...(direction && animatic
       ? {
           animaticSetups: animaticSetupState(direction, animatic, reference, manager),
-          stagingStage: stagingStageState(direction, animatic, video),
+          stagingStage: stagingStageState(direction, animatic, video, reference),
         }
       : {}),
     ...(direction && manager ? { songVariant: songVariantState(manager, direction) } : {}),

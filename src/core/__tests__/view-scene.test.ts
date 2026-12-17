@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { PointMap } from "../moge.js";
 import type { RgbImage } from "../rgb-image.js";
-import { orbitCamera, orbitSize } from "../image-orbit.js";
-import { pointMapMesh, renderColor, roomFrame, type Mesh, type Vec3 } from "../view-scene.js";
+import {
+  boxMesh,
+  pointMapMesh,
+  renderColor,
+  roomFrame,
+  type Mesh,
+  type Vec3,
+} from "../view-scene.js";
 
 const texture = (width: number, height: number, rgb: Vec3): RgbImage => {
   const data = new Uint8Array(width * height * 3);
@@ -96,27 +102,35 @@ describe("roomFrame", () => {
 
   it("levels the floor at y = 0 and reads the master camera's height", () => {
     const scene = roomFrame(tiltedRoom());
-    expect(scene.room.eye).toBeCloseTo(1.5, 2);
-    expect(scene.room.x[0]).toBeCloseTo(-2, 1);
-    expect(scene.room.x[1]).toBeCloseTo(2, 1);
-    expect(scene.room.z[0]).toBeCloseTo(-6, 1);
-    expect(scene.room.ceiling).toBeCloseTo(3, 1);
+    expect(scene.frame.eye).toBeCloseTo(1.5, 2);
     expect(scene.mesh.positions[1]).toBeCloseTo(0, 3);
   });
 
   it("takes the master's camera as level over its lowest point when no floor shows", () => {
     const wall = square(4, 2, [0, 0, 0]);
     const scene = roomFrame(wall);
-    expect(scene.room.eye).toBeCloseTo(1, 3);
+    expect(scene.frame.eye).toBeCloseTo(1, 3);
     expect(Array.from(scene.mesh.positions.slice(0, 3))).toEqual([-1, 0, -4]);
   });
 });
 
 describe("renderColor", () => {
+  it("draws a window of a picture from the pixels inside it alone", () => {
+    const image = renderColor(
+      [],
+      camera,
+      { width: 4, height: 4 },
+      {
+        picture: { width: 3, height: 1, data: new Uint8Array([255, 0, 0, 0, 0, 0, 255, 0, 0]) },
+        window: { x: 1, y: 0, width: 1, height: 1 },
+        depth: () => 1,
+      },
+    );
+    expect([...image.data].every((value) => value === 0)).toBe(true);
+  });
+
   it("paints the surface's texture over the background", () => {
-    const image = renderColor([square(2, 1, [255, 0, 0])], camera, target, {
-      background: [128, 128, 128],
-    });
+    const image = renderColor([square(2, 1, [255, 0, 0])], camera, target, [128, 128, 128]);
     expect(Array.from(image.data.slice((4 * 16 + 8) * 3, (4 * 16 + 8) * 3 + 3))).toEqual([
       255, 0, 0,
     ]);
@@ -128,57 +142,27 @@ describe("renderColor", () => {
       [square(4, 10, [0, 0, 255]), square(1, 10, [255, 0, 0])],
       { ...camera, near: 2 },
       target,
-      { background: [128, 128, 128] },
+      [128, 128, 128],
     );
     expect(Array.from(image.data.slice((4 * 16 + 8) * 3, (4 * 16 + 8) * 3 + 3))).toEqual([
       0, 0, 255,
     ]);
   });
-
-  it("drops what lies beyond a clip plane", () => {
-    const image = renderColor([square(2, 10, [255, 0, 0])], camera, target, {
-      background: [128, 128, 128],
-      clip: { normal: [0, 0, 1], offset: -3 },
-    });
-    expect(Array.from(image.data.slice(0, 3))).toEqual([128, 128, 128]);
-  });
 });
 
-describe("orbitCamera", () => {
-  const room = {
-    eye: 1.2,
-    x: [-2, 3] as [number, number],
-    z: [-6, -0.5] as [number, number],
-    ceiling: 3,
-  };
-  const pose = { yaw: 0, pitch: 0, distance: 1, fovY: 45 };
-  const close = (v: number[], want: number[]): void =>
-    v.forEach((x, i) => expect(x).toBeCloseTo(want[i]!));
-
-  it("stands a yaw of -90 on the left wall, facing the room's centre at eye height", () => {
-    const { camera, clip } = orbitCamera({ ...pose, yaw: -90 }, room);
-    close(camera.position, [-2, 1.2, -3.25]);
-    close(camera.target, [0.5, 1.2, -3.25]);
-    close(clip.normal, [-1, 0, 0]);
-    expect(clip.offset).toBeCloseTo(0.8);
-  });
-
-  it("looks straight down from the ceiling at a pitch of 90, the far wall up", () => {
-    const { camera, clip } = orbitCamera({ ...pose, pitch: 90 }, room);
-    close(camera.position, [0.5, 3, -3.25]);
-    close(camera.up!, [0, 0, -1]);
-    expect(clip.offset).toBeCloseTo(2.1);
-  });
-
-  it("backs out past the wall by distance, keeping the cut at the wall", () => {
-    const { camera, clip } = orbitCamera({ ...pose, yaw: -90, distance: 2 }, room);
-    close(camera.position, [-4.5, 1.2, -3.25]);
-    expect(clip.offset).toBeCloseTo(0.8);
-  });
-});
-
-describe("orbitSize", () => {
-  it("keeps the canvas's aspect at about a megapixel", () => {
-    expect(orbitSize({ width: 2496, height: 1248 })).toEqual({ width: 1424, height: 712 });
+describe("boxMesh", () => {
+  it("turns a box about its own centre and lights its faces apart", () => {
+    const block = { min: [1, 0, -3] as Vec3, max: [3, 1, -2] as Vec3, color: "#808080", yaw: 90 };
+    const mesh = boxMesh(block);
+    const span = (axis: number): number[] => {
+      const v = Array.from(mesh.positions).filter((_, i) => i % 3 === axis);
+      return [Math.min(...v), Math.max(...v)];
+    };
+    [1.5, 2.5].forEach((v, i) => expect(span(0)[i]).toBeCloseTo(v));
+    [-3.5, -1.5].forEach((v, i) => expect(span(2)[i]).toBeCloseTo(v));
+    const shades = [0, 1, 2, 3, 4, 5].map((i) => mesh.texture.data[i * 3]!);
+    expect(shades[4]).toBe(128);
+    expect(shades[2]).toBeGreaterThan(shades[0]!);
+    expect(shades[3]).toBeLessThan(shades[1]!);
   });
 });
