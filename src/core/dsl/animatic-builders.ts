@@ -12,7 +12,6 @@ import type { ShotScript } from "./shot-script.js";
 import type { OverlayContext } from "./builders.js";
 import type { AnyShotInput } from "./shot-input.js";
 import { readAnimaticShot } from "./animatic.js";
-import { setShotPanels } from "./panel-collect.js";
 import { type AnimaticRef, createAnimaticRef } from "./animatic-ref.js";
 import type { DirectionEntry, DirectionIndex, Framing } from "./direction.js";
 import { shotStartsOf } from "./direction-timeline.js";
@@ -488,10 +487,6 @@ export function defineAnimatic<
         context,
         ...(continuedBy ? { continuedBy } : {}),
       });
-      setShotPanels(
-        input,
-        [...panels, ...cutinPanels].map((panel) => panel.address),
-      );
       if (index.graphicIds.has(input.id)) {
         if (panels.length > 0) {
           throw new KonteError(

@@ -20,7 +20,6 @@ type Still = {
   retains: readonly string[];
   summary: string;
   described: string;
-  cutFrom?: string;
 };
 
 const still = ({
@@ -29,14 +28,13 @@ const still = ({
   retains,
   summary,
   described,
-  cutFrom,
 }: Still): AdapterInputs<typeof adapters.ggenMinimaxH3R2i>["prompt"] => ({
   subjectDefinitions: [...defines],
   summary: { tasks: [task], text: summary },
   retentionAnalysis: [...retains],
   detailedDescription: {
     style: "2D-animated.",
-    shots: cutFrom ? [cutFrom, `the camera cuts to ${described}`] : [described],
+    shots: [described],
   },
 });
 
@@ -140,8 +138,7 @@ export default defineAnimatic(direction, {
       );
     })
       .nextShot("02", ({ script, lineupTo }) => {
-        // One take runs on from 01, so this keyframe is the seam: video.tsx pins 01's end to it, and
-        // no previous panel is taken.
+        // One take runs on from 01, so this keyframe is the seam: video.tsx pins 01's end to it.
         const first = asset("first", adapters.ggenMinimaxH3R2i, {
           image1: reference.cook,
           image2: plates.kitchenWide,
@@ -192,29 +189,25 @@ export default defineAnimatic(direction, {
           </Composition>
         );
       })
-      .nextShot("03", ({ script, cutin, shot }) => {
+      .nextShot("03", ({ script, cutin }) => {
         const key = asset("key", adapters.ggenMinimaxH3R2i, {
           image1: reference.rival,
           image2: reference.cook,
           image3: plates.kitchenMedium,
-          image4: shot("02").image("last"),
           prompt: still({
             task: "reference generation",
             defines: [
               "<Subject 1> is the woman in <Picture 1>.",
               "<Subject 2> is the boy in <Picture 2>.",
               "<Picture 3> is the empty frame.",
-              "<Picture 4> is the frame this take continues from.",
             ],
             retains: [
               kept("<Subject 1>", "her face and cardigan."),
               kept("<Subject 2>", "his face and apron."),
               kept("<Picture 3>", "the framing and the room."),
-              kept("<Picture 4>", "the moment it holds."),
             ],
             summary: "Smoke billows between the woman and the boy.",
-            cutFrom: "The frame of <Picture 4>.",
-            described: "a medium shot, the woman at left and the boy at right waving at the smoke.",
+            described: "A medium shot, the woman at left and the boy at right waving at the smoke.",
           }),
         });
         const insert = asset("insert", adapters.ggenMinimaxH3R2i, {

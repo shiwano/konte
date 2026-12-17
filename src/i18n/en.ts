@@ -224,8 +224,6 @@ export const en = {
       `${frame(p.frame)} shows "${p.name}" but no prompt behind its keyframes contains ` +
       `"${p.depiction}"`,
     // `linked`: the opening keyframe took some other frame, not none.
-    seamUnlinked: (p: { frame: FrameRef; linked: boolean; fromPanel: string }) =>
-      `${frame(p.frame)}'s opening keyframe ${p.linked ? "cuts from another frame" : "takes no frame"} — pass \`${p.fromPanel}\``,
     plateUnnamed: (p: { setup: string; depiction: string }) =>
       `the prompt plate "${p.setup}" is generated with does not say ` +
       `"${p.depiction}", which its \`holds\` declares the frame carries`,

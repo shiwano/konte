@@ -32,9 +32,9 @@ type DirectionFindingSpec<Clears extends "fix" | "waive", SignsOff extends boole
   traits: FindingTraits & { clears: Clears; signsOff: SignsOff };
   class: DirectionFindingClass;
   // Where what a waiver of it lets through plays, read off its subject: inside one shot (the shot,
-  // one of its frames, or a subject in one), across the boundary `<from>.<to>` between two, in every
-  // shot with a frame on the setup it names, or in no one shot (null).
-  waiverScope: "shot" | "boundary" | "setup" | null;
+  // one of its frames, or a subject in one), in every shot with a frame on the setup it names, or in
+  // no one shot (null).
+  waiverScope: "shot" | "setup" | null;
   // The stage entry file its fix is written in. A declared entity — a look or a cast voice — with no
   // reference asset is answered in `reference.tsx`; a setup the board realizes wrongly is answered by
   // its plates and keyframes in `animatic.tsx`, and a take or composition by `video.tsx`. The
@@ -631,32 +631,6 @@ const DIRECTION_FINDINGS = {
     remedy:
       "the take moves past the moment its key holds: pass the key to a reference input alone, or " +
       "waive it by its key where the take is meant to open on it",
-  }),
-  // A cut along one camera axis: the camera does not move, so the frame does not restart.
-  "panel-unlinked": spec({
-    traits: judged(waive("stage+downstream")),
-    class: "staging",
-    waiverScope: "boundary",
-    fixStage: "animatic",
-    remedy:
-      "the shot cuts from the shot before (`<from>-<id>`) along one camera axis, so the frame " +
-      "carries across. Pass the panel named to one of the opening keyframe's image inputs and name " +
-      "it `[Shot 1]` in the prompt. Where story time moves between the two, declare " +
-      '`join: "jump-back" | "jump-forward"`; waive the seam by its key only where time runs on and ' +
-      "nothing of the frame before is meant to carry",
-  }),
-  // A cut back to a setup across a cutaway.
-  "return-unlinked": spec({
-    traits: judged(waive("stage+downstream")),
-    class: "staging",
-    waiverScope: "boundary",
-    fixStage: "animatic",
-    remedy:
-      "the shot returns across a cutaway to the setup of an earlier shot (`<from>-<id>`), so it " +
-      "opens where that shot left the subject. Pass the panel named to one of the opening " +
-      "keyframe's image inputs and name it `[Shot 1]` in the prompt, writing in the prompt what " +
-      "changed while the camera was away; declare `jump-forward` or waive the return by its key " +
-      "where nothing carries across",
   }),
   // The song's, never deferred: the song the piece is cut to is not a reference asset, and a lyric
   // line no reading of the take places.

@@ -1512,7 +1512,6 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
     imageInputs: z.ZodOptional<
       z.ZodType<readonly ImageInputOccurrence[], z.ZodTypeDef, readonly ImageInputOccurrence[]>
     >;
-    prevPanelReaders: z.ZodOptional<z.ZodType<readonly string[], z.ZodTypeDef, readonly string[]>>;
     stemInputs: z.ZodOptional<
       z.ZodType<readonly StemInputOccurrence[], z.ZodTypeDef, readonly StemInputOccurrence[]>
     >;
@@ -2148,7 +2147,6 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
     prompts?: readonly PromptOccurrence[] | undefined;
     pins?: readonly PinOccurrence[] | undefined;
     imageInputs?: readonly ImageInputOccurrence[] | undefined;
-    prevPanelReaders?: readonly string[] | undefined;
     stemInputs?: readonly StemInputOccurrence[] | undefined;
     respellings?:
       | {
@@ -2506,7 +2504,6 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
     prompts?: readonly PromptOccurrence[] | undefined;
     pins?: readonly PinOccurrence[] | undefined;
     imageInputs?: readonly ImageInputOccurrence[] | undefined;
-    prevPanelReaders?: readonly string[] | undefined;
     stemInputs?: readonly StemInputOccurrence[] | undefined;
     respellings?:
       | {
@@ -5918,7 +5915,6 @@ declare const VideoDefinitionSchema: z.ZodObject<
     imageInputs: z.ZodOptional<
       z.ZodType<readonly ImageInputOccurrence[], z.ZodTypeDef, readonly ImageInputOccurrence[]>
     >;
-    prevPanelReaders: z.ZodOptional<z.ZodType<readonly string[], z.ZodTypeDef, readonly string[]>>;
     stemInputs: z.ZodOptional<
       z.ZodType<readonly StemInputOccurrence[], z.ZodTypeDef, readonly StemInputOccurrence[]>
     >;
@@ -6374,7 +6370,6 @@ declare const VideoDefinitionSchema: z.ZodObject<
     prompts?: readonly PromptOccurrence[] | undefined;
     pins?: readonly PinOccurrence[] | undefined;
     imageInputs?: readonly ImageInputOccurrence[] | undefined;
-    prevPanelReaders?: readonly string[] | undefined;
     stemInputs?: readonly StemInputOccurrence[] | undefined;
     respellings?:
       | {
@@ -6672,7 +6667,6 @@ declare const VideoDefinitionSchema: z.ZodObject<
     prompts?: readonly PromptOccurrence[] | undefined;
     pins?: readonly PinOccurrence[] | undefined;
     imageInputs?: readonly ImageInputOccurrence[] | undefined;
-    prevPanelReaders?: readonly string[] | undefined;
     stemInputs?: readonly StemInputOccurrence[] | undefined;
     respellings?:
       | {
@@ -6943,7 +6937,6 @@ export interface AdapterMeta {
   promptExemptions?: readonly RegExp[];
   spokenTextPattern?: RegExp;
   spokenCuePattern?: RegExp;
-  readsPrevPanel?: true;
   minPixels?: number;
   models?: readonly ComfyModelDeclaration[];
   nodes?: readonly ComfyNodeDeclaration[];
@@ -7692,7 +7685,7 @@ export type DirectionFindingSpec<Clears extends "fix" | "waive", SignsOff extend
     signsOff: SignsOff;
   };
   class: DirectionFindingClass;
-  waiverScope: "shot" | "boundary" | "setup" | null;
+  waiverScope: "shot" | "setup" | null;
   fixStage: "direction" | "reference" | "animatic" | "video";
   remedy: string;
   nodeScoped?: true;
@@ -7758,8 +7751,6 @@ declare const DIRECTION_FINDINGS: {
   "join-unpinned": DirectionFindingSpec<"waive", true>;
   "join-unshown": DirectionFindingSpec<"waive", true>;
   "opening-key": DirectionFindingSpec<"waive", true>;
-  "panel-unlinked": DirectionFindingSpec<"waive", true>;
-  "return-unlinked": DirectionFindingSpec<"waive", true>;
   "song-unreferenced": DirectionFindingSpec<"fix", false>;
   "lyric-unplaced": DirectionFindingSpec<"waive", false>;
   "song-overrun": DirectionFindingSpec<"waive", false>;
@@ -9844,17 +9835,13 @@ export type AdapterValidator = ((
   context?: AdapterValidatorContext,
 ) => string | undefined) & {
   inputs?: readonly string[];
-  readsPrevPanel?: true;
 };
 /**
  * The adapter's own shape: `promptInput` is the name of its one `"prompt"` input, undefined when it
- * declares none or several. `shotId` is the shot the asset is declared in, undefined outside one.
- * `panels` are the addresses of the inputs handed on as a panel by `shot(id)` or `animatic.shot(id)`.
+ * declares none or several.
  */
 export type AdapterValidatorContext = {
   promptInput?: string;
-  shotId?: string;
-  panels?: ReadonlySet<string>;
 };
 /**
  * The value (or values) an input carries when it is not set — an empty string, a `"Auto"` menu
@@ -9905,10 +9892,6 @@ export interface PromptReferenceTagsSpec {
   prompt?: string;
   form?: "bracketed" | "bare";
   tags: Readonly<Record<string, PromptTagSlots>>;
-  prevPanel?: {
-    tag: string;
-    within: (prompt: string) => string | undefined;
-  };
 }
 /**
  * Rejects a prompt whose reference ordinals do not match the references actually wired.
@@ -9937,12 +9920,6 @@ export interface MinimaxH3PromptSpec {
  * author writes inside them, and what spans sections.
  */
 export declare function minimaxH3Prompt(spec: MinimaxH3PromptSpec): AdapterValidator;
-/**
- * The span of an H3 prompt that names the frame a cut comes from: `[Shot 1]` of a
- * `detailed_description` that cuts to a `[Shot 2]`. Undefined where the description does not cut.
- * `promptReferenceTags`' `prevPanel.within`.
- */
-export declare function minimaxH3CutSource(prompt: string): string | undefined;
 export declare const minimaxH3Dialogue: RegExp;
 export type SourceScene = {
   at: string;
@@ -14328,11 +14305,8 @@ export declare const adapters: {
               };
               readonly detailedDescription: {
                 readonly required: true;
-                readonly description: "shots: [Shot 1], and [Shot 2] for a cut \u2014 each its text alone";
-                readonly render: (d: {
-                  style: string;
-                  shots: readonly [string] | readonly [string, string];
-                }) => string;
+                readonly description: "shots: [Shot 1], its text alone";
+                readonly render: (d: { style: string; shots: readonly [string] }) => string;
               };
               readonly overallSoundscape: {
                 readonly render: () => string;

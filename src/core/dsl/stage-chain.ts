@@ -2,7 +2,7 @@ import type { ShotFunction } from "../types/definition.js";
 import type { MediaAsset, MediaKind } from "../types/media.js";
 import { makeMediaAsset } from "./media-asset.js";
 import type { ShotStage } from "../address.js";
-import { formatAddress, formatSongStemAddress } from "../address.js";
+import { formatSongStemAddress } from "../address.js";
 import { KonteError } from "../errors.js";
 import type { ScriptLine } from "../types/script.js";
 import type {
@@ -39,7 +39,6 @@ import {
   shotStartsOf,
   songUnread,
 } from "./direction-timeline.js";
-import { markPanel, shotPanelsOf } from "./panel-collect.js";
 import type { DiscoveryResult } from "./shot-context.js";
 import {
   getActiveFormat,
@@ -125,12 +124,8 @@ export const makeStageShots = (stage: ShotStage, placed: readonly AnyShotInput[]
     // An undeveloped shot declares nothing to check against: the address is minted as asked, and the
     // graph finds the asset built on it (`pending-reference`) until the shot is developed.
     if (isPendingShotInput(target)) return pendingShotHandle(stage, shotId);
-    return makeAssetNameHandle(
-      stage,
-      `shot("${shotId}")`,
-      shotId,
-      () => shotDeclarations(stage, target),
-      shotPanelsOf(target),
+    return makeAssetNameHandle(stage, `shot("${shotId}")`, shotId, () =>
+      shotDeclarations(stage, target),
     );
   };
 };
@@ -194,7 +189,6 @@ const makeAssetNameHandle = (
   label: string,
   shotId: string,
   declarations: () => ShotDeclarations,
-  panels?: ReadonlySet<string>,
 ): ShotHandle => {
   const get = <T extends MediaKind>(assetName: string, want: T): MediaAsset<T> => {
     const { assetKinds, songSpans } = declarations();
@@ -214,11 +208,10 @@ const makeAssetNameHandle = (
           `${found}, not ${want}. Use ${label}.${found}("${assetName}").`,
       );
     }
-    const handed = withSongSpan(
+    return withSongSpan(
       makeMediaAsset<T>(makePlaceholder(stage, shotId, assetName)),
       songSpans.get(assetName),
     );
-    return panels?.has(formatAddress(stage, shotId, assetName)) ? markPanel(handed) : handed;
   };
   return {
     video: (assetName) => get(assetName, "video"),

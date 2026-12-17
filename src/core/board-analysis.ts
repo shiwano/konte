@@ -30,7 +30,7 @@ import {
 } from "./types/index.js";
 
 import { harvestShotPictureCues } from "./composition-builder.js";
-import type { AnimaticSetupState } from "./direction-check.js";
+import type { AnimaticSetupState, ShotPanels } from "./direction-check.js";
 import { collectShotFrames, setupView } from "./direction-frames.js";
 import { type StagingStageState } from "./direction.js";
 import type { Direction } from "./dsl/direction.js";
@@ -900,108 +900,20 @@ function videoEntryResolver(
   };
 }
 
-/**
- * How each developed board shot meets the shot before it: the two keyframes that answer for a seam,
- * and what the opening one was handed of the frame it cuts from.
- */
-type ShotContinuity = {
-  shotId: string;
-  lane: PanelLane;
-  // The keyframe answering for the cut INTO this shot, and the one the next shot cuts from — the
-  // same first/last split `lineup` and `lineupTo` are read at.
-  firstPanel: string;
-  lastPanel: string;
-  // Some step behind the first keyframe is drawn by a `readsPrevPanel` adapter.
-  carries: boolean;
-  // The other shots' panels passed as is to those steps.
-  linked: string[];
-};
-
-// A shot with no panels — a pending one, a board aside — answers nothing and is left out; so does a
-// lane with none, which is a graphic shot's main frame. Each lane is its own camera and answers its
-// own seam. Listed whether or not any adapter reads a previous panel: `join-unpinned` reads the
-// opening keyframe off a board that carries none at all.
-export function listShotContinuity(animatic: AnimaticDefinition): ShotContinuity[] {
-  const readers = new Set(animatic.prevPanelReaders ?? []);
-  const entryOf = animaticEntryResolver(animatic);
-  const prevPanels = prevPanelSources(animatic);
-
-  const out: ShotContinuity[] = [];
-  for (const shot of animatic.shots) {
-    if (isPendingAnimaticShot(shot)) continue;
-    for (const lane of LANES) {
-      const panels = lanePanels(shot, lane).map((panel) => panel.address);
-      const firstPanel = panels[0];
-      const lastPanel = panels[panels.length - 1];
-      if (firstPanel === undefined || lastPanel === undefined) continue;
-      const lineage = keyframeLineage(firstPanel, shot.id, entryOf);
-      const sources = lineage.flatMap((address) => [...(prevPanels.get(address) ?? [])]);
-      out.push({
-        shotId: shot.id,
-        lane,
-        firstPanel,
-        lastPanel,
-        carries: lineage.some((address) => readers.has(address)),
-        linked: [...new Set(sources)],
-      });
-    }
-  }
-  return out;
-}
-
-// Per `readsPrevPanel` address, the sources of its image inputs that are another shot's panel,
-// passed as is — what `promptReferenceTags`' `prevPanel` check sees. A wrapped panel, and any other
-// asset of another shot, is an ordinary input.
-function prevPanelSources(animatic: AnimaticDefinition): Map<string, Set<string>> {
-  const readers = new Set(animatic.prevPanelReaders ?? []);
-  const panels = new Set(
-    animatic.shots.flatMap((shot) =>
-      LANES.flatMap((lane) => lanePanels(shot, lane).map((panel) => panel.address)),
-    ),
+// A lane with no panels is left out: a board aside's, a graphic shot's main frame.
+export function listShotContinuity(animatic: AnimaticDefinition): ShotPanels[] {
+  return animatic.shots.flatMap((shot) =>
+    isPendingAnimaticShot(shot)
+      ? []
+      : LANES.flatMap((lane) => {
+          const panels = lanePanels(shot, lane).map((panel) => panel.address);
+          const firstPanel = panels[0];
+          const lastPanel = panels.at(-1);
+          return firstPanel === undefined || lastPanel === undefined
+            ? []
+            : [{ shotId: shot.id, lane, firstPanel, lastPanel }];
+        }),
   );
-  const out = new Map<string, Set<string>>();
-  for (const input of animatic.imageInputs ?? []) {
-    if (!readers.has(input.address)) continue;
-    const reader = tryParseAddress(input.address);
-    const shotId = reader?.stage === "animatic" && reader.kind === "shot" ? reader.shotId : null;
-    for (const source of input.sources) {
-      if (!panels.has(source)) continue;
-      const parsed = tryParseAddress(source);
-      if (parsed?.stage !== "animatic" || parsed.kind !== "shot" || parsed.shotId === shotId) {
-        continue;
-      }
-      const sources = out.get(input.address) ?? new Set<string>();
-      sources.add(source);
-      out.set(input.address, sources);
-    }
-  }
-  return out;
-}
-
-// The keyframe and the steps it is wrapped in — this shot's OWN assets, and no further. A wrapper
-// is drawn by no model of its own, so the panel address alone would call a linked shot unlinked;
-// but a plate, a sheet and the panel of another shot are conditioning this keyframe stands on, and
-// a previous panel one of THOSE reads answers for its own seam, not for this one. Another shot's
-// panel shown as is draws nothing here, so it has no lineage.
-function keyframeLineage(
-  panel: string,
-  shotId: string,
-  entryOf: (address: string) => AssetDefinition | undefined,
-): string[] {
-  const own = (address: string) => {
-    const parsed = tryParseAddress(address);
-    return parsed?.stage === "animatic" && parsed.kind === "shot" && parsed.shotId === shotId;
-  };
-  const seen = new Set<string>();
-  const stack = own(panel) ? [panel] : [];
-  while (stack.length > 0) {
-    const address = stack.pop()!;
-    if (seen.has(address)) continue;
-    seen.add(address);
-    const entry = entryOf(address);
-    if (entry) stack.push(...extractRefs(entry).filter(own));
-  }
-  return [...seen];
 }
 
 // The reference images each developed animatic shot hands its panels — the slot order

@@ -1469,9 +1469,8 @@ export function checkRoutes(shots: readonly LineupShot[]): DirectionFinding[] {
 // after.
 //
 // Judged where the take before is developed and the board holds the shot's opening keyframe — the
-// take after need not exist yet, so the demand lands before the take before is spent on. A model
-// with no end slot has no wiring to forget, so the seam is silent rather than uniformly waived —
-// the same line `panel-unlinked` draws (see `checkPanelLinks`).
+// take after need not exist yet, so the demand lands before the take before is spent on. Silent
+// on a model with no end slot.
 export function checkJoinPins(
   shots: readonly LineupShot[],
   videoPins: readonly VideoShotPins[],
@@ -1751,64 +1750,10 @@ export type ShotPanels = {
   shotId: string;
   // Each lane is its own camera, so a shot with a cutin answers two seams.
   lane: PanelLane;
-  // The keyframe this shot opens on (the seam of a long take), and the one the next shot cuts from.
+  // The keyframe this shot opens on (the seam of a long take), and the one it closes on.
   firstPanel: string;
   lastPanel: string;
-  // The opening keyframe's model reads a previous panel as the frame it cuts from.
-  carries: boolean;
-  // The other shots' panels it was handed as is.
-  linked: readonly string[];
 };
-
-/**
- * One boundary a frame has to carry across, as the board answered it.
- */
-export type PanelSeam = {
-  // The shot the cut lands in — the one that owns the boundary, as `join` does.
-  id: string;
-  lane: PanelLane;
-  // The shot before it, and the keyframe it ends on.
-  from: string;
-  fromPanel: string;
-  // The other shots' panels this shot's opening keyframe was handed as is.
-  linked: readonly string[];
-  // This shot's opening keyframe.
-  opening: string;
-};
-
-// The frame a seam's opening keyframe was not handed. Only seams whose opening keyframe's model
-// READS a previous panel reach here.
-function checkSeamLinks(
-  seams: readonly PanelSeam[],
-  code: "panel-unlinked" | "return-unlinked",
-): DirectionFinding[] {
-  return seams.flatMap((seam) => {
-    if (seam.linked.includes(seam.fromPanel)) return [];
-    return [
-      {
-        code,
-        subject: `${seam.from}.${seam.id}${seam.lane === "cutin" ? ".cutin" : ""}`,
-        ...say("seamUnlinked", {
-          frame: { shotId: seam.id, lane: seam.lane },
-          linked: seam.linked.length > 0,
-          fromPanel: seam.fromPanel,
-        }),
-        judgedBy: [seam.opening],
-      },
-    ];
-  });
-}
-
-// The frame across a cut along one camera axis — a push in or out along `within`: a keyframe drawn
-// without the one before it re-invents the subject's light, size and place in the room.
-export function checkPanelLinks(seams: readonly PanelSeam[]): DirectionFinding[] {
-  return checkSeamLinks(seams, "panel-unlinked");
-}
-
-// The frame a cutaway cuts back to (see `frameReturns`).
-export function checkReturnLinks(seams: readonly PanelSeam[]): DirectionFinding[] {
-  return checkSeamLinks(seams, "return-unlinked");
-}
 
 /**
  * A landmark a frame holds, with the place that declares it and the noun it is asked for by.

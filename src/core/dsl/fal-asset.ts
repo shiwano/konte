@@ -1,8 +1,7 @@
 import type { MediaKind, MediaAsset } from "../types/media.js";
 import type { FalAssetDefinition } from "../types/index.js";
 import { KonteError } from "../errors.js";
-import { getActiveFormat, getShotContext, seed } from "./shot-context.js";
-import { panelInputs } from "./panel-collect.js";
+import { getActiveFormat, seed } from "./shot-context.js";
 import { setFieldPath } from "./set-field-path.js";
 import {
   assertAllowedIn,
@@ -18,7 +17,6 @@ import {
   assertValidatorInputs,
   promptInputName,
   runValidators,
-  validatorsReadPrevPanel,
   type AdapterValidator,
 } from "./validators/index.js";
 import type { PromptStructure, PromptStructureValue } from "./prompt-structure.js";
@@ -210,7 +208,6 @@ export function defineFalAsset<
       ...(config.spokenTextPattern ? { spokenTextPattern: config.spokenTextPattern } : {}),
       ...(config.spokenCuePattern ? { spokenCuePattern: config.spokenCuePattern } : {}),
       allowedIn: config.allowedIn,
-      ...(validatorsReadPrevPanel(config.validators) ? { readsPrevPanel: true } : {}),
     },
     createDefinition(userInputs: FalCallOptions<TInputs>): FalAssetDefinition {
       const inputs: Record<string, unknown> = {};
@@ -274,8 +271,6 @@ export function defineFalAsset<
 
       runValidators(config.validators, resolved, {
         promptInput,
-        shotId: getShotContext()?.shotId,
-        panels: panelInputs(userInputs),
       });
 
       const adapterSuppliedInputs = Object.keys(inputLabels).filter((k) =>

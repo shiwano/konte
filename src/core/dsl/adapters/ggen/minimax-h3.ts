@@ -1,9 +1,7 @@
-import { KonteError } from "../../../errors.js";
 import { defineGGenAsset } from "../../ggen-asset.js";
 import { formatCutTime } from "../../prompt-structure.js";
 import {
   inertInputs,
-  minimaxH3CutSource,
   minimaxH3Dialogue,
   minimaxH3Prompt,
   promptReferenceTags,
@@ -13,19 +11,6 @@ type StillTask = "keyframe completion" | "reference generation";
 
 const labelLines = (header: string) => (lines: readonly string[]) =>
   `${header}: ${lines.length > 0 ? lines.join("\n") : "N/A"}`;
-
-const stillShotsText = (shots: readonly string[]) =>
-  shots
-    .map((shot, i) => {
-      if (typeof shot !== "string") {
-        throw new KonteError(
-          "INVALID_ADAPTER_INPUT",
-          `[Shot ${i + 1}] is its text alone — konte sets the cut time`,
-        );
-      }
-      return i === 0 ? `[Shot 1] ${shot}` : `[Shot ${i + 1}] At ${formatCutTime(0.5)}, ${shot}`;
-    })
-    .join(" ");
 
 type Task =
   | "keyframe completion"
@@ -61,7 +46,7 @@ export const ggenMinimaxH3R2i = defineGGenAsset({
   operation: "minimax_h3:ref2va/video.generate",
   formats: { image: "png" },
   description:
-    "MiniMax H3 R2I — a shot's keyframe from a prompt plus up to nine reference images, keeping the scene of every reference passed, so never a sheet. Takes a two-shot description, cutting into the frame from the panel before it.",
+    "MiniMax H3 R2I — a shot's keyframe from a prompt plus up to nine reference images, keeping the scene of every reference passed, so never a sheet.",
   allowedIn: ["shot"],
   guide: [
     "konte/guides/minimax-h3.md",
@@ -102,9 +87,9 @@ export const ggenMinimaxH3R2i = defineGGenAsset({
           },
           detailedDescription: {
             required: true,
-            description: "shots: [Shot 1], and [Shot 2] for a cut — each its text alone",
-            render: (d: { style: string; shots: readonly [string] | readonly [string, string] }) =>
-              `detailed_description: ${d.style} ${stillShotsText(d.shots)}`,
+            description: "shots: [Shot 1], its text alone",
+            render: (d: { style: string; shots: readonly [string] }) =>
+              `detailed_description: ${d.style} ${d.shots.map((shot, i) => `[Shot ${i + 1}] ${shot}`).join(" ")}`,
           },
           overallSoundscape: { render: () => "overall_soundscape: N/A" },
           nonDiegeticMusic: { render: () => "non_diegetic_music: N/A" },
@@ -126,17 +111,13 @@ export const ggenMinimaxH3R2i = defineGGenAsset({
     length: { field: "params.length", type: "number" },
     frameIndex: { field: "formats.frame", type: "number" },
   },
-  // The latent packs frames (1, 4, 4, 4, 4) per slot, repeating every 17; a frame kept from inside
-  // a four-frame slot comes back smeared. Frame 17 is past the cut at frame 12.
-  derive: {
-    length: ({ prompt }) => (minimaxH3CutSource(prompt) === undefined ? 5 : 22),
-    frameIndex: ({ prompt }) => (minimaxH3CutSource(prompt) === undefined ? 0 : 17),
-  },
+  // The latent packs frames (1, 4, 4, 4, 4) per slot; a frame kept from inside a four-frame slot
+  // comes back smeared.
+  derive: { length: () => 5, frameIndex: () => 0 },
   validators: [
     minimaxH3Prompt({ mode: "r2i", length: "length" }),
     promptReferenceTags({
       tags: { Picture: PICTURES, Video: [], Audio: [] },
-      prevPanel: { tag: "Picture", within: minimaxH3CutSource },
     }),
   ],
 });

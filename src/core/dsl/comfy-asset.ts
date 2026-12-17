@@ -6,8 +6,7 @@ import type {
 } from "../types/index.js";
 import { KonteError } from "../errors.js";
 import { workflowContentHash } from "../workflow-content-hash.js";
-import { getActiveFormat, getShotContext, seed, type BuildFormat } from "./shot-context.js";
-import { panelInputs } from "./panel-collect.js";
+import { getActiveFormat, seed, type BuildFormat } from "./shot-context.js";
 import { recordClipLength } from "./clip-length-collect.js";
 import {
   assertDerivedInputs,
@@ -36,7 +35,6 @@ import {
   assertValidatorInputs,
   promptInputName,
   runValidators,
-  validatorsReadPrevPanel,
   type AdapterValidator,
 } from "./validators/index.js";
 import type { PromptStructure, PromptStructureValue } from "./prompt-structure.js";
@@ -344,7 +342,6 @@ export function defineComfyAsset<
       ...(config.spokenTextPattern ? { spokenTextPattern: config.spokenTextPattern } : {}),
       ...(config.spokenCuePattern ? { spokenCuePattern: config.spokenCuePattern } : {}),
       allowedIn: config.allowedIn,
-      ...(validatorsReadPrevPanel(config.validators) ? { readsPrevPanel: true } : {}),
       ...(config.minPixels !== undefined ? { minPixels: config.minPixels } : {}),
       ...(config.models ? { models: config.models } : {}),
       ...(config.nodes ? { nodes: config.nodes } : {}),
@@ -360,8 +357,6 @@ export function defineComfyAsset<
       const format = getActiveFormat();
       const validatorContext = {
         promptInput,
-        shotId: getShotContext()?.shotId,
-        panels: panelInputs(userInputs),
       };
       const resolveDefault = (
         d: AdapterInputDefault | undefined,

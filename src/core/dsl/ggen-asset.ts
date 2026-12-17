@@ -31,15 +31,13 @@ import {
   snapToGrid,
   spokenWordsOf,
 } from "./input-resolve.js";
-import { panelInputs } from "./panel-collect.js";
 import type { PromptStructure, PromptStructureValue } from "./prompt-structure.js";
 import { setFieldPath } from "./set-field-path.js";
-import { getActiveFormat, getShotContext, seed } from "./shot-context.js";
+import { getActiveFormat, seed } from "./shot-context.js";
 import {
   assertValidatorInputs,
   promptInputName,
   runValidators,
-  validatorsReadPrevPanel,
   type AdapterValidator,
 } from "./validators/index.js";
 
@@ -373,7 +371,6 @@ export function defineGGenAsset<
       ...(config.spokenTextPattern ? { spokenTextPattern: config.spokenTextPattern } : {}),
       ...(config.spokenCuePattern ? { spokenCuePattern: config.spokenCuePattern } : {}),
       allowedIn: config.allowedIn,
-      ...(validatorsReadPrevPanel(config.validators) ? { readsPrevPanel: true } : {}),
       ...(config.minPixels !== undefined ? { minPixels: config.minPixels } : {}),
     },
     createDefinition(userInputs: GGenCallOptions<TInputs, TDerived>): GGenAssetDefinition {
@@ -384,8 +381,6 @@ export function defineGGenAsset<
       const format = getActiveFormat();
       const validatorContext = {
         promptInput,
-        shotId: getShotContext()?.shotId,
-        panels: panelInputs(userInputs),
       };
       const resolveDefault = (
         d: AdapterInputDefault | undefined,

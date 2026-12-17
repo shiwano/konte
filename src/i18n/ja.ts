@@ -130,8 +130,6 @@ export const ja: Messages = {
       `${frame(p.frame)} には "${p.id}" が写りますが、そのキーフレームを作るプロンプトのどれにも "${p.depiction}" が入っていません`,
     propUnnamed: (p) =>
       `${frame(p.frame)} には "${p.name}" が写りますが、そのキーフレームを作るプロンプトのどれにも "${p.depiction}" が入っていません`,
-    seamUnlinked: (p) =>
-      `${frame(p.frame)} の最初のキーフレームが${p.linked ? "別のフレームを元にしています" : "どのフレームも受け取っていません"}。\`${p.fromPanel}\` を渡してください`,
     plateUnnamed: (p) =>
       `プレート "${p.setup}" を生成するプロンプトに "${p.depiction}" が入っていません。このセットアップは、これがフレームに写ると宣言しています`,
     viewUnnamed: (p) =>

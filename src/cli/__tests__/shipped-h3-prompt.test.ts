@@ -58,10 +58,9 @@ const ASSETS = `
   });
   return { character, bgm, still, motion };`;
 
-// R2I draws a shot's keyframes alone, so its calls sit in the fixture's board: 02 cuts from 01.
+// R2I draws a shot's keyframes alone, so its call sits in the fixture's board.
 const ANIMATIC_TSX = (
   shot01: string,
-  shot02: string,
 ) => `import { defineAnimatic, asset, adapters, Composition, Panel } from "konte";
 import direction from "./direction";
 import reference from "./reference";
@@ -72,10 +71,7 @@ export default defineAnimatic(direction, {
 ${shot01}
       return <Composition><Panel src={instant} /></Composition>;
     })
-      .nextShot("02", ({ shot }) => {
-${shot02}
-        return <Composition><Panel src={still} /></Composition>;
-      })
+      .nextPendingShot("02")
       .nextPendingShot("03"),
   }),
 });
@@ -91,24 +87,6 @@ const INSTANT = `
           detailedDescription: { style: "2D-animated.", shots: ["She looks up."] },
         },
       });`;
-
-const CUT = `
-        const still = asset("still", adapters.ggenMinimaxH3R2i, {
-          image1: reference.character,
-          image2: shot("01").image("instant"),
-          prompt: {
-            subjectDefinitions: ["<Subject 1> is the creator in <Picture 1>.", "<Picture 2> is the frame this take cuts from."],
-            summary: { tasks: ["reference generation", "keyframe completion"], text: "She looks up." },
-            retentionAnalysis: [
-              "<Subject 1> (appears in [Shot 2]): fully_preserved - her face and dress.",
-              "<Picture 2> ([Shot 1] frame): fully_preserved - the frame it cuts from.",
-            ],
-            detailedDescription: {
-              style: "2D-animated.",
-              shots: ["The frame of <Picture 2>.", "the camera cuts in to her face."],
-            },
-          },
-        });`;
 
 const request = (def: GGenAssetDefinition) =>
   def.inputs as {
@@ -152,26 +130,23 @@ describe("shipped MiniMax H3 prompts", () => {
     );
   });
 
-  it("assembles R2I's sections and burst, cut or not", async () => {
+  it("assembles R2I's sections and keeps the first frame of its burst", async () => {
     const { video } = await initWorkspace(path.join(ctx.dir, "i"));
     await writeFixtureVideo(video);
-    await fs.writeFile(path.join(video, "animatic.tsx"), ANIMATIC_TSX(INSTANT, CUT));
+    await fs.writeFile(path.join(video, "animatic.tsx"), ANIMATIC_TSX(INSTANT));
 
-    const still = request(await promptOf(video, "animatic:shot.02.still"));
-    expect(still.inputs.prompt).toBe(
+    const instant = request(await promptOf(video, "animatic:shot.01.instant"));
+    expect(instant.inputs.prompt).toBe(
       [
-        "subject_definitions: <Subject 1> is the creator in <Picture 1>.\n<Picture 2> is the frame this take cuts from.",
-        "summary: [reference generation + keyframe completion] She looks up.",
-        "retention_analysis: <Subject 1> (appears in [Shot 2]): fully_preserved - her face and dress.\n<Picture 2> ([Shot 1] frame): fully_preserved - the frame it cuts from.",
-        "detailed_description: 2D-animated. [Shot 1] The frame of <Picture 2>. [Shot 2] At 00:00.500, the camera cuts in to her face.",
+        "subject_definitions: <Subject 1> is the creator in <Picture 1>.",
+        "summary: [reference generation] She looks up.",
+        "retention_analysis: <Subject 1> (appears in [Shot 1]): fully_preserved - her face and dress.",
+        "detailed_description: 2D-animated. [Shot 1] She looks up.",
         "overall_soundscape: N/A",
         "non_diegetic_music: N/A",
       ].join("\n\n"),
     );
-    expect(still.formats).toEqual({ image: "png", frame: 17 });
-    expect(still.params.length).toBe(22);
-    const instant = request(await promptOf(video, "animatic:shot.01.instant"));
-    expect([instant.params.length, instant.formats?.frame]).toEqual([5, 0]);
+    expect([instant.params.length, instant.formats]).toEqual([5, { image: "png", frame: 0 }]);
   });
 
   it("refuses R2I outside a shot", async () => {
@@ -200,7 +175,7 @@ describe("shipped MiniMax H3 prompts", () => {
     await writeFixtureVideo(video);
     await fs.writeFile(
       path.join(video, "animatic.tsx"),
-      ANIMATIC_TSX(INSTANT, CUT).replace(
+      ANIMATIC_TSX(INSTANT).replace(
         'const instant = asset("instant", adapters.ggenMinimaxH3R2i, {',
         'asset("edit", adapters.ggenMinimaxH3ImageEdit, { image1: reference.character, prompt: { references: { subjects: [{ definition: "The creator in <Picture 1> is <Subject 1>.", relation: "fully preserved" }], target: "shows <Subject 1>." }, details: "x" } });\n      const instant = asset("instant", adapters.ggenMinimaxH3R2i, {',
       ),
@@ -293,17 +268,14 @@ describe("shipped MiniMax H3 prompts", () => {
       path.join(video, "animatic.tsx"),
       ANIMATIC_TSX(
         `${INSTANT}
-      // @ts-expect-error R2I keeps one cut at most
-      asset("a", adapters.ggenMinimaxH3R2i, { ${image1}, prompt: { ${ok}, summary: { tasks: ["reference generation"], text: "x" }, detailedDescription: { style: "s", shots: ["a", "b", "c"] } } });
-      // @ts-expect-error konte sets R2I's cut time
-      asset("h", adapters.ggenMinimaxH3R2i, { ${image1}, prompt: { ${ok}, summary: { tasks: ["reference generation"], text: "x" }, detailedDescription: { style: "s", shots: ["a", { at: 1, text: "b" }] } } });
+      // @ts-expect-error R2I draws one shot
+      asset("a", adapters.ggenMinimaxH3R2i, { ${image1}, prompt: { ${ok}, summary: { tasks: ["reference generation"], text: "x" }, detailedDescription: { style: "s", shots: ["a", "b"] } } });
       // @ts-expect-error konte sets R2I's burst
       asset("i", adapters.ggenMinimaxH3R2i, { ${image1}, length: 22, prompt: { ${ok}, summary: { tasks: ["reference generation"], text: "x" }, detailedDescription: { style: "s", shots: ["a"] } } });
       // @ts-expect-error R2I takes no audio task
       asset("b", adapters.ggenMinimaxH3R2i, { ${image1}, prompt: { ${ok}, summary: { tasks: ["audio reuse"], text: "x" }, detailedDescription: { style: "s", shots: ["a"] } } });
       // @ts-expect-error R2I writes its own sound sections
       asset("c", adapters.ggenMinimaxH3R2i, { ${image1}, prompt: { ${ok}, summary: { tasks: ["reference generation"], text: "x" }, detailedDescription: { style: "s", shots: ["a"] }, overallSoundscape: "N/A" } });`,
-        CUT,
       ),
     );
 
