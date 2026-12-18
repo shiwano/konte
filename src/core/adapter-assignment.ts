@@ -23,7 +23,7 @@ function backendRank(entry: AdapterCatalogEntry): number {
   return rank === -1 ? BACKEND_ORDER.length : rank;
 }
 
-/** The adapters the workspace can assign to `use`, recommended ones first, then by backend. */
+/** The adapters the workspace can assign to `use`, by backend, then recommended ones first. */
 function candidatesFor(
   use: AdapterUse,
   entries: readonly AdapterCatalogEntry[],
