@@ -27,7 +27,7 @@ import { registerStatusCommand } from "./commands/status.js";
 import { registerGenerateCommand } from "./commands/generate.js";
 import { registerExportCommand } from "./commands/export.js";
 import { registerPreviewCommand } from "./commands/preview/command.js";
-import { registerSettingsCommand } from "./commands/settings/command.js";
+import { registerCredentialsCommand } from "./commands/credentials/command.js";
 import { registerProbeCommand } from "./commands/probe/index.js";
 import { registerVideoCommand } from "./commands/video/index.js";
 import { registerSongCommand } from "./commands/song.js";
@@ -84,7 +84,7 @@ export function buildProgram(opts: BuildProgramOptions = {}): Command {
   registerAdapterCommand(program);
   registerPatchCommand(program);
 
-  registerSettingsCommand(program);
+  registerCredentialsCommand(program);
   registerLicensesCommand(program);
 
   applyUniversalYesFlag(program);

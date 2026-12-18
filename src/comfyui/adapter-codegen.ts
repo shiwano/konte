@@ -32,7 +32,7 @@ function renderModelsScaffold(models: AnalyzedModel[]): string[] {
     `  //   \`\${VAR_NAME}\` placeholders are resolved at runtime from the workspace credentials.`,
   );
   lines.push(
-    `  //   A gated HuggingFace repo needs no change to the URL — set \`HF_TOKEN\` in \`konte settings\``,
+    `  //   A gated HuggingFace repo needs no change to the URL — set \`HF_TOKEN\` in \`konte credentials\``,
   );
   lines.push(`  //   and konte sends it as the bearer credential.`);
   lines.push(`  // - Optional \`base\` (e.g. "SDXL", "FLUX.1") helps Manager classify the model.`);

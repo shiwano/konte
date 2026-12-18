@@ -28,6 +28,7 @@ import { FalHttpClient } from "../../../fal/http-client.js";
 import {
   type GGenOperation,
   describeLocalDevice,
+  localGpuChoices,
   ggenLocalAdvice,
   localDevice,
 } from "../../../ggen/devices.js";
@@ -377,12 +378,16 @@ async function checkGGenTargets(
   if (targets.has("runpod") && (process.env[RUNPOD_API_KEY_ENV] ?? "") === "") {
     return { name, status: "WARN", message: backendSetupHint("ggen") };
   }
+  const found = targets.has("local") ? await localDevice(config.ggen) : null;
+  const choices = found?.kind === "found" ? localGpuChoices(found) : null;
   const advice = await ggenLocalAdvice(config.ggen, operations);
-  if (advice) return { name, status: "WARN", message: advice };
+  if (advice) {
+    return { name, status: "WARN", message: choices ? `${advice}; ${choices}` : advice };
+  }
   const where: string[] = [];
-  if (targets.has("local")) {
-    const found = await localDevice(config.ggen);
-    where.push(`local on ${found.kind === "found" ? describeLocalDevice(found) : "this machine"}`);
+  if (found !== null) {
+    const on = found.kind === "found" ? describeLocalDevice(found) : "this machine";
+    where.push(`local on ${on}${choices ? `; ${choices}` : ""}`);
   }
   if (targets.has("runpod")) {
     where.push(`runpod on ${[config.ggen!.runpod!.gpu].flat().join(", ")}`);

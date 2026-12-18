@@ -1,13 +1,13 @@
 ---
 name: konte-demo-ui-sync
-description: Bring konte-demo's JSX rebuilds of the review UI and `konte settings` up to date with konte's real pages. Use when asked to sync, update or fix the demo UI, or after a change to src/pages/.
+description: Bring konte-demo's JSX rebuilds of the review UI and `konte credentials` up to date with konte's real pages. Use when asked to sync, update or fix the demo UI, or after a change to src/pages/.
 user-invocable: true
 ---
 
 Bring konte-demo's rebuilds up to the konte pages they copy; done when each changed screen renders beside its real screenshot and `synced-konte-commit` names `HEAD`.
 
 - `$DEMO` is the konte-demo workspace; ask the user for its path when it is not given.
-- `$DEMO/ui/review-ui.tsx` and `settings-ui.tsx` rebuild konte's review pages and `konte settings` as React components; their props are the exported interfaces in those files.
+- `$DEMO/ui/review-ui.tsx` and `settings-ui.tsx` rebuild konte's review pages and `konte credentials` as React components; their props are the exported interfaces in those files.
 - The screens using them are the `ShotNN` components in `$DEMO/videos/how-you-use-it/screens.tsx`, each a shot of that video's `animatic.tsx` / `video.tsx`, scrolled and zoomed by its `ev` list.
 - `$DEMO/ui/synced-konte-commit` holds the konte commit the rebuilds last matched.
 
@@ -38,10 +38,10 @@ Rebuild part (`review-ui.tsx`) → real source (`src/pages/preview/`):
 - Not rebuilt yet, to add → `components/direction/peek.tsx` (with `components/direction-map.tsx`), `brief.tsx`, `policy.tsx`, `waivers.tsx`, `lyrics.tsx`
 - `CSS` constant → `styles/index.css`
 
-Rebuild part (`settings-ui.tsx`) → real source (`src/pages/settings/`):
+Rebuild part (`settings-ui.tsx`) → real source (`src/pages/credentials/`):
 
-- `ConfigTab` → `config-tab.tsx`, `form.tsx`
-- `CredentialsTab`, `builtinCredentials` → `credentials-tab.tsx`, `form.tsx`
+- `CredentialsTab`, `builtinCredentials` → `app.tsx`, `credentials-form.tsx`, `form.tsx`
+- `ConfigTab` → none; the page was removed
 
 ## 2. See the real page
 

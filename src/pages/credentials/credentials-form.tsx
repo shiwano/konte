@@ -7,7 +7,7 @@ import type { CredentialsPatch, KnownCredentialKey } from "../../core/types/cred
 import { t } from "../shared/locale.js";
 import type { CredentialEntry } from "./types.js";
 
-const m = t.settings.credentials;
+const m = t.credentials;
 
 const KNOWN: Record<KnownCredentialKey, { label: string; help: string }> = m.known;
 const KNOWN_TEXT: Record<string, { label: string; help: string }> = KNOWN;
@@ -39,7 +39,7 @@ function CredentialRow(props: {
       </div>
       {known && <p className="credential-label">{known.label}</p>}
       <Field
-        label={entry.isSet ? m.replaceValue : t.settings.value}
+        label={entry.isSet ? m.replaceValue : m.value}
         type="password"
         value={props.value ?? ""}
         placeholder={entry.isSet ? m.keepPlaceholder : ""}
@@ -69,7 +69,7 @@ function CredentialRow(props: {
   );
 }
 
-export function CredentialsTab() {
+export function CredentialsForm() {
   const [entries, setEntries] = useState<CredentialEntry[] | null>(null);
   const [values, setValues] = useState<Record<string, string>>({});
   const [cleared, setCleared] = useState<string[]>([]);
@@ -96,7 +96,7 @@ export function CredentialsTab() {
 
   if (!entries) {
     return (
-      <div className="tab-body">
+      <div className="page-body">
         {status ? <p className="status status-error">{status.text}</p> : <p className="muted">…</p>}
       </div>
     );
@@ -131,7 +131,7 @@ export function CredentialsTab() {
     try {
       const res = await saveCredentials(patch);
       reset(res.entries);
-      setStatus({ kind: "saved", text: t.settings.savedTo("konte.credentials.json") });
+      setStatus({ kind: "saved", text: m.savedTo("konte.credentials.json") });
       if (closeAfterSave) await closePage();
     } catch (err) {
       setStatus({ kind: "error", text: (err as Error).message });
@@ -144,7 +144,7 @@ export function CredentialsTab() {
   const custom = entries.filter((e) => !e.known);
 
   return (
-    <div className="tab-body">
+    <div className="page-body">
       <p className="section-note">{m.intro}</p>
 
       <Section title={m.backends}>
@@ -182,9 +182,9 @@ export function CredentialsTab() {
       )}
 
       <Section title={m.addKey} note={m.addKeyNote}>
-        <Field label={t.settings.name} value={newKey} placeholder="MY_TOKEN" onChange={setNewKey} />
+        <Field label={m.name} value={newKey} placeholder="MY_TOKEN" onChange={setNewKey} />
         <Field
-          label={t.settings.value}
+          label={m.value}
           type="password"
           value={newValue}
           autoComplete="new-password"
@@ -192,13 +192,13 @@ export function CredentialsTab() {
         />
       </Section>
 
-      <footer className="tab-footer">
+      <footer className="page-footer">
         {status && <span className={`status status-${status.kind}`}>{status.text}</span>}
         <button type="button" className="primary" disabled={saving} onClick={() => save()}>
-          {saving ? t.settings.saving : m.save}
+          {saving ? m.saving : m.save}
         </button>
         <button type="button" className="primary" disabled={saving} onClick={() => save(true)}>
-          {t.settings.saveAndClose}
+          {m.saveAndClose}
         </button>
       </footer>
     </div>

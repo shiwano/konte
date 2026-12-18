@@ -131,7 +131,7 @@ describe("VideoRegistry", () => {
   });
 
   // The CLI loads credentials once at startup, which is the whole life of a worker. A key set in
-  // `konte settings` after it started has to reach the environment it submits from.
+  // `konte credentials` after it started has to reach the environment it submits from.
   it("picks up a credential set after it started", async () => {
     // The 5s production poll outruns waitFor under a loaded suite.
     registry = new VideoRegistry(ws.root, { reconcileIntervalMs: 50 });

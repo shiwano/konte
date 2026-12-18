@@ -100,7 +100,7 @@ describe("applyCredentials", () => {
   });
 
   // The worker loads credentials once at startup and then lives as long as its wait, so a key
-  // set, rotated or deleted in `konte settings` has to reach it on a later pass — otherwise the
+  // set, rotated or deleted in `konte credentials` has to reach it on a later pass — otherwise the
   // worker keeps submitting on a key the workspace no longer has.
   it("picks up a key added after it first ran", async () => {
     await applyCredentials(ws.root);
@@ -215,11 +215,11 @@ describe("updateCredentials", () => {
 describe("missingCredentialMessage", () => {
   it("names where to get a key konte knows", () => {
     expect(missingCredentialMessage("FAL_KEY")).toContain("https://fal.ai/dashboard/keys");
-    expect(missingCredentialMessage("FAL_KEY")).toContain("konte settings");
+    expect(missingCredentialMessage("FAL_KEY")).toContain("konte credentials");
   });
 
   it("still points somewhere for a key it does not know", () => {
-    expect(missingCredentialMessage("MY_TOKEN")).toContain("konte settings");
+    expect(missingCredentialMessage("MY_TOKEN")).toContain("konte credentials");
   });
 
   it("names the environment variable as a way to set it", () => {
@@ -228,10 +228,10 @@ describe("missingCredentialMessage", () => {
 });
 
 describe("rejectedCredentialMessage", () => {
-  it("points at konte settings for a key from the credentials file", async () => {
+  it("points at konte credentials for a key from the credentials file", async () => {
     await saveCredentials(ws.root, { KTEST_CRED: "stored" });
     await applyCredentials(ws.root);
-    expect(rejectedCredentialMessage("KTEST_CRED")).toContain("in `konte settings`");
+    expect(rejectedCredentialMessage("KTEST_CRED")).toContain("in `konte credentials`");
   });
 
   it("points at the environment variable when it overrides the file", async () => {

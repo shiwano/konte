@@ -795,19 +795,15 @@ export const ja: Messages = {
       " を再起動してください。",
     ],
   },
-  settings: {
-    title: "konte settings",
+  credentials: {
+    title: "konte credentials",
     language: "言語",
-    tabs: {
-      config: "Config",
-      credentials: "Credentials",
-    },
     session: {
-      closedTitle: "設定を閉じました",
+      closedTitle: "Credentials を閉じました",
       closedBody: "このタブは閉じてかまいません。",
-      unreachableTitle: "設定から応答がありません",
+      unreachableTitle: "konte credentials から応答がありません",
       unreachableBody: "このページを再読み込みして、もう一度試してください。",
-      expiredTitle: "設定のリンクは期限切れです",
+      expiredTitle: "Credentials のリンクは期限切れです",
       expiredBody: (command) => [
         "このリンクは使用済みか、別の実行のものです。",
         command,
@@ -819,190 +815,55 @@ export const ja: Messages = {
     savedTo: (file) => `${file} に保存しました`,
     name: "名前",
     value: "値",
-    remove: "削除",
-    config: {
-      save: "Config を保存",
-      wholeNumber: (label) => `${label}は整数で入力してください`,
-      atLeast: (label, min) => `${label}は ${min} 以上で入力してください`,
-      headerNeedsName: "ヘッダーには名前が必要です",
-      headerSetTwice: (name) =>
-        `"${name}" が 2 回設定されています（ヘッダー名では大文字と小文字を区別しません）`,
-      layer: {
-        names: {
-          shared: "共有",
-          local: "このマシン",
-        },
-        notes: {
-          shared: "リポジトリを通じて、一緒に作業する全員と共有される設定です。",
-          local:
-            "このマシンだけの設定です。リポジトリでは共有されません。ここで編集した欄は共有の値を上書きします。空にすると未設定になります。",
-        },
-        badge: "このマシン",
-        badgeUnset: "このマシン: 未設定",
-        reset: "共有に戻す",
-        saved: {
-          shared: "共有の設定を保存しました",
-          local: "このマシンの設定を保存しました",
-        },
-        otherUnsaved: (layer) =>
-          `保存しました。「${layer}」に未保存の変更が残っています。切り替えて保存してください。`,
-        overridden: "このマシンでは上書きされています。",
-      },
-      ggen: {
-        note: "ggen の各モデルをどこで動かすかを決めます。何も設定しなければ、すべてこのマシンで動きます。",
-        routes: "実行先",
-        fallback: "指定のないモデルの実行先 (*)",
-        auto: "自動",
-        autoRule:
-          "ggen.url があれば ggen serve、なければ ggen.runpod があれば Runpod、どちらもなければこのマシンです。",
-        targets: {
-          local: "このマシン",
-          url: "ggen serve",
-          runpod: "Runpod",
-        },
-        perModel: "モデルごとの指定",
-        perModelNote: "ここに挙げたモデルは、行で選んだ実行先で動きます。",
-        model: "モデル",
-        target: "実行先",
-        chooseTarget: "実行先を選ぶ",
-        addModel: "モデルを追加",
-        routeNeedsModel: "モデルごとの指定の行には、モデルが必要です",
-        routeNeedsTarget: (model) => `${model} の実行先を選んでください`,
-        routeSetTwice: (model) => `${model} が 2 回指定されています`,
-        needsUrl: "ggen serve を選んでいます。URL を入力してください",
-        needsRunpod: "Runpod を選んでいます。GPU を追加してください",
-        keyState: {
-          set: "設定済み",
-          fromEnvironment: "環境変数で設定済み",
-          unset: "未設定",
-        },
-        keyNote: "Credentials で設定します。",
-        serve: {
-          title: "ggen serve",
-          note: "ネットワーク越しに使う ggen サーバーです。",
-          url: "URL",
-        },
-        runpod: {
-          title: "Runpod",
-          note: "konte があなたの Runpod アカウントで Pod を起動します。動いている時間の分だけ、そのアカウントに課金されます。",
-          gpus: "GPU",
-          gpusNote: "配置できるものが見つかるまで、上から順に試します。",
-          addGpu: "GPU を追加",
-          moveUp: "上へ",
-          moveDown: "下へ",
-          name: "Pod 名",
-          namePlaceholder: "このワークスペース固有の名前",
-          nameNote: "同じ名前のセッションは、すべて Pod ggen-<名前> を使い回します。",
-          nameInvalid: "Pod 名は a-z、0-9、- を 1〜32 文字で入力してください",
-          containerDisk: "コンテナディスク（GB）",
-          containerDiskNote: "モデルの重みを置く領域です。",
-          unusedTimeout: "未使用で停止するまで（秒）",
-          unusedTimeoutNote: "どのセッションも使わなくなってから、Pod を残しておく時間です。",
-          needsGpu: "Runpod には GPU が必要です",
-        },
-        local: {
-          title: "このマシン",
-          backend: "バックエンド",
-          backendAuto: (picked) => (picked ? `auto（${picked}）` : "auto"),
-          device: "デバイス",
-          deviceUnlisted:
-            "ggen がまだインストールされていないため、デバイスの一覧を出せません。ggen devices が示す番号を入力してください。",
-          modelDir: "モデルの置き場所",
-        },
-        components: {
-          title: "重みの差し替え（ggen.components）",
-          note: "読み取り専用です。設定ファイルの ggen.components で編集します。",
-          lora: "LoRA",
-        },
-      },
-      comfy: {
-        note: "サーバー URL を設定すると、comfy のアダプターを comfyui に振り分けられるようになります。Comfy API（Comfy Cloud と自前のデプロイ）は、Credentials の COMFY_API_KEY を設定すると有効になります。どのアダプターをどこへ送るかは、設定の comfy.adapters で決まります。",
-        serverUrl: "サーバー URL",
-        headers: "リクエストヘッダー",
-        headersNote: (placeholder) => [
-          "このサーバーへのすべてのリクエストに付けます。手前に認証を置いた ComfyUI 向けです。値は ",
-          placeholder,
-          " の形で書き、変数は Credentials で設定してください。",
-        ],
-        headerValuePlaceholder: "値、または ${VAR}",
-        addHeader: "ヘッダーを追加",
-        autoInstallModels: "不足しているモデルを自動でインストールする",
-        autoInstallNodes: "不足しているカスタムノードを自動でインストールする",
-        autoReboot: "カスタムノードのインストール後に ComfyUI を再起動する",
-        autoRebootNote: "新しくインストールしたカスタムノードは、再起動するまで読み込まれません。",
-        unreachableTimeout: "接続待ちのタイムアウト",
-        unreachableTimeoutLabel: "接続待ちのタイムアウト（分）",
-        unreachableTimeoutNote:
-          "ComfyUI に接続できないとき、ジョブが接続を試し続ける時間です。0 にすると無期限に待ちます。リモートのサーバーには向いていますが、ローカルのサーバーには向きません。",
-      },
-      local: {
-        title: "ローカルツール",
-        note: "空欄にすると、konte が .konte/tools/ で管理する ffmpeg / ffprobe を使います。",
-        ffmpegPath: "ffmpeg のパス",
-        ffprobePath: "ffprobe のパス",
-      },
-      preview: {
-        title: "プレビューへのアクセス",
-        note: "このマシン以外からのアクセスには、すべて 4 桁の PIN が必要です。PIN はプレビューの起動時に表示されます。",
-        host: "バインドアドレス",
-        hostNote:
-          "0.0.0.0 にするとローカルネットワークからも接続できるようになり、スマートフォンでプレビューを開けます。このマシンのプライベートアドレスも、あわせて許可されます。",
-        allowedHosts: "許可するホスト",
-        allowedHostsNote:
-          "上記に加えて許可するホスト名を、カンマ区切りで書きます。サーバーの手前に自分でプロキシを置く場合に使います。プロキシは元の Host ヘッダーをそのまま渡す必要があります。トンネルは自分のホスト名で接続してくるので、ここに書く必要はありません。* はドットで区切った 1 区間を表し、* だけを書くとすべてのホスト名を許可します。",
-      },
+    save: "Credentials を保存",
+    intro:
+      "保存した値はここには表示されず、設定済みかどうかだけが分かります。konte は実行のたびに、これらを環境変数として読み込みます。自分で export した環境変数があれば、常にそちらが優先されます。",
+    state: {
+      cleared: "削除予定",
+      fromEnvironment: "環境変数で設定済み",
+      set: "設定済み",
+      unset: "未設定",
     },
-    credentials: {
-      save: "Credentials を保存",
-      intro:
-        "保存した値はここには表示されず、設定済みかどうかだけが分かります。konte は実行のたびに、これらを環境変数として読み込みます。自分で export した環境変数があれば、常にそちらが優先されます。",
-      state: {
-        cleared: "削除予定",
-        fromEnvironment: "環境変数で設定済み",
-        set: "設定済み",
-        unset: "未設定",
+    replaceValue: "値を置き換える",
+    keepPlaceholder: "••••••••（空欄なら変更しません）",
+    environmentWins: "同じ名前の環境変数が設定されていて、保存した値より優先されます。",
+    removeStored: "保存した値を削除",
+    backends: "バックエンドとモデルホスト",
+    otherKeys: "その他のキー",
+    otherKeysNote:
+      "konte が標準では扱わない、このワークスペース独自のキーです。アダプターが使う ${VAR} などが該当します。",
+    addKey: "キーを追加",
+    addKeyNote: "自作のアダプターでは、モデル URL の ${VAR} に好きな変数名を使えます。",
+    invalidKey: (key) =>
+      `"${key}" は環境変数名として使えません。使えるのは英数字とアンダースコアだけで、数字からは始められません。`,
+    known: {
+      RUNPOD_API_KEY: {
+        label: "Runpod の API キー",
+        help: "konte が Runpod の GPU を借りて生成するときに使います。借りている時間の分だけ、Runpod のアカウントに課金されます。",
       },
-      replaceValue: "値を置き換える",
-      keepPlaceholder: "••••••••（空欄なら変更しません）",
-      environmentWins: "同じ名前の環境変数が設定されていて、保存した値より優先されます。",
-      removeStored: "保存した値を削除",
-      backends: "バックエンドとモデルホスト",
-      otherKeys: "その他のキー",
-      otherKeysNote:
-        "konte が標準では扱わない、このワークスペース独自のキーです。アダプターが使う ${VAR} などが該当します。",
-      addKey: "キーを追加",
-      addKeyNote: "自作のアダプターでは、モデル URL の ${VAR} に好きな変数名を使えます。",
-      invalidKey: (key) =>
-        `"${key}" は環境変数名として使えません。使えるのは英数字とアンダースコアだけで、数字からは始められません。`,
-      known: {
-        RUNPOD_API_KEY: {
-          label: "Runpod の API キー",
-          help: "konte が Runpod の GPU を借りて生成するときに使います。借りている時間の分だけ、Runpod のアカウントに課金されます。",
-        },
-        FAL_KEY: {
-          label: "fal.ai の API キー",
-          help: "fal.ai でのすべての生成の認証に使います。",
-        },
-        COMFY_API_KEY: {
-          label: "Comfy API のキー",
-          help: "konte が Comfy Cloud や、自分で用意した Comfy API のデプロイで生成するときに使います。",
-        },
-        HF_TOKEN: {
-          label: "HuggingFace のアクセストークン",
-          help: "非公開のモデルや、先にライセンスへの同意が必要な HuggingFace のモデルを使うときだけ必要です。",
-        },
-        GGEN_API_KEY: {
-          label: "ggen サーバーのキー",
-          help: "キー付きで起動された ggen サーバーで生成するときだけ必要です。このマシンで生成するなら不要です。",
-        },
-        COMFYUI_TOKEN: {
-          label: "ComfyUI サーバーの認証情報",
-          help: "ログインが必要な ComfyUI サーバー（借りた GPU サーバーや、プロキシの奥にあるものなど）を使うときだけ必要です。",
-        },
-        CIVITAI_TOKEN: {
-          label: "Civitai の API トークン",
-          help: "Civitai からモデルをダウンロードするときに使います。",
-        },
+      FAL_KEY: {
+        label: "fal.ai の API キー",
+        help: "fal.ai でのすべての生成の認証に使います。",
+      },
+      COMFY_API_KEY: {
+        label: "Comfy API のキー",
+        help: "konte が Comfy Cloud や、自分で用意した Comfy API のデプロイで生成するときに使います。",
+      },
+      HF_TOKEN: {
+        label: "HuggingFace のアクセストークン",
+        help: "非公開のモデルや、先にライセンスへの同意が必要な HuggingFace のモデルを使うときだけ必要です。",
+      },
+      GGEN_API_KEY: {
+        label: "ggen サーバーのキー",
+        help: "キー付きで起動された ggen サーバーで生成するときだけ必要です。このマシンで生成するなら不要です。",
+      },
+      COMFYUI_TOKEN: {
+        label: "ComfyUI サーバーの認証情報",
+        help: "ログインが必要な ComfyUI サーバー（借りた GPU サーバーや、プロキシの奥にあるものなど）を使うときだけ必要です。",
+      },
+      CIVITAI_TOKEN: {
+        label: "Civitai の API トークン",
+        help: "Civitai からモデルをダウンロードするときに使います。",
       },
     },
   },

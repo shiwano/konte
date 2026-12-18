@@ -81,4 +81,4 @@ Truncating an address from the right gives a scope; a command takes one of two k
 
 ## Security
 
-Never read or edit `konte.credentials.json`, by any tool, and never echo a key value; the human sets them in `konte settings`.
+Never read or edit `konte.credentials.json`, by any tool, and never echo a key value; the human sets them in `konte credentials`.

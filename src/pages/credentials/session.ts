@@ -1,7 +1,7 @@
 import { jsonBody, PageRequestError, requestJson } from "../shared/http.js";
 import { REDEEM_TOKEN_PATH, SESSION_HEADER, type RedeemTokenResponse } from "./types.js";
 
-const STORAGE_KEY = "konte-settings-session";
+const STORAGE_KEY = "konte-credentials-session";
 export const SESSION_LOST_EVENT = "konte:session-lost";
 
 /** `unreachable`: the launch token is still unspent, and a reload tries it again. */

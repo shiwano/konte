@@ -27,7 +27,7 @@ export function isSecretHeader(name: string): boolean {
 }
 
 /** What is wrong with this header, or null if nothing is. The schema and the settings page share it. */
-export function comfyHeaderIssue(name: string, value: string): string | null {
+function comfyHeaderIssue(name: string, value: string): string | null {
   if (!HEADER_NAME_RE.test(name)) return `"${name}" is not a valid HTTP header name`;
   const lower = name.toLowerCase();
   if (RESERVED_HEADERS.has(lower)) return `konte sets "${name}" itself`;
@@ -35,7 +35,7 @@ export function comfyHeaderIssue(name: string, value: string): string | null {
     return (
       `"${name}" carries a credential, so its value must be a \${VAR} placeholder, alone or after ` +
       `an auth scheme (e.g. \${COMFYUI_TOKEN} or Bearer \${COMFYUI_TOKEN}). konte.config.json is ` +
-      `not gitignored; store the value itself under Credentials in \`konte settings\` or as an environment variable.`
+      `not gitignored; store the value itself in \`konte credentials\` or as an environment variable.`
     );
   }
   return null;
@@ -56,7 +56,7 @@ export function comfyUrlIssue(raw: string): string | null {
   if (url.username !== "" || url.password !== "" || url.search !== "") {
     return (
       `"${url.origin}${url.pathname}" carries a credential in its user info or query. Send it as a header instead — comfy.comfyui.headers with a \${VAR} value (e.g. Authorization: Bearer ` +
-      `\${COMFYUI_TOKEN}), the value itself under Credentials in \`konte settings\` or as an environment variable.`
+      `\${COMFYUI_TOKEN}), the value itself in \`konte credentials\` or as an environment variable.`
     );
   }
   return null;
@@ -182,7 +182,7 @@ const ComfyConfigSchema = z
   });
 
 /** What is wrong with this `ggen serve` URL, or null if nothing is. */
-export function ggenUrlIssue(raw: string): string | null {
+function ggenUrlIssue(raw: string): string | null {
   let url: URL;
   try {
     url = new URL(raw);
@@ -195,7 +195,7 @@ export function ggenUrlIssue(raw: string): string | null {
   if (url.username !== "" || url.password !== "" || url.search !== "") {
     return (
       `"${url.origin}${url.pathname}" carries a credential in its user info or query. Store the ` +
-      "server's key as GGEN_API_KEY under Credentials in `konte settings` or as an environment variable."
+      "server's key as GGEN_API_KEY in `konte credentials` or as an environment variable."
     );
   }
   return null;
@@ -251,9 +251,9 @@ const GGenComponentSchema = z
     }
   });
 
-export const GGEN_BACKENDS = ["auto", "cuda", "rocm", "vulkan", "metal", "cpu"] as const;
-export const RUNPOD_NAME_PATTERN = /^[a-z0-9-]{1,32}$/;
-export const RUNPOD_MIN_UNUSED_TIMEOUT = 60;
+const GGEN_BACKENDS = ["auto", "cuda", "rocm", "vulkan", "metal", "cpu"] as const;
+const RUNPOD_NAME_PATTERN = /^[a-z0-9-]{1,32}$/;
+const RUNPOD_MIN_UNUSED_TIMEOUT = 60;
 
 const GGenRunpodConfigSchema = z
   .object({
@@ -270,7 +270,7 @@ const GGenRunpodConfigSchema = z
   .strict();
 
 /** Where a ggen job runs: this machine, the `ggen serve` at `ggen.url`, or a Pod `ggen.runpod` starts. */
-export const GGEN_TARGETS = ["local", "url", "runpod"] as const;
+const GGEN_TARGETS = ["local", "url", "runpod"] as const;
 export type GGenTarget = (typeof GGEN_TARGETS)[number];
 
 const GGenConfigSchema = z

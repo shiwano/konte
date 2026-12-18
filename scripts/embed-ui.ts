@@ -3,7 +3,7 @@ import * as path from "node:path";
 
 // Every page under src/pages/ that the CLI opens in a browser. Each is built into its own dist/
 // by `build:ui:<name>`.
-const PAGES = ["preview", "settings"];
+const PAGES = ["preview", "credentials"];
 
 const pagesDir = path.resolve(import.meta.dirname, "../src/pages");
 const outFile = path.resolve(import.meta.dirname, "../src/core/generated/ui-assets.ts");

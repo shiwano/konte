@@ -17,7 +17,7 @@ function connectKeepAlive(): () => void {
     });
     // The session ending is the last thing this socket carries: the window konte opened is not
     // always one it can close from outside, so it closes itself. A browser that refuses to close
-    // stops reconnecting either way — a settings page cannot save to a server that has gone.
+    // stops reconnecting either way — a credentials page cannot save to a server that has gone.
     ws.addEventListener("message", (event) => {
       try {
         if ((JSON.parse(event.data as string) as { type?: string }).type === "session-ended") {

@@ -1,13 +1,12 @@
 import * as fs from "node:fs/promises";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { loadKonteConfig, saveKonteConfigLayer } from "../../../../core/config.js";
 import {
   applyCredentials,
   credentialsPath,
   loadCredentials,
   saveCredentials,
 } from "../../../../core/credentials.js";
-import type { CredentialEntry } from "../../../../pages/settings/types.js";
+import type { CredentialEntry } from "../../../../pages/credentials/types.js";
 import { makeWorkspace, type Workspace } from "../../../../core/__tests__/helpers/workspace.js";
 import { CredentialsPatchSchema } from "../../../../core/types/credentials.js";
 import { applyCredentialsPatch, credentialEntries, saveCredentialsPatch } from "../state.js";
@@ -27,30 +26,6 @@ function entry(list: CredentialEntry[], key: string): CredentialEntry {
   if (!found) throw new Error(`no entry for ${key}`);
   return found;
 }
-
-describe("config", () => {
-  it("round-trips what the Config tab saves", async () => {
-    await saveKonteConfigLayer(ws.root, "shared", {
-      comfy: { comfyui: { url: "http://comfy:9000" } },
-      preview: { host: "127.0.0.1" },
-    });
-
-    await expect(loadKonteConfig(ws.root)).resolves.toEqual({
-      comfy: { comfyui: { url: "http://comfy:9000" } },
-      preview: { host: "127.0.0.1" },
-    });
-  });
-
-  it("refuses a config the schema rejects, leaving the file as it was", async () => {
-    await expect(
-      saveKonteConfigLayer(ws.root, "shared", { comfy: { comfyui: { url: 42 } } } as never),
-    ).rejects.toThrow();
-
-    await expect(loadKonteConfig(ws.root)).resolves.toMatchObject({
-      comfy: { comfyui: { url: "http://comfy:8188" } },
-    });
-  });
-});
 
 describe("credentialEntries", () => {
   it("reports every known key, set or not, and never a value", async () => {

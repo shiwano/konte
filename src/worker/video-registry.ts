@@ -106,7 +106,7 @@ export class VideoRegistry {
 
   /**
    * Re-read the workspace's credentials into the environment. The CLI loads them once at startup,
-   * which is the whole life of a worker — so a key set, rotated or deleted in `konte settings`
+   * which is the whole life of a worker — so a key set, rotated or deleted in `konte credentials`
    * would otherwise never reach the submissions this worker makes.
    */
   private async refreshCredentials(): Promise<void> {

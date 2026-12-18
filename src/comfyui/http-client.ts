@@ -370,7 +370,7 @@ export class ComfyUIHttpClient {
       throw new KonteError(
         "COMFYUI_UNAVAILABLE",
         `Failed to connect to ComfyUI at ${this.baseUrl}: ${errorMessage(err)}. Start ComfyUI ` +
-          `(or correct comfy.comfyui.url in \`konte settings\`, Config tab), then re-run the command.`,
+          `(or correct comfy.comfyui.url in konte.config.json, or konte.config.local.json where it overrides it), then re-run the command.`,
       );
     }
 
@@ -414,7 +414,7 @@ export class ComfyUIHttpClient {
     const message =
       names.length === 0
         ? `ComfyUI at ${this.baseUrl} rejected the request (${status}) and konte sent no credentials. ` +
-          `Set "comfy.comfyui.headers" in konte.config.json (or \`konte settings\`, Config tab).`
+          `Set "comfy.comfyui.headers" in konte.config.json.`
         : `ComfyUI at ${this.baseUrl} rejected the credentials in ${names.join(", ")} (${status}).`;
     return new KonteError("COMFYUI_UNAUTHORIZED", message);
   }

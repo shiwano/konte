@@ -929,19 +929,15 @@ export const en = {
       ".",
     ],
   },
-  settings: {
-    title: "konte settings",
+  credentials: {
+    title: "konte credentials",
     language: "Language",
-    tabs: {
-      config: "Config",
-      credentials: "Credentials",
-    },
     session: {
-      closedTitle: "Settings closed",
+      closedTitle: "Credentials closed",
       closedBody: "You can close this tab.",
-      unreachableTitle: "Settings did not answer",
+      unreachableTitle: "konte credentials did not answer",
       unreachableBody: "Reload this page to try again.",
-      expiredTitle: "Settings link expired",
+      expiredTitle: "Credentials link expired",
       expiredBody: <T>(command: T): (string | T)[] => [
         "This link has already been used, or belongs to another run. Run ",
         command,
@@ -953,190 +949,55 @@ export const en = {
     savedTo: (file: string) => `Saved to ${file}`,
     name: "Name",
     value: "Value",
-    remove: "Remove",
-    config: {
-      save: "Save config",
-      wholeNumber: (label: string) => `${label} must be a whole number`,
-      atLeast: (label: string, min: number) => `${label} must be ${min} or more`,
-      headerNeedsName: "A header needs a name",
-      headerSetTwice: (name: string) =>
-        `"${name}" is set twice (header names are case-insensitive)`,
-      layer: {
-        names: {
-          shared: "Shared",
-          local: "This machine",
-        },
-        notes: {
-          shared: "Shared through the repo with everyone who works on it.",
-          local:
-            "Only this machine, never shared through the repo. A field you edit here overrides the shared value; cleared, it unsets it.",
-        },
-        badge: "This machine",
-        badgeUnset: "This machine: unset",
-        reset: "Reset to shared",
-        saved: {
-          shared: "Saved the shared settings",
-          local: "Saved this machine's settings",
-        },
-        otherUnsaved: (layer: string) =>
-          `Saved. ${layer} still has unsaved changes; switch to it to save them.`,
-        overridden: "Overridden on this machine.",
-      },
-      ggen: {
-        note: "Where each ggen model runs. With nothing set, every model runs on this machine.",
-        routes: "Where models run",
-        fallback: "Where a model with no row of its own runs (*)",
-        auto: "Auto",
-        autoRule:
-          "ggen serve if ggen.url is set, else Runpod if ggen.runpod is set, else this machine.",
-        targets: {
-          local: "This machine",
-          url: "ggen serve",
-          runpod: "Runpod",
-        },
-        perModel: "Per model",
-        perModelNote: "A model listed here runs where its row says.",
-        model: "Model",
-        target: "Runs on",
-        chooseTarget: "Choose where",
-        addModel: "Add model",
-        routeNeedsModel: "A per-model row needs a model",
-        routeNeedsTarget: (model: string) => `Choose where ${model} runs`,
-        routeSetTwice: (model: string) => `${model} is listed twice`,
-        needsUrl: "ggen serve is chosen; fill in its URL",
-        needsRunpod: "Runpod is chosen; add a GPU",
-        keyState: {
-          set: "set",
-          fromEnvironment: "set in environment",
-          unset: "not set",
-        },
-        keyNote: "Set under Credentials.",
-        serve: {
-          title: "ggen serve",
-          note: "A ggen server someone runs, reached over the network.",
-          url: "URL",
-        },
-        runpod: {
-          title: "Runpod",
-          note: "konte starts a Pod on your Runpod account. Every hour it runs bills that account.",
-          gpus: "GPUs",
-          gpusNote: "Tried in order until one can be placed.",
-          addGpu: "Add GPU",
-          moveUp: "Move up",
-          moveDown: "Move down",
-          name: "Pod name",
-          namePlaceholder: "this workspace's own",
-          nameNote: "Every session of the same name reuses the Pod ggen-<name>.",
-          nameInvalid: "A Pod name is 1 to 32 of a-z, 0-9 and -",
-          containerDisk: "Container disk (GB)",
-          containerDiskNote: "Holds the weights.",
-          unusedTimeout: "Unused timeout (seconds)",
-          unusedTimeoutNote: "How long the Pod stays once no session uses it.",
-          needsGpu: "Runpod needs a GPU",
-        },
-        local: {
-          title: "This machine",
-          backend: "Backend",
-          backendAuto: (picked: string | null) => (picked ? `auto (${picked})` : "auto"),
-          device: "Device",
-          deviceUnlisted:
-            "No ggen binary is installed yet, so the devices cannot be listed. Enter the index ggen devices shows.",
-          modelDir: "Model directory",
-        },
-        components: {
-          title: "Weight overrides (ggen.components)",
-          note: "Read-only. Edit ggen.components in the config file.",
-          lora: "LoRA",
-        },
-      },
-      comfy: {
-        note: "A server URL is what lets a comfy adapter route to comfyui. Comfy API (Comfy Cloud and your own deployments) is turned on by COMFY_API_KEY under Credentials; which adapter goes where is comfy.adapters in the config.",
-        serverUrl: "Server URL",
-        headers: "Request headers",
-        headersNote: <T>(placeholder: T): (string | T)[] => [
-          "Sent on every request to this server, for a ComfyUI behind an auth front. Write the value as ",
-          placeholder,
-          " and set the variable under Credentials.",
-        ],
-        headerValuePlaceholder: "value or ${VAR}",
-        addHeader: "Add header",
-        autoInstallModels: "Install missing models automatically",
-        autoInstallNodes: "Install missing custom node packs automatically",
-        autoReboot: "Reboot ComfyUI after installing a node pack",
-        autoRebootNote: "A newly installed pack only loads on restart.",
-        unreachableTimeout: "Unreachable timeout",
-        unreachableTimeoutLabel: "Unreachable timeout (minutes)",
-        unreachableTimeoutNote:
-          "How long a job keeps polling a ComfyUI it cannot reach. 0 waits forever: right for a remote server, wrong for a local one.",
-      },
-      local: {
-        title: "Local tools",
-        note: "Leave blank to use the ffmpeg/ffprobe konte manages under .konte/tools/.",
-        ffmpegPath: "ffmpeg path",
-        ffprobePath: "ffprobe path",
-      },
-      preview: {
-        title: "Preview access",
-        note: "Every route that is not loopback asks for a 4-digit PIN, printed when the preview starts.",
-        host: "Bind address",
-        hostNote:
-          "0.0.0.0 also listens on your local network, which is how a phone reaches the preview. The private addresses it listens on are admitted with it.",
-        allowedHosts: "Allowed hosts",
-        allowedHostsNote:
-          "Host names admitted on top of those, comma-separated, for a proxy you front the server with yourself. Such a proxy must pass the original Host through. A tunnel needs nothing here: it names its own host. * stands for one label, and a bare * admits any name.",
-      },
+    save: "Save credentials",
+    intro:
+      "A stored value is never shown here, only whether it is set. konte loads these into the environment on every run, so a variable you export yourself always wins over the file.",
+    state: {
+      cleared: "will be removed",
+      fromEnvironment: "set in environment",
+      set: "set",
+      unset: "not set",
     },
-    credentials: {
-      save: "Save credentials",
-      intro:
-        "A stored value is never shown here, only whether it is set. konte loads these into the environment on every run, so a variable you export yourself always wins over the file.",
-      state: {
-        cleared: "will be removed",
-        fromEnvironment: "set in environment",
-        set: "set",
-        unset: "not set",
+    replaceValue: "Replace value",
+    keepPlaceholder: "•••••••• (leave blank to keep)",
+    environmentWins:
+      "An environment variable of this name is set and takes precedence over the stored value.",
+    removeStored: "Remove stored value",
+    backends: "Backends and model hosts",
+    otherKeys: "Other keys",
+    otherKeysNote: "Keys this workspace holds that konte does not ship: an adapter's own ${VAR}.",
+    addKey: "Add a key",
+    addKeyNote: "A custom adapter can name any variable in a model URL's ${VAR}.",
+    invalidKey: (key: string) =>
+      `"${key}" is not an environment variable name: letters, digits and underscores, not starting with a digit.`,
+    known: {
+      RUNPOD_API_KEY: {
+        label: "Runpod API key",
+        help: "Lets konte rent a GPU on Runpod to generate on. Every hour it runs bills your Runpod account.",
       },
-      replaceValue: "Replace value",
-      keepPlaceholder: "•••••••• (leave blank to keep)",
-      environmentWins:
-        "An environment variable of this name is set and takes precedence over the stored value.",
-      removeStored: "Remove stored value",
-      backends: "Backends and model hosts",
-      otherKeys: "Other keys",
-      otherKeysNote: "Keys this workspace holds that konte does not ship: an adapter's own ${VAR}.",
-      addKey: "Add a key",
-      addKeyNote: "A custom adapter can name any variable in a model URL's ${VAR}.",
-      invalidKey: (key: string) =>
-        `"${key}" is not an environment variable name: letters, digits and underscores, not starting with a digit.`,
-      known: {
-        RUNPOD_API_KEY: {
-          label: "Runpod API key",
-          help: "Lets konte rent a GPU on Runpod to generate on. Every hour it runs bills your Runpod account.",
-        },
-        FAL_KEY: {
-          label: "fal.ai API key",
-          help: "Authenticates every fal.ai generation.",
-        },
-        COMFY_API_KEY: {
-          label: "Comfy API key",
-          help: "Lets konte generate on Comfy Cloud, or on Comfy API deployments of your own.",
-        },
-        HF_TOKEN: {
-          label: "HuggingFace access token",
-          help: "Needed only for HuggingFace models that are private or ask you to accept their license first.",
-        },
-        GGEN_API_KEY: {
-          label: "ggen server key",
-          help: "Needed only to generate on a ggen server someone started with a key. Generating on this machine needs none.",
-        },
-        COMFYUI_TOKEN: {
-          label: "ComfyUI server credential",
-          help: "Needed only when the ComfyUI server sits behind a login, such as a rented GPU server or a proxy.",
-        },
-        CIVITAI_TOKEN: {
-          label: "Civitai API token",
-          help: "Needed to download models from Civitai.",
-        },
+      FAL_KEY: {
+        label: "fal.ai API key",
+        help: "Authenticates every fal.ai generation.",
+      },
+      COMFY_API_KEY: {
+        label: "Comfy API key",
+        help: "Lets konte generate on Comfy Cloud, or on Comfy API deployments of your own.",
+      },
+      HF_TOKEN: {
+        label: "HuggingFace access token",
+        help: "Needed only for HuggingFace models that are private or ask you to accept their license first.",
+      },
+      GGEN_API_KEY: {
+        label: "ggen server key",
+        help: "Needed only to generate on a ggen server someone started with a key. Generating on this machine needs none.",
+      },
+      COMFYUI_TOKEN: {
+        label: "ComfyUI server credential",
+        help: "Needed only when the ComfyUI server sits behind a login, such as a rented GPU server or a proxy.",
+      },
+      CIVITAI_TOKEN: {
+        label: "Civitai API token",
+        help: "Needed to download models from Civitai.",
       },
     },
   },

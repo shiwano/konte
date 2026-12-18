@@ -125,7 +125,7 @@ Keep your workspace directories if you want to keep your videos and source files
 
 By default, [ggen](https://github.com/shiwano/ggen) runs models on your machine without an API key.
 
-If your backend requires a key, enter it under **Credentials** in `konte settings` or set the corresponding environment variable.
+If your backend requires a key, enter it in `konte credentials` or set the corresponding environment variable.
 
 ### Open models
 

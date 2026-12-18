@@ -1,0 +1,24 @@
+import type { BackendKind } from "../../core/types/job.js";
+
+/** The page shows whether a key is set, never what it is set to. */
+export interface CredentialEntry {
+  key: string;
+  isSet: boolean;
+  /** A real environment variable of this name is in effect, and overrides the stored one. */
+  fromEnvironment: boolean;
+  /** konte ships a source for this key, and a label and help in the dictionary. */
+  known: boolean;
+  obtainUrl?: string;
+  backend?: BackendKind;
+}
+
+export interface CredentialsResponse {
+  entries: CredentialEntry[];
+}
+
+export const REDEEM_TOKEN_PATH = "/api/redeem-token";
+export const SESSION_HEADER = "X-Konte-Credentials-Session";
+
+export interface RedeemTokenResponse {
+  session: string;
+}

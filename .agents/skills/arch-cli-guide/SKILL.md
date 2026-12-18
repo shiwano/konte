@@ -17,7 +17,7 @@ Write every CLI output for an agent to act on.
 
 ## Scope and startup
 
-- Commands declare their scope: `none` (`workspace new`, `workspace setup`, `licenses`), `workspace` (`video *`, `adapter *`, `settings`, `doctor`, `study`, `job worker`), or `video` — the default, so a new command opts out explicitly.
+- Commands declare their scope: `none` (`workspace new`, `workspace setup`, `licenses`), `workspace` (`video *`, `adapter *`, `credentials`, `doctor`, `study`, `job worker`), or `video` — the default, so a new command opts out explicitly.
 - The entry re-execs once to move Bun's transpiler cache into the workspace. The child resolves the roots, loads the workspace credentials into the environment, sets the tool-cache root, then runs the managed-file check (`arch-template-system-guide`; never `job worker`) and type-check.
 - The type-check covers the whole workspace, but only the current video's, the adapters' and the workspace's own diagnostics are fatal — a broken sibling video is reported and stepped over.
 - `generate` / `preview` / `export` are top-level commands — no per-stage command group. `status` is always whole-project; a filter command like `clean` takes an `[address-scope]` to narrow to one stage.
@@ -45,7 +45,7 @@ Write every CLI output for an agent to act on.
 
 - An environment is workspace files: `konte.config.json` (non-secret), `konte.config.local.json` (this machine's, gitignored, merged onto it as a JSON Merge Patch; read the config through `loadKonteConfig`, never the file) and `konte.credentials.json` (API keys, gitignored). A credentials file the CLI cannot read is an error.
 - The key set is open — a custom adapter may name any variable — over the keys konte ships with a label and a source.
-- `konte settings` edits them in the browser: one page, a Config tab that switches between the shared and local layer and a Credentials tab, each saving on its own. The credentials tab reports whether a key is set, never its value.
+- The config files are edited as files, by the agent. `konte credentials` edits the credentials in the browser, reporting whether a key is set, never its value.
 
 ## Timestamps
 

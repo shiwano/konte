@@ -9,7 +9,7 @@ import {
   type KnownCredential,
   knownCredential,
 } from "../../../core/types/credentials.js";
-import type { CredentialEntry } from "../../../pages/settings/types.js";
+import type { CredentialEntry } from "../../../pages/credentials/types.js";
 
 /**
  * Which credentials exist and which are set — never what they are. A value that reached the page

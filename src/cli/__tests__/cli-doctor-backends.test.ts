@@ -246,6 +246,36 @@ describe("doctor command (ggen targets)", () => {
     });
   });
 
+  it("lists this machine's GPUs when ggen.device has more than one to name", async () => {
+    const projectDir = await initWithNoBackendVideo();
+    const gb = 2 ** 30;
+    ggenHost.platform = "linux-x64";
+    ggenHost.list = async () => [
+      { backend: "cuda", index: 0, name: "NVIDIA GeForce RTX 5090", memoryTotal: 32 * gb },
+      { backend: "cuda", index: 1, name: "NVIDIA GeForce RTX 4090", memoryTotal: 24 * gb },
+      { backend: "cpu", index: 0, name: "CPU", memoryTotal: 64 * gb },
+    ];
+    const checks = await doctorChecks(projectDir, ["--backends"]);
+    expect(checks.find((check) => check.name === "ggen targets")).toMatchObject({
+      status: "PASS",
+      message:
+        "local on this machine's NVIDIA GeForce RTX 5090 (32 GB); ggen.backend / ggen.device can name: " +
+        "cuda 0 (NVIDIA GeForce RTX 5090), cuda 1 (NVIDIA GeForce RTX 4090)",
+    });
+
+    ggenHost.list = async () => [
+      { backend: "cuda", index: 0, name: "NVIDIA GeForce RTX 4070", memoryTotal: 12 * gb },
+      { backend: "cuda", index: 1, name: "NVIDIA GeForce RTX 5090", memoryTotal: 32 * gb },
+    ];
+    const short = await doctorChecks(projectDir, ["--backends"]);
+    expect(short.find((check) => check.name === "ggen targets")).toMatchObject({
+      status: "WARN",
+      message: expect.stringContaining(
+        "; ggen.backend / ggen.device can name: cuda 0 (NVIDIA GeForce RTX 4070), cuda 1 (NVIDIA GeForce RTX 5090)",
+      ),
+    });
+  });
+
   it("fails on a ggen.components key no built-in ggen adapter runs, with no video using ggen", async () => {
     const projectDir = await initWithNoBackendVideo();
     await writeWorkspaceConfig(projectDir, {

@@ -3,7 +3,7 @@
   "entry": [
     "src/core/dsl/template-entry.ts",
     "src/pages/preview/index.tsx",
-    "src/pages/settings/index.tsx",
+    "src/pages/credentials/index.tsx",
     "scripts/*.ts",
     "src/pages/*/styles/index.css"
   ],

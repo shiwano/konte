@@ -12,7 +12,7 @@ const markdownOut = path.join(repoRoot, "src/core/generated/third-party-licenses
 const ENTRIES: [entry: string, target: string][] = [
   ["src/cli/index.ts", "bun"],
   ["src/pages/preview/index.tsx", "browser"],
-  ["src/pages/settings/index.tsx", "browser"],
+  ["src/pages/credentials/index.tsx", "browser"],
 ];
 
 // The bundler's unminified output labels each module with the path it came from. An install that

@@ -77,20 +77,20 @@ export function configuredVendorBackends(config: KonteConfig): VendorBackendKind
 export function backendSetupHint(kind: VendorBackendKind): string {
   if (kind === "comfy") {
     return (
-      'set "comfy.comfyui.url" in konte.config.json (or `konte settings`, Config tab), or ' +
+      'set "comfy.comfyui.url" in konte.config.json, or ' +
       `${COMFY_API_KEY_ENV} for comfyapi:cloud / comfyapi:<name> — ` +
       backendCredential("comfy-api")!.obtainUrl
     );
   }
   if (kind === "ggen") {
     return (
-      `set ${RUNPOD_API_KEY_ENV} for what ggen.adapters routes to runpod (\`konte settings\`, Credentials tab, or an ` +
+      `set ${RUNPOD_API_KEY_ENV} for what ggen.adapters routes to runpod (\`konte credentials\` or an ` +
       `environment variable) — ${knownCredential(RUNPOD_API_KEY_ENV)!.obtainUrl}`
     );
   }
   const credential = backendCredential(kind);
   return credential
-    ? `set ${credential.key} (\`konte settings\`, Credentials tab, or an environment variable) — ${credential.obtainUrl}`
+    ? `set ${credential.key} (\`konte credentials\` or an environment variable) — ${credential.obtainUrl}`
     : `configure ${kind}`;
 }
 

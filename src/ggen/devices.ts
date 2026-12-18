@@ -15,11 +15,6 @@ export const ggenHost: { platform: string; list: () => Promise<GGenDevice[]> } =
   list: () => GGen.devices(ggenBinaryOptions()),
 };
 
-/** This machine's devices from the ggen binaries already installed; never downloads one. */
-export function installedDevices(): Promise<GGenDevice[]> {
-  return GGen.devices({ ...ggenBinaryOptions(), download: false });
-}
-
 export interface GGenOperation {
   operation: string;
   mediaType: string;
@@ -29,9 +24,9 @@ export type LocalDevice =
   | { kind: "unknown" }
   // `ggen.backend` / `ggen.device` name a device this machine does not have.
   | { kind: "misnamed"; backend: string; index: number; devices: GGenDevice[] }
-  | { kind: "found"; device: GGenDevice | undefined; gb: number };
+  | { kind: "found"; device: GGenDevice | undefined; gb: number; devices: GGenDevice[] };
 
-export function chosenBackend(
+function chosenBackend(
   devices: readonly GGenDevice[],
   config: GGenConfig | undefined,
   platform: string,
@@ -72,7 +67,16 @@ export async function localDevice(config: GGenConfig | undefined): Promise<Local
     return { kind: "misnamed", backend, index: config?.device ?? 0, devices };
   }
   const gpu = device !== undefined && device.backend !== "cpu" ? device : undefined;
-  return { kind: "found", device: gpu, gb: gpu === undefined ? 0 : gigabytes(gpu.memoryTotal) };
+  return {
+    kind: "found",
+    device: gpu,
+    gb: gpu === undefined ? 0 : gigabytes(gpu.memoryTotal),
+    devices,
+  };
+}
+
+function listDevices(devices: readonly GGenDevice[]): string {
+  return devices.map((d) => `${d.backend} ${d.index} (${d.name})`).join(", ");
 }
 
 export function describeLocalDevice(found: LocalDevice & { kind: "found" }): string {
@@ -81,11 +85,16 @@ export function describeLocalDevice(found: LocalDevice & { kind: "found" }): str
     : `this machine's ${found.device.name} (${found.gb} GB)`;
 }
 
+/** The GPUs `ggen.backend` / `ggen.device` can pick among, or null when there is no choice. */
+export function localGpuChoices(found: LocalDevice & { kind: "found" }): string | null {
+  const gpus = found.devices.filter((d) => d.backend !== "cpu");
+  return gpus.length > 1 ? `ggen.backend / ggen.device can name: ${listDevices(gpus)}` : null;
+}
+
 function misnamedLine(found: LocalDevice & { kind: "misnamed" }): string {
-  const listed = found.devices.map((d) => `${d.backend} ${d.index} (${d.name})`).join(", ");
   return (
     `ggen.backend / ggen.device name ${found.backend} ${found.index}, which this machine does ` +
-    `not have — name one of: ${listed}`
+    `not have — name one of: ${listDevices(found.devices)}`
   );
 }
 

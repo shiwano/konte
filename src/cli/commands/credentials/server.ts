@@ -1,18 +1,4 @@
-import {
-  type ConfigLayer,
-  loadKonteConfigLayers,
-  saveKonteConfigLayer,
-} from "../../../core/config.js";
-import { isJsonObject } from "../../../core/merge-patch.js";
-import type { KonteConfigPatch } from "../../../core/types/config.js";
-import {
-  REDEEM_TOKEN_PATH,
-  type CredentialsResponse,
-  type GGenInfo,
-} from "../../../pages/settings/types.js";
-import { builtInGGenOperations } from "../../../core/dsl/adapters/models.js";
-import { ggenModelOf } from "../../../core/ggen-components.js";
-import { chosenBackend, ggenHost, installedDevices } from "../../../ggen/devices.js";
+import { REDEEM_TOKEN_PATH, type CredentialsResponse } from "../../../pages/credentials/types.js";
 import { UI_ASSETS } from "../../../core/generated/ui-assets.js";
 import { createAssetHandler } from "../../page-host/assets.js";
 import {
@@ -27,11 +13,11 @@ import {
 import { createPageLifecycle } from "../../page-host/lifecycle.js";
 import type { PageServerHandle } from "../../page-host/run.js";
 import { CredentialsPatchSchema } from "../../../core/types/credentials.js";
-import { createSettingsSession } from "./session.js";
+import { createCredentialsSession } from "./session.js";
 import { credentialEntries, saveCredentialsPatch } from "./state.js";
-import { KonteError, errorMessage } from "../../../core/errors.js";
+import { errorMessage } from "../../../core/errors.js";
 
-interface SettingsServerOptions {
+interface CredentialsServerOptions {
   workspaceRoot: string;
   port: number;
   token: string;
@@ -40,24 +26,15 @@ interface SettingsServerOptions {
   autoClose?: boolean;
 }
 
-const serveSpa = createAssetHandler(UI_ASSETS.settings);
+const serveSpa = createAssetHandler(UI_ASSETS.credentials);
 
-async function ggenInfo(): Promise<GGenInfo> {
-  const models = [...new Set(builtInGGenOperations.map(ggenModelOf))].sort();
-  const devices = await installedDevices().catch(() => null);
-  return {
-    models,
-    devices,
-    autoBackend:
-      devices === null ? null : (chosenBackend(devices, undefined, ggenHost.platform) ?? null),
-  };
-}
-
-export async function createSettingsServer(opts: SettingsServerOptions): Promise<PageServerHandle> {
+export async function createCredentialsServer(
+  opts: CredentialsServerOptions,
+): Promise<PageServerHandle> {
   const { workspaceRoot, port } = opts;
 
   const lifecycle = createPageLifecycle({ autoClose: opts.autoClose ?? true });
-  const session = createSettingsSession(opts.token);
+  const session = createCredentialsSession(opts.token);
 
   const serve = (listenPort: number) =>
     Bun.serve({
@@ -66,7 +43,7 @@ export async function createSettingsServer(opts: SettingsServerOptions): Promise
       fetch: denyFraming(async (req, server) => {
         const pathname = new URL(req.url).pathname;
 
-        // No access policy and no gate: the settings page shows which credential keys are set, so
+        // No access policy and no gate: the page shows which credential keys are set, so
         // it is loopback-only by construction and can never be fronted by a tunnel.
         const admitted = checkRequestOrigin(
           req,
@@ -98,46 +75,10 @@ export async function createSettingsServer(opts: SettingsServerOptions): Promise
 
           if (req.method === "PUT" && lifecycle.isShuttingDown()) {
             return errorResponse(
-              "Settings is shutting down — nothing was saved",
+              "konte credentials is shutting down — nothing was saved",
               "PAGE_SHUTTING_DOWN",
               503,
             );
-          }
-
-          if (pathname === "/api/config") {
-            if (req.method === "GET")
-              return jsonResponse(await loadKonteConfigLayers(workspaceRoot));
-            if (req.method === "PUT") {
-              const layer = new URL(req.url).searchParams.get("layer");
-              if (layer !== "shared" && layer !== "local") {
-                return errorResponse('layer must be "shared" or "local"', "VALIDATION_FAILED", 400);
-              }
-              const body = await parseJsonBody<unknown>(req);
-              if (!isJsonObject(body)) {
-                return errorResponse("expected a JSON object", "VALIDATION_FAILED", 400);
-              }
-              // Tracked: a window closed on the save must not take the write with it.
-              return await lifecycle.track(async () => {
-                try {
-                  return jsonResponse(
-                    await saveKonteConfigLayer(
-                      workspaceRoot,
-                      layer satisfies ConfigLayer,
-                      body as KonteConfigPatch,
-                    ),
-                  );
-                } catch (err) {
-                  if (err instanceof KonteError && err.code === "VALIDATION_FAILED") {
-                    return errorResponse(err.message, err.code, 400);
-                  }
-                  throw err;
-                }
-              });
-            }
-          }
-
-          if (pathname === "/api/ggen" && req.method === "GET") {
-            return jsonResponse(await ggenInfo());
           }
 
           if (pathname === "/api/credentials") {
@@ -167,7 +108,7 @@ export async function createSettingsServer(opts: SettingsServerOptions): Promise
         } catch (err) {
           // Never the error object: a credential write failure can carry the payload it failed on.
           const message = errorMessage(err);
-          console.error(`[settings] ${req.method} ${pathname} → ${message}`);
+          console.error(`[credentials] ${req.method} ${pathname} → ${message}`);
           return errorResponse(message, "INTERNAL_ERROR", 500);
         }
       }),
