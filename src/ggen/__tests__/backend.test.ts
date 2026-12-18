@@ -317,6 +317,19 @@ describe("GGenBackend.waitForCompletion", () => {
     expect((error as KonteError).message).toContain("INPUT_INVALID (width)");
   });
 
+  it("points a clip too long for RelayVSR at SeedVR2", async () => {
+    const relay = { kind: "relay_vsr/video.upscale", mediaType: "video", inputs: {}, params: {} };
+    const failure = async (field: string): Promise<string> => {
+      generate.mockRejectedValue(new GGenError("INPUT_INVALID", "too large", { field }));
+      const backend = new GGenBackend(roots(), jobWith({ ggenRequest: relay }));
+      const error = await backend.waitForCompletion("v-1", path.join(root, "out")).catch((e) => e);
+      return (error as KonteError).message;
+    };
+
+    expect(await failure("inputs.videos[0].frames")).toContain("adapters.ggenSeedvr2Upscale");
+    expect(await failure("inputs.videos[0].audio")).not.toContain("adapters.ggenSeedvr2Upscale");
+  });
+
   it("points a job out of GPU memory at a larger GPU where it ran", async () => {
     generate.mockRejectedValue(new GGenError("OUT_OF_MEMORY", "CUDA out of memory"));
     const failure = async (): Promise<string> => {

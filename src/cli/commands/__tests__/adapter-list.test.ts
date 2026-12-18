@@ -153,7 +153,7 @@ describe("adapter list command", () => {
     ];
     const { stdout } = await runCapture(["adapter", "list"], workspaceDir);
     expect(stdout).toContain(
-      "! ggen runs minimax_h3, seedvr2 on this machine's NVIDIA GeForce RTX 4070 (12 GB), short " +
+      "! ggen runs minimax_h3, relay_vsr, seedvr2 on this machine's NVIDIA GeForce RTX 4070 (12 GB), short " +
         'of the 24 GB video generation needs — route it to "runpod" or "url" in ggen.adapters of ' +
         "konte.config.json (config-guide)",
     );

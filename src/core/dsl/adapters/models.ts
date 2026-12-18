@@ -8,6 +8,7 @@ import { ggenMinimaxH3ImageEdit } from "./ggen/minimax-h3-image.js";
 import { ggenMinimaxH3R2i, ggenMinimaxH3R2v } from "./ggen/minimax-h3.js";
 import { ggenMossImage } from "./ggen/moss-image.js";
 import { ggenQwenImageEdit } from "./ggen/qwen-image.js";
+import { ggenRelayVsrUpscale } from "./ggen/relay-vsr.js";
 import { ggenSeedvr2Upscale } from "./ggen/seedvr2.js";
 import { ggenStableAudio } from "./ggen/stable-audio.js";
 import { ggenYue2 } from "./ggen/yue2.js";
@@ -22,6 +23,7 @@ export const modelAdapters = {
   ggenMinimaxH3R2v,
   ggenMossImage,
   ggenQwenImageEdit,
+  ggenRelayVsrUpscale,
   ggenSeedvr2Upscale,
   ggenStableAudio,
   ggenYue2,

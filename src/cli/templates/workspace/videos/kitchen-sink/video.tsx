@@ -61,8 +61,7 @@ const pinned = (id: "02" | "06" | "08", first: string, last: string, text: strin
 export default defineVideo(direction, {
   export: {
     delivery: {
-      upscale: ({ video, width, height }) =>
-        upscale(adapters.ggenSeedvr2Upscale, { video, resolution: Math.min(width, height) }),
+      upscale: ({ video }) => upscale(adapters.ggenRelayVsrUpscale, { video }),
     },
   },
   timeline: ({ pendingShot }) => {

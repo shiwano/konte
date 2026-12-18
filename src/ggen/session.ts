@@ -84,11 +84,27 @@ const MEMORY_ADVICE: Record<GGenTarget, string> = {
   url: "the ggen serve at ggen.url needs a GPU with more memory (config-guide)",
 };
 
-export function ggenFailure(error: unknown, target?: GGenTarget): unknown {
+const RELAY_VSR_TOO_LARGE_ADVICE =
+  "upscale with adapters.ggenSeedvr2Upscale, resolution: Math.min(width, height), " +
+  "in export.delivery.upscale (konte/guides/relay-vsr.md)";
+
+function relayVsrTooLarge(error: GGenError, kind: string | undefined): boolean {
+  return (
+    kind?.startsWith("relay_vsr/") === true &&
+    error.code === "INPUT_INVALID" &&
+    (error.field === "inputs.videos[0].frames" || error.field === "params.windowSize")
+  );
+}
+
+export function ggenFailure(error: unknown, target?: GGenTarget, kind?: string): unknown {
   if (!(error instanceof GGenError)) return error;
   const stderr = error.stderr?.trim();
   const advice =
-    error.code === "OUT_OF_MEMORY" && target !== undefined ? ` — ${MEMORY_ADVICE[target]}` : "";
+    error.code === "OUT_OF_MEMORY" && target !== undefined
+      ? ` — ${MEMORY_ADVICE[target]}`
+      : relayVsrTooLarge(error, kind)
+        ? ` — ${RELAY_VSR_TOO_LARGE_ADVICE}`
+        : "";
   return new KonteError(
     "GGEN_ERROR",
     `ggen ${error.code}${error.field ? ` (${error.field})` : ""}: ${error.message}${advice}`,

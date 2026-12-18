@@ -8,8 +8,7 @@ import { assemblePromptInputs } from "./prompt-structure.js";
  * Apply an upscale adapter to its inputs, returning the definition (AssetDefinition). Used
  * inside `export.delivery.upscale` to wire konte's injected inputs into the chosen adapter:
  *
- *   upscale: ({ video, width, height }) =>
- *     upscale(adapters.ggenSeedvr2Upscale, { video, resolution: Math.min(width, height) }),
+ *   upscale: ({ video }) => upscale(adapters.ggenRelayVsrUpscale, { video }),
  *
  * The adapter's input names drive completion, so you only pass what that upscaler takes.
  *

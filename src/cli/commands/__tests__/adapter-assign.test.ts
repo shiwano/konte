@@ -55,7 +55,7 @@ describe("adapter assign command", () => {
     expect(await assignments()).toMatchObject({
       "image.design": "adapters.ggenKrea2",
       "video.shot": "adapters.ggenMinimaxH3R2v",
-      "upscale.video": "adapters.ggenSeedvr2Upscale",
+      "upscale.video": "adapters.ggenRelayVsrUpscale",
     });
     expect(stdout).toMatch(
       /^video\.shot\s+adapters\.ggenMinimaxH3R2v\s+\S+\s+adapters\.falSeedance25$/m,

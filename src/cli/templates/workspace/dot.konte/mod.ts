@@ -14341,8 +14341,7 @@ export declare function isGraphicShot(shot: Shot): shot is GraphicShot;
  * Apply an upscale adapter to its inputs, returning the definition (AssetDefinition). Used
  * inside `export.delivery.upscale` to wire konte's injected inputs into the chosen adapter:
  *
- *   upscale: ({ video, width, height }) =>
- *     upscale(adapters.ggenSeedvr2Upscale, { video, resolution: Math.min(width, height) }),
+ *   upscale: ({ video }) => upscale(adapters.ggenRelayVsrUpscale, { video }),
  *
  * The adapter's input names drive completion, so you only pass what that upscaler takes.
  *
@@ -19271,6 +19270,24 @@ export declare const adapters: {
       never
     >,
     "image"
+  >;
+  ggenRelayVsrUpscale: AssetAdapter<
+    GGenCallOptions<
+      {
+        readonly video: {
+          readonly field: "inputs.videos";
+          readonly type: "video";
+          readonly list: true;
+          readonly required: true;
+        };
+        readonly seed: {
+          readonly field: "params.seed";
+          readonly type: "seed";
+        };
+      },
+      never
+    >,
+    "video"
   >;
   ggenSeedvr2Upscale: AssetAdapter<
     GGenCallOptions<

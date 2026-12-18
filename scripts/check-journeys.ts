@@ -448,6 +448,7 @@ const ADAPTER_BUDGETS: Record<string, number> = {
   ggenMinimaxH3R2v: 5_400,
   ggenMossImage: 500,
   ggenQwenImageEdit: 800,
+  ggenRelayVsrUpscale: 550,
   ggenSeedvr2Upscale: 550,
   ggenStableAudio: 400,
   ggenYue2: 450,

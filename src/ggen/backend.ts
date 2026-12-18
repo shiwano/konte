@@ -211,7 +211,7 @@ export class GGenBackend implements GenerationBackend {
       };
     } catch (error) {
       if (stop.signal.aborted) return { kind: "timedOut" };
-      throw ggenFailure(error, target);
+      throw ggenFailure(error, target, kind);
     } finally {
       if (timer) clearTimeout(timer);
       options?.signal?.removeEventListener("abort", onLeaseLost);
