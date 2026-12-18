@@ -5,6 +5,8 @@ export const falNanoBanana2 = defineFalAsset({
   description:
     "Nano Banana 2 — generate a still from a prompt; fast iteration, strong multilingual text, real-world accuracy.",
   allowedIn: ["reference", "plate", "timeline", "thumbnail", "shot"],
+  uses: ["image.design"],
+  recommendedFor: ["image.design"],
   mediaType: "image",
   guide: "konte/guides/nano-banana-2.md",
   inputs: {
@@ -74,6 +76,8 @@ export const falNanoBanana2Edit = defineFalAsset({
   description:
     "Nano Banana 2 Edit — controlled change to existing frame(s), preserving the rest; fast iteration, strong multilingual text.",
   allowedIn: ["reference", "view", "plate", "timeline", "thumbnail", "shot", "patch"],
+  uses: ["image.view", "image.keyframe", "image.edit"],
+  recommendedFor: ["image.view", "image.keyframe", "image.edit"],
   mediaType: "image",
   guide: "konte/guides/nano-banana-2.md",
   inputs: {

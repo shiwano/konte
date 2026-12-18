@@ -19,7 +19,14 @@ import {
 } from "../../page-host/http.js";
 import { findLatestHandoff, loadHandoff } from "../../../core/handoff.js";
 import { loadPreviewDefinitions } from "./load-definitions.js";
-import { KonteStateSchema, type Handoff, type KonteState } from "../../../core/types/index.js";
+import {
+  KonteStateSchema,
+  type Handoff,
+  type KonteConfig,
+  type KonteState,
+} from "../../../core/types/index.js";
+import { loadKonteConfigSync } from "../../../core/config.js";
+import { syncAssignedModule } from "../../../core/adapter-assignment.js";
 import { readSongTakes } from "../../../core/song-variant.js";
 import { LOCAL_CONFIG_FILE, VIDEO_MARKER, WORKSPACE_MARKER } from "../../../core/roots.js";
 import { REVIEW_DIR, reviewShowedHandoff } from "../../../core/review-record.js";
@@ -419,16 +426,23 @@ export async function createPreviewServer(opts: PreviewServerOptions): Promise<{
     if (debounceTimer) clearTimeout(debounceTimer);
     debounceTimer = setTimeout(() => void reloadDefinitions(), DEBOUNCE_MS);
   });
-  // `ggen.components` is part of every ggen definition, and the config files sit outside the video.
-  // Its directory is watched, since an atomic write replaces the file.
+  // `ggen.components` is part of every ggen definition and `assignedAdapters` picks the adapter of
+  // every `assigned.<use>`, and the config files sit outside the video. Their directory is watched,
+  // since an atomic write replaces the file.
   const configDir = workspaceRootOrNull();
+  // Set until `.konte/assigned.ts` is regenerated, by whichever reload runs next.
+  let assignmentsUnsynced = false;
   let ggenWeights = JSON.stringify(ggenComponentOverridesOrNull());
+  let assignments = JSON.stringify(assignedAdaptersOrNull(configDir));
   const configWatcher = configDir
     ? fs.watch(configDir, (_event, filename) => {
         if (filename !== WORKSPACE_MARKER && filename !== LOCAL_CONFIG_FILE) return;
         const weights = JSON.stringify(ggenComponentOverridesOrNull());
-        if (weights === ggenWeights) return;
+        const assigned = JSON.stringify(assignedAdaptersOrNull(configDir));
+        if (weights === ggenWeights && assigned === assignments) return;
+        if (assigned !== assignments) assignmentsUnsynced = true;
         ggenWeights = weights;
+        assignments = assigned;
         if (debounceTimer) clearTimeout(debounceTimer);
         debounceTimer = setTimeout(() => void reloadDefinitions(), DEBOUNCE_MS);
       })
@@ -449,6 +463,10 @@ export async function createPreviewServer(opts: PreviewServerOptions): Promise<{
 
   async function reloadDefinitions(): Promise<void> {
     try {
+      if (assignmentsUnsynced && configDir) {
+        await syncAssignedModule(configDir);
+        assignmentsUnsynced = false;
+      }
       ({ reference, animatic, direction, video } = await loadPreviewDefinitions({
         videoRoot,
         stage,
@@ -483,6 +501,17 @@ export async function createPreviewServer(opts: PreviewServerOptions): Promise<{
 }
 
 // A config that does not parse mid-edit leaves the definitions as they are.
+function assignedAdaptersOrNull(
+  workspaceRoot: string | null,
+): KonteConfig["assignedAdapters"] | null {
+  if (!workspaceRoot) return null;
+  try {
+    return loadKonteConfigSync(workspaceRoot).assignedAdapters ?? null;
+  } catch {
+    return null;
+  }
+}
+
 function ggenComponentOverridesOrNull(): GGenComponentOverrides | null {
   try {
     return ggenComponentOverrides();

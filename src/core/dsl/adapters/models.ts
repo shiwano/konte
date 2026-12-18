@@ -1,11 +1,5 @@
-import {
-  falMinimaxH3MaxI2v,
-  falMinimaxH3MaxR2v,
-  falMinimaxH3MaxT2v,
-} from "./fal/minimax-h3-max.js";
 import { falNanoBanana2, falNanoBanana2Edit } from "./fal/nano-banana-2.js";
-import { falSeedance25I2v, falSeedance25R2v, falSeedance25T2v } from "./fal/seedance-2-5.js";
-import { falVideoUpscale } from "./fal/video-upscale.js";
+import { falSeedance25 } from "./fal/seedance-2-5.js";
 import { markBuiltInGGenAdapters } from "../ggen-asset.js";
 import { ggenAceStep } from "./ggen/ace-step.js";
 import { ggenDrama3 } from "./ggen/drama3.js";
@@ -32,15 +26,9 @@ export const modelAdapters = {
   ggenStableAudio,
   ggenYue2,
   ggenZonos2,
-  falMinimaxH3MaxT2v,
-  falMinimaxH3MaxI2v,
-  falMinimaxH3MaxR2v,
   falNanoBanana2,
   falNanoBanana2Edit,
-  falSeedance25T2v,
-  falSeedance25I2v,
-  falSeedance25R2v,
-  falVideoUpscale,
+  falSeedance25,
 };
 
 const builtInGGen = Object.values(modelAdapters).filter((a) => a.meta.backend === "ggen");

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ADAPTER_USES, type AdapterUse } from "./adapter-use.js";
 
 // RFC 9110 field-name token.
 const HEADER_NAME_RE = /^[A-Za-z0-9!#$%&'*+.^_`|~-]+$/;
@@ -326,6 +327,16 @@ const GGenConfigSchema = z
 export type GGenConfig = z.infer<typeof GGenConfigSchema>;
 
 export const KonteConfigSchema = z.object({
+  // Each production step's adapter, as `konte adapter list` names it; set by `konte adapter assign`.
+  assignedAdapters: z
+    .object(
+      Object.fromEntries(ADAPTER_USES.map((use) => [use, z.string().min(1).optional()])) as Record<
+        AdapterUse,
+        z.ZodOptional<z.ZodString>
+      >,
+    )
+    .strict()
+    .optional(),
   comfy: ComfyConfigSchema.optional(),
   ggen: GGenConfigSchema.optional(),
   local: z

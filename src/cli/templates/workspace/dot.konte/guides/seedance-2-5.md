@@ -24,7 +24,7 @@ Write the whole sequence — whatever you leave unordered, the model orders for 
 - Or write a timed shot list ("0–6s …", "6–12s …"). A range allocates a share of screen time, not an exact frame.
 - Don't overlap the ranges or leave a gap between beats.
 
-## Image-to-video
+## Pinned frames
 
 - Repeat only 3–6 key anchors of the source image (hair, clothing, age, silhouette, distinctive accessories).
 - No pronouns as sole subject references — "the silver-haired woman in the navy peacoat walks forward", not "she walks forward".
@@ -42,7 +42,7 @@ Write the whole sequence — whatever you leave unordered, the model orders for 
 - `bitrateMode: "high"` is an encode — the last rung, on the shipped take alone.
 - Leave `generateAudio` on; turn it off only where the stem or the mux carries the sound.
 - Leave `duration` unset in a shot — konte passes the shortest length that holds it; `"auto"` lets the model pick.
-- On R2V, every reference is paid for — pass the ones the shot needs.
+- Every reference is paid for — pass the ones the shot needs.
 
 ## Avoid
 

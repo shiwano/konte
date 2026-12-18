@@ -91,8 +91,16 @@ describe("createAssetInfoBuilder", () => {
     expect(nested?.refs.map((r) => r.address)).toEqual(["reference:character"]);
   });
 
-  it("reports the backend and its own identifier", () => {
-    expect(build(ADDR)).toMatchObject({ backend: "comfy", ref: "r2v.json" });
+  it("reports the backend and, without a built-in adapter, its own identifier", () => {
+    expect(build(ADDR)).toMatchObject({ backend: "comfy", adapter: "r2v.json" });
+  });
+
+  it("names the built-in adapter a definition was declared with", () => {
+    const info = builder({ [ADDR]: { ...MOTION, adapter: { id: "ggenKrea2" } } }, PROMPTS)(
+      ADDR,
+      "v-1",
+    );
+    expect(info).toMatchObject({ adapter: "adapters.ggenKrea2" });
   });
 
   it("names each input the way the adapter declares it, collapsing an `also` pair into one", () => {
@@ -222,7 +230,7 @@ describe("createAssetInfoBuilder", () => {
       expect(patched(ADDR, "v-2")).toMatchObject({
         patch: {
           source: {
-            ref: "r2v.json",
+            adapter: "r2v.json",
             prompts: [{ input: "prompt", value: PROMPT }, { input: "negativePrompt" }],
           },
         },
@@ -240,7 +248,7 @@ describe("createAssetInfoBuilder", () => {
     it("lists each chain step's declaration, the consumed take's still beside each input", () => {
       const patch = patchOf(patched(ADDR, "v-2"));
       expect(patch?.sourceVariantId).toBe("v-1");
-      expect(patch?.steps.map((s) => [s.name, s.variantId, s.ref])).toEqual([
+      expect(patch?.steps.map((s) => [s.name, s.variantId, s.adapter])).toEqual([
         ["card", "v-c", "edit.json"],
         ["clean", "v-s", "edit.json"],
       ]);

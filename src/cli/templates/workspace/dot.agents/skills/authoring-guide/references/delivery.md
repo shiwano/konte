@@ -13,7 +13,7 @@ Shipping above the canvas you generate and review at — the delivery size lives
 //   }
 
 // video.tsx
-import { adapters, defineVideo, upscale } from "konte";
+import { assigned, defineVideo, upscale } from "konte";
 import direction from "./direction";
 
 defineVideo(direction, {
@@ -21,7 +21,7 @@ defineVideo(direction, {
     delivery: {
       upscale: {
         video: ({ video, width, height }) =>
-          upscale(adapters.ggenSeedvr2Upscale, { video, resolution: Math.min(width, height) }),
+          upscale(assigned.upscaleVideo, { video, resolution: Math.min(width, height) }),
       },
     },
   },

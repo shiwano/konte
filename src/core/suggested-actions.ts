@@ -488,6 +488,8 @@ export function formatSuggestedActions(actions: readonly SuggestedAction[]): str
 
 interface SuggestStatusInput {
   state: KonteState;
+  /** The uses `assigned.<use>` could reach with no adapter assigned. */
+  unassignedUses?: readonly string[];
   /** The report's "Needs review" addresses. */
   pendingReviewAddresses: readonly string[];
   /** Every finding standing (see `collectFindings`). */
@@ -691,6 +693,21 @@ export function suggestForStatus(input: SuggestStatusInput): SuggestedAction[] {
       input.boardedPendingVideoShots ?? [],
       input.nextSequencePendingShots,
     );
+  }
+  if ((input.unassignedUses ?? []).length > 0) {
+    // Ahead of writing shots, which reach their adapters through `assigned.<use>`.
+    const assign: SuggestedAction = {
+      command: "konte adapter assign --recommended",
+      detail: `Give each use its adapter for assigned.<use>: ${input.unassignedUses!.join(", ")}`,
+    };
+    const edit = actions.findIndex(
+      (a) =>
+        a.command === null &&
+        a.label.startsWith("edit ") &&
+        !a.label.includes(STAGE_ENTRY_FILE.direction),
+    );
+    if (edit === -1) actions.push(assign);
+    else actions.splice(edit, 0, assign);
   }
   return dedupeCommands(actions);
 }

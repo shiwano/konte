@@ -65,8 +65,9 @@ The generated adapter may carry a commented-out block:
 
 ### 2.6 Write the descriptions and the guide
 
-- `description` (emitted as a TODO) — one line: what the adapter generates, and when to pick it over its neighbours (mode, look lean, length lean). `konte adapter list` shows it — the next session picks an adapter by it. Match the already-fixed adapters' phrasing.
+- `description` (emitted as a TODO) — one line: what the adapter generates and its lean (mode, look, length); which step it serves is `uses`, never the description. `konte adapter list` shows it. Match the already-fixed adapters' phrasing.
 - `allowedIn` (emitted empty, a load error) — the sites the adapter may be declared in. A model that only corrects a take that already exists names `patch` alone; an upscaler (`adapters.ggenSeedvr2Upscale`) names `upscale` alone.
+- `uses` (emitted commented out) — the production steps `konte adapter assign` may give it; omitted, it is only imported directly.
 - A non-obvious input takes a one-line `description` — printed beside its type and default, it carries what those can't (units, gotchas).
 - `<name>.md` — the prompt-craft guide `konte adapter show` points at: prompt shape, length, mode/reference notes, and what to avoid. Write it from the model's official documentation and the adapter's actual schema; document only controls it exposes; per-input facts go in input descriptions.
 

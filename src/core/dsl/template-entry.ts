@@ -100,7 +100,9 @@ export {
   type AssetAdapter,
   type AllowedSites,
   type AssetDeclarationSite,
+  type AdapterUse,
 } from "./adapter.js";
+export { assigned, type AssignedAdapters } from "./assigned.js";
 export {
   promptReferenceTags,
   minimaxH3Prompt,

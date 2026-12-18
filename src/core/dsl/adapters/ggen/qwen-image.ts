@@ -4,9 +4,10 @@ import { inertInputs } from "../../validators/index.js";
 export const ggenQwenImageEdit = defineGGenAsset({
   operation: "qwen_image_2_1/image.edit",
   description:
-    "Qwen Image 2.1 — edits from up to three images, keeping what the prompt does not change: in reference, live action redrawn in a drawn medium (a photograph as anime) or a new pose or outfit of an existing subject, never a restyle of a picture already drawn or another view of a location (`views`); in a timeline, a change to a picture several shots show; in a shot, a keyframe on the same camera from another already drawn, never a new viewpoint, a cut or a new composition.",
+    "Qwen Image 2.1 — edits from up to three images, keeping what the prompt does not change; never a new viewpoint or composition.",
   guide: "konte/guides/qwen-image-edit-2-1.md",
-  allowedIn: ["reference", "timeline", "shot"],
+  allowedIn: ["reference", "timeline", "shot", "patch"],
+  uses: ["image.edit"],
   inputs: {
     image1: {
       field: "inputs.images",

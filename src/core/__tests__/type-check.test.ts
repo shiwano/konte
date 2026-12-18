@@ -98,4 +98,12 @@ it("names konte's own adapters when an import misses a file under adapters/", ()
       diagnostic("TS2339", "Property 'x' does not exist on type 'konte/workspace/adapters/'."),
     ]),
   ).toEqual([]);
+  expect(
+    typeErrorRemedies([
+      diagnostic(
+        "TS2551",
+        "Property 'falSeedance25R2v' does not exist on type '{ ... }'. Did you mean 'falSeedance25'?",
+      ),
+    ]),
+  ).toEqual([expect.stringContaining("use `adapters.falSeedance25`")]);
 });

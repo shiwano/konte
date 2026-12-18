@@ -818,6 +818,77 @@ describe("array media inputs", () => {
   });
 });
 
+describe("fal endpoints", () => {
+  const routed = defineFalAsset({
+    allowedIn: ASSET_SITES,
+    endpointId: "vendor/model",
+    endpoints: {
+      "vendor/model/i2v": ["startImage"],
+      "vendor/model/r2v": ["references", "aspectRatio"],
+    },
+    description: "test adapter",
+    mediaType: "video",
+    inputs: {
+      prompt: { field: "prompt", type: "prompt", required: true },
+      startImage: { field: "image_url", type: "image", pin: "start" },
+      references: { field: "image_urls", type: "image", array: true },
+      aspectRatio: { field: "aspect_ratio", type: "string", default: "auto" },
+      resolution: { field: "resolution", type: "string", default: "720p" },
+    },
+  });
+
+  it("reaches the endpoint whose input the call sets, sending none of the other's", () => {
+    const pinned = routed.createDefinition({
+      prompt: "go",
+      startImage: makeMediaAsset("a.png"),
+    }) as FalAssetDefinition;
+    expect(pinned.endpointId).toBe("vendor/model/i2v");
+    expect(pinned.inputs).toEqual({ prompt: "go", image_url: "a.png", resolution: "720p" });
+
+    const referenced = routed.createDefinition({
+      prompt: "go",
+      references: [makeMediaAsset("b.png")],
+    }) as FalAssetDefinition;
+    expect(referenced.endpointId).toBe("vendor/model/r2v");
+    expect(referenced.inputs).toEqual({
+      prompt: "go",
+      image_urls: ["b.png"],
+      aspect_ratio: "auto",
+      resolution: "720p",
+    });
+    expect(routed.meta.ref).toBe("vendor/model");
+  });
+
+  it("refuses a call reaching no endpoint, or two", () => {
+    expect(() => routed.createDefinition({ prompt: "go" })).toThrowError(/reaches an endpoint/);
+    expect(() =>
+      routed.createDefinition({
+        prompt: "go",
+        startImage: makeMediaAsset("a.png"),
+        references: [makeMediaAsset("b.png")],
+      }),
+    ).toThrowError(/a call reaches one endpoint/);
+  });
+
+  it("refuses an endpoint naming an input it cannot route on", () => {
+    const declare = (endpoints: Record<string, string[]>) => () =>
+      defineFalAsset({
+        allowedIn: ASSET_SITES,
+        endpointId: "vendor/model",
+        endpoints: endpoints as never,
+        description: "test adapter",
+        mediaType: "video",
+        inputs: {
+          prompt: { field: "prompt", type: "prompt", required: true },
+          image: { field: "image_url", type: "image" },
+        },
+      });
+    expect(declare({ a: ["missing"] })).toThrowError(/names no input "missing"/);
+    expect(declare({ a: ["prompt"] })).toThrowError(/cannot be required or fixed/);
+    expect(declare({ a: ["image"], b: ["image"] })).toThrowError(/named by both/);
+  });
+});
+
 describe("fixed inputs", () => {
   const falMode = defineFalAsset({
     allowedIn: ASSET_SITES,

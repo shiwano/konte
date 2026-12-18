@@ -47,7 +47,7 @@ Bring each file under `assets/files/` in as `file` kind — no generation. Pick 
 
 Developing a shot = swapping its pending form for the real one — `pendingShot(id)` → `shot(id, build)` in either stage — with a real adapter and prompt.
 
-- Delegate the mechanics — routing each shot's motion and panel count, before its panels are drawn → `production-guide`; each shot's staging, fixed before its prompt → `staging-guide`; DSL → `authoring-guide`; adapters → `konte adapter list` / `show`; prompts → `prompt-guide`; `<Composition>` JSX → `composition-guide`.
+- Delegate the mechanics — routing each shot's motion and panel count, before its panels are drawn → `production-guide`; each shot's staging, fixed before its prompt → `staging-guide`; DSL → `authoring-guide`; adapters → `assigned.<use>` (`konte adapter assign`) / `konte adapter show`; prompts → `prompt-guide`; `<Composition>` JSX → `composition-guide`.
 - One pass = one direction leaf sequence, in story order — its shots and nothing outside it; a short piece is a single leaf, so it is one pass.
 - A `join: "continuous"` pair is developed together, in one pass even across a sequence boundary — the second shot's picture derives from the first's.
 - Carry a sequence through both stages before laying out the next — its panels accepted, then its video shots developed and accepted. A video shot's motion prompt is written from the accepted frames; the next sequence's prompts from what this one settled — the adapter, the prompt pattern, each recurring subject's look.

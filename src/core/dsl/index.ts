@@ -49,7 +49,9 @@ export {
   type AssetAdapter,
   type AllowedSites,
   type AssetDeclarationSite,
+  type AdapterUse,
 } from "./adapter.js";
+export { assigned, type AssignedAdapters } from "./assigned.js";
 export {
   promptReferenceTags,
   minimaxH3Prompt,
@@ -230,8 +232,9 @@ export { checkArc } from "../direction-check.js";
 export { BUILTIN_LENSES, findBuiltinLens } from "../lenses.js";
 
 import { modelAdapters } from "./adapters/models.js";
+import { nameBuiltInAdapters } from "./adapter.js";
 
-export const adapters = {
+export const adapters = nameBuiltInAdapters({
   imageFile,
   videoFile,
   audioFile,
@@ -246,4 +249,4 @@ export const adapters = {
   jsxVideo,
   imageLayout,
   ...modelAdapters,
-};
+});

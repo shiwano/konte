@@ -1,4 +1,6 @@
 import type { Command } from "commander";
+import { isAdapterConfigured } from "../../backends/backend-policy.js";
+import { unassignedUses } from "../../core/adapter-assignment.js";
 import { buildProjectStatus } from "../../core/status-report.js";
 import { printStatusReport } from "../print-status.js";
 import { formatPlaybooks } from "../../core/playbook.js";
@@ -46,7 +48,12 @@ export function registerStatusCommand(program: Command): void {
       const videoRoot = roots.video;
       const currentVideo = currentRoots()?.video;
       const videoName = currentVideo?.kind === "selected" ? currentVideo.name : null;
-      const status = await buildProjectStatus(videoRoot);
+      const status = await buildProjectStatus(videoRoot, {
+        unassignedUses: await unassignedUses(
+          workspace,
+          (config) => (meta) => isAdapterConfigured(meta, config),
+        ),
+      });
       if (videoName) console.log(`Video: ${videoName}\n`);
       printStatusReport(status.report, status.suggestedActions, {
         videoRoot,

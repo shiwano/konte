@@ -16,6 +16,7 @@
     }
   },
   "include": [
+    "./dot.konte/assigned.ts",
     "adapters/**/*.ts",
     "videos/*/direction.ts",
     "videos/*/animatic.tsx",

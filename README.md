@@ -143,7 +143,7 @@ On Runpod, konte starts a Pod on demand and releases it after the idle timeout. 
 
 ### Hosted models
 
-[fal.ai](https://fal.ai/) hosts MiniMax H3 Max, Seedance, Nano Banana, and other models. You need an API key and pay per generation.
+[fal.ai](https://fal.ai/) hosts Seedance, Nano Banana, and other models. You need an API key and pay per generation.
 
 ### ComfyUI
 

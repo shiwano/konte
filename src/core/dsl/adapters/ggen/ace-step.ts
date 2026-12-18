@@ -3,8 +3,9 @@ import { defineGGenAsset } from "../../ggen-asset.js";
 export const ggenAceStep = defineGGenAsset({
   operation: "ace_step/audio.generate",
   description:
-    "ACE-Step 1.5 XL turbo — a sung song, or a bed with lyrics left empty, from tags, cut to the shot it plays over. A fallback for a song whose takes keep missing the declared tempo.",
+    "ACE-Step 1.5 XL turbo — a sung song, or a bed with lyrics left empty, from tags, cut to the shot it plays over.",
   allowedIn: ["reference", "timeline", "shot"],
+  uses: ["audio.music"],
   guide: "konte/guides/ace-step.md",
   inputs: {
     tags: { field: "inputs.prompt", type: "prompt", required: true },

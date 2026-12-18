@@ -10,9 +10,10 @@ import { assemblePromptInputs } from "./prompt-structure.js";
  * inputs into the chosen adapter:
  *
  *   upscale: {
- *     video: ({ video, scale }) => upscale(adapters.falVideoUpscale, { video, scale }),
- *     // or, for an absolute/preset upscaler:
- *     frame: ({ video, width, height }) => upscale(someUpscaler, { video, width, height }),
+ *     video: ({ video, width, height }) =>
+ *       upscale(adapters.ggenSeedvr2Upscale, { video, resolution: Math.min(width, height) }),
+ *     // or, for a scale-factor upscaler:
+ *     frame: ({ video, scale }) => upscale(someUpscaler, { video, scale }),
  *   }
  *
  * The adapter's input names drive completion, so you only pass what that upscaler takes.

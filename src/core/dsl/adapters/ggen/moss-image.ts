@@ -3,8 +3,9 @@ import { defineGGenAsset } from "../../ggen-asset.js";
 export const ggenMossImage = defineGGenAsset({
   operation: "moss_image/image.generate",
   description:
-    "MOSS-Image — generate a still from text for realistic subject, location or prop references. Choose it to establish readable physical structure: body build, garment cut, materials and shape from different views.",
+    "MOSS-Image — a still from text; leans realistic, with readable physical structure: body build, garment cut, materials.",
   allowedIn: ["reference", "plate", "timeline", "thumbnail", "shot"],
+  uses: ["image.design"],
   guide: "konte/guides/moss-image.md",
   inputs: {
     prompt: { field: "inputs.prompt", type: "prompt", required: true },

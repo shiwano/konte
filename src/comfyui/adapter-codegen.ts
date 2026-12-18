@@ -1,3 +1,4 @@
+import { ADAPTER_USES } from "../core/types/adapter-use.js";
 import type { AnalysisResult, AnalyzedInput, AnalyzedModel } from "./workflow-analyze.js";
 
 function snakeToCamel(s: string): string {
@@ -108,6 +109,12 @@ const ALLOWED_IN_PLACEHOLDER = [
   `  allowedIn: [],`,
 ];
 
+// Which production steps it serves is the author's call; left out, it is only imported directly.
+const USES_PLACEHOLDER = [
+  `  // TODO: the production steps \`konte adapter assign\` may give it, if any — ${ADAPTER_USES.map((u) => `"${u}"`).join(", ")}`,
+  `  // uses: [],`,
+];
+
 // A guide and a `validators` block are the author's, and a re-emit drops them with every other hand edit.
 const GUIDE_PLACEHOLDER = `  // TODO: wire the craft guide — a \`guide\` naming its file`;
 
@@ -161,6 +168,7 @@ export function generateAdapterCode(
   lines.push(`  workflow: "${workflowFile}",`);
   lines.push(`  ${DESCRIPTION_PLACEHOLDER}`);
   lines.push(...ALLOWED_IN_PLACEHOLDER);
+  lines.push(...USES_PLACEHOLDER);
   if (guideSpecifier) {
     lines.push(`  guide: "${guideSpecifier}",`);
   } else {

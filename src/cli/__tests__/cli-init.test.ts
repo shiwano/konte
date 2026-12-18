@@ -115,6 +115,24 @@ describe("workspace new command", () => {
     expect((await run(["workspace", "setup"], workspace)).stdout).toContain(step);
   });
 
+  it("generates .konte/assigned.ts from the assignment a cloned workspace carries", async () => {
+    const workspace = path.join(ctx.dir, "cloned");
+    await fs.mkdir(workspace);
+    await run(["workspace", "new"], workspace);
+    const assigned = path.join(workspace, ".konte/assigned.ts");
+    expect(await fs.readFile(assigned, "utf8")).toContain("interface AssignedAdapters");
+
+    const configFile = path.join(workspace, "konte.config.json");
+    const config = JSON.parse(await fs.readFile(configFile, "utf8"));
+    await fs.writeFile(
+      configFile,
+      JSON.stringify({ ...config, assignedAdapters: { "image.design": "adapters.ggenKrea2" } }),
+    );
+    await fs.rm(assigned);
+    await run(["workspace", "setup"], workspace);
+    expect(await fs.readFile(assigned, "utf8")).toContain("imageDesign: adapters.ggenKrea2");
+  });
+
   it("makes the video it creates current", async () => {
     const workspace = path.join(ctx.dir, "myworkspace");
     await fs.mkdir(workspace);

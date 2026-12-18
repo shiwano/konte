@@ -11,7 +11,8 @@ import type {
 } from "../../../core/types/review-state.js";
 import type { PromptOccurrence } from "../../../core/types/stage-build.js";
 
-function refOf(def: AssetDefinition): string {
+function adapterOf(def: AssetDefinition): string {
+  if (def.adapter?.id !== undefined) return `adapters.${def.adapter.id}`;
   switch (def.kind) {
     case "comfy":
       return def.workflow;
@@ -196,7 +197,7 @@ export function createAssetInfoBuilder(
 
     return {
       backend: def.kind,
-      ref: refOf(def),
+      adapter: adapterOf(def),
       deterministic: def.deterministic === true,
       prompts: promptInfos,
       inputs,

@@ -1,8 +1,9 @@
 import * as fs from "node:fs/promises";
+import { syncAssignedModule } from "../../../core/adapter-assignment.js";
 import * as path from "node:path";
 import type { Command } from "commander";
 import { prepareAgentSettings } from "../../../core/agent-settings.js";
-import { KonteError } from "../../../core/errors.js";
+import { KonteError, errorMessage } from "../../../core/errors.js";
 import {
   AGENT_SETTINGS_FILES,
   BUNDLED_ADAPTERS,
@@ -81,6 +82,10 @@ async function scaffold(root: string, existing: boolean): Promise<string | null>
       unwritable,
     );
   }
+  // Every type-checked command regenerates it, and refuses an assignment it cannot.
+  await syncAssignedModule(root).catch((error: unknown) => {
+    console.error(`! .konte/assigned.ts not generated: ${errorMessage(error)}`);
+  });
   return sync.previousVersion;
 }
 

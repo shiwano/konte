@@ -12,6 +12,8 @@ import {
   buildMetaInputs,
   type AssetAdapter,
   type AllowedSites,
+  type AdapterUse,
+  useMeta,
 } from "./adapter.js";
 import {
   assertValidatorInputs,
@@ -74,7 +76,11 @@ export interface FalAssetConfig<
   TInputs extends Record<string, FalInputDef>,
   TMedia extends MediaKind = MediaKind,
 > {
+  // With `endpoints`, the model's id the endpoints share, reported as the adapter's ref.
   endpointId: string;
+  // A model served by several endpoints: each endpoint id with the inputs only it takes. A call
+  // reaches the one endpoint whose inputs it sets, and the other endpoints' inputs are not sent.
+  endpoints?: Readonly<Record<string, readonly (keyof TInputs & string)[]>>;
   description: string;
   mediaType: TMedia;
   inputs: TInputs;
@@ -85,6 +91,8 @@ export interface FalAssetConfig<
   spokenTextPattern?: RegExp;
   spokenCuePattern?: RegExp;
   allowedIn: AllowedSites;
+  uses?: readonly AdapterUse[];
+  recommendedFor?: readonly AdapterUse[];
 }
 
 type FalInputTSType<T extends FalInputDef> = T extends {
@@ -183,11 +191,74 @@ function shotSeconds(
   return whole;
 }
 
+function assertEndpoints(
+  endpoints: Readonly<Record<string, readonly string[]>>,
+  inputs: Record<string, FalInputDef>,
+): void {
+  const owner = new Map<string, string>();
+  for (const [endpoint, keys] of Object.entries(endpoints)) {
+    if (keys.length === 0) {
+      throw new KonteError(
+        "VALIDATION_FAILED",
+        `Endpoint "${endpoint}" names no input to reach it`,
+      );
+    }
+    for (const key of keys) {
+      const def = inputs[key];
+      if (!def) {
+        throw new KonteError("VALIDATION_FAILED", `Endpoint "${endpoint}" names no input "${key}"`);
+      }
+      if (def.required || def.fixed) {
+        throw new KonteError(
+          "VALIDATION_FAILED",
+          `Input "${key}" reaches one endpoint, so it cannot be required or fixed`,
+        );
+      }
+      const taken = owner.get(key);
+      if (taken) {
+        throw new KonteError(
+          "VALIDATION_FAILED",
+          `Input "${key}" is named by both "${taken}" and "${endpoint}"`,
+        );
+      }
+      owner.set(key, endpoint);
+    }
+  }
+}
+
+// The endpoint a call reaches, and the inputs of the endpoints it does not.
+function routeEndpoint(
+  endpoints: Readonly<Record<string, readonly string[]>>,
+  userInputs: Record<string, unknown>,
+): { endpointId: string; unsent: Set<string> } {
+  const reached = Object.entries(endpoints).filter(([, keys]) =>
+    keys.some((key) => userInputs[key] !== undefined),
+  );
+  if (reached.length !== 1) {
+    const options = Object.entries(endpoints).map(
+      ([endpoint, keys]) => `${endpoint}: ${keys.join(", ")}`,
+    );
+    throw new KonteError(
+      "INVALID_ADAPTER_INPUT",
+      reached.length === 0
+        ? "No input reaches an endpoint of this model — set one of an endpoint's inputs"
+        : `The inputs set reach ${reached.map(([e]) => e).join(" and ")}, and a call reaches one endpoint`,
+      options,
+    );
+  }
+  const endpointId = reached[0]![0];
+  const unsent = new Set(
+    Object.entries(endpoints).flatMap(([endpoint, keys]) => (endpoint === endpointId ? [] : keys)),
+  );
+  return { endpointId, unsent };
+}
+
 export function defineFalAsset<
   const TInputs extends Record<string, FalInputDef>,
   const TMedia extends MediaKind,
 >(config: FalAssetConfig<TInputs, TMedia>): AssetAdapter<FalCallOptions<TInputs>, TMedia> {
   assertAllowedIn(config.allowedIn);
+  if (config.endpoints) assertEndpoints(config.endpoints, config.inputs);
   assertFixedInputs(config.inputs);
   assertPinInputs(config.inputs);
   assertStemInputs(config.inputs);
@@ -208,6 +279,7 @@ export function defineFalAsset<
       ...(config.spokenTextPattern ? { spokenTextPattern: config.spokenTextPattern } : {}),
       ...(config.spokenCuePattern ? { spokenCuePattern: config.spokenCuePattern } : {}),
       allowedIn: config.allowedIn,
+      ...useMeta(config),
     },
     createDefinition(userInputs: FalCallOptions<TInputs>): FalAssetDefinition {
       const inputs: Record<string, unknown> = {};
@@ -220,8 +292,12 @@ export function defineFalAsset<
         inputLabels[field] = key;
         setFieldPath(inputs, field, value);
       };
+      const { endpointId, unsent } = config.endpoints
+        ? routeEndpoint(config.endpoints, userInputs as Record<string, unknown>)
+        : { endpointId: config.endpointId, unsent: new Set<string>() };
 
       for (const [key, def] of Object.entries(config.inputs) as [string, FalInputDef][]) {
+        if (unsent.has(key)) continue;
         if (def.fixed) {
           if (def.default !== undefined) put(key, def.field, def.default);
           supplied.add(key);
@@ -279,7 +355,7 @@ export function defineFalAsset<
       const turbo = turboInput === undefined ? undefined : resolved[turboInput];
       return {
         kind: "fal",
-        endpointId: config.endpointId,
+        endpointId,
         mediaType: config.mediaType,
         inputs,
         inputLabels,

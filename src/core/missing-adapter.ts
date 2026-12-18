@@ -32,3 +32,22 @@ export function retiredComfyRemedy(specifier: string): string | null {
   const successor = RETIRED_COMFY_ADAPTERS[name];
   return `${specifier} was konte's ComfyUI ${name}, replaced by \`adapters.${successor}\` (ggen); \`konte adapter show ${successor}\` gives its inputs.`;
 }
+
+// SUNSET(0.7.0): each `adapters.*` model adapter konte dropped, and the built-in a definition
+// writes in its place.
+const RETIRED_MODEL_ADAPTERS: Readonly<Record<string, string>> = {
+  falMinimaxH3MaxT2v: "ggenMinimaxH3R2v",
+  falMinimaxH3MaxI2v: "ggenMinimaxH3R2v",
+  falMinimaxH3MaxR2v: "ggenMinimaxH3R2v",
+  falSeedance25T2v: "falSeedance25",
+  falSeedance25I2v: "falSeedance25",
+  falSeedance25R2v: "falSeedance25",
+  falVideoUpscale: "ggenSeedvr2Upscale",
+};
+
+/** The built-in replacing a dropped `adapters.<name>`, as a remedy line. */
+export function retiredModelRemedy(name: string): string | null {
+  if (!Object.hasOwn(RETIRED_MODEL_ADAPTERS, name)) return null;
+  const successor = RETIRED_MODEL_ADAPTERS[name];
+  return `adapters.${name} was removed; use \`adapters.${successor}\` — \`konte adapter show ${successor}\` gives its inputs.`;
+}

@@ -16,7 +16,8 @@ import {
   isAdapterConfigured,
 } from "../../../backends/backend-policy.js";
 import { loadKonteConfig } from "../../../core/config.js";
-import type { AdapterCatalogEntry } from "../../../core/adapter-catalog.js";
+import { catalogName, type AdapterCatalogEntry } from "../../../core/adapter-catalog.js";
+import { ADAPTER_USES, assignedKey } from "../../../core/types/adapter-use.js";
 import { ggenLocalAdvice } from "../../../ggen/devices.js";
 import { KonteError, errorMessage } from "../../../core/errors.js";
 import { singleLine } from "../../../core/truncate.js";
@@ -83,10 +84,11 @@ export function registerAdapterListCommand(program: Command): void {
       "\nLists the adapters an asset() can use: the prebuilt ones konte ships (imported from\n" +
         '"konte" as adapters.<name>) and the workspace\'s own under adapters/ (imported by the\n' +
         "workspace-root specifier in the IMPORT column, which carries a .js extension).\n" +
-        "INPUTS names the adapter's required inputs; what it can pin or carry beyond them is in\n" +
+        "ASSIGNED names the assigned.<use> keys `konte adapter assign` gave the adapter, which\n" +
+        "lists it first. INPUTS names the adapter's required inputs; what it can pin or carry beyond them is in\n" +
         "its description and `adapter show`.\n" +
         "\nOnly the backends this workspace has configured are listed (plus file and local, which\n" +
-        "need none). A backend is configured by\n" +
+        "need none), less an adapter whose every use `konte adapter assign` gave another. A backend is configured by\n" +
         "comfy.comfyui.url in konte.config.json or COMFY_API_KEY (comfy), or by its credential\n" +
         "(fal: FAL_KEY). --all lists the rest too.\n" +
         "\nExamples:\n" +
@@ -115,9 +117,23 @@ export function registerAdapterListCommand(program: Command): void {
       const vendorsOf = (list: AdapterCatalogEntry[]): VendorBackendKind[] => [
         ...new Set(list.map((e) => e.meta.backend as VendorBackendKind)),
       ];
-      const entries = narrow ? selected.filter((e) => !unusable(e)) : selected;
+      const configured = narrow ? selected.filter((e) => !unusable(e)) : selected;
       const hiddenBackends = narrow ? vendorsOf(selected.filter(unusable)) : [];
-      const hiddenByPolicy = selected.length - entries.length;
+      const hiddenByPolicy = selected.length - configured.length;
+      // An adapter whose every use another adapter is assigned to is reached only by a direct import.
+      const assignedNames = new Set(Object.values(config?.assignedAdapters ?? {}));
+      const displaced = (e: AdapterCatalogEntry): boolean =>
+        !assignedNames.has(catalogName(e)) &&
+        (e.meta.uses ?? []).length > 0 &&
+        e.meta.uses!.every((use) => config?.assignedAdapters?.[use] !== undefined);
+      const assignedKeys = (e: AdapterCatalogEntry): string[] =>
+        ADAPTER_USES.filter((use) => config?.assignedAdapters?.[use] === catalogName(e)).map(
+          assignedKey,
+        );
+      const entries = (narrow ? configured.filter((e) => !displaced(e)) : configured)
+        .map((entry) => ({ entry, assigned: assignedKeys(entry) }))
+        .sort((a, b) => Number(b.assigned.length > 0) - Number(a.assigned.length > 0));
+      const hiddenByAssignment = configured.length - entries.length;
       const unconfiguredAsk =
         !opts.all && backend && !isExemptAdapter(backend) && selected.some(unusable)
           ? (backend as VendorBackendKind)
@@ -125,14 +141,15 @@ export function registerAdapterListCommand(program: Command): void {
       // A widened listing still has to say what generate would refuse. Without this, --all reads as
       // "all of this is spendable" — the flag would answer "what may this workspace spend on",
       // which is the one question it must not touch.
-      const shownUnconfigured = narrow ? [] : entries.filter(unusable);
+      const shownUnconfigured = narrow ? [] : entries.map((e) => e.entry).filter(unusable);
       if (entries.length === 0) {
         console.log("No adapters found.");
       } else {
-        const rows = entries.map((entry) => ({
-          ADAPTER: entry.importFrom === "konte" ? `adapters.${entry.name}` : entry.name,
+        const rows = entries.map(({ entry, assigned }) => ({
+          ADAPTER: catalogName(entry),
           BACKEND: entry.meta.backend,
           MEDIA: entry.meta.mediaType,
+          ASSIGNED: assigned.join(", ") || "-",
           INPUTS: requiredInputNames(entry.meta).join(", ") || "-",
           IMPORT: entry.importFrom,
           SITES: formatSites(entry.meta.allowedIn, ","),
@@ -164,6 +181,11 @@ export function registerAdapterListCommand(program: Command): void {
             backendSetupAdvice(hiddenBackends),
         );
       }
+      if (hiddenByAssignment > 0) {
+        footer.push(
+          `... and ${hiddenByAssignment} whose every use is assigned to another adapter — use --all, or \`konte adapter assign\` for each use's adapter and the others it can take`,
+        );
+      }
       if (unconfiguredAsk) {
         footer.push(
           `! ${unconfiguredAsk} is not configured, so generate will refuse these — ${backendSetupHint(unconfiguredAsk)}`,
@@ -174,7 +196,7 @@ export function registerAdapterListCommand(program: Command): void {
             `so generate will refuse them — ${backendSetupAdvice(vendorsOf(shownUnconfigured))}`,
         );
       }
-      const ggen = entries.filter((e) => e.meta.backend === "ggen");
+      const ggen = entries.map((e) => e.entry).filter((e) => e.meta.backend === "ggen");
       if (config !== null && ggen.length > 0) {
         const advice = await ggenLocalAdvice(
           config.ggen,

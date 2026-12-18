@@ -5,6 +5,7 @@ export const ggenZonos2 = defineGGenAsset({
   description:
     "ZONOS2 voice clone — narration from text in the voice of a reference clip; multilingual, no transcript. It reads a line, it cannot act one.",
   allowedIn: ["reference", "timeline", "shot"],
+  uses: ["audio.speech"],
   guide: "konte/guides/zonos2.md",
   inputs: {
     referenceAudio: { field: "inputs.audios", type: "audio", list: true, required: true },

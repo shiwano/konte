@@ -5,6 +5,11 @@ import * as path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import * as jsxRuntime from "react/jsx-runtime";
 import * as jsxDevRuntime from "react/jsx-dev-runtime";
+import {
+  assignmentBinding,
+  bindWorkspaceAssignments,
+  invalidateAssignmentBinding,
+} from "./assigned-binding.js";
 import { listAddresses, listReferenceAddresses } from "./definition-addresses.js";
 import type { Direction } from "./dsl/direction.js";
 import * as dsl from "./dsl/index.js";
@@ -227,6 +232,7 @@ function bustProjectModuleCache(videoRoot: string): void {
     listSourceFiles(prefix, onDisk);
   }
   for (const key of new Set([...seenProjectModules, ...onDisk])) delete moduleCache[key];
+  invalidateAssignmentBinding();
 }
 
 let reloadLock: Promise<unknown> = Promise.resolve();
@@ -236,9 +242,13 @@ let reloadLock: Promise<unknown> = Promise.resolve();
 // a job watcher's and an export render's) let one's eviction delete modules the
 // other is mid-instantiation, and Bun throws "Requested module is not instantiated yet". Chaining
 // keeps each evict+import atomic; a rejection never wedges the chain.
-export function reloadFreshModule(filePath: string): Promise<Record<string, unknown>> {
+export function reloadFreshModule(
+  filePath: string,
+  afterEviction?: () => Promise<void>,
+): Promise<Record<string, unknown>> {
   return underReloadLock(async () => {
     bustProjectModuleCache(path.dirname(filePath));
+    await afterEviction?.();
     return await importModule(filePath);
   });
 }
@@ -320,14 +330,21 @@ async function importDefinition<T>(
   let mod: Record<string, unknown>;
   try {
     const { videoRoot, variants, reading } = await songVariantsFor(filePath);
+    // `assigned.<use>` resolves through the workspace adapters a reload re-evaluates, so the
+    // binding is redone after every eviction; a changed assignment is itself a reload.
+    const workspaceRoot = findWorkspaceRootSync(path.dirname(filePath));
+    const rebind = workspaceRoot ? () => bindWorkspaceAssignments(workspaceRoot) : undefined;
     const moved =
       videoRoot !== null &&
       evaluatedReading.has(videoRoot) &&
       evaluatedReading.get(videoRoot) !== reading;
     mod = await underDefinitionLock(() =>
-      withSongVariants(variants, () =>
-        fresh || moved ? reloadFreshModule(filePath) : importModule(filePath),
-      ),
+      withSongVariants(variants, async () => {
+        const binding = workspaceRoot ? assignmentBinding(workspaceRoot) : "bound";
+        if (fresh || moved || binding === "stale") return reloadFreshModule(filePath, rebind);
+        if (binding === "unbound") await rebind!();
+        return importModule(filePath);
+      }),
     );
     if (videoRoot !== null) evaluatedReading.set(videoRoot, reading);
   } catch (err) {

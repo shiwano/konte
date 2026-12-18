@@ -30,6 +30,8 @@ import {
   type DeclaredPin,
   type AssetAdapter,
   type AllowedSites,
+  type AdapterUse,
+  useMeta,
 } from "./adapter.js";
 import {
   assertValidatorInputs,
@@ -183,6 +185,8 @@ export interface ComfyAssetConfig<
   allowedIn: AllowedSites;
   // See `AdapterMeta.minPixels`. Needs one `width` and one `height` input.
   minPixels?: number;
+  uses?: readonly AdapterUse[];
+  recommendedFor?: readonly AdapterUse[];
 }
 
 // konte fills each named input from the others, resolved and pruned; a stage file never passes it.
@@ -342,6 +346,7 @@ export function defineComfyAsset<
       ...(config.spokenTextPattern ? { spokenTextPattern: config.spokenTextPattern } : {}),
       ...(config.spokenCuePattern ? { spokenCuePattern: config.spokenCuePattern } : {}),
       allowedIn: config.allowedIn,
+      ...useMeta(config),
       ...(config.minPixels !== undefined ? { minPixels: config.minPixels } : {}),
       ...(config.models ? { models: config.models } : {}),
       ...(config.nodes ? { nodes: config.nodes } : {}),

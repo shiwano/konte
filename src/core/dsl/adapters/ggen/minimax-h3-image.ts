@@ -40,8 +40,10 @@ const relationText = (label: string, relation: Relation): string => {
 export const ggenMinimaxH3ImageEdit = defineGGenAsset({
   operation: "minimax_h3_image/image.edit",
   description:
-    "MiniMax H3 Image — a still edited from image1 with up to eight more reference images, drawn at 4MP or more; a plate, a plate cut from its parent's, or a view of a location, never a sheet. A shot's keyframes are ggenMinimaxH3R2i's.",
+    "MiniMax H3 Image — a still edited from image1 with up to eight more reference images, drawn at 4MP or more; never a sheet.",
   allowedIn: ["reference", "view", "plate", "timeline", "thumbnail", "patch"],
+  uses: ["image.view", "image.edit"],
+  recommendedFor: ["image.view", "image.edit"],
   guide: "konte/guides/minimax-h3-image.md",
   inputs: {
     image1: {

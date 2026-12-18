@@ -9,7 +9,7 @@ Declare shots, assets and dependencies in the stage files; done = `konte status`
 ## Routing
 
 - `export.delivery` / upscale modes → [delivery.md](references/delivery.md)
-- Which adapter to pass `asset()` → `konte adapter list` (every permitted adapter, its backend, media, required inputs and lean), then `konte adapter show <adapter>` for its schema and guide
+- Which adapter to pass `asset()` → `assigned.<use>`, the workspace's adapter for that production step (`konte adapter assign` lists them; `assigned.imageDesign` for `image.design`); `konte adapter show <adapter>` for its schema and guide. An adapter imported directly is for what no use covers.
 - The `prompt` string → `prompt-guide`
 - Plates, landmarks and a panel's `blocking` / `camera` → `staging-guide`
 - `<Composition>` JSX, audio placement → `composition-guide`
@@ -54,11 +54,9 @@ export default defineReference(direction, {
 The board on the direction's clock, required for shots consuming keyframes or spoken lines.
 
 ```tsx
-import { defineAnimatic, adapters, asset, Audio, Composition, Panel } from "konte";
+import { defineAnimatic, adapters, asset, assigned, Audio, Composition, Panel } from "konte";
 import type { LayoutFrame } from "konte";
 import { girl } from "./looks"; // one FigureLook per character
-import { imageGen } from "konte/workspace/adapters/comfy/image_gen.js";
-import { ttsAdapter } from "konte/workspace/adapters/comfy/tts_adapter.js";
 import direction from "./direction";
 import reference from "./reference";
 
@@ -71,7 +69,7 @@ const cabinWide: LayoutFrame = {
 
 export default defineAnimatic(direction, {
   plates: () => ({
-    cabinWide: asset("cabinWide", imageGen, {
+    cabinWide: asset("cabinWide", assigned.imageView, {
       image1: asset("cabinWideLayout", adapters.imageLayout, cabinWide),
       image2: reference.cabin,
       prompt:
@@ -80,7 +78,7 @@ export default defineAnimatic(direction, {
   }),
   timeline: ({ shot, plates }) => ({
     shots: shot("01", ({ script }) => {
-      const key = asset("key", imageGen, {
+      const key = asset("key", assigned.imageKeyframe, {
         image1: asset("keyLayout", adapters.imageLayout, {
           ...cabinWide,
           figures: [{ look: girl, pose: "stand", standAt: [1420, 900], facing: 160 }],
@@ -97,7 +95,10 @@ export default defineAnimatic(direction, {
             blocking="She crosses from the doorway to the window and stops, back to the room."
             camera="fixed"
           />
-          <Audio src={asset("vo", ttsAdapter, { script: script.character[0] })} start={0.2} />
+          <Audio
+            src={asset("vo", assigned.audioSpeech, { script: script.character[0] })}
+            start={0.2}
+          />
         </Composition>
       );
     }),
@@ -118,8 +119,7 @@ export default defineAnimatic(direction, {
 Same `asset()` / shot chain / closure as animatic.
 
 ```tsx
-import { defineVideo, asset, soundtrack, Composition, Video } from "konte";
-import { videoAdapter } from "konte/workspace/adapters/comfy/video_adapter.js";
+import { defineVideo, asset, assigned, soundtrack, Composition, Video } from "konte";
 import direction from "./direction";
 import animatic from "./animatic";
 import reference from "./reference";
@@ -128,9 +128,9 @@ export default defineVideo(direction, {
   timeline: ({ shot }) => ({
     soundtracks: [soundtrack("bed", reference.bgm, { duck: true })], // whole timeline
     shots: shot("01", () => {
-      const motion = asset("motion", videoAdapter, {
+      const motion = asset("motion", assigned.videoShot, {
         image1: animatic.shot("01").image("key"), // cross-stage, by import
-        audio: animatic.shot("01").stem, // audio-driven models only
+        audioStem: animatic.shot("01").stem, // audio-driven models only
         prompt: "She crosses from the doorway to the window and stops.",
       });
       return (

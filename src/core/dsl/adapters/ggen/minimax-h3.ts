@@ -46,8 +46,10 @@ export const ggenMinimaxH3R2i = defineGGenAsset({
   operation: "minimax_h3:ref2va/video.generate",
   formats: { image: "png" },
   description:
-    "MiniMax H3 R2I — a shot's keyframe from a prompt plus up to nine reference images, keeping the scene of every reference passed, so never a sheet.",
+    "MiniMax H3 R2I — a still from a prompt plus up to nine reference images, keeping the scene of every reference passed, so never a sheet.",
   allowedIn: ["shot"],
+  uses: ["image.keyframe"],
+  recommendedFor: ["image.keyframe"],
   guide: [
     "konte/guides/minimax-h3.md",
     "konte/guides/minimax-h3-picture.md",
@@ -135,6 +137,8 @@ export const ggenMinimaxH3R2v = defineGGenAsset({
   description:
     "MiniMax H3 R2V — a ~≤15s shot from up to nine images, three clips, three audios; pins first/last frame to a panel, lip-syncs the stem.",
   allowedIn: ["reference", "timeline", "shot"],
+  uses: ["video.shot"],
+  recommendedFor: ["video.shot"],
   guide: [
     "konte/guides/minimax-h3.md",
     "konte/guides/minimax-h3-picture.md",

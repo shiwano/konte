@@ -709,7 +709,11 @@ type ProjectStatus = {
 
 // Everything `konte status` reports over one video, read-only: file assets are synced in memory, and
 // nothing is written — neither the state nor assets/.gitignore.
-export async function buildProjectStatus(videoRoot: string): Promise<ProjectStatus> {
+export async function buildProjectStatus(
+  videoRoot: string,
+  // The uses `assigned.<use>` could reach with no adapter assigned.
+  opts: { unassignedUses?: readonly string[] } = {},
+): Promise<ProjectStatus> {
   const { video, animatic, reference } = requireShotStages(await loadStageDefinitions(videoRoot));
   const definitions = { reference, animatic, video };
   // The direction gates animatic/video generation, so status flags an unaccepted (or
@@ -845,6 +849,7 @@ export async function buildProjectStatus(videoRoot: string): Promise<ProjectStat
 
   const suggestedActions = suggestForStatus({
     state,
+    unassignedUses: opts.unassignedUses ?? [],
     feedbackAddresses: [...feedbackAddresses],
     findings,
     spendHeldStages,

@@ -296,6 +296,58 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
               [
                 z.ZodObject<
                   {
+                    adapter: z.ZodOptional<
+                      z.ZodObject<
+                        {
+                          id: z.ZodOptional<z.ZodString>;
+                          assignedAs: z.ZodOptional<
+                            z.ZodEnum<
+                              [
+                                "image.design",
+                                "image.view",
+                                "image.keyframe",
+                                "image.edit",
+                                "video.shot",
+                                "audio.speech",
+                                "audio.music",
+                                "audio.sound",
+                                "upscale.video",
+                              ]
+                            >
+                          >;
+                        },
+                        "strip",
+                        z.ZodTypeAny,
+                        {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        },
+                        {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        }
+                      >
+                    >;
                     deterministic: z.ZodOptional<z.ZodBoolean>;
                     kind: z.ZodLiteral<"comfy">;
                     workflow: z.ZodString;
@@ -434,6 +486,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                     inputLabels?: Record<string, string> | undefined;
                     adapterSuppliedInputs?: string[] | undefined;
                     turbo?: boolean | undefined;
+                    adapter?:
+                      | {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        }
+                      | undefined;
                     deterministic?: boolean | undefined;
                   },
                   {
@@ -473,11 +541,79 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                     inputLabels?: Record<string, string> | undefined;
                     adapterSuppliedInputs?: string[] | undefined;
                     turbo?: boolean | undefined;
+                    adapter?:
+                      | {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        }
+                      | undefined;
                     deterministic?: boolean | undefined;
                   }
                 >,
                 z.ZodObject<
                   {
+                    adapter: z.ZodOptional<
+                      z.ZodObject<
+                        {
+                          id: z.ZodOptional<z.ZodString>;
+                          assignedAs: z.ZodOptional<
+                            z.ZodEnum<
+                              [
+                                "image.design",
+                                "image.view",
+                                "image.keyframe",
+                                "image.edit",
+                                "video.shot",
+                                "audio.speech",
+                                "audio.music",
+                                "audio.sound",
+                                "upscale.video",
+                              ]
+                            >
+                          >;
+                        },
+                        "strip",
+                        z.ZodTypeAny,
+                        {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        },
+                        {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        }
+                      >
+                    >;
                     deterministic: z.ZodOptional<z.ZodBoolean>;
                     kind: z.ZodLiteral<"file">;
                     path: z.ZodString;
@@ -489,17 +625,101 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                     path: string;
                     kind: "file";
                     type?: "image" | "video" | "audio" | undefined;
+                    adapter?:
+                      | {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        }
+                      | undefined;
                     deterministic?: boolean | undefined;
                   },
                   {
                     path: string;
                     kind: "file";
                     type?: "image" | "video" | "audio" | undefined;
+                    adapter?:
+                      | {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        }
+                      | undefined;
                     deterministic?: boolean | undefined;
                   }
                 >,
                 z.ZodObject<
                   {
+                    adapter: z.ZodOptional<
+                      z.ZodObject<
+                        {
+                          id: z.ZodOptional<z.ZodString>;
+                          assignedAs: z.ZodOptional<
+                            z.ZodEnum<
+                              [
+                                "image.design",
+                                "image.view",
+                                "image.keyframe",
+                                "image.edit",
+                                "video.shot",
+                                "audio.speech",
+                                "audio.music",
+                                "audio.sound",
+                                "upscale.video",
+                              ]
+                            >
+                          >;
+                        },
+                        "strip",
+                        z.ZodTypeAny,
+                        {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        },
+                        {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        }
+                      >
+                    >;
                     deterministic: z.ZodOptional<z.ZodBoolean>;
                     kind: z.ZodLiteral<"fal">;
                     endpointId: z.ZodString;
@@ -519,6 +739,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                     inputLabels?: Record<string, string> | undefined;
                     adapterSuppliedInputs?: string[] | undefined;
                     turbo?: boolean | undefined;
+                    adapter?:
+                      | {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        }
+                      | undefined;
                     deterministic?: boolean | undefined;
                   },
                   {
@@ -529,11 +765,79 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                     inputLabels?: Record<string, string> | undefined;
                     adapterSuppliedInputs?: string[] | undefined;
                     turbo?: boolean | undefined;
+                    adapter?:
+                      | {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        }
+                      | undefined;
                     deterministic?: boolean | undefined;
                   }
                 >,
                 z.ZodObject<
                   {
+                    adapter: z.ZodOptional<
+                      z.ZodObject<
+                        {
+                          id: z.ZodOptional<z.ZodString>;
+                          assignedAs: z.ZodOptional<
+                            z.ZodEnum<
+                              [
+                                "image.design",
+                                "image.view",
+                                "image.keyframe",
+                                "image.edit",
+                                "video.shot",
+                                "audio.speech",
+                                "audio.music",
+                                "audio.sound",
+                                "upscale.video",
+                              ]
+                            >
+                          >;
+                        },
+                        "strip",
+                        z.ZodTypeAny,
+                        {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        },
+                        {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        }
+                      >
+                    >;
                     deterministic: z.ZodOptional<z.ZodBoolean>;
                     kind: z.ZodLiteral<"ggen">;
                     operation: z.ZodString;
@@ -553,6 +857,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                     inputLabels?: Record<string, string> | undefined;
                     adapterSuppliedInputs?: string[] | undefined;
                     turbo?: boolean | undefined;
+                    adapter?:
+                      | {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        }
+                      | undefined;
                     deterministic?: boolean | undefined;
                   },
                   {
@@ -563,11 +883,79 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                     inputLabels?: Record<string, string> | undefined;
                     adapterSuppliedInputs?: string[] | undefined;
                     turbo?: boolean | undefined;
+                    adapter?:
+                      | {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        }
+                      | undefined;
                     deterministic?: boolean | undefined;
                   }
                 >,
                 z.ZodObject<
                   {
+                    adapter: z.ZodOptional<
+                      z.ZodObject<
+                        {
+                          id: z.ZodOptional<z.ZodString>;
+                          assignedAs: z.ZodOptional<
+                            z.ZodEnum<
+                              [
+                                "image.design",
+                                "image.view",
+                                "image.keyframe",
+                                "image.edit",
+                                "video.shot",
+                                "audio.speech",
+                                "audio.music",
+                                "audio.sound",
+                                "upscale.video",
+                              ]
+                            >
+                          >;
+                        },
+                        "strip",
+                        z.ZodTypeAny,
+                        {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        },
+                        {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        }
+                      >
+                    >;
                     deterministic: z.ZodOptional<z.ZodBoolean>;
                     kind: z.ZodLiteral<"local">;
                     operation: z.ZodEnum<
@@ -604,6 +992,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                       | "render"
                       | "cutFrame"
                       | "layout";
+                    adapter?:
+                      | {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        }
+                      | undefined;
                     deterministic?: boolean | undefined;
                   },
                   {
@@ -621,6 +1025,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                       | "render"
                       | "cutFrame"
                       | "layout";
+                    adapter?:
+                      | {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        }
+                      | undefined;
                     deterministic?: boolean | undefined;
                   }
                 >,
@@ -889,12 +1309,44 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
             | {
                 path: string;
                 kind: "file";
                 type?: "image" | "video" | "audio" | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
             | {
@@ -905,6 +1357,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
             | {
@@ -915,6 +1383,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
             | {
@@ -932,6 +1416,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                   | "render"
                   | "cutFrame"
                   | "layout";
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
           >;
@@ -1041,12 +1541,44 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
             | {
                 path: string;
                 kind: "file";
                 type?: "image" | "video" | "audio" | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
             | {
@@ -1057,6 +1589,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
             | {
@@ -1067,6 +1615,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
             | {
@@ -1084,6 +1648,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                   | "render"
                   | "cutFrame"
                   | "layout";
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
           >;
@@ -1161,6 +1741,58 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
           [
             z.ZodObject<
               {
+                adapter: z.ZodOptional<
+                  z.ZodObject<
+                    {
+                      id: z.ZodOptional<z.ZodString>;
+                      assignedAs: z.ZodOptional<
+                        z.ZodEnum<
+                          [
+                            "image.design",
+                            "image.view",
+                            "image.keyframe",
+                            "image.edit",
+                            "video.shot",
+                            "audio.speech",
+                            "audio.music",
+                            "audio.sound",
+                            "upscale.video",
+                          ]
+                        >
+                      >;
+                    },
+                    "strip",
+                    z.ZodTypeAny,
+                    {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    },
+                    {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  >
+                >;
                 deterministic: z.ZodOptional<z.ZodBoolean>;
                 kind: z.ZodLiteral<"comfy">;
                 workflow: z.ZodString;
@@ -1299,6 +1931,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               },
               {
@@ -1338,11 +1986,79 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
             >,
             z.ZodObject<
               {
+                adapter: z.ZodOptional<
+                  z.ZodObject<
+                    {
+                      id: z.ZodOptional<z.ZodString>;
+                      assignedAs: z.ZodOptional<
+                        z.ZodEnum<
+                          [
+                            "image.design",
+                            "image.view",
+                            "image.keyframe",
+                            "image.edit",
+                            "video.shot",
+                            "audio.speech",
+                            "audio.music",
+                            "audio.sound",
+                            "upscale.video",
+                          ]
+                        >
+                      >;
+                    },
+                    "strip",
+                    z.ZodTypeAny,
+                    {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    },
+                    {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  >
+                >;
                 deterministic: z.ZodOptional<z.ZodBoolean>;
                 kind: z.ZodLiteral<"file">;
                 path: z.ZodString;
@@ -1354,17 +2070,101 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                 path: string;
                 kind: "file";
                 type?: "image" | "video" | "audio" | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               },
               {
                 path: string;
                 kind: "file";
                 type?: "image" | "video" | "audio" | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
             >,
             z.ZodObject<
               {
+                adapter: z.ZodOptional<
+                  z.ZodObject<
+                    {
+                      id: z.ZodOptional<z.ZodString>;
+                      assignedAs: z.ZodOptional<
+                        z.ZodEnum<
+                          [
+                            "image.design",
+                            "image.view",
+                            "image.keyframe",
+                            "image.edit",
+                            "video.shot",
+                            "audio.speech",
+                            "audio.music",
+                            "audio.sound",
+                            "upscale.video",
+                          ]
+                        >
+                      >;
+                    },
+                    "strip",
+                    z.ZodTypeAny,
+                    {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    },
+                    {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  >
+                >;
                 deterministic: z.ZodOptional<z.ZodBoolean>;
                 kind: z.ZodLiteral<"fal">;
                 endpointId: z.ZodString;
@@ -1384,6 +2184,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               },
               {
@@ -1394,11 +2210,79 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
             >,
             z.ZodObject<
               {
+                adapter: z.ZodOptional<
+                  z.ZodObject<
+                    {
+                      id: z.ZodOptional<z.ZodString>;
+                      assignedAs: z.ZodOptional<
+                        z.ZodEnum<
+                          [
+                            "image.design",
+                            "image.view",
+                            "image.keyframe",
+                            "image.edit",
+                            "video.shot",
+                            "audio.speech",
+                            "audio.music",
+                            "audio.sound",
+                            "upscale.video",
+                          ]
+                        >
+                      >;
+                    },
+                    "strip",
+                    z.ZodTypeAny,
+                    {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    },
+                    {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  >
+                >;
                 deterministic: z.ZodOptional<z.ZodBoolean>;
                 kind: z.ZodLiteral<"ggen">;
                 operation: z.ZodString;
@@ -1418,6 +2302,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               },
               {
@@ -1428,11 +2328,79 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
             >,
             z.ZodObject<
               {
+                adapter: z.ZodOptional<
+                  z.ZodObject<
+                    {
+                      id: z.ZodOptional<z.ZodString>;
+                      assignedAs: z.ZodOptional<
+                        z.ZodEnum<
+                          [
+                            "image.design",
+                            "image.view",
+                            "image.keyframe",
+                            "image.edit",
+                            "video.shot",
+                            "audio.speech",
+                            "audio.music",
+                            "audio.sound",
+                            "upscale.video",
+                          ]
+                        >
+                      >;
+                    },
+                    "strip",
+                    z.ZodTypeAny,
+                    {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    },
+                    {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  >
+                >;
                 deterministic: z.ZodOptional<z.ZodBoolean>;
                 kind: z.ZodLiteral<"local">;
                 operation: z.ZodEnum<
@@ -1469,6 +2437,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                   | "render"
                   | "cutFrame"
                   | "layout";
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               },
               {
@@ -1486,6 +2470,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                   | "render"
                   | "cutFrame"
                   | "layout";
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
             >,
@@ -1552,6 +2552,58 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
           [
             z.ZodObject<
               {
+                adapter: z.ZodOptional<
+                  z.ZodObject<
+                    {
+                      id: z.ZodOptional<z.ZodString>;
+                      assignedAs: z.ZodOptional<
+                        z.ZodEnum<
+                          [
+                            "image.design",
+                            "image.view",
+                            "image.keyframe",
+                            "image.edit",
+                            "video.shot",
+                            "audio.speech",
+                            "audio.music",
+                            "audio.sound",
+                            "upscale.video",
+                          ]
+                        >
+                      >;
+                    },
+                    "strip",
+                    z.ZodTypeAny,
+                    {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    },
+                    {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  >
+                >;
                 deterministic: z.ZodOptional<z.ZodBoolean>;
                 kind: z.ZodLiteral<"comfy">;
                 workflow: z.ZodString;
@@ -1690,6 +2742,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               },
               {
@@ -1729,11 +2797,79 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
             >,
             z.ZodObject<
               {
+                adapter: z.ZodOptional<
+                  z.ZodObject<
+                    {
+                      id: z.ZodOptional<z.ZodString>;
+                      assignedAs: z.ZodOptional<
+                        z.ZodEnum<
+                          [
+                            "image.design",
+                            "image.view",
+                            "image.keyframe",
+                            "image.edit",
+                            "video.shot",
+                            "audio.speech",
+                            "audio.music",
+                            "audio.sound",
+                            "upscale.video",
+                          ]
+                        >
+                      >;
+                    },
+                    "strip",
+                    z.ZodTypeAny,
+                    {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    },
+                    {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  >
+                >;
                 deterministic: z.ZodOptional<z.ZodBoolean>;
                 kind: z.ZodLiteral<"file">;
                 path: z.ZodString;
@@ -1745,17 +2881,101 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                 path: string;
                 kind: "file";
                 type?: "image" | "video" | "audio" | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               },
               {
                 path: string;
                 kind: "file";
                 type?: "image" | "video" | "audio" | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
             >,
             z.ZodObject<
               {
+                adapter: z.ZodOptional<
+                  z.ZodObject<
+                    {
+                      id: z.ZodOptional<z.ZodString>;
+                      assignedAs: z.ZodOptional<
+                        z.ZodEnum<
+                          [
+                            "image.design",
+                            "image.view",
+                            "image.keyframe",
+                            "image.edit",
+                            "video.shot",
+                            "audio.speech",
+                            "audio.music",
+                            "audio.sound",
+                            "upscale.video",
+                          ]
+                        >
+                      >;
+                    },
+                    "strip",
+                    z.ZodTypeAny,
+                    {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    },
+                    {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  >
+                >;
                 deterministic: z.ZodOptional<z.ZodBoolean>;
                 kind: z.ZodLiteral<"fal">;
                 endpointId: z.ZodString;
@@ -1775,6 +2995,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               },
               {
@@ -1785,11 +3021,79 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
             >,
             z.ZodObject<
               {
+                adapter: z.ZodOptional<
+                  z.ZodObject<
+                    {
+                      id: z.ZodOptional<z.ZodString>;
+                      assignedAs: z.ZodOptional<
+                        z.ZodEnum<
+                          [
+                            "image.design",
+                            "image.view",
+                            "image.keyframe",
+                            "image.edit",
+                            "video.shot",
+                            "audio.speech",
+                            "audio.music",
+                            "audio.sound",
+                            "upscale.video",
+                          ]
+                        >
+                      >;
+                    },
+                    "strip",
+                    z.ZodTypeAny,
+                    {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    },
+                    {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  >
+                >;
                 deterministic: z.ZodOptional<z.ZodBoolean>;
                 kind: z.ZodLiteral<"ggen">;
                 operation: z.ZodString;
@@ -1809,6 +3113,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               },
               {
@@ -1819,11 +3139,79 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
             >,
             z.ZodObject<
               {
+                adapter: z.ZodOptional<
+                  z.ZodObject<
+                    {
+                      id: z.ZodOptional<z.ZodString>;
+                      assignedAs: z.ZodOptional<
+                        z.ZodEnum<
+                          [
+                            "image.design",
+                            "image.view",
+                            "image.keyframe",
+                            "image.edit",
+                            "video.shot",
+                            "audio.speech",
+                            "audio.music",
+                            "audio.sound",
+                            "upscale.video",
+                          ]
+                        >
+                      >;
+                    },
+                    "strip",
+                    z.ZodTypeAny,
+                    {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    },
+                    {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  >
+                >;
                 deterministic: z.ZodOptional<z.ZodBoolean>;
                 kind: z.ZodLiteral<"local">;
                 operation: z.ZodEnum<
@@ -1860,6 +3248,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                   | "render"
                   | "cutFrame"
                   | "layout";
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               },
               {
@@ -1877,6 +3281,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                   | "render"
                   | "cutFrame"
                   | "layout";
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
             >,
@@ -1944,12 +3364,44 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
             inputLabels?: Record<string, string> | undefined;
             adapterSuppliedInputs?: string[] | undefined;
             turbo?: boolean | undefined;
+            adapter?:
+              | {
+                  id?: string | undefined;
+                  assignedAs?:
+                    | "image.design"
+                    | "image.view"
+                    | "image.keyframe"
+                    | "image.edit"
+                    | "video.shot"
+                    | "audio.speech"
+                    | "audio.music"
+                    | "audio.sound"
+                    | "upscale.video"
+                    | undefined;
+                }
+              | undefined;
             deterministic?: boolean | undefined;
           }
         | {
             path: string;
             kind: "file";
             type?: "image" | "video" | "audio" | undefined;
+            adapter?:
+              | {
+                  id?: string | undefined;
+                  assignedAs?:
+                    | "image.design"
+                    | "image.view"
+                    | "image.keyframe"
+                    | "image.edit"
+                    | "video.shot"
+                    | "audio.speech"
+                    | "audio.music"
+                    | "audio.sound"
+                    | "upscale.video"
+                    | undefined;
+                }
+              | undefined;
             deterministic?: boolean | undefined;
           }
         | {
@@ -1960,6 +3412,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
             inputLabels?: Record<string, string> | undefined;
             adapterSuppliedInputs?: string[] | undefined;
             turbo?: boolean | undefined;
+            adapter?:
+              | {
+                  id?: string | undefined;
+                  assignedAs?:
+                    | "image.design"
+                    | "image.view"
+                    | "image.keyframe"
+                    | "image.edit"
+                    | "video.shot"
+                    | "audio.speech"
+                    | "audio.music"
+                    | "audio.sound"
+                    | "upscale.video"
+                    | undefined;
+                }
+              | undefined;
             deterministic?: boolean | undefined;
           }
         | {
@@ -1970,6 +3438,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
             inputLabels?: Record<string, string> | undefined;
             adapterSuppliedInputs?: string[] | undefined;
             turbo?: boolean | undefined;
+            adapter?:
+              | {
+                  id?: string | undefined;
+                  assignedAs?:
+                    | "image.design"
+                    | "image.view"
+                    | "image.keyframe"
+                    | "image.edit"
+                    | "video.shot"
+                    | "audio.speech"
+                    | "audio.music"
+                    | "audio.sound"
+                    | "upscale.video"
+                    | undefined;
+                }
+              | undefined;
             deterministic?: boolean | undefined;
           }
         | {
@@ -1987,6 +3471,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
               | "render"
               | "cutFrame"
               | "layout";
+            adapter?:
+              | {
+                  id?: string | undefined;
+                  assignedAs?:
+                    | "image.design"
+                    | "image.view"
+                    | "image.keyframe"
+                    | "image.edit"
+                    | "video.shot"
+                    | "audio.speech"
+                    | "audio.music"
+                    | "audio.sound"
+                    | "upscale.video"
+                    | undefined;
+                }
+              | undefined;
             deterministic?: boolean | undefined;
           }
       >;
@@ -2093,12 +3593,44 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
               inputLabels?: Record<string, string> | undefined;
               adapterSuppliedInputs?: string[] | undefined;
               turbo?: boolean | undefined;
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
           | {
               path: string;
               kind: "file";
               type?: "image" | "video" | "audio" | undefined;
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
           | {
@@ -2109,6 +3641,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
               inputLabels?: Record<string, string> | undefined;
               adapterSuppliedInputs?: string[] | undefined;
               turbo?: boolean | undefined;
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
           | {
@@ -2119,6 +3667,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
               inputLabels?: Record<string, string> | undefined;
               adapterSuppliedInputs?: string[] | undefined;
               turbo?: boolean | undefined;
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
           | {
@@ -2136,6 +3700,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                 | "render"
                 | "cutFrame"
                 | "layout";
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
         >
@@ -2196,12 +3776,44 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
               inputLabels?: Record<string, string> | undefined;
               adapterSuppliedInputs?: string[] | undefined;
               turbo?: boolean | undefined;
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
           | {
               path: string;
               kind: "file";
               type?: "image" | "video" | "audio" | undefined;
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
           | {
@@ -2212,6 +3824,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
               inputLabels?: Record<string, string> | undefined;
               adapterSuppliedInputs?: string[] | undefined;
               turbo?: boolean | undefined;
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
           | {
@@ -2222,6 +3850,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
               inputLabels?: Record<string, string> | undefined;
               adapterSuppliedInputs?: string[] | undefined;
               turbo?: boolean | undefined;
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
           | {
@@ -2239,6 +3883,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                 | "render"
                 | "cutFrame"
                 | "layout";
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
         >
@@ -2301,12 +3961,44 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
             inputLabels?: Record<string, string> | undefined;
             adapterSuppliedInputs?: string[] | undefined;
             turbo?: boolean | undefined;
+            adapter?:
+              | {
+                  id?: string | undefined;
+                  assignedAs?:
+                    | "image.design"
+                    | "image.view"
+                    | "image.keyframe"
+                    | "image.edit"
+                    | "video.shot"
+                    | "audio.speech"
+                    | "audio.music"
+                    | "audio.sound"
+                    | "upscale.video"
+                    | undefined;
+                }
+              | undefined;
             deterministic?: boolean | undefined;
           }
         | {
             path: string;
             kind: "file";
             type?: "image" | "video" | "audio" | undefined;
+            adapter?:
+              | {
+                  id?: string | undefined;
+                  assignedAs?:
+                    | "image.design"
+                    | "image.view"
+                    | "image.keyframe"
+                    | "image.edit"
+                    | "video.shot"
+                    | "audio.speech"
+                    | "audio.music"
+                    | "audio.sound"
+                    | "upscale.video"
+                    | undefined;
+                }
+              | undefined;
             deterministic?: boolean | undefined;
           }
         | {
@@ -2317,6 +4009,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
             inputLabels?: Record<string, string> | undefined;
             adapterSuppliedInputs?: string[] | undefined;
             turbo?: boolean | undefined;
+            adapter?:
+              | {
+                  id?: string | undefined;
+                  assignedAs?:
+                    | "image.design"
+                    | "image.view"
+                    | "image.keyframe"
+                    | "image.edit"
+                    | "video.shot"
+                    | "audio.speech"
+                    | "audio.music"
+                    | "audio.sound"
+                    | "upscale.video"
+                    | undefined;
+                }
+              | undefined;
             deterministic?: boolean | undefined;
           }
         | {
@@ -2327,6 +4035,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
             inputLabels?: Record<string, string> | undefined;
             adapterSuppliedInputs?: string[] | undefined;
             turbo?: boolean | undefined;
+            adapter?:
+              | {
+                  id?: string | undefined;
+                  assignedAs?:
+                    | "image.design"
+                    | "image.view"
+                    | "image.keyframe"
+                    | "image.edit"
+                    | "video.shot"
+                    | "audio.speech"
+                    | "audio.music"
+                    | "audio.sound"
+                    | "upscale.video"
+                    | undefined;
+                }
+              | undefined;
             deterministic?: boolean | undefined;
           }
         | {
@@ -2344,6 +4068,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
               | "render"
               | "cutFrame"
               | "layout";
+            adapter?:
+              | {
+                  id?: string | undefined;
+                  assignedAs?:
+                    | "image.design"
+                    | "image.view"
+                    | "image.keyframe"
+                    | "image.edit"
+                    | "video.shot"
+                    | "audio.speech"
+                    | "audio.music"
+                    | "audio.sound"
+                    | "upscale.video"
+                    | undefined;
+                }
+              | undefined;
             deterministic?: boolean | undefined;
           }
       >;
@@ -2450,12 +4190,44 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
               inputLabels?: Record<string, string> | undefined;
               adapterSuppliedInputs?: string[] | undefined;
               turbo?: boolean | undefined;
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
           | {
               path: string;
               kind: "file";
               type?: "image" | "video" | "audio" | undefined;
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
           | {
@@ -2466,6 +4238,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
               inputLabels?: Record<string, string> | undefined;
               adapterSuppliedInputs?: string[] | undefined;
               turbo?: boolean | undefined;
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
           | {
@@ -2476,6 +4264,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
               inputLabels?: Record<string, string> | undefined;
               adapterSuppliedInputs?: string[] | undefined;
               turbo?: boolean | undefined;
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
           | {
@@ -2493,6 +4297,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                 | "render"
                 | "cutFrame"
                 | "layout";
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
         >
@@ -2553,12 +4373,44 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
               inputLabels?: Record<string, string> | undefined;
               adapterSuppliedInputs?: string[] | undefined;
               turbo?: boolean | undefined;
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
           | {
               path: string;
               kind: "file";
               type?: "image" | "video" | "audio" | undefined;
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
           | {
@@ -2569,6 +4421,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
               inputLabels?: Record<string, string> | undefined;
               adapterSuppliedInputs?: string[] | undefined;
               turbo?: boolean | undefined;
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
           | {
@@ -2579,6 +4447,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
               inputLabels?: Record<string, string> | undefined;
               adapterSuppliedInputs?: string[] | undefined;
               turbo?: boolean | undefined;
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
           | {
@@ -2596,6 +4480,22 @@ declare const AnimaticDefinitionSchema: z.ZodObject<
                 | "render"
                 | "cutFrame"
                 | "layout";
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
         >
@@ -2700,6 +4600,58 @@ declare const ComfyNodeDeclarationSchema: z.ZodObject<
 export type ComfyNodeDeclaration = z.infer<typeof ComfyNodeDeclarationSchema>;
 declare const ComfyAssetDefinitionSchema: z.ZodObject<
   {
+    adapter: z.ZodOptional<
+      z.ZodObject<
+        {
+          id: z.ZodOptional<z.ZodString>;
+          assignedAs: z.ZodOptional<
+            z.ZodEnum<
+              [
+                "image.design",
+                "image.view",
+                "image.keyframe",
+                "image.edit",
+                "video.shot",
+                "audio.speech",
+                "audio.music",
+                "audio.sound",
+                "upscale.video",
+              ]
+            >
+          >;
+        },
+        "strip",
+        z.ZodTypeAny,
+        {
+          id?: string | undefined;
+          assignedAs?:
+            | "image.design"
+            | "image.view"
+            | "image.keyframe"
+            | "image.edit"
+            | "video.shot"
+            | "audio.speech"
+            | "audio.music"
+            | "audio.sound"
+            | "upscale.video"
+            | undefined;
+        },
+        {
+          id?: string | undefined;
+          assignedAs?:
+            | "image.design"
+            | "image.view"
+            | "image.keyframe"
+            | "image.edit"
+            | "video.shot"
+            | "audio.speech"
+            | "audio.music"
+            | "audio.sound"
+            | "upscale.video"
+            | undefined;
+        }
+      >
+    >;
     deterministic: z.ZodOptional<z.ZodBoolean>;
     kind: z.ZodLiteral<"comfy">;
     workflow: z.ZodString;
@@ -2838,6 +4790,22 @@ declare const ComfyAssetDefinitionSchema: z.ZodObject<
     inputLabels?: Record<string, string> | undefined;
     adapterSuppliedInputs?: string[] | undefined;
     turbo?: boolean | undefined;
+    adapter?:
+      | {
+          id?: string | undefined;
+          assignedAs?:
+            | "image.design"
+            | "image.view"
+            | "image.keyframe"
+            | "image.edit"
+            | "video.shot"
+            | "audio.speech"
+            | "audio.music"
+            | "audio.sound"
+            | "upscale.video"
+            | undefined;
+        }
+      | undefined;
     deterministic?: boolean | undefined;
   },
   {
@@ -2877,12 +4845,80 @@ declare const ComfyAssetDefinitionSchema: z.ZodObject<
     inputLabels?: Record<string, string> | undefined;
     adapterSuppliedInputs?: string[] | undefined;
     turbo?: boolean | undefined;
+    adapter?:
+      | {
+          id?: string | undefined;
+          assignedAs?:
+            | "image.design"
+            | "image.view"
+            | "image.keyframe"
+            | "image.edit"
+            | "video.shot"
+            | "audio.speech"
+            | "audio.music"
+            | "audio.sound"
+            | "upscale.video"
+            | undefined;
+        }
+      | undefined;
     deterministic?: boolean | undefined;
   }
 >;
 export type ComfyAssetDefinition = z.infer<typeof ComfyAssetDefinitionSchema>;
 declare const FileAssetDefinitionSchema: z.ZodObject<
   {
+    adapter: z.ZodOptional<
+      z.ZodObject<
+        {
+          id: z.ZodOptional<z.ZodString>;
+          assignedAs: z.ZodOptional<
+            z.ZodEnum<
+              [
+                "image.design",
+                "image.view",
+                "image.keyframe",
+                "image.edit",
+                "video.shot",
+                "audio.speech",
+                "audio.music",
+                "audio.sound",
+                "upscale.video",
+              ]
+            >
+          >;
+        },
+        "strip",
+        z.ZodTypeAny,
+        {
+          id?: string | undefined;
+          assignedAs?:
+            | "image.design"
+            | "image.view"
+            | "image.keyframe"
+            | "image.edit"
+            | "video.shot"
+            | "audio.speech"
+            | "audio.music"
+            | "audio.sound"
+            | "upscale.video"
+            | undefined;
+        },
+        {
+          id?: string | undefined;
+          assignedAs?:
+            | "image.design"
+            | "image.view"
+            | "image.keyframe"
+            | "image.edit"
+            | "video.shot"
+            | "audio.speech"
+            | "audio.music"
+            | "audio.sound"
+            | "upscale.video"
+            | undefined;
+        }
+      >
+    >;
     deterministic: z.ZodOptional<z.ZodBoolean>;
     kind: z.ZodLiteral<"file">;
     path: z.ZodString;
@@ -2894,18 +4930,102 @@ declare const FileAssetDefinitionSchema: z.ZodObject<
     path: string;
     kind: "file";
     type?: "image" | "video" | "audio" | undefined;
+    adapter?:
+      | {
+          id?: string | undefined;
+          assignedAs?:
+            | "image.design"
+            | "image.view"
+            | "image.keyframe"
+            | "image.edit"
+            | "video.shot"
+            | "audio.speech"
+            | "audio.music"
+            | "audio.sound"
+            | "upscale.video"
+            | undefined;
+        }
+      | undefined;
     deterministic?: boolean | undefined;
   },
   {
     path: string;
     kind: "file";
     type?: "image" | "video" | "audio" | undefined;
+    adapter?:
+      | {
+          id?: string | undefined;
+          assignedAs?:
+            | "image.design"
+            | "image.view"
+            | "image.keyframe"
+            | "image.edit"
+            | "video.shot"
+            | "audio.speech"
+            | "audio.music"
+            | "audio.sound"
+            | "upscale.video"
+            | undefined;
+        }
+      | undefined;
     deterministic?: boolean | undefined;
   }
 >;
 export type FileAssetDefinition = z.infer<typeof FileAssetDefinitionSchema>;
 declare const FalAssetDefinitionSchema: z.ZodObject<
   {
+    adapter: z.ZodOptional<
+      z.ZodObject<
+        {
+          id: z.ZodOptional<z.ZodString>;
+          assignedAs: z.ZodOptional<
+            z.ZodEnum<
+              [
+                "image.design",
+                "image.view",
+                "image.keyframe",
+                "image.edit",
+                "video.shot",
+                "audio.speech",
+                "audio.music",
+                "audio.sound",
+                "upscale.video",
+              ]
+            >
+          >;
+        },
+        "strip",
+        z.ZodTypeAny,
+        {
+          id?: string | undefined;
+          assignedAs?:
+            | "image.design"
+            | "image.view"
+            | "image.keyframe"
+            | "image.edit"
+            | "video.shot"
+            | "audio.speech"
+            | "audio.music"
+            | "audio.sound"
+            | "upscale.video"
+            | undefined;
+        },
+        {
+          id?: string | undefined;
+          assignedAs?:
+            | "image.design"
+            | "image.view"
+            | "image.keyframe"
+            | "image.edit"
+            | "video.shot"
+            | "audio.speech"
+            | "audio.music"
+            | "audio.sound"
+            | "upscale.video"
+            | undefined;
+        }
+      >
+    >;
     deterministic: z.ZodOptional<z.ZodBoolean>;
     kind: z.ZodLiteral<"fal">;
     endpointId: z.ZodString;
@@ -2925,6 +5045,22 @@ declare const FalAssetDefinitionSchema: z.ZodObject<
     inputLabels?: Record<string, string> | undefined;
     adapterSuppliedInputs?: string[] | undefined;
     turbo?: boolean | undefined;
+    adapter?:
+      | {
+          id?: string | undefined;
+          assignedAs?:
+            | "image.design"
+            | "image.view"
+            | "image.keyframe"
+            | "image.edit"
+            | "video.shot"
+            | "audio.speech"
+            | "audio.music"
+            | "audio.sound"
+            | "upscale.video"
+            | undefined;
+        }
+      | undefined;
     deterministic?: boolean | undefined;
   },
   {
@@ -2935,12 +5071,80 @@ declare const FalAssetDefinitionSchema: z.ZodObject<
     inputLabels?: Record<string, string> | undefined;
     adapterSuppliedInputs?: string[] | undefined;
     turbo?: boolean | undefined;
+    adapter?:
+      | {
+          id?: string | undefined;
+          assignedAs?:
+            | "image.design"
+            | "image.view"
+            | "image.keyframe"
+            | "image.edit"
+            | "video.shot"
+            | "audio.speech"
+            | "audio.music"
+            | "audio.sound"
+            | "upscale.video"
+            | undefined;
+        }
+      | undefined;
     deterministic?: boolean | undefined;
   }
 >;
 export type FalAssetDefinition = z.infer<typeof FalAssetDefinitionSchema>;
 declare const GGenAssetDefinitionSchema: z.ZodObject<
   {
+    adapter: z.ZodOptional<
+      z.ZodObject<
+        {
+          id: z.ZodOptional<z.ZodString>;
+          assignedAs: z.ZodOptional<
+            z.ZodEnum<
+              [
+                "image.design",
+                "image.view",
+                "image.keyframe",
+                "image.edit",
+                "video.shot",
+                "audio.speech",
+                "audio.music",
+                "audio.sound",
+                "upscale.video",
+              ]
+            >
+          >;
+        },
+        "strip",
+        z.ZodTypeAny,
+        {
+          id?: string | undefined;
+          assignedAs?:
+            | "image.design"
+            | "image.view"
+            | "image.keyframe"
+            | "image.edit"
+            | "video.shot"
+            | "audio.speech"
+            | "audio.music"
+            | "audio.sound"
+            | "upscale.video"
+            | undefined;
+        },
+        {
+          id?: string | undefined;
+          assignedAs?:
+            | "image.design"
+            | "image.view"
+            | "image.keyframe"
+            | "image.edit"
+            | "video.shot"
+            | "audio.speech"
+            | "audio.music"
+            | "audio.sound"
+            | "upscale.video"
+            | undefined;
+        }
+      >
+    >;
     deterministic: z.ZodOptional<z.ZodBoolean>;
     kind: z.ZodLiteral<"ggen">;
     operation: z.ZodString;
@@ -2960,6 +5164,22 @@ declare const GGenAssetDefinitionSchema: z.ZodObject<
     inputLabels?: Record<string, string> | undefined;
     adapterSuppliedInputs?: string[] | undefined;
     turbo?: boolean | undefined;
+    adapter?:
+      | {
+          id?: string | undefined;
+          assignedAs?:
+            | "image.design"
+            | "image.view"
+            | "image.keyframe"
+            | "image.edit"
+            | "video.shot"
+            | "audio.speech"
+            | "audio.music"
+            | "audio.sound"
+            | "upscale.video"
+            | undefined;
+        }
+      | undefined;
     deterministic?: boolean | undefined;
   },
   {
@@ -2970,12 +5190,80 @@ declare const GGenAssetDefinitionSchema: z.ZodObject<
     inputLabels?: Record<string, string> | undefined;
     adapterSuppliedInputs?: string[] | undefined;
     turbo?: boolean | undefined;
+    adapter?:
+      | {
+          id?: string | undefined;
+          assignedAs?:
+            | "image.design"
+            | "image.view"
+            | "image.keyframe"
+            | "image.edit"
+            | "video.shot"
+            | "audio.speech"
+            | "audio.music"
+            | "audio.sound"
+            | "upscale.video"
+            | undefined;
+        }
+      | undefined;
     deterministic?: boolean | undefined;
   }
 >;
 export type GGenAssetDefinition = z.infer<typeof GGenAssetDefinitionSchema>;
 declare const LocalAssetDefinitionSchema: z.ZodObject<
   {
+    adapter: z.ZodOptional<
+      z.ZodObject<
+        {
+          id: z.ZodOptional<z.ZodString>;
+          assignedAs: z.ZodOptional<
+            z.ZodEnum<
+              [
+                "image.design",
+                "image.view",
+                "image.keyframe",
+                "image.edit",
+                "video.shot",
+                "audio.speech",
+                "audio.music",
+                "audio.sound",
+                "upscale.video",
+              ]
+            >
+          >;
+        },
+        "strip",
+        z.ZodTypeAny,
+        {
+          id?: string | undefined;
+          assignedAs?:
+            | "image.design"
+            | "image.view"
+            | "image.keyframe"
+            | "image.edit"
+            | "video.shot"
+            | "audio.speech"
+            | "audio.music"
+            | "audio.sound"
+            | "upscale.video"
+            | undefined;
+        },
+        {
+          id?: string | undefined;
+          assignedAs?:
+            | "image.design"
+            | "image.view"
+            | "image.keyframe"
+            | "image.edit"
+            | "video.shot"
+            | "audio.speech"
+            | "audio.music"
+            | "audio.sound"
+            | "upscale.video"
+            | undefined;
+        }
+      >
+    >;
     deterministic: z.ZodOptional<z.ZodBoolean>;
     kind: z.ZodLiteral<"local">;
     operation: z.ZodEnum<
@@ -3012,6 +5300,22 @@ declare const LocalAssetDefinitionSchema: z.ZodObject<
       | "render"
       | "cutFrame"
       | "layout";
+    adapter?:
+      | {
+          id?: string | undefined;
+          assignedAs?:
+            | "image.design"
+            | "image.view"
+            | "image.keyframe"
+            | "image.edit"
+            | "video.shot"
+            | "audio.speech"
+            | "audio.music"
+            | "audio.sound"
+            | "upscale.video"
+            | undefined;
+        }
+      | undefined;
     deterministic?: boolean | undefined;
   },
   {
@@ -3029,6 +5333,22 @@ declare const LocalAssetDefinitionSchema: z.ZodObject<
       | "render"
       | "cutFrame"
       | "layout";
+    adapter?:
+      | {
+          id?: string | undefined;
+          assignedAs?:
+            | "image.design"
+            | "image.view"
+            | "image.keyframe"
+            | "image.edit"
+            | "video.shot"
+            | "audio.speech"
+            | "audio.music"
+            | "audio.sound"
+            | "upscale.video"
+            | undefined;
+        }
+      | undefined;
     deterministic?: boolean | undefined;
   }
 >;
@@ -3038,6 +5358,58 @@ declare const AssetDefinitionSchema: z.ZodDiscriminatedUnion<
   [
     z.ZodObject<
       {
+        adapter: z.ZodOptional<
+          z.ZodObject<
+            {
+              id: z.ZodOptional<z.ZodString>;
+              assignedAs: z.ZodOptional<
+                z.ZodEnum<
+                  [
+                    "image.design",
+                    "image.view",
+                    "image.keyframe",
+                    "image.edit",
+                    "video.shot",
+                    "audio.speech",
+                    "audio.music",
+                    "audio.sound",
+                    "upscale.video",
+                  ]
+                >
+              >;
+            },
+            "strip",
+            z.ZodTypeAny,
+            {
+              id?: string | undefined;
+              assignedAs?:
+                | "image.design"
+                | "image.view"
+                | "image.keyframe"
+                | "image.edit"
+                | "video.shot"
+                | "audio.speech"
+                | "audio.music"
+                | "audio.sound"
+                | "upscale.video"
+                | undefined;
+            },
+            {
+              id?: string | undefined;
+              assignedAs?:
+                | "image.design"
+                | "image.view"
+                | "image.keyframe"
+                | "image.edit"
+                | "video.shot"
+                | "audio.speech"
+                | "audio.music"
+                | "audio.sound"
+                | "upscale.video"
+                | undefined;
+            }
+          >
+        >;
         deterministic: z.ZodOptional<z.ZodBoolean>;
         kind: z.ZodLiteral<"comfy">;
         workflow: z.ZodString;
@@ -3176,6 +5548,22 @@ declare const AssetDefinitionSchema: z.ZodDiscriminatedUnion<
         inputLabels?: Record<string, string> | undefined;
         adapterSuppliedInputs?: string[] | undefined;
         turbo?: boolean | undefined;
+        adapter?:
+          | {
+              id?: string | undefined;
+              assignedAs?:
+                | "image.design"
+                | "image.view"
+                | "image.keyframe"
+                | "image.edit"
+                | "video.shot"
+                | "audio.speech"
+                | "audio.music"
+                | "audio.sound"
+                | "upscale.video"
+                | undefined;
+            }
+          | undefined;
         deterministic?: boolean | undefined;
       },
       {
@@ -3215,11 +5603,79 @@ declare const AssetDefinitionSchema: z.ZodDiscriminatedUnion<
         inputLabels?: Record<string, string> | undefined;
         adapterSuppliedInputs?: string[] | undefined;
         turbo?: boolean | undefined;
+        adapter?:
+          | {
+              id?: string | undefined;
+              assignedAs?:
+                | "image.design"
+                | "image.view"
+                | "image.keyframe"
+                | "image.edit"
+                | "video.shot"
+                | "audio.speech"
+                | "audio.music"
+                | "audio.sound"
+                | "upscale.video"
+                | undefined;
+            }
+          | undefined;
         deterministic?: boolean | undefined;
       }
     >,
     z.ZodObject<
       {
+        adapter: z.ZodOptional<
+          z.ZodObject<
+            {
+              id: z.ZodOptional<z.ZodString>;
+              assignedAs: z.ZodOptional<
+                z.ZodEnum<
+                  [
+                    "image.design",
+                    "image.view",
+                    "image.keyframe",
+                    "image.edit",
+                    "video.shot",
+                    "audio.speech",
+                    "audio.music",
+                    "audio.sound",
+                    "upscale.video",
+                  ]
+                >
+              >;
+            },
+            "strip",
+            z.ZodTypeAny,
+            {
+              id?: string | undefined;
+              assignedAs?:
+                | "image.design"
+                | "image.view"
+                | "image.keyframe"
+                | "image.edit"
+                | "video.shot"
+                | "audio.speech"
+                | "audio.music"
+                | "audio.sound"
+                | "upscale.video"
+                | undefined;
+            },
+            {
+              id?: string | undefined;
+              assignedAs?:
+                | "image.design"
+                | "image.view"
+                | "image.keyframe"
+                | "image.edit"
+                | "video.shot"
+                | "audio.speech"
+                | "audio.music"
+                | "audio.sound"
+                | "upscale.video"
+                | undefined;
+            }
+          >
+        >;
         deterministic: z.ZodOptional<z.ZodBoolean>;
         kind: z.ZodLiteral<"file">;
         path: z.ZodString;
@@ -3231,17 +5687,101 @@ declare const AssetDefinitionSchema: z.ZodDiscriminatedUnion<
         path: string;
         kind: "file";
         type?: "image" | "video" | "audio" | undefined;
+        adapter?:
+          | {
+              id?: string | undefined;
+              assignedAs?:
+                | "image.design"
+                | "image.view"
+                | "image.keyframe"
+                | "image.edit"
+                | "video.shot"
+                | "audio.speech"
+                | "audio.music"
+                | "audio.sound"
+                | "upscale.video"
+                | undefined;
+            }
+          | undefined;
         deterministic?: boolean | undefined;
       },
       {
         path: string;
         kind: "file";
         type?: "image" | "video" | "audio" | undefined;
+        adapter?:
+          | {
+              id?: string | undefined;
+              assignedAs?:
+                | "image.design"
+                | "image.view"
+                | "image.keyframe"
+                | "image.edit"
+                | "video.shot"
+                | "audio.speech"
+                | "audio.music"
+                | "audio.sound"
+                | "upscale.video"
+                | undefined;
+            }
+          | undefined;
         deterministic?: boolean | undefined;
       }
     >,
     z.ZodObject<
       {
+        adapter: z.ZodOptional<
+          z.ZodObject<
+            {
+              id: z.ZodOptional<z.ZodString>;
+              assignedAs: z.ZodOptional<
+                z.ZodEnum<
+                  [
+                    "image.design",
+                    "image.view",
+                    "image.keyframe",
+                    "image.edit",
+                    "video.shot",
+                    "audio.speech",
+                    "audio.music",
+                    "audio.sound",
+                    "upscale.video",
+                  ]
+                >
+              >;
+            },
+            "strip",
+            z.ZodTypeAny,
+            {
+              id?: string | undefined;
+              assignedAs?:
+                | "image.design"
+                | "image.view"
+                | "image.keyframe"
+                | "image.edit"
+                | "video.shot"
+                | "audio.speech"
+                | "audio.music"
+                | "audio.sound"
+                | "upscale.video"
+                | undefined;
+            },
+            {
+              id?: string | undefined;
+              assignedAs?:
+                | "image.design"
+                | "image.view"
+                | "image.keyframe"
+                | "image.edit"
+                | "video.shot"
+                | "audio.speech"
+                | "audio.music"
+                | "audio.sound"
+                | "upscale.video"
+                | undefined;
+            }
+          >
+        >;
         deterministic: z.ZodOptional<z.ZodBoolean>;
         kind: z.ZodLiteral<"fal">;
         endpointId: z.ZodString;
@@ -3261,6 +5801,22 @@ declare const AssetDefinitionSchema: z.ZodDiscriminatedUnion<
         inputLabels?: Record<string, string> | undefined;
         adapterSuppliedInputs?: string[] | undefined;
         turbo?: boolean | undefined;
+        adapter?:
+          | {
+              id?: string | undefined;
+              assignedAs?:
+                | "image.design"
+                | "image.view"
+                | "image.keyframe"
+                | "image.edit"
+                | "video.shot"
+                | "audio.speech"
+                | "audio.music"
+                | "audio.sound"
+                | "upscale.video"
+                | undefined;
+            }
+          | undefined;
         deterministic?: boolean | undefined;
       },
       {
@@ -3271,11 +5827,79 @@ declare const AssetDefinitionSchema: z.ZodDiscriminatedUnion<
         inputLabels?: Record<string, string> | undefined;
         adapterSuppliedInputs?: string[] | undefined;
         turbo?: boolean | undefined;
+        adapter?:
+          | {
+              id?: string | undefined;
+              assignedAs?:
+                | "image.design"
+                | "image.view"
+                | "image.keyframe"
+                | "image.edit"
+                | "video.shot"
+                | "audio.speech"
+                | "audio.music"
+                | "audio.sound"
+                | "upscale.video"
+                | undefined;
+            }
+          | undefined;
         deterministic?: boolean | undefined;
       }
     >,
     z.ZodObject<
       {
+        adapter: z.ZodOptional<
+          z.ZodObject<
+            {
+              id: z.ZodOptional<z.ZodString>;
+              assignedAs: z.ZodOptional<
+                z.ZodEnum<
+                  [
+                    "image.design",
+                    "image.view",
+                    "image.keyframe",
+                    "image.edit",
+                    "video.shot",
+                    "audio.speech",
+                    "audio.music",
+                    "audio.sound",
+                    "upscale.video",
+                  ]
+                >
+              >;
+            },
+            "strip",
+            z.ZodTypeAny,
+            {
+              id?: string | undefined;
+              assignedAs?:
+                | "image.design"
+                | "image.view"
+                | "image.keyframe"
+                | "image.edit"
+                | "video.shot"
+                | "audio.speech"
+                | "audio.music"
+                | "audio.sound"
+                | "upscale.video"
+                | undefined;
+            },
+            {
+              id?: string | undefined;
+              assignedAs?:
+                | "image.design"
+                | "image.view"
+                | "image.keyframe"
+                | "image.edit"
+                | "video.shot"
+                | "audio.speech"
+                | "audio.music"
+                | "audio.sound"
+                | "upscale.video"
+                | undefined;
+            }
+          >
+        >;
         deterministic: z.ZodOptional<z.ZodBoolean>;
         kind: z.ZodLiteral<"ggen">;
         operation: z.ZodString;
@@ -3295,6 +5919,22 @@ declare const AssetDefinitionSchema: z.ZodDiscriminatedUnion<
         inputLabels?: Record<string, string> | undefined;
         adapterSuppliedInputs?: string[] | undefined;
         turbo?: boolean | undefined;
+        adapter?:
+          | {
+              id?: string | undefined;
+              assignedAs?:
+                | "image.design"
+                | "image.view"
+                | "image.keyframe"
+                | "image.edit"
+                | "video.shot"
+                | "audio.speech"
+                | "audio.music"
+                | "audio.sound"
+                | "upscale.video"
+                | undefined;
+            }
+          | undefined;
         deterministic?: boolean | undefined;
       },
       {
@@ -3305,11 +5945,79 @@ declare const AssetDefinitionSchema: z.ZodDiscriminatedUnion<
         inputLabels?: Record<string, string> | undefined;
         adapterSuppliedInputs?: string[] | undefined;
         turbo?: boolean | undefined;
+        adapter?:
+          | {
+              id?: string | undefined;
+              assignedAs?:
+                | "image.design"
+                | "image.view"
+                | "image.keyframe"
+                | "image.edit"
+                | "video.shot"
+                | "audio.speech"
+                | "audio.music"
+                | "audio.sound"
+                | "upscale.video"
+                | undefined;
+            }
+          | undefined;
         deterministic?: boolean | undefined;
       }
     >,
     z.ZodObject<
       {
+        adapter: z.ZodOptional<
+          z.ZodObject<
+            {
+              id: z.ZodOptional<z.ZodString>;
+              assignedAs: z.ZodOptional<
+                z.ZodEnum<
+                  [
+                    "image.design",
+                    "image.view",
+                    "image.keyframe",
+                    "image.edit",
+                    "video.shot",
+                    "audio.speech",
+                    "audio.music",
+                    "audio.sound",
+                    "upscale.video",
+                  ]
+                >
+              >;
+            },
+            "strip",
+            z.ZodTypeAny,
+            {
+              id?: string | undefined;
+              assignedAs?:
+                | "image.design"
+                | "image.view"
+                | "image.keyframe"
+                | "image.edit"
+                | "video.shot"
+                | "audio.speech"
+                | "audio.music"
+                | "audio.sound"
+                | "upscale.video"
+                | undefined;
+            },
+            {
+              id?: string | undefined;
+              assignedAs?:
+                | "image.design"
+                | "image.view"
+                | "image.keyframe"
+                | "image.edit"
+                | "video.shot"
+                | "audio.speech"
+                | "audio.music"
+                | "audio.sound"
+                | "upscale.video"
+                | undefined;
+            }
+          >
+        >;
         deterministic: z.ZodOptional<z.ZodBoolean>;
         kind: z.ZodLiteral<"local">;
         operation: z.ZodEnum<
@@ -3346,6 +6054,22 @@ declare const AssetDefinitionSchema: z.ZodDiscriminatedUnion<
           | "render"
           | "cutFrame"
           | "layout";
+        adapter?:
+          | {
+              id?: string | undefined;
+              assignedAs?:
+                | "image.design"
+                | "image.view"
+                | "image.keyframe"
+                | "image.edit"
+                | "video.shot"
+                | "audio.speech"
+                | "audio.music"
+                | "audio.sound"
+                | "upscale.video"
+                | undefined;
+            }
+          | undefined;
         deterministic?: boolean | undefined;
       },
       {
@@ -3363,6 +6087,22 @@ declare const AssetDefinitionSchema: z.ZodDiscriminatedUnion<
           | "render"
           | "cutFrame"
           | "layout";
+        adapter?:
+          | {
+              id?: string | undefined;
+              assignedAs?:
+                | "image.design"
+                | "image.view"
+                | "image.keyframe"
+                | "image.edit"
+                | "video.shot"
+                | "audio.speech"
+                | "audio.music"
+                | "audio.sound"
+                | "upscale.video"
+                | undefined;
+            }
+          | undefined;
         deterministic?: boolean | undefined;
       }
     >,
@@ -3411,6 +6151,58 @@ declare const ShotDefinitionSchema: z.ZodObject<
         [
           z.ZodObject<
             {
+              adapter: z.ZodOptional<
+                z.ZodObject<
+                  {
+                    id: z.ZodOptional<z.ZodString>;
+                    assignedAs: z.ZodOptional<
+                      z.ZodEnum<
+                        [
+                          "image.design",
+                          "image.view",
+                          "image.keyframe",
+                          "image.edit",
+                          "video.shot",
+                          "audio.speech",
+                          "audio.music",
+                          "audio.sound",
+                          "upscale.video",
+                        ]
+                      >
+                    >;
+                  },
+                  "strip",
+                  z.ZodTypeAny,
+                  {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  },
+                  {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                >
+              >;
               deterministic: z.ZodOptional<z.ZodBoolean>;
               kind: z.ZodLiteral<"comfy">;
               workflow: z.ZodString;
@@ -3549,6 +6341,22 @@ declare const ShotDefinitionSchema: z.ZodObject<
               inputLabels?: Record<string, string> | undefined;
               adapterSuppliedInputs?: string[] | undefined;
               turbo?: boolean | undefined;
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             },
             {
@@ -3588,11 +6396,79 @@ declare const ShotDefinitionSchema: z.ZodObject<
               inputLabels?: Record<string, string> | undefined;
               adapterSuppliedInputs?: string[] | undefined;
               turbo?: boolean | undefined;
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
           >,
           z.ZodObject<
             {
+              adapter: z.ZodOptional<
+                z.ZodObject<
+                  {
+                    id: z.ZodOptional<z.ZodString>;
+                    assignedAs: z.ZodOptional<
+                      z.ZodEnum<
+                        [
+                          "image.design",
+                          "image.view",
+                          "image.keyframe",
+                          "image.edit",
+                          "video.shot",
+                          "audio.speech",
+                          "audio.music",
+                          "audio.sound",
+                          "upscale.video",
+                        ]
+                      >
+                    >;
+                  },
+                  "strip",
+                  z.ZodTypeAny,
+                  {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  },
+                  {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                >
+              >;
               deterministic: z.ZodOptional<z.ZodBoolean>;
               kind: z.ZodLiteral<"file">;
               path: z.ZodString;
@@ -3604,17 +6480,101 @@ declare const ShotDefinitionSchema: z.ZodObject<
               path: string;
               kind: "file";
               type?: "image" | "video" | "audio" | undefined;
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             },
             {
               path: string;
               kind: "file";
               type?: "image" | "video" | "audio" | undefined;
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
           >,
           z.ZodObject<
             {
+              adapter: z.ZodOptional<
+                z.ZodObject<
+                  {
+                    id: z.ZodOptional<z.ZodString>;
+                    assignedAs: z.ZodOptional<
+                      z.ZodEnum<
+                        [
+                          "image.design",
+                          "image.view",
+                          "image.keyframe",
+                          "image.edit",
+                          "video.shot",
+                          "audio.speech",
+                          "audio.music",
+                          "audio.sound",
+                          "upscale.video",
+                        ]
+                      >
+                    >;
+                  },
+                  "strip",
+                  z.ZodTypeAny,
+                  {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  },
+                  {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                >
+              >;
               deterministic: z.ZodOptional<z.ZodBoolean>;
               kind: z.ZodLiteral<"fal">;
               endpointId: z.ZodString;
@@ -3634,6 +6594,22 @@ declare const ShotDefinitionSchema: z.ZodObject<
               inputLabels?: Record<string, string> | undefined;
               adapterSuppliedInputs?: string[] | undefined;
               turbo?: boolean | undefined;
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             },
             {
@@ -3644,11 +6620,79 @@ declare const ShotDefinitionSchema: z.ZodObject<
               inputLabels?: Record<string, string> | undefined;
               adapterSuppliedInputs?: string[] | undefined;
               turbo?: boolean | undefined;
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
           >,
           z.ZodObject<
             {
+              adapter: z.ZodOptional<
+                z.ZodObject<
+                  {
+                    id: z.ZodOptional<z.ZodString>;
+                    assignedAs: z.ZodOptional<
+                      z.ZodEnum<
+                        [
+                          "image.design",
+                          "image.view",
+                          "image.keyframe",
+                          "image.edit",
+                          "video.shot",
+                          "audio.speech",
+                          "audio.music",
+                          "audio.sound",
+                          "upscale.video",
+                        ]
+                      >
+                    >;
+                  },
+                  "strip",
+                  z.ZodTypeAny,
+                  {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  },
+                  {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                >
+              >;
               deterministic: z.ZodOptional<z.ZodBoolean>;
               kind: z.ZodLiteral<"ggen">;
               operation: z.ZodString;
@@ -3668,6 +6712,22 @@ declare const ShotDefinitionSchema: z.ZodObject<
               inputLabels?: Record<string, string> | undefined;
               adapterSuppliedInputs?: string[] | undefined;
               turbo?: boolean | undefined;
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             },
             {
@@ -3678,11 +6738,79 @@ declare const ShotDefinitionSchema: z.ZodObject<
               inputLabels?: Record<string, string> | undefined;
               adapterSuppliedInputs?: string[] | undefined;
               turbo?: boolean | undefined;
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
           >,
           z.ZodObject<
             {
+              adapter: z.ZodOptional<
+                z.ZodObject<
+                  {
+                    id: z.ZodOptional<z.ZodString>;
+                    assignedAs: z.ZodOptional<
+                      z.ZodEnum<
+                        [
+                          "image.design",
+                          "image.view",
+                          "image.keyframe",
+                          "image.edit",
+                          "video.shot",
+                          "audio.speech",
+                          "audio.music",
+                          "audio.sound",
+                          "upscale.video",
+                        ]
+                      >
+                    >;
+                  },
+                  "strip",
+                  z.ZodTypeAny,
+                  {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  },
+                  {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                >
+              >;
               deterministic: z.ZodOptional<z.ZodBoolean>;
               kind: z.ZodLiteral<"local">;
               operation: z.ZodEnum<
@@ -3719,6 +6847,22 @@ declare const ShotDefinitionSchema: z.ZodObject<
                 | "render"
                 | "cutFrame"
                 | "layout";
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             },
             {
@@ -3736,6 +6880,22 @@ declare const ShotDefinitionSchema: z.ZodObject<
                 | "render"
                 | "cutFrame"
                 | "layout";
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
           >,
@@ -4004,12 +7164,44 @@ declare const ShotDefinitionSchema: z.ZodObject<
           inputLabels?: Record<string, string> | undefined;
           adapterSuppliedInputs?: string[] | undefined;
           turbo?: boolean | undefined;
+          adapter?:
+            | {
+                id?: string | undefined;
+                assignedAs?:
+                  | "image.design"
+                  | "image.view"
+                  | "image.keyframe"
+                  | "image.edit"
+                  | "video.shot"
+                  | "audio.speech"
+                  | "audio.music"
+                  | "audio.sound"
+                  | "upscale.video"
+                  | undefined;
+              }
+            | undefined;
           deterministic?: boolean | undefined;
         }
       | {
           path: string;
           kind: "file";
           type?: "image" | "video" | "audio" | undefined;
+          adapter?:
+            | {
+                id?: string | undefined;
+                assignedAs?:
+                  | "image.design"
+                  | "image.view"
+                  | "image.keyframe"
+                  | "image.edit"
+                  | "video.shot"
+                  | "audio.speech"
+                  | "audio.music"
+                  | "audio.sound"
+                  | "upscale.video"
+                  | undefined;
+              }
+            | undefined;
           deterministic?: boolean | undefined;
         }
       | {
@@ -4020,6 +7212,22 @@ declare const ShotDefinitionSchema: z.ZodObject<
           inputLabels?: Record<string, string> | undefined;
           adapterSuppliedInputs?: string[] | undefined;
           turbo?: boolean | undefined;
+          adapter?:
+            | {
+                id?: string | undefined;
+                assignedAs?:
+                  | "image.design"
+                  | "image.view"
+                  | "image.keyframe"
+                  | "image.edit"
+                  | "video.shot"
+                  | "audio.speech"
+                  | "audio.music"
+                  | "audio.sound"
+                  | "upscale.video"
+                  | undefined;
+              }
+            | undefined;
           deterministic?: boolean | undefined;
         }
       | {
@@ -4030,6 +7238,22 @@ declare const ShotDefinitionSchema: z.ZodObject<
           inputLabels?: Record<string, string> | undefined;
           adapterSuppliedInputs?: string[] | undefined;
           turbo?: boolean | undefined;
+          adapter?:
+            | {
+                id?: string | undefined;
+                assignedAs?:
+                  | "image.design"
+                  | "image.view"
+                  | "image.keyframe"
+                  | "image.edit"
+                  | "video.shot"
+                  | "audio.speech"
+                  | "audio.music"
+                  | "audio.sound"
+                  | "upscale.video"
+                  | undefined;
+              }
+            | undefined;
           deterministic?: boolean | undefined;
         }
       | {
@@ -4047,6 +7271,22 @@ declare const ShotDefinitionSchema: z.ZodObject<
             | "render"
             | "cutFrame"
             | "layout";
+          adapter?:
+            | {
+                id?: string | undefined;
+                assignedAs?:
+                  | "image.design"
+                  | "image.view"
+                  | "image.keyframe"
+                  | "image.edit"
+                  | "video.shot"
+                  | "audio.speech"
+                  | "audio.music"
+                  | "audio.sound"
+                  | "upscale.video"
+                  | undefined;
+              }
+            | undefined;
           deterministic?: boolean | undefined;
         }
     >;
@@ -4156,12 +7396,44 @@ declare const ShotDefinitionSchema: z.ZodObject<
           inputLabels?: Record<string, string> | undefined;
           adapterSuppliedInputs?: string[] | undefined;
           turbo?: boolean | undefined;
+          adapter?:
+            | {
+                id?: string | undefined;
+                assignedAs?:
+                  | "image.design"
+                  | "image.view"
+                  | "image.keyframe"
+                  | "image.edit"
+                  | "video.shot"
+                  | "audio.speech"
+                  | "audio.music"
+                  | "audio.sound"
+                  | "upscale.video"
+                  | undefined;
+              }
+            | undefined;
           deterministic?: boolean | undefined;
         }
       | {
           path: string;
           kind: "file";
           type?: "image" | "video" | "audio" | undefined;
+          adapter?:
+            | {
+                id?: string | undefined;
+                assignedAs?:
+                  | "image.design"
+                  | "image.view"
+                  | "image.keyframe"
+                  | "image.edit"
+                  | "video.shot"
+                  | "audio.speech"
+                  | "audio.music"
+                  | "audio.sound"
+                  | "upscale.video"
+                  | undefined;
+              }
+            | undefined;
           deterministic?: boolean | undefined;
         }
       | {
@@ -4172,6 +7444,22 @@ declare const ShotDefinitionSchema: z.ZodObject<
           inputLabels?: Record<string, string> | undefined;
           adapterSuppliedInputs?: string[] | undefined;
           turbo?: boolean | undefined;
+          adapter?:
+            | {
+                id?: string | undefined;
+                assignedAs?:
+                  | "image.design"
+                  | "image.view"
+                  | "image.keyframe"
+                  | "image.edit"
+                  | "video.shot"
+                  | "audio.speech"
+                  | "audio.music"
+                  | "audio.sound"
+                  | "upscale.video"
+                  | undefined;
+              }
+            | undefined;
           deterministic?: boolean | undefined;
         }
       | {
@@ -4182,6 +7470,22 @@ declare const ShotDefinitionSchema: z.ZodObject<
           inputLabels?: Record<string, string> | undefined;
           adapterSuppliedInputs?: string[] | undefined;
           turbo?: boolean | undefined;
+          adapter?:
+            | {
+                id?: string | undefined;
+                assignedAs?:
+                  | "image.design"
+                  | "image.view"
+                  | "image.keyframe"
+                  | "image.edit"
+                  | "video.shot"
+                  | "audio.speech"
+                  | "audio.music"
+                  | "audio.sound"
+                  | "upscale.video"
+                  | undefined;
+              }
+            | undefined;
           deterministic?: boolean | undefined;
         }
       | {
@@ -4199,6 +7503,22 @@ declare const ShotDefinitionSchema: z.ZodObject<
             | "render"
             | "cutFrame"
             | "layout";
+          adapter?:
+            | {
+                id?: string | undefined;
+                assignedAs?:
+                  | "image.design"
+                  | "image.view"
+                  | "image.keyframe"
+                  | "image.edit"
+                  | "video.shot"
+                  | "audio.speech"
+                  | "audio.music"
+                  | "audio.sound"
+                  | "upscale.video"
+                  | undefined;
+              }
+            | undefined;
           deterministic?: boolean | undefined;
         }
     >;
@@ -4699,6 +8019,58 @@ declare const VideoDefinitionSchema: z.ZodObject<
               [
                 z.ZodObject<
                   {
+                    adapter: z.ZodOptional<
+                      z.ZodObject<
+                        {
+                          id: z.ZodOptional<z.ZodString>;
+                          assignedAs: z.ZodOptional<
+                            z.ZodEnum<
+                              [
+                                "image.design",
+                                "image.view",
+                                "image.keyframe",
+                                "image.edit",
+                                "video.shot",
+                                "audio.speech",
+                                "audio.music",
+                                "audio.sound",
+                                "upscale.video",
+                              ]
+                            >
+                          >;
+                        },
+                        "strip",
+                        z.ZodTypeAny,
+                        {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        },
+                        {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        }
+                      >
+                    >;
                     deterministic: z.ZodOptional<z.ZodBoolean>;
                     kind: z.ZodLiteral<"comfy">;
                     workflow: z.ZodString;
@@ -4837,6 +8209,22 @@ declare const VideoDefinitionSchema: z.ZodObject<
                     inputLabels?: Record<string, string> | undefined;
                     adapterSuppliedInputs?: string[] | undefined;
                     turbo?: boolean | undefined;
+                    adapter?:
+                      | {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        }
+                      | undefined;
                     deterministic?: boolean | undefined;
                   },
                   {
@@ -4876,11 +8264,79 @@ declare const VideoDefinitionSchema: z.ZodObject<
                     inputLabels?: Record<string, string> | undefined;
                     adapterSuppliedInputs?: string[] | undefined;
                     turbo?: boolean | undefined;
+                    adapter?:
+                      | {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        }
+                      | undefined;
                     deterministic?: boolean | undefined;
                   }
                 >,
                 z.ZodObject<
                   {
+                    adapter: z.ZodOptional<
+                      z.ZodObject<
+                        {
+                          id: z.ZodOptional<z.ZodString>;
+                          assignedAs: z.ZodOptional<
+                            z.ZodEnum<
+                              [
+                                "image.design",
+                                "image.view",
+                                "image.keyframe",
+                                "image.edit",
+                                "video.shot",
+                                "audio.speech",
+                                "audio.music",
+                                "audio.sound",
+                                "upscale.video",
+                              ]
+                            >
+                          >;
+                        },
+                        "strip",
+                        z.ZodTypeAny,
+                        {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        },
+                        {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        }
+                      >
+                    >;
                     deterministic: z.ZodOptional<z.ZodBoolean>;
                     kind: z.ZodLiteral<"file">;
                     path: z.ZodString;
@@ -4892,17 +8348,101 @@ declare const VideoDefinitionSchema: z.ZodObject<
                     path: string;
                     kind: "file";
                     type?: "image" | "video" | "audio" | undefined;
+                    adapter?:
+                      | {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        }
+                      | undefined;
                     deterministic?: boolean | undefined;
                   },
                   {
                     path: string;
                     kind: "file";
                     type?: "image" | "video" | "audio" | undefined;
+                    adapter?:
+                      | {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        }
+                      | undefined;
                     deterministic?: boolean | undefined;
                   }
                 >,
                 z.ZodObject<
                   {
+                    adapter: z.ZodOptional<
+                      z.ZodObject<
+                        {
+                          id: z.ZodOptional<z.ZodString>;
+                          assignedAs: z.ZodOptional<
+                            z.ZodEnum<
+                              [
+                                "image.design",
+                                "image.view",
+                                "image.keyframe",
+                                "image.edit",
+                                "video.shot",
+                                "audio.speech",
+                                "audio.music",
+                                "audio.sound",
+                                "upscale.video",
+                              ]
+                            >
+                          >;
+                        },
+                        "strip",
+                        z.ZodTypeAny,
+                        {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        },
+                        {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        }
+                      >
+                    >;
                     deterministic: z.ZodOptional<z.ZodBoolean>;
                     kind: z.ZodLiteral<"fal">;
                     endpointId: z.ZodString;
@@ -4922,6 +8462,22 @@ declare const VideoDefinitionSchema: z.ZodObject<
                     inputLabels?: Record<string, string> | undefined;
                     adapterSuppliedInputs?: string[] | undefined;
                     turbo?: boolean | undefined;
+                    adapter?:
+                      | {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        }
+                      | undefined;
                     deterministic?: boolean | undefined;
                   },
                   {
@@ -4932,11 +8488,79 @@ declare const VideoDefinitionSchema: z.ZodObject<
                     inputLabels?: Record<string, string> | undefined;
                     adapterSuppliedInputs?: string[] | undefined;
                     turbo?: boolean | undefined;
+                    adapter?:
+                      | {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        }
+                      | undefined;
                     deterministic?: boolean | undefined;
                   }
                 >,
                 z.ZodObject<
                   {
+                    adapter: z.ZodOptional<
+                      z.ZodObject<
+                        {
+                          id: z.ZodOptional<z.ZodString>;
+                          assignedAs: z.ZodOptional<
+                            z.ZodEnum<
+                              [
+                                "image.design",
+                                "image.view",
+                                "image.keyframe",
+                                "image.edit",
+                                "video.shot",
+                                "audio.speech",
+                                "audio.music",
+                                "audio.sound",
+                                "upscale.video",
+                              ]
+                            >
+                          >;
+                        },
+                        "strip",
+                        z.ZodTypeAny,
+                        {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        },
+                        {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        }
+                      >
+                    >;
                     deterministic: z.ZodOptional<z.ZodBoolean>;
                     kind: z.ZodLiteral<"ggen">;
                     operation: z.ZodString;
@@ -4956,6 +8580,22 @@ declare const VideoDefinitionSchema: z.ZodObject<
                     inputLabels?: Record<string, string> | undefined;
                     adapterSuppliedInputs?: string[] | undefined;
                     turbo?: boolean | undefined;
+                    adapter?:
+                      | {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        }
+                      | undefined;
                     deterministic?: boolean | undefined;
                   },
                   {
@@ -4966,11 +8606,79 @@ declare const VideoDefinitionSchema: z.ZodObject<
                     inputLabels?: Record<string, string> | undefined;
                     adapterSuppliedInputs?: string[] | undefined;
                     turbo?: boolean | undefined;
+                    adapter?:
+                      | {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        }
+                      | undefined;
                     deterministic?: boolean | undefined;
                   }
                 >,
                 z.ZodObject<
                   {
+                    adapter: z.ZodOptional<
+                      z.ZodObject<
+                        {
+                          id: z.ZodOptional<z.ZodString>;
+                          assignedAs: z.ZodOptional<
+                            z.ZodEnum<
+                              [
+                                "image.design",
+                                "image.view",
+                                "image.keyframe",
+                                "image.edit",
+                                "video.shot",
+                                "audio.speech",
+                                "audio.music",
+                                "audio.sound",
+                                "upscale.video",
+                              ]
+                            >
+                          >;
+                        },
+                        "strip",
+                        z.ZodTypeAny,
+                        {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        },
+                        {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        }
+                      >
+                    >;
                     deterministic: z.ZodOptional<z.ZodBoolean>;
                     kind: z.ZodLiteral<"local">;
                     operation: z.ZodEnum<
@@ -5007,6 +8715,22 @@ declare const VideoDefinitionSchema: z.ZodObject<
                       | "render"
                       | "cutFrame"
                       | "layout";
+                    adapter?:
+                      | {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        }
+                      | undefined;
                     deterministic?: boolean | undefined;
                   },
                   {
@@ -5024,6 +8748,22 @@ declare const VideoDefinitionSchema: z.ZodObject<
                       | "render"
                       | "cutFrame"
                       | "layout";
+                    adapter?:
+                      | {
+                          id?: string | undefined;
+                          assignedAs?:
+                            | "image.design"
+                            | "image.view"
+                            | "image.keyframe"
+                            | "image.edit"
+                            | "video.shot"
+                            | "audio.speech"
+                            | "audio.music"
+                            | "audio.sound"
+                            | "upscale.video"
+                            | undefined;
+                        }
+                      | undefined;
                     deterministic?: boolean | undefined;
                   }
                 >,
@@ -5292,12 +9032,44 @@ declare const VideoDefinitionSchema: z.ZodObject<
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
             | {
                 path: string;
                 kind: "file";
                 type?: "image" | "video" | "audio" | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
             | {
@@ -5308,6 +9080,22 @@ declare const VideoDefinitionSchema: z.ZodObject<
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
             | {
@@ -5318,6 +9106,22 @@ declare const VideoDefinitionSchema: z.ZodObject<
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
             | {
@@ -5335,6 +9139,22 @@ declare const VideoDefinitionSchema: z.ZodObject<
                   | "render"
                   | "cutFrame"
                   | "layout";
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
           >;
@@ -5444,12 +9264,44 @@ declare const VideoDefinitionSchema: z.ZodObject<
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
             | {
                 path: string;
                 kind: "file";
                 type?: "image" | "video" | "audio" | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
             | {
@@ -5460,6 +9312,22 @@ declare const VideoDefinitionSchema: z.ZodObject<
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
             | {
@@ -5470,6 +9338,22 @@ declare const VideoDefinitionSchema: z.ZodObject<
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
             | {
@@ -5487,6 +9371,22 @@ declare const VideoDefinitionSchema: z.ZodObject<
                   | "render"
                   | "cutFrame"
                   | "layout";
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
           >;
@@ -5564,6 +9464,58 @@ declare const VideoDefinitionSchema: z.ZodObject<
           [
             z.ZodObject<
               {
+                adapter: z.ZodOptional<
+                  z.ZodObject<
+                    {
+                      id: z.ZodOptional<z.ZodString>;
+                      assignedAs: z.ZodOptional<
+                        z.ZodEnum<
+                          [
+                            "image.design",
+                            "image.view",
+                            "image.keyframe",
+                            "image.edit",
+                            "video.shot",
+                            "audio.speech",
+                            "audio.music",
+                            "audio.sound",
+                            "upscale.video",
+                          ]
+                        >
+                      >;
+                    },
+                    "strip",
+                    z.ZodTypeAny,
+                    {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    },
+                    {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  >
+                >;
                 deterministic: z.ZodOptional<z.ZodBoolean>;
                 kind: z.ZodLiteral<"comfy">;
                 workflow: z.ZodString;
@@ -5702,6 +9654,22 @@ declare const VideoDefinitionSchema: z.ZodObject<
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               },
               {
@@ -5741,11 +9709,79 @@ declare const VideoDefinitionSchema: z.ZodObject<
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
             >,
             z.ZodObject<
               {
+                adapter: z.ZodOptional<
+                  z.ZodObject<
+                    {
+                      id: z.ZodOptional<z.ZodString>;
+                      assignedAs: z.ZodOptional<
+                        z.ZodEnum<
+                          [
+                            "image.design",
+                            "image.view",
+                            "image.keyframe",
+                            "image.edit",
+                            "video.shot",
+                            "audio.speech",
+                            "audio.music",
+                            "audio.sound",
+                            "upscale.video",
+                          ]
+                        >
+                      >;
+                    },
+                    "strip",
+                    z.ZodTypeAny,
+                    {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    },
+                    {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  >
+                >;
                 deterministic: z.ZodOptional<z.ZodBoolean>;
                 kind: z.ZodLiteral<"file">;
                 path: z.ZodString;
@@ -5757,17 +9793,101 @@ declare const VideoDefinitionSchema: z.ZodObject<
                 path: string;
                 kind: "file";
                 type?: "image" | "video" | "audio" | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               },
               {
                 path: string;
                 kind: "file";
                 type?: "image" | "video" | "audio" | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
             >,
             z.ZodObject<
               {
+                adapter: z.ZodOptional<
+                  z.ZodObject<
+                    {
+                      id: z.ZodOptional<z.ZodString>;
+                      assignedAs: z.ZodOptional<
+                        z.ZodEnum<
+                          [
+                            "image.design",
+                            "image.view",
+                            "image.keyframe",
+                            "image.edit",
+                            "video.shot",
+                            "audio.speech",
+                            "audio.music",
+                            "audio.sound",
+                            "upscale.video",
+                          ]
+                        >
+                      >;
+                    },
+                    "strip",
+                    z.ZodTypeAny,
+                    {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    },
+                    {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  >
+                >;
                 deterministic: z.ZodOptional<z.ZodBoolean>;
                 kind: z.ZodLiteral<"fal">;
                 endpointId: z.ZodString;
@@ -5787,6 +9907,22 @@ declare const VideoDefinitionSchema: z.ZodObject<
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               },
               {
@@ -5797,11 +9933,79 @@ declare const VideoDefinitionSchema: z.ZodObject<
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
             >,
             z.ZodObject<
               {
+                adapter: z.ZodOptional<
+                  z.ZodObject<
+                    {
+                      id: z.ZodOptional<z.ZodString>;
+                      assignedAs: z.ZodOptional<
+                        z.ZodEnum<
+                          [
+                            "image.design",
+                            "image.view",
+                            "image.keyframe",
+                            "image.edit",
+                            "video.shot",
+                            "audio.speech",
+                            "audio.music",
+                            "audio.sound",
+                            "upscale.video",
+                          ]
+                        >
+                      >;
+                    },
+                    "strip",
+                    z.ZodTypeAny,
+                    {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    },
+                    {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  >
+                >;
                 deterministic: z.ZodOptional<z.ZodBoolean>;
                 kind: z.ZodLiteral<"ggen">;
                 operation: z.ZodString;
@@ -5821,6 +10025,22 @@ declare const VideoDefinitionSchema: z.ZodObject<
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               },
               {
@@ -5831,11 +10051,79 @@ declare const VideoDefinitionSchema: z.ZodObject<
                 inputLabels?: Record<string, string> | undefined;
                 adapterSuppliedInputs?: string[] | undefined;
                 turbo?: boolean | undefined;
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
             >,
             z.ZodObject<
               {
+                adapter: z.ZodOptional<
+                  z.ZodObject<
+                    {
+                      id: z.ZodOptional<z.ZodString>;
+                      assignedAs: z.ZodOptional<
+                        z.ZodEnum<
+                          [
+                            "image.design",
+                            "image.view",
+                            "image.keyframe",
+                            "image.edit",
+                            "video.shot",
+                            "audio.speech",
+                            "audio.music",
+                            "audio.sound",
+                            "upscale.video",
+                          ]
+                        >
+                      >;
+                    },
+                    "strip",
+                    z.ZodTypeAny,
+                    {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    },
+                    {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  >
+                >;
                 deterministic: z.ZodOptional<z.ZodBoolean>;
                 kind: z.ZodLiteral<"local">;
                 operation: z.ZodEnum<
@@ -5872,6 +10160,22 @@ declare const VideoDefinitionSchema: z.ZodObject<
                   | "render"
                   | "cutFrame"
                   | "layout";
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               },
               {
@@ -5889,6 +10193,22 @@ declare const VideoDefinitionSchema: z.ZodObject<
                   | "render"
                   | "cutFrame"
                   | "layout";
+                adapter?:
+                  | {
+                      id?: string | undefined;
+                      assignedAs?:
+                        | "image.design"
+                        | "image.view"
+                        | "image.keyframe"
+                        | "image.edit"
+                        | "video.shot"
+                        | "audio.speech"
+                        | "audio.music"
+                        | "audio.sound"
+                        | "upscale.video"
+                        | undefined;
+                    }
+                  | undefined;
                 deterministic?: boolean | undefined;
               }
             >,
@@ -6167,12 +10487,44 @@ declare const VideoDefinitionSchema: z.ZodObject<
             inputLabels?: Record<string, string> | undefined;
             adapterSuppliedInputs?: string[] | undefined;
             turbo?: boolean | undefined;
+            adapter?:
+              | {
+                  id?: string | undefined;
+                  assignedAs?:
+                    | "image.design"
+                    | "image.view"
+                    | "image.keyframe"
+                    | "image.edit"
+                    | "video.shot"
+                    | "audio.speech"
+                    | "audio.music"
+                    | "audio.sound"
+                    | "upscale.video"
+                    | undefined;
+                }
+              | undefined;
             deterministic?: boolean | undefined;
           }
         | {
             path: string;
             kind: "file";
             type?: "image" | "video" | "audio" | undefined;
+            adapter?:
+              | {
+                  id?: string | undefined;
+                  assignedAs?:
+                    | "image.design"
+                    | "image.view"
+                    | "image.keyframe"
+                    | "image.edit"
+                    | "video.shot"
+                    | "audio.speech"
+                    | "audio.music"
+                    | "audio.sound"
+                    | "upscale.video"
+                    | undefined;
+                }
+              | undefined;
             deterministic?: boolean | undefined;
           }
         | {
@@ -6183,6 +10535,22 @@ declare const VideoDefinitionSchema: z.ZodObject<
             inputLabels?: Record<string, string> | undefined;
             adapterSuppliedInputs?: string[] | undefined;
             turbo?: boolean | undefined;
+            adapter?:
+              | {
+                  id?: string | undefined;
+                  assignedAs?:
+                    | "image.design"
+                    | "image.view"
+                    | "image.keyframe"
+                    | "image.edit"
+                    | "video.shot"
+                    | "audio.speech"
+                    | "audio.music"
+                    | "audio.sound"
+                    | "upscale.video"
+                    | undefined;
+                }
+              | undefined;
             deterministic?: boolean | undefined;
           }
         | {
@@ -6193,6 +10561,22 @@ declare const VideoDefinitionSchema: z.ZodObject<
             inputLabels?: Record<string, string> | undefined;
             adapterSuppliedInputs?: string[] | undefined;
             turbo?: boolean | undefined;
+            adapter?:
+              | {
+                  id?: string | undefined;
+                  assignedAs?:
+                    | "image.design"
+                    | "image.view"
+                    | "image.keyframe"
+                    | "image.edit"
+                    | "video.shot"
+                    | "audio.speech"
+                    | "audio.music"
+                    | "audio.sound"
+                    | "upscale.video"
+                    | undefined;
+                }
+              | undefined;
             deterministic?: boolean | undefined;
           }
         | {
@@ -6210,6 +10594,22 @@ declare const VideoDefinitionSchema: z.ZodObject<
               | "render"
               | "cutFrame"
               | "layout";
+            adapter?:
+              | {
+                  id?: string | undefined;
+                  assignedAs?:
+                    | "image.design"
+                    | "image.view"
+                    | "image.keyframe"
+                    | "image.edit"
+                    | "video.shot"
+                    | "audio.speech"
+                    | "audio.music"
+                    | "audio.sound"
+                    | "upscale.video"
+                    | undefined;
+                }
+              | undefined;
             deterministic?: boolean | undefined;
           }
       >;
@@ -6316,12 +10716,44 @@ declare const VideoDefinitionSchema: z.ZodObject<
               inputLabels?: Record<string, string> | undefined;
               adapterSuppliedInputs?: string[] | undefined;
               turbo?: boolean | undefined;
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
           | {
               path: string;
               kind: "file";
               type?: "image" | "video" | "audio" | undefined;
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
           | {
@@ -6332,6 +10764,22 @@ declare const VideoDefinitionSchema: z.ZodObject<
               inputLabels?: Record<string, string> | undefined;
               adapterSuppliedInputs?: string[] | undefined;
               turbo?: boolean | undefined;
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
           | {
@@ -6342,6 +10790,22 @@ declare const VideoDefinitionSchema: z.ZodObject<
               inputLabels?: Record<string, string> | undefined;
               adapterSuppliedInputs?: string[] | undefined;
               turbo?: boolean | undefined;
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
           | {
@@ -6359,6 +10823,22 @@ declare const VideoDefinitionSchema: z.ZodObject<
                 | "render"
                 | "cutFrame"
                 | "layout";
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
         >
@@ -6464,12 +10944,44 @@ declare const VideoDefinitionSchema: z.ZodObject<
             inputLabels?: Record<string, string> | undefined;
             adapterSuppliedInputs?: string[] | undefined;
             turbo?: boolean | undefined;
+            adapter?:
+              | {
+                  id?: string | undefined;
+                  assignedAs?:
+                    | "image.design"
+                    | "image.view"
+                    | "image.keyframe"
+                    | "image.edit"
+                    | "video.shot"
+                    | "audio.speech"
+                    | "audio.music"
+                    | "audio.sound"
+                    | "upscale.video"
+                    | undefined;
+                }
+              | undefined;
             deterministic?: boolean | undefined;
           }
         | {
             path: string;
             kind: "file";
             type?: "image" | "video" | "audio" | undefined;
+            adapter?:
+              | {
+                  id?: string | undefined;
+                  assignedAs?:
+                    | "image.design"
+                    | "image.view"
+                    | "image.keyframe"
+                    | "image.edit"
+                    | "video.shot"
+                    | "audio.speech"
+                    | "audio.music"
+                    | "audio.sound"
+                    | "upscale.video"
+                    | undefined;
+                }
+              | undefined;
             deterministic?: boolean | undefined;
           }
         | {
@@ -6480,6 +10992,22 @@ declare const VideoDefinitionSchema: z.ZodObject<
             inputLabels?: Record<string, string> | undefined;
             adapterSuppliedInputs?: string[] | undefined;
             turbo?: boolean | undefined;
+            adapter?:
+              | {
+                  id?: string | undefined;
+                  assignedAs?:
+                    | "image.design"
+                    | "image.view"
+                    | "image.keyframe"
+                    | "image.edit"
+                    | "video.shot"
+                    | "audio.speech"
+                    | "audio.music"
+                    | "audio.sound"
+                    | "upscale.video"
+                    | undefined;
+                }
+              | undefined;
             deterministic?: boolean | undefined;
           }
         | {
@@ -6490,6 +11018,22 @@ declare const VideoDefinitionSchema: z.ZodObject<
             inputLabels?: Record<string, string> | undefined;
             adapterSuppliedInputs?: string[] | undefined;
             turbo?: boolean | undefined;
+            adapter?:
+              | {
+                  id?: string | undefined;
+                  assignedAs?:
+                    | "image.design"
+                    | "image.view"
+                    | "image.keyframe"
+                    | "image.edit"
+                    | "video.shot"
+                    | "audio.speech"
+                    | "audio.music"
+                    | "audio.sound"
+                    | "upscale.video"
+                    | undefined;
+                }
+              | undefined;
             deterministic?: boolean | undefined;
           }
         | {
@@ -6507,6 +11051,22 @@ declare const VideoDefinitionSchema: z.ZodObject<
               | "render"
               | "cutFrame"
               | "layout";
+            adapter?:
+              | {
+                  id?: string | undefined;
+                  assignedAs?:
+                    | "image.design"
+                    | "image.view"
+                    | "image.keyframe"
+                    | "image.edit"
+                    | "video.shot"
+                    | "audio.speech"
+                    | "audio.music"
+                    | "audio.sound"
+                    | "upscale.video"
+                    | undefined;
+                }
+              | undefined;
             deterministic?: boolean | undefined;
           }
       >;
@@ -6613,12 +11173,44 @@ declare const VideoDefinitionSchema: z.ZodObject<
               inputLabels?: Record<string, string> | undefined;
               adapterSuppliedInputs?: string[] | undefined;
               turbo?: boolean | undefined;
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
           | {
               path: string;
               kind: "file";
               type?: "image" | "video" | "audio" | undefined;
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
           | {
@@ -6629,6 +11221,22 @@ declare const VideoDefinitionSchema: z.ZodObject<
               inputLabels?: Record<string, string> | undefined;
               adapterSuppliedInputs?: string[] | undefined;
               turbo?: boolean | undefined;
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
           | {
@@ -6639,6 +11247,22 @@ declare const VideoDefinitionSchema: z.ZodObject<
               inputLabels?: Record<string, string> | undefined;
               adapterSuppliedInputs?: string[] | undefined;
               turbo?: boolean | undefined;
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
           | {
@@ -6656,6 +11280,22 @@ declare const VideoDefinitionSchema: z.ZodObject<
                 | "render"
                 | "cutFrame"
                 | "layout";
+              adapter?:
+                | {
+                    id?: string | undefined;
+                    assignedAs?:
+                      | "image.design"
+                      | "image.view"
+                      | "image.keyframe"
+                      | "image.edit"
+                      | "video.shot"
+                      | "audio.speech"
+                      | "audio.music"
+                      | "audio.sound"
+                      | "upscale.video"
+                      | undefined;
+                  }
+                | undefined;
               deterministic?: boolean | undefined;
             }
         >
@@ -6884,6 +11524,18 @@ export type IdentifierViolation<T extends string> = {
 };
 export type ValidatedIdentifier<T extends string> =
   Identifier<T> extends never ? IdentifierViolation<T> : T;
+declare const ADAPTER_USES: readonly [
+  "image.design",
+  "image.view",
+  "image.keyframe",
+  "image.edit",
+  "video.shot",
+  "audio.speech",
+  "audio.music",
+  "audio.sound",
+  "upscale.video",
+];
+export type AdapterUse = (typeof ADAPTER_USES)[number];
 export type AdapterBackendKind = "comfy" | "fal" | "ggen" | "local" | "file";
 /**
  * Where an adapter can be declared: the places `asset()` can be called from, and `upscale`, a
@@ -6927,6 +11579,7 @@ export interface AdapterMetaInput {
  * a model slug, an ffmpeg operation.
  */
 export interface AdapterMeta {
+  id?: string;
   backend: AdapterBackendKind;
   mediaType: MediaKind;
   description: string;
@@ -6934,6 +11587,8 @@ export interface AdapterMeta {
   inputs: Record<string, AdapterMetaInput>;
   guide?: string | readonly string[];
   allowedIn: AllowedSites;
+  uses?: readonly AdapterUse[];
+  recommendedFor?: readonly AdapterUse[];
   promptExemptions?: readonly RegExp[];
   spokenTextPattern?: RegExp;
   spokenCuePattern?: RegExp;
@@ -6946,6 +11601,7 @@ export interface AssetAdapter<TInputs extends Record<string, unknown>, TOutput e
   meta: AdapterMeta;
   createDefinition(inputs: TInputs): AssetDefinition;
   timeOffset?(inputs: TInputs): number | null;
+  assignedAs?: AdapterUse;
 }
 export type AnyAssetAdapter = AssetAdapter<Record<string, unknown>, MediaKind>;
 export type DeclaredPin =
@@ -6964,10 +11620,6 @@ export type BrandedMediaAsset<TName extends string, TAdapter extends AnyAssetAda
 > & {
   readonly __partName: TName;
 };
-/**
- * Declares an asset in the active context: a stage asset inside a `timeline()`/`shot()`, or a
- * shared asset inside `defineReference()` (addressed `reference:<name>`).
- */
 export declare function asset<TName extends string, TAdapter extends AnyAssetAdapter>(
   name: TName & Identifier<TName>,
   adapter: TAdapter,
@@ -9810,9 +14462,10 @@ export declare function isGraphicShot(shot: Shot): shot is GraphicShot;
  * inputs into the chosen adapter:
  *
  *   upscale: {
- *     video: ({ video, scale }) => upscale(adapters.falVideoUpscale, { video, scale }),
- *     // or, for an absolute/preset upscaler:
- *     frame: ({ video, width, height }) => upscale(someUpscaler, { video, width, height }),
+ *     video: ({ video, width, height }) =>
+ *       upscale(adapters.ggenSeedvr2Upscale, { video, resolution: Math.min(width, height) }),
+ *     // or, for a scale-factor upscaler:
+ *     frame: ({ video, scale }) => upscale(someUpscaler, { video, scale }),
  *   }
  *
  * The adapter's input names drive completion, so you only pass what that upscaler takes.
@@ -9823,6 +14476,13 @@ export declare function upscale<A extends AnyAssetAdapter>(
   adapter: A,
   given: AdapterInputs<A>,
 ): AssetDefinition;
+/**
+ * The adapter assigned to each production step, one member per use the workspace's
+ * `konte.config.json` assigns. The workspace's generated `.konte/assigned.ts` declares them.
+ */
+export interface AssignedAdapters {}
+/** `assigned.imageDesign` is the adapter `konte adapter assign` gave `image.design`. */
+export declare const assigned: AssignedAdapters;
 /**
  * A cross-input constraint the adapter's schema cannot express (H3's `<Picture N>` ordinals). It is
  * handed the resolved inputs keyed by input name — caller value, default or format-derived, with an
@@ -10160,6 +14820,8 @@ export interface ComfyAssetConfig<
   spokenCuePattern?: RegExp;
   allowedIn: AllowedSites;
   minPixels?: number;
+  uses?: readonly AdapterUse[];
+  recommendedFor?: readonly AdapterUse[];
 }
 export type ComfyDerive<
   TInputs extends Record<string, AdapterInputDef>,
@@ -10314,6 +14976,7 @@ export interface FalAssetConfig<
   TMedia extends MediaKind = MediaKind,
 > {
   endpointId: string;
+  endpoints?: Readonly<Record<string, readonly (keyof TInputs & string)[]>>;
   description: string;
   mediaType: TMedia;
   inputs: TInputs;
@@ -10324,6 +14987,8 @@ export interface FalAssetConfig<
   spokenTextPattern?: RegExp;
   spokenCuePattern?: RegExp;
   allowedIn: AllowedSites;
+  uses?: readonly AdapterUse[];
+  recommendedFor?: readonly AdapterUse[];
 }
 export type FalInputTSType<T extends FalInputDef> = T extends {
   type: "string" | "seconds";
@@ -13644,6 +18309,8 @@ export interface GGenAssetConfig<
   spokenCuePattern?: RegExp;
   allowedIn: AllowedSites;
   minPixels?: number;
+  uses?: readonly AdapterUse[];
+  recommendedFor?: readonly AdapterUse[];
 }
 export declare function defineGGenAsset<
   const K extends GGenKind,
@@ -14870,153 +19537,6 @@ export declare const adapters: {
     >,
     "audio"
   >;
-  falMinimaxH3MaxT2v: AssetAdapter<
-    FalCallOptions<{
-      readonly prompt: {
-        readonly field: "prompt";
-        readonly type: "prompt";
-        readonly required: true;
-      };
-      readonly duration: {
-        readonly field: "duration";
-        readonly type: "seconds";
-        readonly default: 5;
-        readonly min: 5;
-        readonly max: 15;
-      };
-      readonly aspectRatio: {
-        readonly field: "aspect_ratio";
-        readonly type: "string";
-        readonly default: "16:9";
-        readonly values: readonly ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"];
-      };
-      readonly resolution: {
-        readonly field: "resolution";
-        readonly type: "string";
-        readonly default: "768P";
-        readonly values: readonly ["480P", "768P", "1080P"];
-        readonly description: "768P is the resolution the model is tuned around; 1080P is a latent refinement of a 768P render.";
-      };
-      readonly promptExpansionMode: {
-        readonly field: "prompt_expansion_mode";
-        readonly type: "string";
-        readonly default: "balanced";
-        readonly values: readonly ["disabled", "balanced", "quality"];
-        readonly description: "How far the provider rewrites the prompt before generating. 'disabled' sends it as written; 'balanced' adds about a second; 'quality' spends up to ~30s on a richer rewrite.";
-      };
-      readonly seed: {
-        readonly field: "seed";
-        readonly type: "seed";
-      };
-    }>,
-    "video"
-  >;
-  falMinimaxH3MaxI2v: AssetAdapter<
-    FalCallOptions<{
-      readonly prompt: {
-        readonly field: "prompt";
-        readonly type: "prompt";
-        readonly required: true;
-      };
-      readonly image: {
-        readonly field: "image_url";
-        readonly type: "image";
-        readonly pin: "start";
-        readonly description: "Frame the shot starts from. The output canvas follows it.";
-      };
-      readonly endImage: {
-        readonly field: "end_image_url";
-        readonly type: "image";
-        readonly pin: "end";
-        readonly description: "Frame the shot lands on. Passed alone, the output canvas follows it instead.";
-      };
-      readonly duration: {
-        readonly field: "duration";
-        readonly type: "seconds";
-        readonly default: 5;
-        readonly min: 5;
-        readonly max: 15;
-      };
-      readonly resolution: {
-        readonly field: "resolution";
-        readonly type: "string";
-        readonly default: "768P";
-        readonly values: readonly ["480P", "768P", "1080P"];
-        readonly description: "768P is the resolution the model is tuned around; 1080P is a latent refinement of a 768P render.";
-      };
-      readonly promptExpansionMode: {
-        readonly field: "prompt_expansion_mode";
-        readonly type: "string";
-        readonly default: "balanced";
-        readonly values: readonly ["disabled", "balanced", "quality"];
-        readonly description: "How far the provider rewrites the prompt before generating. 'disabled' sends it as written; 'balanced' adds about a second; 'quality' spends up to ~30s on a richer rewrite.";
-      };
-      readonly seed: {
-        readonly field: "seed";
-        readonly type: "seed";
-      };
-    }>,
-    "video"
-  >;
-  falMinimaxH3MaxR2v: AssetAdapter<
-    FalCallOptions<{
-      readonly prompt: {
-        readonly field: "prompt";
-        readonly type: "prompt";
-        readonly required: true;
-      };
-      readonly referenceImages: {
-        readonly field: "reference_image_urls";
-        readonly type: "image";
-        readonly array: true;
-        readonly description: "Subject and style references, named Image 1, Image 2, \u2026 in the prompt in list order. Up to 9; 12 files across all references.";
-      };
-      readonly referenceVideos: {
-        readonly field: "reference_video_urls";
-        readonly type: "video";
-        readonly array: true;
-        readonly description: "Motion references, named Video 1, Video 2, \u2026 in list order. Up to 3, each 2-15s, 15s combined.";
-      };
-      readonly referenceAudios: {
-        readonly field: "reference_audio_urls";
-        readonly type: "audio";
-        readonly array: true;
-        readonly description: "Audio references, named Audio 1, Audio 2, \u2026 in list order. Up to 3, each 2-15s, 15s combined.";
-      };
-      readonly duration: {
-        readonly field: "duration";
-        readonly type: "seconds";
-        readonly default: 5;
-        readonly min: 5;
-        readonly max: 15;
-      };
-      readonly aspectRatio: {
-        readonly field: "aspect_ratio";
-        readonly type: "string";
-        readonly default: "adaptive";
-        readonly values: readonly ["adaptive", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16"];
-      };
-      readonly resolution: {
-        readonly field: "resolution";
-        readonly type: "string";
-        readonly default: "768P";
-        readonly values: readonly ["480P", "768P", "1080P"];
-        readonly description: "768P is the resolution the model is tuned around; 1080P is a latent refinement of a 768P render.";
-      };
-      readonly promptExpansionMode: {
-        readonly field: "prompt_expansion_mode";
-        readonly type: "string";
-        readonly default: "balanced";
-        readonly values: readonly ["disabled", "balanced", "quality"];
-        readonly description: "How far the provider rewrites the prompt before generating. 'disabled' sends it as written; 'balanced' adds about a second; 'quality' spends up to ~30s on a richer rewrite.";
-      };
-      readonly seed: {
-        readonly field: "seed";
-        readonly type: "seed";
-      };
-    }>,
-    "video"
-  >;
   falNanoBanana2: AssetAdapter<
     FalCallOptions<{
       readonly prompt: {
@@ -15162,167 +19682,30 @@ export declare const adapters: {
     }>,
     "image"
   >;
-  falSeedance25T2v: AssetAdapter<
+  falSeedance25: AssetAdapter<
     FalCallOptions<{
       readonly prompt: {
         readonly field: "prompt";
         readonly type: "prompt";
         readonly required: true;
       };
-      readonly duration: {
-        readonly field: "duration";
-        readonly type: "seconds";
-        readonly default: "auto";
-        readonly values: readonly [
-          "auto",
-          "4",
-          "5",
-          "6",
-          "7",
-          "8",
-          "9",
-          "10",
-          "11",
-          "12",
-          "13",
-          "14",
-          "15",
-          "16",
-          "17",
-          "18",
-          "19",
-          "20",
-          "21",
-          "22",
-          "23",
-          "24",
-          "25",
-          "26",
-          "27",
-          "28",
-          "29",
-          "30",
-        ];
-      };
-      readonly aspectRatio: {
-        readonly field: "aspect_ratio";
-        readonly type: "string";
-        readonly default: "auto";
-        readonly values: readonly ["auto", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16"];
-      };
-      readonly resolution: {
-        readonly field: "resolution";
-        readonly type: "string";
-        readonly default: "720p";
-        readonly values: readonly ["480p", "720p", "1080p"];
-        readonly description: "Higher = better quality but slower and more costly.";
-      };
-      readonly generateAudio: {
-        readonly field: "generate_audio";
-        readonly type: "boolean";
-        readonly default: true;
-        readonly description: "Native sound effects, ambience and lip-synced speech; the take costs the same either way. With it on, the prompt's audio cues and its double-quoted lines drive the soundtrack.";
-      };
-      readonly bitrateMode: {
-        readonly field: "bitrate_mode";
-        readonly type: "string";
-        readonly default: "standard";
-        readonly values: readonly ["standard", "high"];
-        readonly description: "'high' asks for a larger-file, higher-quality encode of the same take.";
-      };
-    }>,
-    "video"
-  >;
-  falSeedance25I2v: AssetAdapter<
-    FalCallOptions<{
-      readonly prompt: {
-        readonly field: "prompt";
-        readonly type: "prompt";
-        readonly required: true;
-      };
-      readonly image: {
+      readonly startImage: {
         readonly field: "image_url";
         readonly type: "image";
-        readonly required: true;
         readonly pin: "start";
-        readonly description: "Keyframe the shot starts from \u2014 don't re-describe it; repeat only a few identity anchors and describe the motion. The output ratio follows this frame.";
+        readonly description: "Keyframe the shot starts from \u2014 don't re-describe it; repeat only a few identity anchors and describe the motion. The output ratio follows this frame. Takes no references.";
       };
       readonly endImage: {
         readonly field: "end_image_url";
         readonly type: "image";
         readonly pin: "end";
-        readonly description: "Frame the shot lands on \u2014 describe the movement towards it, not the state it already fixes.";
-      };
-      readonly duration: {
-        readonly field: "duration";
-        readonly type: "seconds";
-        readonly default: "auto";
-        readonly values: readonly [
-          "auto",
-          "4",
-          "5",
-          "6",
-          "7",
-          "8",
-          "9",
-          "10",
-          "11",
-          "12",
-          "13",
-          "14",
-          "15",
-          "16",
-          "17",
-          "18",
-          "19",
-          "20",
-          "21",
-          "22",
-          "23",
-          "24",
-          "25",
-          "26",
-          "27",
-          "28",
-          "29",
-          "30",
-        ];
-      };
-      readonly resolution: {
-        readonly field: "resolution";
-        readonly type: "string";
-        readonly default: "720p";
-        readonly values: readonly ["480p", "720p", "1080p"];
-        readonly description: "Higher = better quality but slower and more costly.";
-      };
-      readonly generateAudio: {
-        readonly field: "generate_audio";
-        readonly type: "boolean";
-        readonly default: true;
-        readonly description: "Native sound effects, ambience and lip-synced speech; the take costs the same either way. With it on, the prompt's audio cues and its double-quoted lines drive the soundtrack.";
-      };
-      readonly bitrateMode: {
-        readonly field: "bitrate_mode";
-        readonly type: "string";
-        readonly default: "standard";
-        readonly values: readonly ["standard", "high"];
-        readonly description: "'high' asks for a larger-file, higher-quality encode of the same take.";
-      };
-    }>,
-    "video"
-  >;
-  falSeedance25R2v: AssetAdapter<
-    FalCallOptions<{
-      readonly prompt: {
-        readonly field: "prompt";
-        readonly type: "prompt";
-        readonly required: true;
+        readonly description: "Frame the shot lands on, with `startImage` \u2014 describe the movement towards it, not the state it already fixes.";
       };
       readonly referenceImages: {
         readonly field: "image_urls";
         readonly type: "image";
         readonly array: true;
-        readonly description: "Identity, style and composition references, addressed @Image1, @Image2, \u2026 by array position. Up to 30.";
+        readonly description: "Identity, style and composition references, addressed @Image1, @Image2, \u2026 by array position. Up to 30. Takes no pinned frame.";
       };
       readonly referenceVideos: {
         readonly field: "video_urls";
@@ -15376,6 +19759,7 @@ export declare const adapters: {
         readonly type: "string";
         readonly default: "auto";
         readonly values: readonly ["auto", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16"];
+        readonly description: "With references only; a pinned frame sets the ratio itself.";
       };
       readonly resolution: {
         readonly field: "resolution";
@@ -15396,21 +19780,6 @@ export declare const adapters: {
         readonly default: "standard";
         readonly values: readonly ["standard", "high"];
         readonly description: "'high' asks for a larger-file, higher-quality encode of the same take.";
-      };
-    }>,
-    "video"
-  >;
-  falVideoUpscale: AssetAdapter<
-    FalCallOptions<{
-      readonly video: {
-        readonly field: "video_url";
-        readonly type: "video";
-        readonly required: true;
-      };
-      readonly scale: {
-        readonly field: "scale";
-        readonly type: "number";
-        readonly default: 2;
       };
     }>,
     "video"

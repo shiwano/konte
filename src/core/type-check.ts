@@ -1,8 +1,14 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { syncAssignedModule } from "./adapter-assignment.js";
+import { loadKonteConfig } from "./config.js";
 import { KonteError, errorMessage } from "./errors.js";
 import { execFileAsync, isExecFileError } from "./exec-file.js";
-import { MISSING_ADAPTER_REMEDY, retiredComfyRemedy } from "./missing-adapter.js";
+import {
+  MISSING_ADAPTER_REMEDY,
+  retiredComfyRemedy,
+  retiredModelRemedy,
+} from "./missing-adapter.js";
 import { VIDEO_MARKER, VIDEO_NAME_PATTERN, VIDEOS_DIR } from "./roots.js";
 import { ensureTsc } from "./tsc-binary.js";
 
@@ -70,6 +76,11 @@ export async function typeCheckWorkspace(
   const buildInfoPath = path.join(workspaceRoot, ".konte", "tsc.tsbuildinfo");
   fs.mkdirSync(path.dirname(buildInfoPath), { recursive: true });
 
+  // `assigned.*` is typed by the module the assignment generates. A config that fails to load is
+  // reported by whatever reads it next.
+  const config = await loadKonteConfig(workspaceRoot).catch(() => null);
+  if (config) await syncAssignedModule(workspaceRoot, config);
+
   try {
     await execFileAsync(
       tscBin,
@@ -101,6 +112,11 @@ export async function typeCheckWorkspace(
 }
 
 const MISSING_MODULE_RE = /Cannot find module '([^']*)'/;
+const MISSING_PROPERTY_RE = /Property '([^']*)' does not exist/;
+const UNASSIGNED_RE = /does not exist on type 'AssignedAdapters'/;
+
+const UNASSIGNED_REMEDY =
+  "An `assigned.<use>` names a use no adapter is assigned to — `konte adapter assign --recommended` assigns every unassigned use.";
 
 /** What to do about the diagnostics tsc's own message leaves the reader to guess. */
 export function typeErrorRemedies(diagnostics: readonly TypeDiagnostic[]): string[] {
@@ -110,7 +126,25 @@ export function typeErrorRemedies(diagnostics: readonly TypeDiagnostic[]): strin
   });
   const successors = new Set(missing.map(retiredComfyRemedy).filter((r) => r !== null));
   const aliased = missing.some((s) => s.startsWith("konte/workspace/adapters/"));
-  return [...(aliased ? [MISSING_ADAPTER_REMEDY] : []), ...successors];
+  const dropped = new Set(
+    diagnostics.flatMap((d) => {
+      const name =
+        d.code === "TS2339" || d.code === "TS2551"
+          ? MISSING_PROPERTY_RE.exec(d.message)?.[1]
+          : undefined;
+      const remedy = name === undefined ? null : retiredModelRemedy(name);
+      return remedy === null ? [] : [remedy];
+    }),
+  );
+  const unassigned = diagnostics.some(
+    (d) => (d.code === "TS2339" || d.code === "TS2551") && UNASSIGNED_RE.test(d.message),
+  );
+  return [
+    ...(aliased ? [MISSING_ADAPTER_REMEDY] : []),
+    ...successors,
+    ...dropped,
+    ...(unassigned ? [UNASSIGNED_REMEDY] : []),
+  ];
 }
 
 // A diagnostic is demoted only when it belongs to another *video* — a directory under `videos/`

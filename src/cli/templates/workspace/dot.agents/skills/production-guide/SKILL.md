@@ -19,7 +19,7 @@ Choose each shot's production method; done = its required anchors and duration a
    - The stem as the take's own track — from step 2.
    - A `coverage: true` shot → one panel, its opening frame, passed as a reference; only an adapter whose guide writes cuts inside one take.
    - No panel to open on (an aside, which the board never draws) → text alone, or references by step 3.
-5. Pick the adapter that offers every anchor named, and reaches the shot's length — `konte adapter list --backend <kind>`, then `konte adapter show <adapter>` for its inputs. None on the backend offers them all → change adapter, or drop an anchor deliberately and say which. A shot longer than the model's maximum clip → Past the model's clip cap.
+5. Check the assigned adapter offers every anchor named and reaches the shot's length — `konte adapter show assigned.videoShot` (or the use the asset serves) for its inputs. It does not → import one that does for this shot, or drop an anchor deliberately, and say which to the human. A shot longer than the model's maximum clip → Past the model's clip cap.
 6. Open on the cheap pass — the adapter's fast/low-fidelity mode (`konte adapter show` for the ladder). A slow-pass quality guard like a negative prompt is a second-pass tool for a drift you've _seen_, never a first-pass guess.
 
 ## References

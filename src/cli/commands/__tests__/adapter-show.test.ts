@@ -27,15 +27,12 @@ describe("adapter show command", () => {
   });
 
   it("resolves a built-in model adapter bare or `adapters.`-prefixed", async () => {
-    const bare = await runCapture(["adapter", "show", "falSeedance25T2v"], workspaceDir);
-    const prefixed = await runCapture(
-      ["adapter", "show", "adapters.falSeedance25T2v"],
-      workspaceDir,
-    );
+    const bare = await runCapture(["adapter", "show", "falSeedance25"], workspaceDir);
+    const prefixed = await runCapture(["adapter", "show", "adapters.falSeedance25"], workspaceDir);
 
     expect(bare.stdout).toContain("(fal,");
     expect(bare.stdout).toContain(
-      'import { adapters } from "konte"  (used as adapters.falSeedance25T2v)',
+      'import { adapters } from "konte"  (used as adapters.falSeedance25)',
     );
     expect(prefixed.stdout).toBe(bare.stdout);
   });
@@ -61,8 +58,8 @@ describe("adapter show command", () => {
   });
 
   it("resolves an adapter by its ref basename, path stripped", async () => {
-    const { stdout } = await runCapture(["adapter", "show", "video-upscaler"], workspaceDir);
-    expect(stdout).toContain("ref     fal-ai/video-upscaler");
+    const { stdout } = await runCapture(["adapter", "show", "nano-banana-2"], workspaceDir);
+    expect(stdout).toContain("ref     fal-ai/nano-banana-2");
   });
 
   it("prefers an export-name match over a ref match", async () => {
@@ -232,7 +229,7 @@ export const ${name} = defineComfyAsset({
     };
 
     expect(await show("ggenMinimaxH3R2v")).toBe(false);
-    expect(await show("falSeedance25I2v")).toBe(true);
+    expect(await show("falSeedance25")).toBe(true);
     // `file`/`local` need no backend, so there is nothing to be unconfigured about.
     expect(await show("adapters.imageResize")).toBe(false);
   });
@@ -240,9 +237,9 @@ export const ${name} = defineComfyAsset({
   it("claims nothing about the backend when konte.config.json cannot be read", async () => {
     await fs.writeFile(path.join(workspaceDir, "konte.config.json"), "{ not valid json");
 
-    const { stdout } = await runCapture(["adapter", "show", "falSeedance25I2v"], workspaceDir);
+    const { stdout } = await runCapture(["adapter", "show", "falSeedance25"], workspaceDir);
 
-    expect(stdout).toContain("falSeedance25I2v");
+    expect(stdout).toContain("falSeedance25");
     expect(stdout).not.toContain("(not configured)");
   });
 

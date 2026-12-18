@@ -47,7 +47,7 @@ Describe only the change. Name what stays by its role, in one blanket clause; re
 
 ## Avoid
 
-- A new viewpoint, cut, framing or composition in a shot — `adapters.ggenMinimaxH3R2i`; another view of a location — `adapters.ggenMinimaxH3ImageEdit`.
+- A new viewpoint, cut, framing or composition, or another view of a location.
 - Style conversion in a shot; settle the look in the reference stage.
 - A restyle of a picture already drawn, such as an anime sheet into the piece's look; redraw it from text in that look.
 - A nonempty `negativePrompt` at `cfg: 1`; the adapter rejects it. At the default `cfg: 4`, target observed artifacts with short terms.

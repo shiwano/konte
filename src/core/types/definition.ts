@@ -1,4 +1,5 @@
 import type { AnimaticDefinition } from "./animatic.js";
+import { ADAPTER_USES } from "./adapter-use.js";
 import type { SoundtrackEntry } from "./soundtrack.js";
 import type { MediaAsset } from "./media.js";
 import { z } from "zod";
@@ -57,6 +58,17 @@ const VerdictAxes = {
   deterministic: z.boolean().optional(),
 };
 
+// The adapter a definition was declared with: a built-in's `adapters` key, and the use when it was
+// reached as `assigned.<use>`.
+const AdapterIdentity = {
+  adapter: z
+    .object({
+      id: z.string().optional(),
+      assignedAs: z.enum(ADAPTER_USES).optional(),
+    })
+    .optional(),
+};
+
 // The axis names, for `computeDefinitionHash` to strip. Derived from the shape above rather than
 // written out again, so a second axis added there is excluded from the hash by that edit alone.
 export const VERDICT_AXIS_KEYS = Object.keys(VerdictAxes) as ReadonlyArray<
@@ -85,6 +97,7 @@ export const NON_GENERATIVE_KEYS: ReadonlyArray<string> = [
   ...VERDICT_AXIS_KEYS,
   "inputLabels",
   "adapterSuppliedInputs",
+  "adapter",
   "turbo",
 ];
 
@@ -106,6 +119,7 @@ export const ComfyAssetDefinitionSchema = z.object({
   adapterSuppliedInputs: AdapterSuppliedInputsSchema,
   turbo: TurboSchema,
   ...VerdictAxes,
+  ...AdapterIdentity,
 });
 
 export type ComfyAssetDefinition = z.infer<typeof ComfyAssetDefinitionSchema>;
@@ -115,6 +129,7 @@ export const FileAssetDefinitionSchema = z.object({
   path: z.string(),
   type: z.enum(["image", "video", "audio"]).optional(),
   ...VerdictAxes,
+  ...AdapterIdentity,
 });
 export type FileAssetDefinition = z.infer<typeof FileAssetDefinitionSchema>;
 
@@ -127,6 +142,7 @@ export const FalAssetDefinitionSchema = z.object({
   adapterSuppliedInputs: AdapterSuppliedInputsSchema,
   turbo: TurboSchema,
   ...VerdictAxes,
+  ...AdapterIdentity,
 });
 
 export type FalAssetDefinition = z.infer<typeof FalAssetDefinitionSchema>;
@@ -142,6 +158,7 @@ const GGenAssetDefinitionSchema = z.object({
   adapterSuppliedInputs: AdapterSuppliedInputsSchema,
   turbo: TurboSchema,
   ...VerdictAxes,
+  ...AdapterIdentity,
 });
 
 export type GGenAssetDefinition = z.infer<typeof GGenAssetDefinitionSchema>;
@@ -163,6 +180,7 @@ export const LocalAssetDefinitionSchema = z.object({
   mediaType: z.enum(["image", "video", "audio"]),
   inputs: z.record(z.string(), z.unknown()),
   ...VerdictAxes,
+  ...AdapterIdentity,
 });
 
 export type LocalAssetDefinition = z.infer<typeof LocalAssetDefinitionSchema>;

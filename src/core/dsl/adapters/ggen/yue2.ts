@@ -3,8 +3,10 @@ import { defineGGenAsset } from "../../ggen-asset.js";
 export const ggenYue2 = defineGGenAsset({
   operation: "yue2/audio.generate",
   description:
-    "YuE2 — a sung song, or an instrumental with lyrics left empty, from a style line and tagged lyrics, planned as a score and played at the given bpm; length follows the lyrics, and an instrumental often ends short of maxDuration. The first pick for a song or a bed.",
+    "YuE2 — a sung song, or an instrumental with lyrics left empty, from a style line and tagged lyrics, planned as a score and played at the given bpm; length follows the lyrics, and an instrumental often ends short of maxDuration.",
   allowedIn: ["reference", "timeline", "shot"],
+  uses: ["audio.music"],
+  recommendedFor: ["audio.music"],
   guide: "konte/guides/yue2.md",
   inputs: {
     style: { field: "inputs.prompt", type: "prompt", default: "" },

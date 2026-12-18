@@ -37,6 +37,9 @@ import type { Identifier } from "./validate-identifier.js";
 import { validateAssetName } from "./validate-identifier.js";
 import { shiftSongSpan, songSpanOfInputs, withSongSpan } from "./song-window.js";
 import type { PinOccurrence } from "../types/stage-build.js";
+import type { AdapterUse } from "../types/adapter-use.js";
+
+export type { AdapterUse };
 
 export type AdapterBackendKind = "comfy" | "fal" | "ggen" | "local" | "file";
 
@@ -56,6 +59,47 @@ export type AssetDeclarationSite =
   | "upscale";
 
 export type AllowedSites = readonly [AssetDeclarationSite, ...AssetDeclarationSite[]];
+
+// The sites each use's assets are declared in, which an adapter assigned to it has to allow.
+const USE_SITES: Record<AdapterUse, readonly AssetDeclarationSite[]> = {
+  "image.design": ["reference"],
+  "image.view": ["view", "plate"],
+  "image.keyframe": ["shot"],
+  "image.edit": ["patch"],
+  "video.shot": ["shot"],
+  "audio.speech": ["reference", "timeline", "shot"],
+  "audio.music": ["reference", "timeline", "shot"],
+  "audio.sound": ["reference", "timeline", "shot"],
+  "upscale.video": ["upscale"],
+};
+
+/** The `uses` / `recommendedFor` of an adapter's config, checked and spread into its meta. */
+export function useMeta(config: {
+  allowedIn: AllowedSites;
+  uses?: readonly AdapterUse[];
+  recommendedFor?: readonly AdapterUse[];
+}): Pick<AdapterMeta, "uses" | "recommendedFor"> {
+  for (const use of config.uses ?? []) {
+    const missing = USE_SITES[use].filter((site) => !config.allowedIn.includes(site));
+    if (missing.length > 0) {
+      throw new KonteError(
+        "VALIDATION_FAILED",
+        `uses names ${use}, whose assets are declared in ${missing.join(", ")}, which allowedIn does not name`,
+      );
+    }
+  }
+  const stray = (config.recommendedFor ?? []).filter((use) => !config.uses?.includes(use));
+  if (stray.length > 0) {
+    throw new KonteError(
+      "VALIDATION_FAILED",
+      `recommendedFor names ${stray.join(", ")}, which uses does not`,
+    );
+  }
+  return {
+    ...(config.uses?.length ? { uses: config.uses } : {}),
+    ...(config.recommendedFor?.length ? { recommendedFor: config.recommendedFor } : {}),
+  };
+}
 
 // Every `asset()` site, for konte's built-in adapters.
 export const ASSET_SITES = [
@@ -113,6 +157,9 @@ export function adapterGuides(meta: Pick<AdapterMeta, "guide">): readonly string
  * a model slug, an ffmpeg operation.
  */
 export interface AdapterMeta {
+  // The key konte's `adapters` registers a built-in under (see `nameBuiltInAdapters`); a
+  // workspace adapter has none.
+  id?: string;
   backend: AdapterBackendKind;
   mediaType: MediaKind;
   description: string;
@@ -125,6 +172,9 @@ export interface AdapterMeta {
   guide?: string | readonly string[];
   // Where this adapter may be declared. Enforced in `registerAsset` and `upscale()`.
   allowedIn: AllowedSites;
+  // The production steps it can be assigned to, and those of them konte recommends it for.
+  uses?: readonly AdapterUse[];
+  recommendedFor?: readonly AdapterUse[];
   // The negations this model reads as an instruction rather than as an exclusion. A span one of
   // these matches is cut out of a `prompt` or `negativePrompt` value before the prompt check reads
   // it.
@@ -155,6 +205,8 @@ export interface AssetAdapter<TInputs extends Record<string, unknown>, TOutput e
   // before the output's first sample, or null when the output keeps no place on the input's clock.
   // Omitted, a take cut to the song starts where the input it was made from does.
   timeOffset?(inputs: TInputs): number | null;
+  // Set on the adapter `assigned.<use>` hands out: the use it was reached through.
+  assignedAs?: AdapterUse;
 }
 
 export type AnyAssetAdapter = AssetAdapter<Record<string, unknown>, MediaKind>;
@@ -385,6 +437,12 @@ type BrandedMediaAsset<TName extends string, TAdapter extends AnyAssetAdapter> =
  * Declares an asset in the active context: a stage asset inside a `timeline()`/`shot()`, or a
  * shared asset inside `defineReference()` (addressed `reference:<name>`).
  */
+/** Names each built-in by its key, which a definition built on it records (`AdapterIdentity`). */
+export function nameBuiltInAdapters<T extends Record<string, AnyAssetAdapter>>(registry: T): T {
+  for (const [id, adapter] of Object.entries(registry)) adapter.meta.id = id;
+  return registry;
+}
+
 export function asset<TName extends string, TAdapter extends AnyAssetAdapter>(
   name: TName & Identifier<TName>,
   adapter: TAdapter,
@@ -524,6 +582,15 @@ function registerAsset<TName extends string, TAdapter extends AnyAssetAdapter>(
     );
   } finally {
     if (referenceCtx) referenceCtx.activeAssetName = outerAssetName;
+  }
+  if (adapter.meta.id !== undefined || adapter.assignedAs !== undefined) {
+    def = {
+      ...def,
+      adapter: {
+        ...(adapter.meta.id !== undefined && { id: adapter.meta.id }),
+        ...(adapter.assignedAs !== undefined && { assignedAs: adapter.assignedAs }),
+      },
+    };
   }
 
   // A patch build declares the steps of one correction. They are addressed off the source variant,

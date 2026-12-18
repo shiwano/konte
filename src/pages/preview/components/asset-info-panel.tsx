@@ -104,7 +104,7 @@ function Refs({
   );
 }
 
-// One declaration: its backend and ref, the text it fed a model, and every other input with the
+// One declaration: its backend and adapter, the text it fed a model, and every other input with the
 // addresses it consumed.
 function GenerationDetails({
   info,
@@ -119,7 +119,7 @@ function GenerationDetails({
         <span className={`asset-info-backend asset-info-backend--${info.backend}`}>
           {info.backend}
         </span>
-        <code className="asset-info-ref-id">{info.ref}</code>
+        <code className="asset-info-ref-id">{info.adapter}</code>
         {info.deterministic && (
           <span className="asset-info-flag" title={m.deterministicTitle}>
             {m.deterministic}

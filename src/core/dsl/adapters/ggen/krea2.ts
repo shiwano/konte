@@ -2,9 +2,10 @@ import { defineGGenAsset } from "../../ggen-asset.js";
 
 export const ggenKrea2 = defineGGenAsset({
   operation: "krea2/image.generate",
-  description:
-    "Krea 2 Turbo — generate a still from text in eight steps. Choose it for illustrated or stylized references whose line, palette and shading establish the piece's finished look. Describe the subject and target style in words.",
+  description: "Krea 2 Turbo — a still from text in eight steps; leans illustrated and stylized.",
   allowedIn: ["reference", "plate", "timeline", "thumbnail", "shot"],
+  uses: ["image.design"],
+  recommendedFor: ["image.design"],
   guide: "konte/guides/krea2-turbo.md",
   inputs: {
     prompt: { field: "inputs.prompt", type: "prompt", required: true },

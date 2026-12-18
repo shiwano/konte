@@ -35,6 +35,9 @@ describe("computeDefinitionHash", () => {
 
     expect(computeDefinitionHash(comfy({ inputLabels: { prompt: "prompt" } }))).toBe(bare);
     expect(computeDefinitionHash(comfy({ inputLabels: { prompt: "description" } }))).toBe(bare);
+    expect(computeDefinitionHash(comfy({ adapter: { id: "x", assignedAs: "image.design" } }))).toBe(
+      bare,
+    );
   });
 
   it("still moves on anything a backend reads", () => {
@@ -86,10 +89,10 @@ describe("definition fields are classified", () => {
   };
 
   const NON_GENERATIVE: Record<string, readonly string[]> = {
-    comfy: [...VERDICT_AXIS_KEYS, "inputLabels", "adapterSuppliedInputs", "turbo"],
-    file: VERDICT_AXIS_KEYS,
-    fal: [...VERDICT_AXIS_KEYS, "inputLabels", "adapterSuppliedInputs", "turbo"],
-    local: VERDICT_AXIS_KEYS,
+    comfy: [...VERDICT_AXIS_KEYS, "adapter", "inputLabels", "adapterSuppliedInputs", "turbo"],
+    file: [...VERDICT_AXIS_KEYS, "adapter"],
+    fal: [...VERDICT_AXIS_KEYS, "adapter", "inputLabels", "adapterSuppliedInputs", "turbo"],
+    local: [...VERDICT_AXIS_KEYS, "adapter"],
   };
 
   it.each([

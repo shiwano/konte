@@ -5,6 +5,8 @@ export const ggenDrama3 = defineGGenAsset({
   description:
     "Fish Audio Drama 3 — one spoken line acted from cues written into the script, in the voice of a reference clip; with none, the model invents a voice. Multilingual, voice only.",
   allowedIn: ["reference", "timeline", "shot"],
+  uses: ["audio.speech"],
+  recommendedFor: ["audio.speech"],
   guide: "konte/guides/drama3.md",
   inputs: {
     referenceAudio: {

@@ -10,6 +10,8 @@ const ROOT = path.resolve(import.meta.dirname, "..");
 const DSL = path.join(ROOT, "src", "core", "dsl");
 
 const ALLOWED = new Set([
+  // Rebound by the loader before every definition import.
+  "assigned.ts:bound",
   "clip-length-collect.ts:sink",
   "stage-chain.ts:declarationsByInput",
   "image-input-collect.ts:readers",

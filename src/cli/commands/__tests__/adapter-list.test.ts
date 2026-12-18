@@ -9,6 +9,7 @@ const COLUMNS = [
   "ADAPTER",
   "BACKEND",
   "MEDIA",
+  "ASSIGNED",
   "INPUTS",
   "IMPORT",
   "SITES",
@@ -71,8 +72,8 @@ describe("adapter list command", () => {
     });
     expect(rowFor(rows, "ggenMinimaxH3R2v")?.DESCRIPTION).not.toBe("");
 
-    expect(rowFor(rows, "falSeedance25I2v")).toMatchObject({
-      ADAPTER: "adapters.falSeedance25I2v",
+    expect(rowFor(rows, "falSeedance25")).toMatchObject({
+      ADAPTER: "adapters.falSeedance25",
       BACKEND: "fal",
       IMPORT: "konte",
     });
@@ -127,7 +128,7 @@ describe("adapter list command", () => {
   it("honours an explicit --backend that is not configured, and says so", async () => {
     const { stdout } = await runCapture(["adapter", "list", "--backend", "fal"], workspaceDir);
 
-    expect(stdout).toContain("falSeedance25I2v");
+    expect(stdout).toContain("falSeedance25");
     expect(stdout).toContain("fal is not configured");
     expect(stdout).toContain("FAL_KEY");
   });
@@ -139,7 +140,7 @@ describe("adapter list command", () => {
 
     const { stdout } = await runCapture(["adapter", "list", "--kind", "video"], workspaceDir);
 
-    expect(stdout).toContain("falSeedance25T2v");
+    expect(stdout).toContain("falSeedance25");
     expect(stdout).toContain("konte.config.json failed to load");
   });
 
@@ -185,12 +186,12 @@ describe("adapter list command", () => {
     expect(rows.some((row) => row.BACKEND === "fal")).toBe(true);
   });
 
-  it("reports each adapter's required inputs, so a caller can tell I2V from T2V", async () => {
+  it("reports each adapter's required inputs", async () => {
     const rows = await listRows(["--all"]);
     const required = (name: string) => rowFor(rows, name)?.INPUTS;
 
-    expect(required("falSeedance25I2v")).toBe("prompt, image");
-    expect(required("falSeedance25T2v")).toBe("prompt");
+    expect(required("falSeedance25")).toBe("prompt");
+    expect(required("falNanoBanana2Edit")).toBe("prompt, inputImage");
     expect(required("ggenMinimaxH3R2v")).toBe("image1, prompt");
     expect(required("imageKrea2TurboT2i")).toBe("-");
   });

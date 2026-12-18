@@ -8,7 +8,7 @@ A shipped adapter is a typed wrapper around one hosted model, built into konte a
 
 ## Where things live
 
-- Adapter: `src/core/dsl/adapters/fal/<model>.ts` — one file may export several modes (e.g. `falSeedance25T2v` / `falSeedance25I2v`).
+- Adapter: `src/core/dsl/adapters/fal/<model>.ts` — one file may export several adapters (e.g. `falNanoBanana2` / `falNanoBanana2Edit`); a model served by several endpoints is one adapter routed by `endpoints` (`falSeedance25`).
 - Builder: `defineFalAsset` (`src/core/dsl/fal-asset.ts`) — read it once; it is the source of truth for input semantics.
 - Registration: add each export to `modelAdapters` (`src/core/dsl/adapters/models.ts`); `konte adapter list` tables every `adapters.*` adapter's `meta`, and `adapter show <adapter>` adds the input schema and the craft guide's path, never its body.
 

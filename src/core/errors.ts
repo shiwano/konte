@@ -37,6 +37,8 @@ export type KonteErrorCode =
   | "RENAME_JOB_ACTIVE"
   | "ASSET_NOT_FOUND"
   | "ADAPTER_NOT_FOUND"
+  // `assigned.<use>` read with no adapter assigned to the use.
+  | "ADAPTER_NOT_ASSIGNED"
   | "GENERATION_FAILED"
   | "SUBMISSION_UNCONFIRMED"
   | "JOB_NOT_FOUND"

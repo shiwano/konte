@@ -14,6 +14,8 @@ import {
   assertTurboInputs,
   buildMetaInputs,
   type AllowedSites,
+  type AdapterUse,
+  useMeta,
   type AssetAdapter,
 } from "./adapter.js";
 import { recordClipLength } from "./clip-length-collect.js";
@@ -194,6 +196,8 @@ export interface GGenAssetConfig<
   allowedIn: AllowedSites;
   // See `AdapterMeta.minPixels`. Needs one `width` and one `height` input.
   minPixels?: number;
+  uses?: readonly AdapterUse[];
+  recommendedFor?: readonly AdapterUse[];
 }
 
 // Where a definition keeps an input no request field takes, so a call site that moves it moves the
@@ -371,6 +375,7 @@ export function defineGGenAsset<
       ...(config.spokenTextPattern ? { spokenTextPattern: config.spokenTextPattern } : {}),
       ...(config.spokenCuePattern ? { spokenCuePattern: config.spokenCuePattern } : {}),
       allowedIn: config.allowedIn,
+      ...useMeta(config),
       ...(config.minPixels !== undefined ? { minPixels: config.minPixels } : {}),
     },
     createDefinition(userInputs: GGenCallOptions<TInputs, TDerived>): GGenAssetDefinition {

@@ -131,6 +131,11 @@ export async function loadAdapterCatalog(workspaceRoot: string): Promise<Adapter
   return { entries, errors };
 }
 
+/** How `konte adapter list` and `assignedAdapters` name an adapter. */
+export function catalogName(entry: Pick<AdapterCatalogEntry, "name" | "importFrom">): string {
+  return entry.importFrom === PREBUILT_IMPORT ? `adapters.${entry.name}` : entry.name;
+}
+
 export function filterCatalog(
   entries: AdapterCatalogEntry[],
   filters: { backend?: AdapterBackendKind; kind?: AdapterMeta["mediaType"] },

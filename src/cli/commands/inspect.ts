@@ -1,4 +1,8 @@
 import type { Command } from "commander";
+import { loadAdapterCatalog } from "../../core/adapter-catalog.js";
+import { definitionAdapterLine } from "../../core/adapter-assignment.js";
+import { loadKonteConfig } from "../../core/config.js";
+import { workspaceRootOrNull } from "../../core/workspace-context.js";
 import {
   classifyTargetArg,
   isOverlayAddress,
@@ -341,6 +345,8 @@ async function inspectAsset(videoRoot: string, address: string): Promise<void> {
   }));
   console.log(`Address: ${address}`);
   console.log(`Kind: ${assetDef.kind}`);
+  const adapterLine = await inspectedAdapterLine(assetDef);
+  if (adapterLine) console.log(`Adapter: ${adapterLine}`);
   if (plateFrame !== null) {
     console.log(`Within: ${plateFrame.within ?? "root"}`);
     console.log(`Framing: ${plateFrame.framing}`);
@@ -974,4 +980,18 @@ continuous seam runs into the frame; of several, the first is the "opening" and 
         }
       },
     );
+}
+
+async function inspectedAdapterLine(def: AssetDefinition): Promise<string | null> {
+  const workspaceRoot = workspaceRootOrNull();
+  if (!workspaceRoot || def.kind === "file") return null;
+  try {
+    const [catalog, config] = await Promise.all([
+      loadAdapterCatalog(workspaceRoot),
+      loadKonteConfig(workspaceRoot),
+    ]);
+    return definitionAdapterLine(def, catalog.entries, config.assignedAdapters);
+  } catch {
+    return null;
+  }
 }

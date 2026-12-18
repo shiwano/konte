@@ -9,6 +9,28 @@ import { declareScope } from "../../scope.js";
 import { renderTable } from "../../table.js";
 import { isAdapterConfigured } from "../../../backends/backend-policy.js";
 import { backendPolicy, formatSites } from "./list.js";
+import { ADAPTER_USES, assignedKey } from "../../../core/types/adapter-use.js";
+
+const ASSIGNED_PREFIX = "assigned.";
+
+function assignedName(name: string, config: KonteConfig | null): string {
+  const key = name.slice(ASSIGNED_PREFIX.length);
+  const use = ADAPTER_USES.find((u) => assignedKey(u) === key);
+  if (!use) {
+    throw new KonteError(
+      "ADAPTER_NOT_FOUND",
+      `No use "${key}" — uses: ${ADAPTER_USES.map(assignedKey).join(", ")}`,
+    );
+  }
+  const assigned = config?.assignedAdapters?.[use];
+  if (!assigned) {
+    throw new KonteError(
+      "ADAPTER_NOT_ASSIGNED",
+      `${use} has no adapter assigned — \`konte adapter assign --recommended\` assigns every unassigned use`,
+    );
+  }
+  return assigned;
+}
 
 const ADAPTERS_PREFIX = "adapters.";
 
@@ -194,15 +216,19 @@ export function registerAdapterShowCommand(program: Command): void {
         "endpoint id — matched by its bare name, without any path or\n" +
         "`.json`. When that names several sibling adapters (a model's t2v and i2v), each is printed.\n" +
         "\nExamples:\n" +
-        "  konte adapter show falSeedance25T2v   Schema + guide for the FAL Seedance T2V adapter\n" +
+        "  konte adapter show assigned.videoShot The adapter assigned to video.shot\n" +
+        "  konte adapter show falSeedance25      Schema + guide for the FAL Seedance adapter\n" +
         "  konte adapter show myComfyAsset       A workspace adapter under adapters/\n" +
         "  konte adapter show image_krea2_turbo_t2i  By its ComfyUI workflow filename",
     )
     .action(async (name: string) => {
       const workspaceRoot = requireWorkspaceRoot();
       const catalog = await loadAdapterCatalog(workspaceRoot);
-      const matches = resolveEntries(catalog.entries, name);
       const { config } = await backendPolicy(workspaceRoot);
+      const matches = resolveEntries(
+        catalog.entries,
+        name.startsWith(ASSIGNED_PREFIX) ? assignedName(name, config) : name,
+      );
       const decorated = matches.map((entry) => ({
         entry,
         // null when konte.config.json could not be read: nothing is known about the vendors, so the
