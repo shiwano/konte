@@ -14983,7 +14983,10 @@ export interface components {
         bpm?: number;
         /** @default 1 */
         cfgScale?: number;
-        /** @default 30 */
+        /**
+         * @description Whole seconds; a fraction is dropped.
+         * @default 30
+         */
         duration?: number;
         /** @default E minor */
         keyscale?: string;
@@ -15104,20 +15107,6 @@ export interface components {
        * @description HTTP or HTTPS source used when `file` is missing.
        */
       url?: string;
-    };
-    Device: {
-      index: number;
-      /**
-       * Format: int64
-       * @description Bytes.
-       */
-      memoryFree: number;
-      /**
-       * Format: int64
-       * @description Bytes.
-       */
-      memoryTotal: number;
-      name: string;
     };
     Error: {
       error: components["schemas"]["ErrorDetail"];
@@ -15525,7 +15514,7 @@ export interface components {
       };
     };
     GuideMedia: {
-      /** @description Must be less than `params.length`. */
+      /** @description Must be less than the frame count: `params.length` rounded up to 5 + 17n. */
       frame: number;
       /** @description As in `MediaRef`. */
       path?: string;
@@ -15536,11 +15525,25 @@ export interface components {
       backend: "cuda" | "rocm" | "vulkan" | "metal" | "cpu";
       /** @description `index` of the device in `devices` that runs jobs. */
       device: number;
-      devices: components["schemas"]["Device"][];
+      devices: components["schemas"]["HealthDevice"][];
       loaded: null | components["schemas"]["LoadedSession"];
       /** @enum {string} */
       status: "ready";
       version: string;
+    };
+    HealthDevice: {
+      index: number;
+      /**
+       * Format: int64
+       * @description Bytes.
+       */
+      memoryFree: number;
+      /**
+       * Format: int64
+       * @description Bytes.
+       */
+      memoryTotal: number;
+      name: string;
     };
     Ideogram4ImageGenerateRequest: {
       components?: {
@@ -15729,6 +15732,8 @@ export interface components {
     };
     JobError: {
       code: components["schemas"]["ErrorCode"];
+      /** @description Request field that caused the error, such as `formats.frame`. */
+      field?: string;
       message: string;
     };
     JobLog: {
@@ -16193,14 +16198,7 @@ export interface components {
         images?: components["schemas"]["MediaRef"][];
         prompt: string;
         /** @default [] */
-        videos?: (
-          | components["schemas"]["MediaRef"]
-          | {
-              audio?: components["schemas"]["MediaRef"];
-              fps: number;
-              frames: components["schemas"]["MediaRef"][];
-            }
-        )[];
+        videos?: components["schemas"]["VideoInput"][];
         width: number;
       };
       /**
@@ -16890,14 +16888,7 @@ export interface components {
             audio: "wav" | "ogg";
           };
       inputs: {
-        videos: (
-          | components["schemas"]["MediaRef"]
-          | {
-              audio?: components["schemas"]["MediaRef"];
-              fps: number;
-              frames: components["schemas"]["MediaRef"][];
-            }
-        )[];
+        videos: components["schemas"]["VideoInput"][];
       };
       /**
        * @description discriminator enum property added by openapi-typescript
@@ -16968,14 +16959,7 @@ export interface components {
             audio: "wav" | "ogg";
           };
       inputs: {
-        videos: (
-          | components["schemas"]["MediaRef"]
-          | {
-              audio?: components["schemas"]["MediaRef"];
-              fps: number;
-              frames: components["schemas"]["MediaRef"][];
-            }
-        )[];
+        videos: components["schemas"]["VideoInput"][];
       };
       /**
        * @description discriminator enum property added by openapi-typescript
@@ -16987,7 +16971,10 @@ export interface components {
         resolution?: number;
         /** Format: int64 */
         seed?: number;
-        /** @description Must be 4n + 1. */
+        /**
+         * @description Must be 4n + 1.
+         * @default 5
+         */
         temporalChunkSize?: number;
       };
     };
@@ -17252,8 +17239,12 @@ export interface components {
         audio?: "wav" | "ogg";
       };
       inputs: {
-        /** @default  */
+        /**
+         * @description Must not contain `|`.
+         * @default
+         */
         negativePrompt?: string;
+        /** @description Must not contain `|`. */
         prompt: string;
       };
       /**
@@ -17282,6 +17273,13 @@ export interface components {
       upload: components["schemas"]["UploadId"];
     };
     UploadId: string;
+    VideoInput:
+      | components["schemas"]["MediaRef"]
+      | {
+          audio?: components["schemas"]["MediaRef"];
+          fps: number;
+          frames: components["schemas"]["MediaRef"][];
+        };
     VideoOutput: {
       audio?: {
         channels: number;
@@ -19279,6 +19277,12 @@ export declare const adapters: {
           readonly type: "video";
           readonly list: true;
           readonly required: true;
+        };
+        readonly scale: {
+          readonly field: "params.scale";
+          readonly type: "number";
+          readonly default: 2;
+          readonly description: "2 or 4; must match the weights `ggen.components.relay_vsr` loads.";
         };
         readonly seed: {
           readonly field: "params.seed";
