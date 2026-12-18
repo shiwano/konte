@@ -29,6 +29,6 @@ konte export video
 
 ## Delivery (upscale at export time)
 
-- If `export.delivery` is declared, export first runs the upscale chain at reserved `#delivery` addresses, then assembles at delivery resolution — `video:shot.<id>.motion#delivery` (per-layer) or `video:shot.<id>#composition#delivery` (per-frame).
-- `#delivery` targets are ordinary visible assets, cached on the composition's identity — an unchanged shot is never re-upscaled.
+- If `export.delivery` is declared, export first runs the upscale chain at reserved `#delivery` addresses, then assembles at delivery resolution — one per video layer, `video:shot.<id>.motion#delivery`.
+- `#delivery` targets are ordinary visible assets, cached on the source layer's take — an unchanged layer is never re-upscaled.
 - A delivery/upscale config the treatment did not agree → confirm the target resolution with the human first, then set `direction.policy.format.size.delivery` and wire `export.delivery.upscale` per `authoring-guide`.

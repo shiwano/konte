@@ -64,10 +64,9 @@ function build(p: RenderPlan, overrides: Partial<Parameters<typeof buildManifest
     allowUnaccepted: false,
     exportSignature: "sig-abc123",
     size: p.format.size,
-    deliveryUpscale: null,
+    deliveryUpscale: false,
     canvas: FORMAT.size,
     deliverySubstitutions: new Map<string, Record<string, DeliverySubstitution>>(),
-    frameDeliveryVariants: new Map<string, { address: string; variantId: string }>(),
     ...overrides,
   });
 }
@@ -136,12 +135,12 @@ describe("buildManifest", () => {
         }),
       ]),
       {
-        deliveryUpscale: "video",
+        deliveryUpscale: true,
         deliverySubstitutions: new Map([["01", { motion: substitution }]]),
       },
     );
 
-    expect(manifest.deliveryUpscale).toBe("video");
+    expect(manifest.deliveryUpscale).toBe(true);
     // The upscale has no place in the definition graph, so it is recorded beside its source.
     expect(manifest.variants).toEqual({
       "video:shot.01.motion": { variantId: "v-aaa", accepted: true },
@@ -149,28 +148,20 @@ describe("buildManifest", () => {
     });
   });
 
-  it("adds the upscaled composite under frame delivery, over the layers it was made from", () => {
-    const manifest = build(
-      plan([
-        shot({
-          resolvedVariants: { motion: "v-aaa" },
-          resolvedFiles: {
-            motion: variantFile("video:shot.01.motion", "v-aaa", "out.mp4"),
-          },
-        }),
-      ]),
-      {
-        deliveryUpscale: "frame",
-        frameDeliveryVariants: new Map([
-          ["01", { address: "video:shot.01#composition#delivery", variantId: "v-frame" }],
-        ]),
-      },
+  it("reads a manifest that named its upscale mode as upscaled", () => {
+    const manifest = build(plan([shot()]));
+    for (const [written, read] of [
+      ["video", true],
+      ["frame", true],
+      [null, false],
+    ] as const) {
+      expect(
+        ExportManifestSchema.parse({ ...manifest, deliveryUpscale: written }).deliveryUpscale,
+      ).toBe(read);
+    }
+    expect(ExportManifestSchema.safeParse({ ...manifest, deliveryUpscale: "false" }).success).toBe(
+      false,
     );
-
-    expect(Object.keys(manifest.variants)).toEqual([
-      "video:shot.01#composition#delivery",
-      "video:shot.01.motion",
-    ]);
   });
 
   it("marks a variant that was not accepted at render time", () => {

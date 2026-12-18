@@ -74,7 +74,7 @@ function manifest(overrides: Record<string, unknown> = {}) {
     fps: 30,
     size: { width: 1920, height: 1080 },
     canvas: { width: 1280, height: 720 },
-    deliveryUpscale: "video",
+    deliveryUpscale: true,
     thumbnail: null,
     variants: {
       "video:shot.01.motion#delivery": { variantId: "v-abc", accepted: true },
@@ -181,7 +181,7 @@ describe("probe export", () => {
 
     expect(stdout).toContain("2026-07-16T00:00:00.000Z");
     expect(stdout).toContain("konte 0.0.1");
-    expect(stdout).toMatch(/delivery +1920×1080, scaled ×1\.5 from 1280×720 \(upscale\.video\)$/m);
+    expect(stdout).toMatch(/delivery +1920×1080, scaled ×1\.5 from 1280×720 \(upscaled\)$/m);
     expect(stdout).not.toContain("rough cut");
   });
 
@@ -193,7 +193,7 @@ describe("probe export", () => {
         manifest({
           size: { width: 1280, height: 720 },
           canvas: { width: 1248, height: 704 },
-          deliveryUpscale: null,
+          deliveryUpscale: false,
         }),
       ) + "\n",
     );
@@ -211,7 +211,7 @@ describe("probe export", () => {
         manifest({
           size: { width: 1248, height: 704 },
           canvas: { width: 1248, height: 704 },
-          deliveryUpscale: null,
+          deliveryUpscale: false,
         }),
       ) + "\n",
     );

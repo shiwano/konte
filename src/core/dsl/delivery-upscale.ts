@@ -6,15 +6,10 @@ import { assemblePromptInputs } from "./prompt-structure.js";
 
 /**
  * Apply an upscale adapter to its inputs, returning the definition (AssetDefinition). Used
- * inside `export.delivery.upscale.video` / `.frame` to wire konte's injected
- * inputs into the chosen adapter:
+ * inside `export.delivery.upscale` to wire konte's injected inputs into the chosen adapter:
  *
- *   upscale: {
- *     video: ({ video, width, height }) =>
- *       upscale(adapters.ggenSeedvr2Upscale, { video, resolution: Math.min(width, height) }),
- *     // or, for a scale-factor upscaler:
- *     frame: ({ video, scale }) => upscale(someUpscaler, { video, scale }),
- *   }
+ *   upscale: ({ video, width, height }) =>
+ *     upscale(adapters.ggenSeedvr2Upscale, { video, resolution: Math.min(width, height) }),
  *
  * The adapter's input names drive completion, so you only pass what that upscaler takes.
  *

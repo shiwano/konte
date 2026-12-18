@@ -43,7 +43,7 @@ const VIDEO = {
   stage: "video" as const,
   format: { size: { width: 1280, height: 720 }, fps: 24 },
   typography: { lang: "en" as const },
-  export: { delivery: { size: { width: 1920, height: 1080 }, upscale: { video: fn } } },
+  export: { delivery: { size: { width: 1920, height: 1080 }, upscale: fn } },
   shots: [{ id: "01", duration: 3, assets: {} }],
 } as unknown as VideoDefinition;
 

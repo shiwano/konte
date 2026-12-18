@@ -294,19 +294,8 @@ export async function mixAudioTracks(options: {
 export async function concatenateShots(options: {
   inputFiles: string[];
   outputFile: string;
-  // Re-encode to a uniform codec instead of stream-copying. Stream copy (`-c copy`) only
-  // works when every input shares codec/pixel-format/timebase; frame-delivery stitches
-  // composites from arbitrary upscalers, so it must re-encode to avoid A/V desync or failure.
-  reencode?: boolean;
-  // Conform the output to this frame rate (re-encode only). Frame-delivery composites inherit
-  // each upscaler's fps, which can diverge from the video's format.fps; forcing `-r` pins the
-  // delivered picture to the declared rate.
-  fps?: number;
-  // Cut this frame from the centre of the picture. Frame delivery never re-composites, so the
-  // delivery overshoot is trimmed here rather than in the browser. Implies a re-encode.
-  crop?: { width: number; height: number };
 }): Promise<void> {
-  const { inputFiles, outputFile, reencode = false, fps, crop } = options;
+  const { inputFiles, outputFile } = options;
 
   await fs.mkdir(path.dirname(outputFile), { recursive: true });
 
@@ -316,34 +305,7 @@ export async function concatenateShots(options: {
 
   try {
     await fs.writeFile(listFile, listContent, "utf-8");
-
-    const codecArgs =
-      reencode || crop
-        ? [
-            "-c:v",
-            "libx264",
-            "-pix_fmt",
-            "yuv420p",
-            ...(fps !== undefined ? ["-r", String(fps)] : []),
-            ...AAC_STEREO_ARGS,
-          ]
-        : ["-c", "copy"];
-    const cropArgs = crop
-      ? ["-vf", `crop=${crop.width}:${crop.height}:(in_w-${crop.width})/2:(in_h-${crop.height})/2`]
-      : [];
-    const args = [
-      "-y",
-      "-f",
-      "concat",
-      "-safe",
-      "0",
-      "-i",
-      listFile,
-      ...cropArgs,
-      ...codecArgs,
-      outputFile,
-    ];
-
+    const args = ["-y", "-f", "concat", "-safe", "0", "-i", listFile, "-c", "copy", outputFile];
     await runFfmpeg(args, "ffmpeg concatenateShots failed");
   } finally {
     await fs.rm(tmpDir, { recursive: true, force: true });

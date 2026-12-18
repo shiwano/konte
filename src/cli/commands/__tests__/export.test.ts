@@ -172,7 +172,7 @@ export default defineVideo(direction, {
   thumbnail: false,
   export: {
     delivery: {
-      upscale: { frame: ({ video, width, height }) => upscale(upscaleComfy, { video, width, height }) },
+      upscale: ({ video, width, height }) => upscale(upscaleComfy, { video, width, height }),
     },
   },
   timeline: ({ shot }) => ({
@@ -184,14 +184,11 @@ export default defineVideo(direction, {
 });
 `;
 
-// A per-layer upscaler declaring a model its ComfyUI has to download first.
+// An upscaler declaring a model its ComfyUI has to download first.
 const VIDEO_WITH_MODEL_UPSCALE_TSX = VIDEO_WITH_UPSCALE_TSX.replace(
   `description: "test upscaler",`,
   `description: "test upscaler",
   models: [{ filename: "upscaler.safetensors", type: "upscale", url: "https://example.com/upscaler.safetensors" }],`,
-).replace(
-  "upscale: { frame: ({ video, width, height }) =>",
-  "upscale: { video: ({ video, width, height }) =>",
 );
 
 // Shot 01 developed, shot 02 undeveloped — a shot with no motion at all, which no flag overrides.
@@ -579,7 +576,7 @@ describe("export delivery gate", () => {
     const { stdout } = await run(["status"], projectDir);
     expect(stdout).not.toContain("ready to export");
     expect(stdout).toContain("no delivery upscaler");
-    expect(stdout).toContain("(edit video.tsx) — Wire export.delivery.upscale.video or .frame");
+    expect(stdout).toContain("(edit video.tsx) — Wire export.delivery.upscale, or raise");
     expect(stdout).not.toContain("konte export video");
   });
 

@@ -381,13 +381,10 @@ export type ThumbnailCompose = {
 };
 
 /**
- * What konte hands a delivery upscale function at export time: the source `video` (a
- * placeholder so the dependency graph wires it up), the `scale` factor (delivery/working),
- * and the absolute target `width`/`height`. The user threads whichever its upscaler needs —
- * scale-based upscalers use `scale`, absolute/preset ones use `width`/`height`.
- *   - `video` mode: source = one video layer; width/height = the layer's real size × scale
- *     (ffprobed at export, AR-preserving).
- *   - `frame` mode: source = the composited shot (working res); width/height = delivery size.
+ * What konte hands a delivery upscale function at export time: the source `video` (one video
+ * layer), the `scale` factor (delivery/working), and the absolute target `width`/`height` — the
+ * layer's real size × scale (ffprobed at export, AR-preserving). The user threads whichever its
+ * upscaler needs.
  */
 export type DeliveryUpscaleInput = {
   video: MediaAsset<"video">;
@@ -408,18 +405,12 @@ const deliveryUpscaleFnSchema = z.custom<DeliveryUpscaleFn>((v) => typeof v === 
  * Optional "delivery" config, under the video's `export`. `size` is the delivery resolution
  * (from `direction.policy.format.size.delivery`); `upscale` is the author's upscaler in video.tsx.
  * Both are optional — either half may be declared alone, validated at export (`DELIVERY_*`) not at
- * load. `upscale.video` upscales each video layer then re-composites at delivery res (text/overlays
- * stay native — sharp); `upscale.frame` upscales the whole composited shot (any upscaler, incl.
- * preset — text upscaled with the frame). A video with no `delivery` ships at working size.
+ * load. `upscale` upscales each video layer, then the composition is re-rendered at delivery res
+ * (text/overlays render native). A video with no `delivery` ships at working size.
  */
 const DeliverySchema = z.object({
   size: z.object({ width: z.number(), height: z.number() }).optional(),
-  upscale: z
-    .object({
-      video: deliveryUpscaleFnSchema.optional(),
-      frame: deliveryUpscaleFnSchema.optional(),
-    })
-    .optional(),
+  upscale: deliveryUpscaleFnSchema.optional(),
 });
 export type Delivery = z.infer<typeof DeliverySchema>;
 

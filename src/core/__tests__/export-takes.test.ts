@@ -38,7 +38,7 @@ async function writeManifest(variants: Record<string, string>): Promise<void> {
     fps: 24,
     size: { width: 1280, height: 720 },
     canvas: { width: 1280, height: 720 },
-    deliveryUpscale: null,
+    deliveryUpscale: false,
     thumbnail: null,
     renditions: [],
     variants: Object.fromEntries(

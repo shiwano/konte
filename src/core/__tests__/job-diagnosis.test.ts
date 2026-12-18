@@ -33,7 +33,6 @@ function generationJob(patch: Partial<GenerationJob> = {}): GenerationJob {
       workflowHash: null,
       inputHash: null,
       resolvedDependencies: {},
-      compositionCacheKeys: {},
     },
     lease: { owner: "w-alive", expiresAt: iso(-30_000) },
     progress: null,

@@ -50,12 +50,8 @@ export interface JobRequest {
   // dependent builds on the freshly rerolled upstream variant even when an older one is
   // still accepted. Resolved to the variant's file at submit time (see trySubmitJob).
   pinnedDeps?: Record<string, string>;
-  // Dependencies already resolved to files, for an input no address resolves (a delivery
-  // upscale's rendered composite).
+  // Dependencies already resolved to files (a delivery upscale's source layer).
   resolvedDeps?: Record<string, string>;
-  // Places files the job reads once its variant id exists, returning them as resolved deps.
-  placeSources?: (variantId: string) => Promise<Record<string, string>>;
-  compositionCacheKeys?: Record<string, string>;
   deliveryTarget?: DeliveryTarget | null;
   patchFinalize?: PatchFinalize | null;
   // The in-flight variants, picked from the job listing read under the state lock, that are
@@ -184,16 +180,14 @@ export async function registerJobsBatch(
       for (const { slot, req, backendKind, definitionHash, dependsOnJobs, ids } of reserved) {
         const pinnedDeps = req.pinnedDeps ?? {};
         for (const vid of ids) {
-          const placed = (await req.placeSources?.(vid)) ?? {};
           await jobManager.createJob({
             address: req.address,
             variantId: vid,
-            resolvedDeps: { ...req.resolvedDeps, ...placed },
+            resolvedDeps: req.resolvedDeps ?? {},
             backendKind,
             comfyTarget: req.assetDef.kind === "comfy" ? (req.comfyTarget ?? null) : null,
             dependsOnAssets: [...(req.deps ?? [])],
             dependsOnJobs,
-            compositionCacheKeys: req.compositionCacheKeys,
             metadata: {
               definitionHash,
               ...(Object.keys(pinnedDeps).length > 0 ? { pinnedDeps } : {}),

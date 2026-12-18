@@ -7633,13 +7633,10 @@ export type ThumbnailCompose = {
   still: LocalAssetDefinition;
 };
 /**
- * What konte hands a delivery upscale function at export time: the source `video` (a
- * placeholder so the dependency graph wires it up), the `scale` factor (delivery/working),
- * and the absolute target `width`/`height`. The user threads whichever its upscaler needs —
- * scale-based upscalers use `scale`, absolute/preset ones use `width`/`height`.
- *   - `video` mode: source = one video layer; width/height = the layer's real size × scale
- *     (ffprobed at export, AR-preserving).
- *   - `frame` mode: source = the composited shot (working res); width/height = delivery size.
+ * What konte hands a delivery upscale function at export time: the source `video` (one video
+ * layer), the `scale` factor (delivery/working), and the absolute target `width`/`height` — the
+ * layer's real size × scale (ffprobed at export, AR-preserving). The user threads whichever its
+ * upscaler needs.
  */
 export type DeliveryUpscaleInput = {
   video: MediaAsset<"video">;
@@ -7672,24 +7669,7 @@ declare const DeliverySchema: z.ZodObject<
         }
       >
     >;
-    upscale: z.ZodOptional<
-      z.ZodObject<
-        {
-          video: z.ZodOptional<z.ZodType<DeliveryUpscaleFn, z.ZodTypeDef, DeliveryUpscaleFn>>;
-          frame: z.ZodOptional<z.ZodType<DeliveryUpscaleFn, z.ZodTypeDef, DeliveryUpscaleFn>>;
-        },
-        "strip",
-        z.ZodTypeAny,
-        {
-          video?: DeliveryUpscaleFn | undefined;
-          frame?: DeliveryUpscaleFn | undefined;
-        },
-        {
-          video?: DeliveryUpscaleFn | undefined;
-          frame?: DeliveryUpscaleFn | undefined;
-        }
-      >
-    >;
+    upscale: z.ZodOptional<z.ZodType<DeliveryUpscaleFn, z.ZodTypeDef, DeliveryUpscaleFn>>;
   },
   "strip",
   z.ZodTypeAny,
@@ -7700,12 +7680,7 @@ declare const DeliverySchema: z.ZodObject<
           height: number;
         }
       | undefined;
-    upscale?:
-      | {
-          video?: DeliveryUpscaleFn | undefined;
-          frame?: DeliveryUpscaleFn | undefined;
-        }
-      | undefined;
+    upscale?: DeliveryUpscaleFn | undefined;
   },
   {
     size?:
@@ -7714,12 +7689,7 @@ declare const DeliverySchema: z.ZodObject<
           height: number;
         }
       | undefined;
-    upscale?:
-      | {
-          video?: DeliveryUpscaleFn | undefined;
-          frame?: DeliveryUpscaleFn | undefined;
-        }
-      | undefined;
+    upscale?: DeliveryUpscaleFn | undefined;
   }
 >;
 export type Delivery = z.infer<typeof DeliverySchema>;
@@ -7804,24 +7774,7 @@ declare const ExportSchema: z.ZodObject<
               }
             >
           >;
-          upscale: z.ZodOptional<
-            z.ZodObject<
-              {
-                video: z.ZodOptional<z.ZodType<DeliveryUpscaleFn, z.ZodTypeDef, DeliveryUpscaleFn>>;
-                frame: z.ZodOptional<z.ZodType<DeliveryUpscaleFn, z.ZodTypeDef, DeliveryUpscaleFn>>;
-              },
-              "strip",
-              z.ZodTypeAny,
-              {
-                video?: DeliveryUpscaleFn | undefined;
-                frame?: DeliveryUpscaleFn | undefined;
-              },
-              {
-                video?: DeliveryUpscaleFn | undefined;
-                frame?: DeliveryUpscaleFn | undefined;
-              }
-            >
-          >;
+          upscale: z.ZodOptional<z.ZodType<DeliveryUpscaleFn, z.ZodTypeDef, DeliveryUpscaleFn>>;
         },
         "strip",
         z.ZodTypeAny,
@@ -7832,12 +7785,7 @@ declare const ExportSchema: z.ZodObject<
                 height: number;
               }
             | undefined;
-          upscale?:
-            | {
-                video?: DeliveryUpscaleFn | undefined;
-                frame?: DeliveryUpscaleFn | undefined;
-              }
-            | undefined;
+          upscale?: DeliveryUpscaleFn | undefined;
         },
         {
           size?:
@@ -7846,12 +7794,7 @@ declare const ExportSchema: z.ZodObject<
                 height: number;
               }
             | undefined;
-          upscale?:
-            | {
-                video?: DeliveryUpscaleFn | undefined;
-                frame?: DeliveryUpscaleFn | undefined;
-              }
-            | undefined;
+          upscale?: DeliveryUpscaleFn | undefined;
         }
       >
     >;
@@ -7891,12 +7834,7 @@ declare const ExportSchema: z.ZodObject<
                 height: number;
               }
             | undefined;
-          upscale?:
-            | {
-                video?: DeliveryUpscaleFn | undefined;
-                frame?: DeliveryUpscaleFn | undefined;
-              }
-            | undefined;
+          upscale?: DeliveryUpscaleFn | undefined;
         }
       | undefined;
     renditions?:
@@ -7916,12 +7854,7 @@ declare const ExportSchema: z.ZodObject<
                 height: number;
               }
             | undefined;
-          upscale?:
-            | {
-                video?: DeliveryUpscaleFn | undefined;
-                frame?: DeliveryUpscaleFn | undefined;
-              }
-            | undefined;
+          upscale?: DeliveryUpscaleFn | undefined;
         }
       | undefined;
     renditions?:
@@ -10292,26 +10225,7 @@ declare const VideoDefinitionSchema: z.ZodObject<
                   >
                 >;
                 upscale: z.ZodOptional<
-                  z.ZodObject<
-                    {
-                      video: z.ZodOptional<
-                        z.ZodType<DeliveryUpscaleFn, z.ZodTypeDef, DeliveryUpscaleFn>
-                      >;
-                      frame: z.ZodOptional<
-                        z.ZodType<DeliveryUpscaleFn, z.ZodTypeDef, DeliveryUpscaleFn>
-                      >;
-                    },
-                    "strip",
-                    z.ZodTypeAny,
-                    {
-                      video?: DeliveryUpscaleFn | undefined;
-                      frame?: DeliveryUpscaleFn | undefined;
-                    },
-                    {
-                      video?: DeliveryUpscaleFn | undefined;
-                      frame?: DeliveryUpscaleFn | undefined;
-                    }
-                  >
+                  z.ZodType<DeliveryUpscaleFn, z.ZodTypeDef, DeliveryUpscaleFn>
                 >;
               },
               "strip",
@@ -10323,12 +10237,7 @@ declare const VideoDefinitionSchema: z.ZodObject<
                       height: number;
                     }
                   | undefined;
-                upscale?:
-                  | {
-                      video?: DeliveryUpscaleFn | undefined;
-                      frame?: DeliveryUpscaleFn | undefined;
-                    }
-                  | undefined;
+                upscale?: DeliveryUpscaleFn | undefined;
               },
               {
                 size?:
@@ -10337,12 +10246,7 @@ declare const VideoDefinitionSchema: z.ZodObject<
                       height: number;
                     }
                   | undefined;
-                upscale?:
-                  | {
-                      video?: DeliveryUpscaleFn | undefined;
-                      frame?: DeliveryUpscaleFn | undefined;
-                    }
-                  | undefined;
+                upscale?: DeliveryUpscaleFn | undefined;
               }
             >
           >;
@@ -10382,12 +10286,7 @@ declare const VideoDefinitionSchema: z.ZodObject<
                       height: number;
                     }
                   | undefined;
-                upscale?:
-                  | {
-                      video?: DeliveryUpscaleFn | undefined;
-                      frame?: DeliveryUpscaleFn | undefined;
-                    }
-                  | undefined;
+                upscale?: DeliveryUpscaleFn | undefined;
               }
             | undefined;
           renditions?:
@@ -10407,12 +10306,7 @@ declare const VideoDefinitionSchema: z.ZodObject<
                       height: number;
                     }
                   | undefined;
-                upscale?:
-                  | {
-                      video?: DeliveryUpscaleFn | undefined;
-                      frame?: DeliveryUpscaleFn | undefined;
-                    }
-                  | undefined;
+                upscale?: DeliveryUpscaleFn | undefined;
               }
             | undefined;
           renditions?:
@@ -10869,12 +10763,7 @@ declare const VideoDefinitionSchema: z.ZodObject<
                       height: number;
                     }
                   | undefined;
-                upscale?:
-                  | {
-                      video?: DeliveryUpscaleFn | undefined;
-                      frame?: DeliveryUpscaleFn | undefined;
-                    }
-                  | undefined;
+                upscale?: DeliveryUpscaleFn | undefined;
               }
             | undefined;
           renditions?:
@@ -11326,12 +11215,7 @@ declare const VideoDefinitionSchema: z.ZodObject<
                       height: number;
                     }
                   | undefined;
-                upscale?:
-                  | {
-                      video?: DeliveryUpscaleFn | undefined;
-                      frame?: DeliveryUpscaleFn | undefined;
-                    }
-                  | undefined;
+                upscale?: DeliveryUpscaleFn | undefined;
               }
             | undefined;
           renditions?:
@@ -14421,10 +14305,7 @@ export interface ThumbnailSpec<TIds extends string = string> {
  */
 export interface DefineVideoExport {
   delivery?: {
-    upscale: {
-      video?: DeliveryUpscaleFn;
-      frame?: DeliveryUpscaleFn;
-    };
+    upscale: DeliveryUpscaleFn;
   };
   renditions?: readonly Rendition[];
 }
@@ -14458,15 +14339,10 @@ export declare function isAsideShot(shot: Shot): shot is AsideShot;
 export declare function isGraphicShot(shot: Shot): shot is GraphicShot;
 /**
  * Apply an upscale adapter to its inputs, returning the definition (AssetDefinition). Used
- * inside `export.delivery.upscale.video` / `.frame` to wire konte's injected
- * inputs into the chosen adapter:
+ * inside `export.delivery.upscale` to wire konte's injected inputs into the chosen adapter:
  *
- *   upscale: {
- *     video: ({ video, width, height }) =>
- *       upscale(adapters.ggenSeedvr2Upscale, { video, resolution: Math.min(width, height) }),
- *     // or, for a scale-factor upscaler:
- *     frame: ({ video, scale }) => upscale(someUpscaler, { video, scale }),
- *   }
+ *   upscale: ({ video, width, height }) =>
+ *     upscale(adapters.ggenSeedvr2Upscale, { video, resolution: Math.min(width, height) }),
  *
  * The adapter's input names drive completion, so you only pass what that upscaler takes.
  *

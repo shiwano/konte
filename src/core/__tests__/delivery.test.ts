@@ -6,7 +6,6 @@ import {
   deliveryNeedsUpscaler,
   type DeliveryTarget,
   deliveryAddressIsValid,
-  deliveryMode,
   deliveryPromptSubject,
   findFreshDeliveryVariant,
   synthesizeDeliveryAssetDefinition,
@@ -52,20 +51,7 @@ function videoWithDelivery(videoFn?: DeliveryUpscaleFn): VideoDefinition {
     stage: "video" as const,
     format: { size: { width: 1280, height: 720 }, fps: 24 },
     typography: { lang: "en" as const },
-    export: { delivery: { size: { width: 1920, height: 1080 }, upscale: { video: fn } } },
-    shots: [{ id: "01", duration: 3, assets: {} }],
-  } as unknown as VideoDefinition;
-}
-
-// A video that upscales the whole frame (preset/absolute-style adapter).
-function videoWithFrameDelivery(): VideoDefinition {
-  const fn: DeliveryUpscaleFn = ({ video, width, height }) =>
-    upscale(fakeUpscale, { video, width, height });
-  return {
-    stage: "video" as const,
-    format: { size: { width: 1280, height: 720 }, fps: 24 },
-    typography: { lang: "en" as const },
-    export: { delivery: { size: { width: 1920, height: 1080 }, upscale: { frame: fn } } },
+    export: { delivery: { size: { width: 1920, height: 1080 }, upscale: fn } },
     shots: [{ id: "01", duration: 3, assets: {} }],
   } as unknown as VideoDefinition;
 }
@@ -115,66 +101,31 @@ describe("synthesizeDeliveryAssetDefinition", () => {
     ).toThrow();
   });
 
-  it("throws when there is no delivery.upscale.video configured", () => {
+  it("throws on a composition source", () => {
     expect(() =>
       synthesizeDeliveryAssetDefinition(
-        videoWithFrameDelivery(),
-        "video:shot.01.motion#delivery",
+        videoWithDelivery(),
+        "video:shot.01#composition#delivery",
         TARGET,
       ),
+    ).toThrow("not a composition");
+  });
+
+  it("throws when there is no delivery.upscale configured", () => {
+    expect(() =>
+      synthesizeDeliveryAssetDefinition(videoNoDelivery(), "video:shot.01.motion#delivery", TARGET),
     ).toThrow();
-  });
-});
-
-describe("frame delivery mode", () => {
-  it("detects frame mode from a composition delivery address, video mode otherwise", () => {
-    expect(deliveryMode("video:shot.01#composition#delivery")).toBe("frame");
-    expect(deliveryMode("video:shot.01.motion#delivery")).toBe("video");
-  });
-
-  it("synthesizes the frame upscale from the composition source at delivery dims", () => {
-    const def = synthesizeDeliveryAssetDefinition(
-      videoWithFrameDelivery(),
-      "video:shot.01#composition#delivery",
-      { scale: 1.5, width: 1920, height: 1080 },
-    );
-    if (def.kind !== "fal") throw new Error("unreachable");
-    expect(def.inputs.video_url).toBe("__konte:video:shot.01#composition__");
-    expect(def.inputs.width).toBe(1920);
-    expect(def.inputs.height).toBe(1080);
-  });
-
-  it("validates a frame delivery whose composition source is valid", () => {
-    const valid = new Set(["video:shot.01#composition"]);
-    expect(
-      deliveryAddressIsValid(videoWithFrameDelivery(), "video:shot.01#composition#delivery", valid),
-    ).toBe(true);
-  });
-
-  it("rejects a frame delivery whose video has no upscale.frame", () => {
-    const valid = new Set(["video:shot.01#composition"]);
-    // videoWithDelivery() declares only upscale.video, not .frame
-    expect(
-      deliveryAddressIsValid(videoWithDelivery(), "video:shot.01#composition#delivery", valid),
-    ).toBe(false);
   });
 });
 
 describe("computeDeliveryTarget", () => {
   const video = videoWithDelivery();
 
-  it("per-layer: width/height = source size × scale (AR-preserving)", () => {
-    const t = computeDeliveryTarget(video, "video", { width: 100, height: 100 });
+  it("width/height = source size × scale (AR-preserving)", () => {
+    const t = computeDeliveryTarget(video, { width: 100, height: 100 });
     expect(t.scale).toBe(1.5);
     expect(t.width).toBe(150);
     expect(t.height).toBe(150);
-  });
-
-  it("frame: width/height = delivery size", () => {
-    const t = computeDeliveryTarget(video, "frame", { width: 1280, height: 720 });
-    expect(t.scale).toBe(1.5);
-    expect(t.width).toBe(1920);
-    expect(t.height).toBe(1080);
   });
 });
 
@@ -406,10 +357,8 @@ describe("delivery cover and crop", () => {
       export: {
         delivery: {
           size: { width: 1920, height: 1080 },
-          upscale: {
-            video: (({ video, scale }) =>
-              upscale(fakeUpscale, { video, scale })) as DeliveryUpscaleFn,
-          },
+          upscale: (({ video, scale }) =>
+            upscale(fakeUpscale, { video, scale })) as DeliveryUpscaleFn,
         },
       },
       shots: [{ id: "01", duration: 3, assets: {} }],
@@ -452,22 +401,13 @@ describe("delivery cover and crop", () => {
     }
   });
 
-  // Frame delivery hands the whole composite to the upscaler and never re-composites, so its target
-  // has to be the cover frame; the crop happens when the composites are stitched.
-  it("targets the cover frame in frame mode, not the delivery frame", () => {
-    const video = videoAt({ width: 1248, height: 704 });
-    const cover = deliveryCoverSize(video);
-    const target = computeDeliveryTarget(video, "frame", { width: 1248, height: 704 });
-    expect({ width: target.width, height: target.height }).toEqual(cover);
-  });
-
   // A layer that fills the canvas must land exactly on the frame it fills. Rounding each axis on its
   // own leaves it a pixel short of the stage, and on a dimension yuv420p cannot encode.
-  it("targets the cover frame exactly in per-layer mode, on an even dimension", () => {
+  it("targets the cover frame exactly, on an even dimension", () => {
     const video = videoAt({ width: 1248, height: 704 });
-    const target = computeDeliveryTarget(video, "video", { width: 1248, height: 704 });
+    const target = computeDeliveryTarget(video, { width: 1248, height: 704 });
     expect({ width: target.width, height: target.height }).toEqual(deliveryCoverSize(video));
-    const half = computeDeliveryTarget(video, "video", { width: 624, height: 352 });
+    const half = computeDeliveryTarget(video, { width: 624, height: 352 });
     expect(half.width % 2).toBe(0);
     expect(half.height % 2).toBe(0);
   });

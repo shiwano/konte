@@ -330,7 +330,6 @@ export class JobManager {
     dependsOnAssets?: string[];
     dependsOnJobs?: string[];
     metadata?: Record<string, unknown>;
-    compositionCacheKeys?: Record<string, string>;
   }): Promise<GenerationJob> {
     await this.ensureDirs();
     const sourceFingerprint = await this.definitionSourceFingerprint();
@@ -354,7 +353,6 @@ export class JobManager {
         workflowHash: null,
         inputHash: null,
         resolvedDependencies: opts.resolvedDeps,
-        compositionCacheKeys: opts.compositionCacheKeys ?? {},
       },
     };
     this.transaction(() => {

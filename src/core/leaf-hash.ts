@@ -20,7 +20,7 @@ import { computeDefinitionHash } from "./definition-hash.js";
 import type { CueKind } from "./audio-level.js";
 import { parsePlaceholder } from "./dsl/shot-context.js";
 import { shotById } from "./shot-index.js";
-import { shortHash, stableHash } from "./content-hash.js";
+import { shortHash } from "./content-hash.js";
 import type { StateManager } from "./state/index.js";
 import {
   isPendingShot,
@@ -212,39 +212,6 @@ export function compositionInputFingerprints(
     if (resolved?.outputHash) fingerprints[depPath] = resolved.outputHash;
   }
   return fingerprints;
-}
-
-// A content key for a shot's frame-delivery source: everything that determines the rendered
-// composite, folded into one hash. Deterministic and computable WITHOUT rendering — so a frame
-// delivery upscale can be cached against it (re-upscale only when the source actually changed).
-//
-// The composition definition hash plus the upstream input fingerprints. The definition hash already
-// renders the shot's picture with any timelineFn override applied, so a timelineFn change is
-// reflected there when (and only when) it changes the picture. Returns null when the shot has no
-// composition.
-export function compositionCacheKey(
-  manager: StateManager,
-  video: StageDefinition,
-  shotId: string,
-): string | null {
-  const shot = shotById(video.shots, shotId);
-  if (!shot?.shotFn) return null;
-  const definitionHash = compositionDefinitionHash(video, shotId);
-  const inputFingerprints = compositionInputFingerprints(manager, pictureRefsOf(shot));
-  // The overlay laid over the shot is part of the frames a delivery upscales.
-  const overlay = video.overlay
-    ? {
-        shotStart: shotStarts(video.shots, video.format.fps).get(shotId) ?? 0,
-        definitionHash: overlayDefinitionHash(video),
-        inputs: compositionInputFingerprints(manager, overlayFingerprintRefs(video)),
-      }
-    : null;
-  return stableHash({
-    kind: "composition",
-    definitionHash,
-    inputFingerprints,
-    ...(overlay ? { overlay } : {}),
-  });
 }
 
 function fingerprintsEqual(a: Record<string, string>, b: Record<string, string>): boolean {

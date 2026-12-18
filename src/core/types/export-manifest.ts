@@ -55,16 +55,20 @@ export const ExportManifestSchema = z.object({
   size: z.object({ width: z.number(), height: z.number() }),
   // The working canvas `size` was covered and cropped from; equal to it on a working-size render.
   canvas: z.object({ width: z.number(), height: z.number() }),
-  // Which upscale model path fed the deliverable: per-layer (`video`), whole-frame (`frame`), or
-  // none — the composition alone was scaled to the delivery.
-  deliveryUpscale: z.enum(["video", "frame"]).nullable(),
+  // Whether an upscale model fed the deliverable; false when the composition alone was scaled to
+  // the delivery.
+  // SUNSET(0.6.0): a manifest written before one upscale mode names its mode, or null.
+  deliveryUpscale: z.preprocess(
+    (v) => (v === "video" || v === "frame" ? true : v === null ? false : v),
+    z.boolean(),
+  ),
   // The thumbnail written beside the MP4, by file name; null when the video declares none.
   thumbnail: z.string().nullable(),
   // SUNSET(0.6.0): a manifest written before renditions carries none.
   renditions: z.array(ManifestRenditionSchema).default([]),
   // Every address this render resolved, across all three stages, plus the `#delivery` derivatives
-  // it upscaled through — a resolution snapshot, not a claim about which bytes reached the MP4. A
-  // per-layer upscale swaps the picture while the mux keeps the source audio, so "consumed" has no
+  // it upscaled through — a resolution snapshot, not a claim about which bytes reached the MP4. An
+  // upscale swaps the picture while the mux keeps the source audio, so "consumed" has no
   // single meaning. Sorted by address.
   variants: z.record(z.string(), ManifestVariantSchema),
   shots: z.array(ManifestShotSchema),

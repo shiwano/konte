@@ -3,7 +3,6 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
-  compositionCacheKey,
   compositionDefinitionHash,
   compositionDefinitionHashForAddress,
   compositionInputFingerprints,
@@ -437,74 +436,6 @@ describe("composition accept end-to-end (UC1)", () => {
     expect(compId2).not.toBe(compId);
     manager.setAccepted(compAddress, compId2!);
     expect(manager.stalenessView().isAcceptedStale(compAddress)).toBe(false);
-  });
-});
-
-describe("compositionCacheKey", () => {
-  it("returns null for a shot without a composition (no shotFn)", () => {
-    expect(compositionCacheKey(manager, noCompositionVideo, "02")).toBeNull();
-  });
-
-  it("is stable, and changes when an upstream input changes", () => {
-    setupAccepted("video:shot.01.motion", "f.mp4", "hash-1");
-    const k1 = compositionCacheKey(manager, testVideo, "01");
-    expect(k1).not.toBeNull();
-    expect(compositionCacheKey(manager, testVideo, "01")).toBe(k1);
-
-    // A change to the consumed layer's accepted output flips the cache key.
-    setupAccepted("video:shot.01.motion", "f2.mp4", "hash-2");
-    expect(compositionCacheKey(manager, testVideo, "01")).not.toBe(k1);
-  });
-
-  it("reflects a timelineFn override only when it changes the shot's picture", () => {
-    setupAccepted("video:shot.01.motion", "f.mp4", "hash-1");
-    const base = compositionCacheKey(manager, testVideo, "01");
-
-    // An override that re-renders shot 01 with a different picture flips the key (the structural
-    // definition hash captures the override's effect on the picture).
-    const withOverride = {
-      ...testVideo,
-      timelineFn: (() => ({
-        shots: [
-          {
-            id: "01",
-            fn: () => (
-              <Composition>
-                <Video src={{ src: "__konte:video:shot.01.motion__" }} className="hero" />
-              </Composition>
-            ),
-          },
-        ],
-        soundtracks: [],
-      })) as VideoDefinition["timelineFn"],
-    };
-    const kOverride = compositionCacheKey(manager, withOverride, "01");
-    expect(kOverride).not.toBe(base);
-    expect(compositionCacheKey(manager, withOverride, "01")).toBe(kOverride);
-
-    // An override that renders the same picture (differing only in audio/soundtracks) does not.
-    const samePicture = {
-      ...testVideo,
-      timelineFn: (() => ({
-        shots: [{ id: "01", fn: testVideo.shots[0]!.shotFn! }],
-        soundtracks: [
-          { __soundtrackEntry: true, id: "bed", src: { src: "x" }, options: { duck: false } },
-        ],
-      })) as VideoDefinition["timelineFn"],
-    };
-    expect(compositionCacheKey(manager, samePicture, "01")).toBe(base);
-  });
-
-  it("falls back to compositionRefs when a shotFn shot lacks pictureRefs (no recursion)", () => {
-    setupAccepted("video:shot.01.motion", "f.mp4", "hash-1");
-    // A raw-literal shape carries no discovery-time ref partition; pictureRefsOf must fall back
-    // to compositionRefs rather than recurse into itself.
-    const rawLiteral = {
-      ...testVideo,
-      shots: testVideo.shots.map((s) => ({ ...s, pictureRefs: undefined, stemRefs: undefined })),
-    } as VideoDefinition;
-    expect(() => compositionCacheKey(manager, rawLiteral, "01")).not.toThrow();
-    expect(compositionCacheKey(manager, rawLiteral, "01")).not.toBeNull();
   });
 });
 

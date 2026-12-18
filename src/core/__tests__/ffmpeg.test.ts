@@ -158,27 +158,6 @@ describe("concatenateShots", () => {
     expect(args).toContain("/output/final.mp4");
   });
 
-  it("re-encodes to a uniform codec when reencode is set", async () => {
-    await concatenateShots({
-      inputFiles: ["/input/shot-01.mp4", "/input/shot-02.mp4"],
-      outputFile: "/output/final.mp4",
-      reencode: true,
-    });
-
-    const args = getFfmpegArgs();
-
-    expect(args).toContain("-f");
-    expect(args).toContain("concat");
-    expect(args).not.toContain("copy");
-    expect(args).toContain("-c:v");
-    expect(args).toContain("libx264");
-    expect(args).toContain("-pix_fmt");
-    expect(args).toContain("yuv420p");
-    expect(args).toContain("-c:a");
-    expect(args).toContain("aac");
-    expect(args).toContain("/output/final.mp4");
-  });
-
   it("cleans up temp directory after completion", async () => {
     await concatenateShots({
       inputFiles: ["/input/shot-01.mp4"],

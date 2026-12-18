@@ -35,7 +35,6 @@ function makeJobRecord(overrides: Partial<GenerationJob> = {}): GenerationJob {
       workflowHash: null,
       inputHash: null,
       resolvedDependencies: {},
-      compositionCacheKeys: {},
     },
     createdAt: new Date().toISOString(),
     startedAt: null,

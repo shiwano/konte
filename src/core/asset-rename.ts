@@ -191,7 +191,7 @@ export function renameJob(
     return moves.has(job.address) ? { ...job, address: rename(job.address) } : null;
   }
   if (job.kind !== "generation") return null;
-  const { resolvedDependencies, compositionCacheKeys } = job.provenance;
+  const { resolvedDependencies } = job.provenance;
   const files = [...job.outputFiles, ...Object.values(resolvedDependencies)];
   const touched =
     [job.address, ...job.dependsOnAssets, ...Object.keys(resolvedDependencies)].some((a) =>
@@ -207,9 +207,6 @@ export function renameJob(
       ...job.provenance,
       resolvedDependencies: Object.fromEntries(
         Object.entries(resolvedDependencies).map(([a, file]) => [rename(a), moveFile(file)]),
-      ),
-      compositionCacheKeys: Object.fromEntries(
-        Object.entries(compositionCacheKeys).map(([a, key]) => [rename(a), key]),
       ),
     },
   };

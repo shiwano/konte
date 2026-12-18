@@ -178,8 +178,7 @@ const DIRECTION_SCOPE_BODY = [
 //   name slot   `<container>#<name>`   a target konte owns rather than the author
 //                                      (video:shot.01#composition, video:timeline#stem)
 //   derivative  `<address>#delivery`   the delivery derivative of any address, always trailing
-//                                      (video:shot.01.motion#delivery,
-//                                       video:shot.01#composition#delivery)
+//                                      (video:shot.01.motion#delivery)
 //
 // So `#` may appear twice in one address; `#delivery` is the only token that may be last, which is
 // what keeps the parse unambiguous. `#` is reserved for this namespace and nothing else: notably an
@@ -820,7 +819,7 @@ export function parseTakeArg(arg: string): Extract<TargetArg, { kind: "variant" 
 
 // Both leaf predicates read the parse rather than re-matching the suffix, so the reserved name's
 // two containers (a shot, the timeline) stay one rule. A delivery derivative is not the leaf
-// itself — `video:shot.01#composition#delivery` is a generated upscale — so it is excluded.
+// itself, so it is excluded.
 export function isCompositionAddress(address: string): boolean {
   const parsed = tryParseAddress(address);
   if (!parsed || parsed.stage === "reference" || parsed.assetName !== COMPOSITION_ASSET_NAME) {

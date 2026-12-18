@@ -60,7 +60,7 @@ function formatDelivery(manifest: ExportManifest): string {
   const cropW = cover.width - size.width;
   const cropH = cover.height - size.height;
   const cropped = cropW > 0 || cropH > 0 ? `, cropped ${cropW}×${cropH}` : "";
-  const model = deliveryUpscale ? `upscale.${deliveryUpscale}` : "no upscale model";
+  const model = deliveryUpscale ? "upscaled" : "no upscale model";
   return `${size.width}×${size.height}, scaled ×${scale} from ${canvas.width}×${canvas.height}${cropped} (${model})`;
 }
 

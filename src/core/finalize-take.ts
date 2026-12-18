@@ -1,6 +1,6 @@
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
-import { isCompositionAddress, isDeliveryAddress } from "./address.js";
+import { isDeliveryAddress } from "./address.js";
 import type { GenerationResult } from "./backend.js";
 import { hashFile } from "./content-hash.js";
 import { KonteError, errorMessage } from "./errors.js";
@@ -185,17 +185,6 @@ async function fingerprintInputs(
     // upstream picture is its source's, so it is inherited below instead.
     if (depPath === job.address) continue;
     try {
-      // A composition dependency (a frame delivery upscale's source) is identified by its
-      // definition + upstream fingerprints (compositionCacheKey) — NOT the rendered mp4's
-      // bytes, which vary per render. Use the key snapshotted at submit time (provenance), not
-      // a recompute from live state: the composition may have moved during this (long) upscale,
-      // which would record the new composition's key onto an upscale of the old one — making the
-      // next export cache-hit a stale shot forever.
-      if (isCompositionAddress(depPath)) {
-        const key = job.provenance.compositionCacheKeys[depPath];
-        if (key) inputFingerprints[depPath] = key;
-        continue;
-      }
       inputFingerprints[depPath] = await hashFile(path.resolve(videoRoot, depFile));
     } catch {
       // dependency file unreadable; skip — staleness treats missing as not determinable

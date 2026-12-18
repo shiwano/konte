@@ -151,7 +151,7 @@ export interface ThumbnailSpec<TIds extends string = string> {
  * Provide `delivery.upscale` iff the direction declares a `size.delivery`.
  */
 interface DefineVideoExport {
-  delivery?: { upscale: { video?: DeliveryUpscaleFn; frame?: DeliveryUpscaleFn } };
+  delivery?: { upscale: DeliveryUpscaleFn };
   renditions?: readonly Rendition[];
 }
 
@@ -190,7 +190,7 @@ export function defineVideo<const D, Ids extends string = string>(
   // commands mid-wiring.
   const deliverySize = index.format.size.delivery;
   const upscale = opts.export?.delivery?.upscale;
-  const hasUpscaler = !!(upscale && (upscale.video || upscale.frame));
+  const hasUpscaler = upscale !== undefined;
   const renditions = opts.export?.renditions ?? [];
   assertRenditions(renditions);
   const exportDef: Export | undefined =

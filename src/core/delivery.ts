@@ -1,6 +1,6 @@
 import type { MediaAsset } from "./types/media.js";
 import {
-  COMPOSITION_ASSET_NAME,
+  isCompositionAddress,
   isDeliveryAddress,
   parseAddress,
   sourceAddressOfDelivery,
@@ -23,28 +23,12 @@ import type {
 } from "./types/index.js";
 import type { PinOccurrence, PromptOccurrence } from "./types/stage-build.js";
 
-// Two delivery upscale modes, distinguished by the #delivery source:
-//   - "video": source is one video layer  (shot.<id>.<layer>#delivery)        → upscale.video
-//   - "frame": source is the composited shot (shot.<id>#composition#delivery) → upscale.frame
-type DeliveryMode = "video" | "frame";
-
 // The inputs konte injects into a delivery upscale function. width/height are absolute and
-// AR-preserving: per-layer = source size × scale, frame = the delivery size.
+// AR-preserving: the source layer's size × scale.
 export type DeliveryTarget = { scale: number; width: number; height: number };
 
-export function deliveryMode(deliveryAddress: string): DeliveryMode {
-  const source = sourceAddressOfDelivery(deliveryAddress);
-  const parsed = parseAddress(source);
-  return parsed.kind === "shot" && parsed.assetName === COMPOSITION_ASSET_NAME ? "frame" : "video";
-}
-
-// The delivery upscale function for a mode, or undefined when not configured.
-export function getDeliveryUpscaleFn(
-  video: VideoDefinition,
-  mode: DeliveryMode,
-): DeliveryUpscaleFn | undefined {
-  const upscale = video.export?.delivery?.upscale;
-  return mode === "frame" ? upscale?.frame : upscale?.video;
+export function getDeliveryUpscaleFn(video: VideoDefinition): DeliveryUpscaleFn | undefined {
+  return video.export?.delivery?.upscale;
 }
 
 // The delivery resolution, or undefined when the video has no delivery config.
@@ -85,8 +69,7 @@ export function deliveryNeedsUpscaler(video: VideoDefinition): boolean {
 }
 
 export function deliveryUpscalerMissing(video: VideoDefinition): boolean {
-  const upscale = video.export?.delivery?.upscale;
-  return deliveryNeedsUpscaler(video) && !(upscale?.video || upscale?.frame);
+  return deliveryNeedsUpscaler(video) && !getDeliveryUpscaleFn(video);
 }
 
 // The composition's frame BEFORE the delivery crop: the working canvas scaled to cover the delivery
@@ -108,20 +91,13 @@ export function coverSize(base: Size, size: Size): Size {
   };
 }
 
-// Compute the injected target for a delivery address given the source's real dimensions.
-// per-layer: width/height = source × scale (AR-preserving absolute target). frame: the
-// composite is the canvas, so the target is exactly the delivery size.
 export function computeDeliveryTarget(
   video: VideoDefinition,
-  mode: DeliveryMode,
   sourceSize: { width: number; height: number },
 ): DeliveryTarget {
   const size = getDeliverySize(video);
   const scale = deliveryScale(video);
   if (!size) return { scale, width: sourceSize.width, height: sourceSize.height };
-  // Frame mode hands the whole composite to the upscaler, so its target is the cover frame, not the
-  // delivery frame — the crop to delivery happens after, when the composites are stitched.
-  if (mode === "frame") return { scale, ...deliveryCoverSize(video) };
   // Rounded the way `deliveryCoverSize` rounds, so a base-sized layer lands exactly on the frame it
   // fills. Rounding independently leaves it a pixel short — `object-fit: cover` then rescales it,
   // and the odd dimension it can land on is not encodable as yuv420p.
@@ -156,13 +132,18 @@ export function synthesizeDeliveryAssetDefinition(
       `Delivery is only defined for the video stage, got "${deliveryAddress}"`,
     );
   }
+  if (isCompositionAddress(sourceAddress)) {
+    throw new KonteError(
+      "INVALID_ADDRESS",
+      `Delivery upscales a video layer, not a composition: "${deliveryAddress}"`,
+    );
+  }
 
-  const mode = deliveryMode(deliveryAddress);
-  const fn = getDeliveryUpscaleFn(video, mode);
+  const fn = getDeliveryUpscaleFn(video);
   if (!fn) {
     throw new KonteError(
       "VALIDATION_FAILED",
-      `No export.delivery.upscale.${mode} is configured, so "${deliveryAddress}" cannot be built`,
+      `No export.delivery.upscale is configured, so "${deliveryAddress}" cannot be built`,
     );
   }
 
@@ -219,8 +200,7 @@ function deliveryDefinitionHash(
 }
 
 // Whether a `#delivery` state key is still backed by the definition: its source must be a
-// real video-stage source (a layer, or a shot's composition) and its profile must declare the
-// matching upscale function. Used by `clean` to keep live delivery targets from being orphaned.
+// real video-stage layer and the video must declare an upscale function. Used by `clean` to keep live delivery targets from being orphaned.
 export function deliveryAddressIsValid(
   video: VideoDefinition,
   deliveryAddress: string,
@@ -228,7 +208,7 @@ export function deliveryAddressIsValid(
 ): boolean {
   if (!isDeliveryAddress(deliveryAddress)) return false;
   const sourceAddress = sourceAddressOfDelivery(deliveryAddress);
-  if (!validSourceAddresses.has(sourceAddress)) return false;
+  if (!validSourceAddresses.has(sourceAddress) || isCompositionAddress(sourceAddress)) return false;
   let parsed;
   try {
     parsed = parseAddress(sourceAddress);
@@ -236,7 +216,7 @@ export function deliveryAddressIsValid(
     return false;
   }
   if (parsed.stage !== "video") return false;
-  return getDeliveryUpscaleFn(video, deliveryMode(deliveryAddress)) !== undefined;
+  return getDeliveryUpscaleFn(video) !== undefined;
 }
 
 // A ready delivery variant whose definition and source fingerprint both still
@@ -245,7 +225,7 @@ export function deliveryAddressIsValid(
 // not only an accepted upstream), since delivery sources may be ready-but-unaccepted.
 //
 // The definition check re-derives each variant's hash from its OWN snapshotted `deliveryTarget`
-// (captured at submit), never from a fresh ffprobe of the source. A per-layer target's dims are
+// (captured at submit), never from a fresh ffprobe of the source. A target's dims are
 // the source's real size × scale, so re-probing at export time can drift (probe fallback, a
 // re-encoded source) and falsely flag a just-built upscale as definition-stale. Re-deriving from
 // the snapshot keeps the check deterministic while still catching a genuine definition edit (the

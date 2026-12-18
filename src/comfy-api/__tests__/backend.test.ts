@@ -134,7 +134,6 @@ function jobRecord(comfyTarget: string | null): GenerationJob {
       workflowHash: null,
       inputHash: null,
       resolvedDependencies: {},
-      compositionCacheKeys: {},
     },
     createdAt: now,
     startedAt: null,

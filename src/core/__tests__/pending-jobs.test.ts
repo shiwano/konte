@@ -28,7 +28,6 @@ function genJob(overrides: Partial<GenerationJob> & { variantId: string }): Gene
       workflowHash: null,
       inputHash: null,
       resolvedDependencies: {},
-      compositionCacheKeys: {},
     },
     createdAt: "2026-01-01T00:00:00.000Z",
     startedAt: null,

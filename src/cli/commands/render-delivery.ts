@@ -1,12 +1,6 @@
-import { randomUUID } from "node:crypto";
-import * as fs from "node:fs/promises";
-import * as path from "node:path";
-import { deliveryAddressOf, formatCompositionAddress } from "../../core/address.js";
 import { deploymentNameOf } from "../../comfy-api/routing.js";
 import { loadKonteConfig } from "../../core/config.js";
-import { compositionCacheKey } from "../../core/leaf-hash.js";
 import {
-  computeDeliveryTarget,
   findFreshDeliveryVariant,
   getDeliverySize,
   getDeliveryUpscaleFn,
@@ -19,10 +13,9 @@ import { promptFindings } from "../../core/prompt-check.js";
 import { assertNoSpendFindings } from "../finding-gates.js";
 import { JobIndex } from "../../core/job-index.js";
 import type { JobManager } from "../../core/job-manager.js";
-import { collectDeliveryLayers, renderShotCompositeToFile } from "../../core/render-video.js";
+import { collectDeliveryLayers } from "../../core/render-video.js";
 import type { ShotRenderPlan } from "../../core/render-plan.js";
 import type { StateManager } from "../../core/state/index.js";
-import { variantDir } from "../../core/variant-dir.js";
 import type { AssetDefinition, VideoDefinition } from "../../core/types/index.js";
 import { prepareSpend, printSpendNotices } from "../spend-plan.js";
 import { registerJobsBatch, skipWhileActive } from "../job-registration.js";
@@ -41,8 +34,7 @@ type DeliveryPlan = {
 // Plan the video's delivery upscales: reuse fresh upscaled variants, skip ones whose upscale
 // job is still in flight, and submit new upscale jobs for stale/missing ones. Returns the full
 // set of delivery addresses the export render depends on, plus the jobs submitted now. Returns
-// null when the video has no delivery upscale configured. `frame` mode takes precedence over
-// `video` when both are set.
+// null when the video has no delivery upscale configured.
 export async function planDelivery(opts: {
   video: VideoDefinition;
   shots: ShotRenderPlan[];
@@ -52,20 +44,18 @@ export async function planDelivery(opts: {
 }): Promise<DeliveryPlan | null> {
   const { video, shots, manager, roots, jobManager } = opts;
   const videoRoot = roots.video;
-  const size = getDeliverySize(video);
-  if (!size) return null;
-
-  const frameFn = getDeliveryUpscaleFn(video, "frame");
-  const videoFn = getDeliveryUpscaleFn(video, "video");
-  if (!frameFn && !videoFn) return null;
+  if (!getDeliverySize(video) || !getDeliveryUpscaleFn(video)) return null;
 
   const jobIndex = new JobIndex(await jobManager.listJobs());
-  const { deliveryAddresses, items, inProgress } = frameFn
-    ? collectFrameItems(video, shots, manager, jobIndex)
-    : await collectLayerItems(video, shots, manager, jobIndex);
+  const { deliveryAddresses, items, inProgress } = await collectLayerItems(
+    video,
+    shots,
+    manager,
+    jobIndex,
+  );
   if (items.length === 0) return { deliveryAddresses, submittedJobIds: [], inProgress };
 
-  // Every upscale is gated before any composite is rendered or job registered.
+  // Every upscale is gated before any job is registered.
   const fixIn = { stage: "video" as const };
   assertNoSpendFindings(
     items.flatMap(({ address, target }) => {
@@ -94,61 +84,34 @@ export async function planDelivery(opts: {
     );
   }
 
-  // Frame sources render before registration, which holds the state lock; a source no job takes
-  // is removed.
-  const rendered = new Map<string, string>();
-  try {
-    for (const item of items) {
-      if (typeof item.source === "string") continue;
-      const scratch = path.join(videoRoot, ".konte", "frame-src", `${randomUUID()}.mp4`);
-      rendered.set(item.address, scratch);
-      await item.source(scratch);
-    }
-    // The provisioning jobs are registered once every source is ready, so none completes and is
-    // cleaned before the upscale that depends on it exists.
-    const prereqJobs = new Map<string, string[]>();
-    for (const item of items) {
-      prereqJobs.set(item.address, await spend.prereqJobs(item.assetDef, jobManager));
-    }
-
-    // An upscale a concurrent export already registered is in progress here.
-    const results = await registerJobsBatch(
-      videoRoot,
-      jobManager,
-      items.map((item) => ({
-        address: item.address,
-        assetDef: item.assetDef,
-        variantCount: 1,
-        dependsOnJobs: prereqJobs.get(item.address),
-        resolvedDeps: typeof item.source === "string" ? { [item.sourceAddress]: item.source } : {},
-        placeSources:
-          typeof item.source === "string"
-            ? undefined
-            : async (variantId) => {
-                const file = path.join(
-                  variantDir(videoRoot, item.address, variantId),
-                  FRAME_SOURCE_FILE,
-                );
-                await fs.rename(rendered.get(item.address)!, file);
-                return { [item.sourceAddress]: path.relative(videoRoot, file) };
-              },
-        compositionCacheKeys: item.compositionCacheKeys,
-        // Snapshot the resolved target so the variant's definition hash is re-derived from these
-        // exact dims at export time, never from a fresh probe — and the worker rebuilds the
-        // definition from it.
-        deliveryTarget: item.target,
-        skip: skipWhileActive,
-        comfyTarget: spend.targetOf(item.assetDef),
-      })),
-    );
-    return {
-      deliveryAddresses,
-      submittedJobIds: results.flatMap((r) => r.jobs.map((j) => j.variantId)),
-      inProgress: inProgress + results.filter((r) => r.skipReason === "active").length,
-    };
-  } finally {
-    await removeFiles(rendered.values());
+  const prereqJobs = new Map<string, string[]>();
+  for (const item of items) {
+    prereqJobs.set(item.address, await spend.prereqJobs(item.assetDef, jobManager));
   }
+
+  // An upscale a concurrent export already registered is in progress here.
+  const results = await registerJobsBatch(
+    videoRoot,
+    jobManager,
+    items.map((item) => ({
+      address: item.address,
+      assetDef: item.assetDef,
+      variantCount: 1,
+      dependsOnJobs: prereqJobs.get(item.address),
+      resolvedDeps: { [item.sourceAddress]: item.source },
+      // Snapshot the resolved target so the variant's definition hash is re-derived from these
+      // exact dims at export time, never from a fresh probe — and the worker rebuilds the
+      // definition from it.
+      deliveryTarget: item.target,
+      skip: skipWhileActive,
+      comfyTarget: spend.targetOf(item.assetDef),
+    })),
+  );
+  return {
+    deliveryAddresses,
+    submittedJobIds: results.flatMap((r) => r.jobs.map((j) => j.variantId)),
+    inProgress: inProgress + results.filter((r) => r.skipReason === "active").length,
+  };
 }
 
 type DeliveryItem = {
@@ -156,16 +119,9 @@ type DeliveryItem = {
   assetDef: AssetDefinition;
   target: DeliveryTarget;
   sourceAddress: string;
-  // The source file, video-root relative, or how to render it to a given path.
-  source: string | ((outputFile: string) => Promise<void>);
-  compositionCacheKeys?: Record<string, string>;
+  // The source layer's file, video-root relative.
+  source: string;
 };
-
-const FRAME_SOURCE_FILE = "frame-source.mp4";
-
-async function removeFiles(files: Iterable<string>): Promise<void> {
-  for (const file of files) await fs.rm(file, { force: true });
-}
 
 type DeliveryItems = {
   deliveryAddresses: string[];
@@ -173,56 +129,7 @@ type DeliveryItems = {
   inProgress: number;
 };
 
-// Frame mode: upscale each shot's whole composite. Cache on the composition's identity
-// (compositionCacheKey) so a cache hit needs no re-render; on a miss, render the working
-// composite to MP4 and submit the upscale with it as the source.
-function collectFrameItems(
-  video: VideoDefinition,
-  shots: ShotRenderPlan[],
-  manager: StateManager,
-  jobIndex: JobIndex,
-): DeliveryItems {
-  const state = manager.getState();
-  const target = computeDeliveryTarget(video, "frame", video.format.size);
-  const out: DeliveryItems = { deliveryAddresses: [], items: [], inProgress: 0 };
-  for (const shot of shots) {
-    const compAddr = formatCompositionAddress("video", shot.shotId);
-    const deliveryAddr = deliveryAddressOf(compAddr);
-    out.deliveryAddresses.push(deliveryAddr);
-
-    const cacheKey = compositionCacheKey(manager, video, shot.shotId);
-    if (cacheKey && findFreshDeliveryVariant(state, video, deliveryAddr, compAddr, cacheKey)) {
-      continue;
-    }
-    if (jobIndex.hasActiveJobFor(deliveryAddr)) {
-      out.inProgress++;
-      continue;
-    }
-
-    out.items.push({
-      address: deliveryAddr,
-      assetDef: synthesizeDeliveryAssetDefinition(video, deliveryAddr, target),
-      target,
-      sourceAddress: compAddr,
-      source: (outputFile) =>
-        renderShotCompositeToFile({
-          videoRoot: manager.videoRoot,
-          video,
-          shotId: shot.shotId,
-          allowUnaccepted: true,
-          outputFile,
-        }),
-      // Snapshot the source composition's cache key so the produced upscale is fingerprinted
-      // against the composition actually rendered here — not whatever live state shows when the
-      // (possibly long) upscale finishes. Absent when uncomputable, in which case the upscale is
-      // simply left without a composition fingerprint (never cache-hit) rather than mis-keyed.
-      compositionCacheKeys: cacheKey ? { [compAddr]: cacheKey } : undefined,
-    });
-  }
-  return out;
-}
-
-// Per-layer mode: upscale each video layer; ffprobe gives each its real target size.
+// Upscale each video layer; ffprobe gives each its real target size.
 async function collectLayerItems(
   video: VideoDefinition,
   shots: ShotRenderPlan[],

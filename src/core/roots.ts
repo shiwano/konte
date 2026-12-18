@@ -9,7 +9,7 @@ import { KonteError } from "./errors.js";
 //   adapters/ / tsconfig.json / node_modules/ /
 //   .konte/{mod.ts,template.lock.json,tools,current-video}   → workspaceRoot
 //
-//   konte.state.json / .konte/{jobs,logs,cache,frame-src} / assets/ / dist/ / review/ /
+//   konte.state.json / .konte/{jobs,logs,cache} / assets/ / dist/ / review/ /
 //   the definition files (direction.ts, animatic.tsx, video.tsx, reference.tsx) → videoRoot
 //
 // Only `resolveBackend` and `ComfyUIBackend` — and the call paths that reach them — need both.

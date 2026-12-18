@@ -19,10 +19,8 @@ import direction from "./direction";
 defineVideo(direction, {
   export: {
     delivery: {
-      upscale: {
-        video: ({ video, width, height }) =>
-          upscale(assigned.upscaleVideo, { video, resolution: Math.min(width, height) }),
-      },
+      upscale: ({ video, width, height }) =>
+        upscale(assigned.upscaleVideo, { video, resolution: Math.min(width, height) }),
     },
   },
   timeline: ({ format, shot }) => {
@@ -32,7 +30,5 @@ defineVideo(direction, {
 ```
 
 - `size.delivery` — the resolution `konte export` ships at; it sets the aspect the working canvas derives from and takes no 32-pixel grid.
-- `export.delivery.upscale` — pick exactly one mode:
-  - `video` (per-layer): each video layer is upscaled, then the composition is re-rendered at delivery size — subtitles/overlays stay native-sharp. Use for AR-preserving upscalers.
-  - `frame` (whole composited shot): each shot's composite is upscaled as one image (text upscaled with it), then stitched. Use for any upscaler, including resolution-preset ones.
-- Each mode is a function konte calls with `({ video, scale, width, height })` — pass only what your upscaler takes through `upscale(adapter, inputs)`: scale-based → `scale`; absolute/preset (SeedVR2) → `width`/`height`, injected as the source's real size × scale, AR-preserving.
+- `export.delivery.upscale` — each video layer is upscaled, then the composition is re-rendered at delivery size; subtitles/overlays render native-sharp, image layers are scaled without an upscaler.
+- It is a function konte calls with `({ video, scale, width, height })` — pass only what your upscaler takes through `upscale(adapter, inputs)`: scale-based → `scale`; absolute (SeedVR2) → `width`/`height`, injected as the layer's real size × scale, AR-preserving.

@@ -423,7 +423,7 @@ function suggestExport(
     actions.push({
       command: null,
       label: `edit ${STAGE_ENTRY_FILE.video}`,
-      detail: `Wire export.delivery.upscale.video or .frame, or raise policy.format.size.megapixels in ${STAGE_ENTRY_FILE.direction}`,
+      detail: `Wire export.delivery.upscale, or raise policy.format.size.megapixels in ${STAGE_ENTRY_FILE.direction}`,
     });
     return;
   }

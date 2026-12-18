@@ -25,7 +25,6 @@ import {
 } from "./composition-refs.js";
 import { planShotById } from "./shot-index.js";
 import { assertTailwindClasses } from "./tailwind-classes.js";
-import { compositionCacheKey } from "./leaf-hash.js";
 import {
   computeDeliveryTarget,
   deliveryCoverSize,
@@ -80,7 +79,7 @@ import {
 import { shortId } from "./short-id.js";
 import pkg from "../../package.json" with { type: "json" };
 import { ensureVariantMedia, mediaByFile, mediaVisualSize } from "./variant-media.js";
-import { probeMediaDuration, probeVideo, probeVideoDimensions } from "./video-probe.js";
+import { probeMediaDuration, probeVideoDimensions } from "./video-probe.js";
 import { applyResolutionDefinitions } from "./definition-hashes.js";
 
 // How many shot compositions render at once. Each render is a full browser capture, so the
@@ -125,7 +124,7 @@ function shotVideoLayers(shot: ShotRenderPlan): Array<{ assetName: string; absFi
 }
 
 // For each video layer across the shots, the source + delivery addressing, the recorded
-// source fingerprint, and the upscale target. ffprobes each source so the per-layer target
+// source fingerprint, and the upscale target. ffprobes each source so the target
 // is its real size × scale (AR-preserving). The target is snapshotted onto the submitted
 // upscale variant, so its definition hash is later re-derived from these exact dims — not re-probed.
 export async function collectDeliveryLayers(
@@ -147,7 +146,7 @@ export async function collectDeliveryLayers(
         mediaVisualSize(await ensureVariantMedia(sourceVariant, manager.videoRoot)) ??
         (await probeVideoDimensions(absFile)) ??
         video.format.size;
-      const target = computeDeliveryTarget(video, "video", dims);
+      const target = computeDeliveryTarget(video, dims);
       layers.push({
         shotId: shot.shotId,
         assetName,
@@ -251,10 +250,7 @@ async function renderVideoFile(opts: RenderVideoOptions): Promise<RenderResult> 
   const ctx = await prepareExport(opts);
   // The delivered frame, or undefined for a working-size render.
   const deliverySize = opts.noDelivery ? undefined : getDeliverySize(opts.video);
-  const picture =
-    deliverySize && getDeliveryUpscaleFn(opts.video, "frame")
-      ? await renderFramePicture(ctx, deliverySize)
-      : await renderLayeredPicture(ctx, deliverySize);
+  const picture = await renderLayeredPicture(ctx, deliverySize);
   return await finishExport(ctx, picture, deliverySize);
 }
 
@@ -311,8 +307,7 @@ async function prepareExport(opts: RenderVideoOptions): Promise<ExportContext> {
 
   // Re-enforce the export gate at render time. `konte export` refuses to register when a shot is
   // still an undeveloped pendingShot, but the worker reloads the definition here (it may have
-  // drifted since registration) — without this, the frame-delivery path silently skips a pending
-  // shot and ships a deliverable missing that shot. Fail instead, matching the registration gate.
+  // drifted since registration). Fail instead, matching the registration gate.
   const pendingShots = plan.shots.filter((s) => s.pending).map((s) => s.shotId);
   if (pendingShots.length > 0) {
     throw new KonteError(
@@ -399,90 +394,11 @@ type ExportPicture = {
   timelineRun: TimelineRun | null;
   shotFileById: Map<string, string>;
   warnings: string[];
-  deliveryUpscale: "video" | "frame" | null;
+  deliveryUpscale: boolean;
   deliverySubstitutions: Map<string, Record<string, DeliverySubstitution>>;
-  frameDeliveryVariants: Map<string, { address: string; variantId: string }>;
 };
 
-// Frame delivery: the delivery config upscales the whole composited shot. Each
-// shot's composite was already rendered (working res) and upscaled to a
-// `shot.<id>#composition#delivery` variant by the export command — here we gather and
-// stitch those upscaled composites. No re-composite (text is upscaled with the frame).
-async function renderFramePicture(
-  ctx: ExportContext,
-  deliverySize: { width: number; height: number },
-): Promise<ExportPicture> {
-  const { manager, plan } = ctx;
-  const { video, videoRoot, outputDir } = ctx.opts;
-  // Each composite was upscaled to the cover frame (see computeDeliveryTarget); the delivered frame
-  // is cut from its centre when the two differ.
-  const cover = deliveryCoverSize(video);
-  const crop =
-    cover.width !== deliverySize.width || cover.height !== deliverySize.height
-      ? deliverySize
-      : null;
-  const state = manager.getState();
-  const shotFiles: string[] = [];
-  const shotFileById = new Map<string, string>();
-  const frameDeliveryVariants = new Map<string, { address: string; variantId: string }>();
-  for (const shotPlan of plan.shots) {
-    const compAddr = formatCompositionAddress(shotPlan.stage, shotPlan.shotId);
-    const deliveryAddr = deliveryAddressOf(compAddr);
-    const cacheKey = compositionCacheKey(manager, video, shotPlan.shotId);
-    const fresh = cacheKey
-      ? findFreshDeliveryVariant(state, video, deliveryAddr, compAddr, cacheKey)
-      : null;
-    if (!fresh) {
-      throw new KonteError(
-        "DEPENDENCY_NOT_RESOLVED",
-        `Frame delivery upscale ${deliveryAddr} is not ready — re-run "konte export" to (re)build it.`,
-      );
-    }
-    const resolved = path.resolve(videoRoot, fresh.file);
-    shotFiles.push(resolved);
-    shotFileById.set(shotPlan.shotId, resolved);
-    frameDeliveryVariants.set(shotPlan.shotId, {
-      address: deliveryAddr,
-      variantId: fresh.variantId,
-    });
-  }
-  await ensureFfmpeg();
-  const finalOutput = path.join(outputDir, `${DELIVERABLE_NAME}.mp4`);
-  await fs.mkdir(path.dirname(finalOutput), { recursive: true });
-  // Composites come from arbitrary upscalers — re-encode to a uniform codec when stitching, and
-  // conform to format.fps (upscalers may change the source rate). A lone composite is copied as-is
-  // when its fps already matches and nothing is cropped.
-  const copyLone =
-    shotFiles.length === 1 &&
-    Math.abs((await probeVideo(shotFiles[0]!)).fps - plan.fps) <= 0.01 &&
-    !crop;
-  if (copyLone) {
-    await fs.copyFile(shotFiles[0]!, finalOutput);
-  } else {
-    await concatenateShots({
-      inputFiles: shotFiles,
-      outputFile: finalOutput,
-      reencode: true,
-      fps: plan.fps,
-      ...(crop ? { crop } : {}),
-    });
-  }
-
-  // Frame composites carry no audio (upscalers are video-only); the tail muxes the timeline's audio
-  // over them, so the timeline is run here for its shot inputs at the working size.
-  return {
-    finalOutput,
-    size: plan.format.size,
-    timelineRun: runExportTimeline(plan, plan.format.size),
-    shotFileById,
-    warnings: [],
-    deliveryUpscale: "frame",
-    deliverySubstitutions: new Map(),
-    frameDeliveryVariants,
-  };
-}
-
-// Per-layer delivery upscale: when the video declares `export.delivery.upscale.video`, each
+// Delivery upscale: when the video declares `export.delivery.upscale`, each
 // video layer was upscaled to the delivery resolution by separate upscale jobs (this export
 // job depends on them). Re-composite at that resolution so overlays/telops stay native and
 // sharp, substituting the upscaled #delivery file for each video layer. With no delivery size, the
@@ -495,7 +411,7 @@ async function renderLayeredPicture(
   const { video, videoRoot, outputDir } = ctx.opts;
   // The delivery frame is captured from the centre of the cover-scaled composition.
   const size = deliverySize ? deliveryCoverSize(video) : plan.format.size;
-  const upscaled = deliverySize !== undefined && getDeliveryUpscaleFn(video, "video") !== undefined;
+  const upscaled = deliverySize !== undefined && getDeliveryUpscaleFn(video) !== undefined;
   const deliverySubstitutions = upscaled
     ? await resolveDeliverySubstitutions({ video, shots: plan.shots, manager, videoRoot })
     : new Map<string, Record<string, DeliverySubstitution>>();
@@ -557,9 +473,8 @@ async function renderLayeredPicture(
     timelineRun,
     shotFileById: new Map(plan.shots.map((s, i) => [s.shotId, shotOutputFiles[i]!] as const)),
     warnings: renderResults.flatMap((r) => r.warnings),
-    deliveryUpscale: upscaled ? "video" : null,
+    deliveryUpscale: upscaled,
     deliverySubstitutions,
-    frameDeliveryVariants: new Map(),
   };
 }
 
@@ -618,7 +533,6 @@ async function finishExport(
     derivedFromOf: (address, variantId) =>
       manager.getState().assets[address]?.variants?.[variantId]?.derivedFrom ?? null,
     deliverySubstitutions,
-    frameDeliveryVariants: picture.frameDeliveryVariants,
   });
 
   // A working-size check render is no deliverable to hand on.
@@ -744,9 +658,9 @@ async function applyTimelineAudio(opts: {
   await fs.rename(tmpOutput, finalOutput);
 }
 
-// Render a single shot's composition to an MP4 at the WORKING size — the source a
-// frame delivery upscale consumes. Reuses the full export's render path, scoped to one shot,
-// with no delivery substitution.
+// Render a single shot's composition to an MP4 at the WORKING size — the source a thumbnail frame
+// cut reads. Reuses the full export's render path, scoped to one shot, with no delivery
+// substitution.
 export async function renderShotCompositeToFile(opts: {
   videoRoot: string;
   video: VideoDefinition;
@@ -783,7 +697,7 @@ export async function renderShotCompositeToFile(opts: {
   const plan = pinned ? pinnedPlan(livePlan, pinned) : livePlan;
   const shotPlan = planShotById(plan.shots, shotId);
   if (!shotPlan) {
-    throw new KonteError("NO_RENDERABLE_ASSET", `Shot "${shotId}" not found for frame delivery`);
+    throw new KonteError("NO_RENDERABLE_ASSET", `Shot "${shotId}" not found`);
   }
   if (!allowUnaccepted && shotPlan.unacceptedAssets.length > 0) {
     throw new KonteError(
@@ -1128,14 +1042,13 @@ export function buildManifest(
     exportSignature: string | null;
     // The delivered resolution.
     size: { width: number; height: number };
-    deliveryUpscale: "video" | "frame" | null;
+    deliveryUpscale: boolean;
     canvas: { width: number; height: number };
     // Every address the definitions declare, resolved the way the render resolved it.
     resolved: ReadonlyMap<string, ResolvedForManifest>;
     // A variant's patch lineage, read off state.
     derivedFromOf: (address: string, variantId: string) => string | null;
     deliverySubstitutions: Map<string, Record<string, DeliverySubstitution>>;
-    frameDeliveryVariants: Map<string, { address: string; variantId: string }>;
   },
 ): ExportManifest {
   const {
@@ -1148,7 +1061,6 @@ export function buildManifest(
     resolved,
     derivedFromOf,
     deliverySubstitutions,
-    frameDeliveryVariants,
   } = options;
 
   const variants = new Map<string, ManifestVariant>();
@@ -1176,8 +1088,6 @@ export function buildManifest(
     for (const delivered of Object.values(substituted)) {
       record(delivered.address, delivered.variantId, true);
     }
-    const frame = frameDeliveryVariants.get(shotPlan.shotId);
-    if (frame) record(frame.address, frame.variantId, true);
   }
 
   for (const [assetName, variantId] of Object.entries(plan.timelineResolvedVariants)) {

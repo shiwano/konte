@@ -217,10 +217,8 @@ import reference from "./reference";
 export default defineVideo(direction, {
   export: {
     delivery: {
-      upscale: {
-        video: ({ video, width, height }) =>
-          upscale(adapters.ggenSeedvr2Upscale, { video, resolution: Math.min(width, height) }),
-      },
+      upscale: ({ video, width, height }) =>
+        upscale(adapters.ggenSeedvr2Upscale, { video, resolution: Math.min(width, height) }),
     },
   },
 

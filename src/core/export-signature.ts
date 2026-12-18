@@ -49,8 +49,7 @@ export function computeExportSignature(video: VideoDefinition): string {
   const deliverySig = delivery
     ? {
         size: delivery.size,
-        video: delivery.upscale?.video?.toString() ?? null,
-        frame: delivery.upscale?.frame?.toString() ?? null,
+        upscale: delivery.upscale?.toString() ?? null,
       }
     : null;
   const overlay = video.overlay ? overlayDefinitionHash(video) : null;
