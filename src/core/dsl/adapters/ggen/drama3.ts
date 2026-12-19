@@ -18,6 +18,15 @@ export const ggenDrama3 = defineGGenAsset({
         "The voice to clone. Omitted, the model invents one, a different person on every seed.",
     },
     script: { field: "inputs.prompt", type: "spokenText", required: true },
+    previousTakes: {
+      field: "inputs.previousTakes",
+      type: "audio",
+      sceneTakes: true,
+      itemKey: "audio",
+      itemText: { key: "text", from: "inputs.prompt" },
+      description:
+        "Set by konte: the takes of the scene's last lines before this one, which the line carries the performance on from.",
+    },
     seed: { field: "params.seed", type: "seed" },
     maxFrames: {
       field: "params.maxFrames",

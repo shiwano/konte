@@ -6,7 +6,11 @@ import { definitionHashForAddress } from "./leaf-hash.js";
 import { computeDefinitionHash } from "./definition-hash.js";
 import { readDefinitionSnapshot, writeDefinitionSnapshot } from "./definition-snapshot.js";
 import { definitionForAddress, type StageDefinitions } from "./definition-hashes.js";
-import { makeAddressPlaceholder } from "./dsl/shot-context.js";
+import {
+  makeAddressPlaceholder,
+  parseTakeTextPlaceholder,
+  takeTextPlaceholder,
+} from "./dsl/shot-context.js";
 import { computePatchHash, listPatchVariantIds, loadPatch, patchAssetAddress } from "./patch.js";
 import type { AssetDefinition, JobRecord, KonteState } from "./types/index.js";
 import { assetDir } from "./variant-dir.js";
@@ -42,6 +46,9 @@ export function renameAddressText(value: unknown, moves: ReadonlyMap<string, str
     if (typeof v === "string") {
       const bare = moves.get(v);
       if (bare !== undefined) return bare;
+      const taken = parseTakeTextPlaceholder(v);
+      const takenTo = taken && moves.get(taken.address);
+      if (takenTo) return takeTextPlaceholder(takenTo, taken.field);
       return v.replace(placeholder, (match) => placeholders.get(match)!);
     }
     if (Array.isArray(v)) return v.map(walk);

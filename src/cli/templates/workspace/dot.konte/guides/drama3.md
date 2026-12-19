@@ -31,14 +31,17 @@ The line as it is spoken, with its cues written into it where they land:
 - `thin` or `trembling` pulls a voice high — a man's voice says `low`.
 - Clone an identifiable person's voice only with their consent.
 
+## Continuing a Scene
+
+- A line carries on the performance of the scene's last three lines before it — cue only a scene's first line and a line that turns it.
+
 ## Length
 
 - One line per take; it ends where the speech does.
 - `[audio tokens: 120]` after the line asks for a take of that many frames, 21.5 a second, and is not spoken. The words stay whole, said faster or slower.
-- `shortenLongPauses` cuts the pauses a longer take is padded with.
+- `shortenLongPauses` cuts the pauses a longer take is padded with — off for a line whose pause is the performance.
 - A take that falls silent partway or stops early moves with the seed — reroll before rewriting.
 - A line that opens on `[long pause]` can stay silent — put the pause in the composition.
-- Turn `shortenLongPauses` off for a line whose pause is the performance.
 
 ## Avoid
 

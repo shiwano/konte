@@ -1,8 +1,9 @@
 import { randomBytes } from "node:crypto";
 import { getStage, isDeliveryAddress } from "./address.js";
 import { getAssetEntry } from "./definition-addresses.js";
+import { readDefinitionSnapshot, variantDefinitionSnapshot } from "./definition-snapshot.js";
 import { synthesizeDeliveryAssetDefinition } from "./delivery.js";
-import { variantDir } from "./variant-dir.js";
+import { variantDir, variantOwningFile } from "./variant-dir.js";
 import { BACKEND_CAPS, type GenerationBackend } from "./backend.js";
 import { submitToBackend } from "./submit-generation.js";
 import { startLeaseHeartbeat } from "./lease-heartbeat.js";
@@ -454,6 +455,18 @@ async function trySubmitJob(
       variantId: job.variantId,
       outputDir,
       resolvedDependencies: resolvedDeps,
+      takeDefinitions: (address: string, file: string) => {
+        const state = manager.getState();
+        const variants = state.assets[address]?.variants ?? {};
+        const variantId = Object.keys(variants).find((id) => variants[id]?.file === file);
+        if (variantId === undefined) return [];
+        const owner = variantOwningFile(state, file);
+        return [
+          owner && readDefinitionSnapshot(videoRoot, owner.address, owner.variantId),
+          readDefinitionSnapshot(videoRoot, address, variantId),
+          variantDefinitionSnapshot(manager, videoRoot, address, variantId),
+        ].filter((def) => def !== null);
+      },
     };
 
     const { backendJobId, metadata, resolvedDependencies } = await submitToBackend(

@@ -20,6 +20,7 @@ const ALLOWED = new Set([
   "panel-collect.ts:sink",
   "pin-collect.ts:seen",
   "pin-collect.ts:sink",
+  "scene-take-collect.ts:sink",
   "prompt-collect.ts:script",
   "prompt-collect.ts:seen",
   "prompt-collect.ts:sink",

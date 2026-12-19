@@ -2,6 +2,7 @@ import type { AdapterMeta } from "./adapter.js";
 import { beginClipLengthCollection } from "./clip-length-collect.js";
 import { beginImageInputCollection } from "./image-input-collect.js";
 import { beginPinCollection } from "./pin-collect.js";
+import { beginSceneTakeCollection } from "./scene-take-collect.js";
 import { cutSpokenCues } from "./spoken-cues.js";
 import { beginStemInputCollection } from "./stem-input-collect.js";
 import type { PromptOccurrence } from "../types/stage-build.js";
@@ -21,13 +22,14 @@ let script: string[] = [];
 
 // Begins a collection, discarding whatever a previous one leaked (a definition that threw mid-build
 // never ends its scope, and the next build must not inherit its prompts).
-// Also begins the clip-length, pin, image-input and stem-input collections: each spans exactly this
+// Also begins the clip-length, pin, image-input, stem-input and scene-take collections: each spans exactly this
 // pass, and every build entry already calls this one.
 export function beginPromptCollection(spokenLines: readonly string[] = []): void {
   beginClipLengthCollection();
   beginPinCollection();
   beginImageInputCollection();
   beginStemInputCollection();
+  beginSceneTakeCollection();
   sink = [];
   seen = new Set();
   script = [...spokenLines];

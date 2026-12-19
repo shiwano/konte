@@ -1,12 +1,12 @@
-import { parsePlaceholder } from "../core/dsl/shot-context.js";
+import { parsePlaceholder, parseTakeTextPlaceholder } from "../core/dsl/shot-context.js";
 import { KonteError } from "../core/errors.js";
 import { requireFileWithinRoot } from "../core/path-containment.js";
 
 // Resolve an asset definition's inputs for submission: expand a `seed` placeholder to the
-// job's seed, upload a dependency placeholder's resolved file and substitute its URL, and
-// pass everything else through. A placeholder that names a dependency with no resolved file
-// throws DEPENDENCY_NOT_RESOLVED — never silently dropped or left as a raw placeholder, so a
-// shrunk input list can't be submitted (and charged) against.
+// job's seed, upload a dependency placeholder's resolved file and substitute its URL, fill a
+// take-text placeholder through `takeText`, and pass everything else through. A placeholder that
+// names a dependency with no resolved file throws DEPENDENCY_NOT_RESOLVED — never silently dropped
+// or left as a raw placeholder, so a shrunk input list can't be submitted (and charged) against.
 //
 // The `seed` is generated once per job by the caller and reused for every `__konte:seed__`
 // occurrence, so the single persisted seed faithfully reproduces the submission.
@@ -22,9 +22,29 @@ export function prepareBackendInputs(
   videoRoot: string,
   uploadFile: (absPath: string) => Promise<string>,
   seed: number,
+  // The value at `field` of the request the take `file` resolves `address` to was generated from.
+  takeText?: (address: string, field: string, file: string) => string,
 ): Promise<Record<string, unknown>> {
   const resolve = async (value: unknown): Promise<unknown> => {
     if (typeof value === "string") {
+      const taken = parseTakeTextPlaceholder(value);
+      if (taken) {
+        const { address, field } = taken;
+        const depPath = resolvedDependencies[address];
+        if (!depPath) {
+          throw new KonteError(
+            "DEPENDENCY_NOT_RESOLVED",
+            `Input placeholder "${address}" has no resolved dependency`,
+          );
+        }
+        if (!takeText) {
+          throw new KonteError(
+            "INVALID_ADAPTER_INPUT",
+            `This backend sends no take's text, and an input asks for ${address}'s`,
+          );
+        }
+        return takeText(address, field, depPath);
+      }
       const placeholder = parsePlaceholder(value);
       if (placeholder === "seed") {
         return seed;

@@ -566,6 +566,8 @@ export interface DirectionIndex {
   // frame in the same lane on the same declared setup. The board reads it to know which last panel
   // is no landing frame.
   continuedById: Map<string, { main?: string; cutin?: string }>;
+  // The shots whose `join` moves story time — a `jump-back` or `jump-forward` into them.
+  timeJumpIds: Set<string>;
   // The graphic shots — arc shots with no camera, so `actionById` and `scriptById` hold them and
   // the camera maps above do not.
   graphicIds: Set<string>;
@@ -740,6 +742,7 @@ export function defineDirection<const D extends DirectionInput>(
   const cutinById = new Map<string, Cutin>();
   const cutinFrameById = new Map<string, { framing: Framing; location: string }>();
   const asideIds = new Set<string>();
+  const timeJumpIds = new Set<string>();
   const labelById = new Map<string, string>();
   const referenceShapeById = new Map<string, ReferenceShape>();
   const dir = direction as Direction;
@@ -782,6 +785,7 @@ export function defineDirection<const D extends DirectionInput>(
       return;
     }
     setupById.set(s.id, s.setup);
+    if (s.join === "jump-back" || s.join === "jump-forward") timeJumpIds.add(s.id);
     if (s.coverage) coverageIds.add(s.id);
     hingeById.set(s.id, deriveShotHinges(dir, s.action, s.setup, s.props ?? []));
     const setup = (dir.setups ?? {})[s.setup];
@@ -833,6 +837,7 @@ export function defineDirection<const D extends DirectionInput>(
     lineupToById,
     passingById,
     continuedById,
+    timeJumpIds,
     graphicIds,
     coverageIds,
     cutinById,

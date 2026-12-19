@@ -33,6 +33,7 @@ import { isAsideShotInput, isPendingShotInput, type AnyShotInput } from "./shot-
 import { Composition } from "./composition/index.js";
 import type { DirectionEntry, DirectionIndex } from "./direction.js";
 import { endClipLengthCollection, type ClipLength } from "./clip-length-collect.js";
+import { endSceneTakeCollection, type SceneTakeSlot } from "./scene-take-collect.js";
 import { endImageInputCollection } from "./image-input-collect.js";
 import { endPinCollection } from "./pin-collect.js";
 import { endStemInputCollection } from "./stem-input-collect.js";
@@ -128,6 +129,7 @@ interface StageBuild {
   // How long a clip each declared asset asks its model for. Read by the animatic's cue-fit check
   // and by the pass that narrows a count konte derived from the words.
   clipLengths: readonly ClipLength[];
+  sceneTakes: readonly SceneTakeSlot[];
   thumbnail?: ThumbnailDefinition;
 }
 
@@ -288,6 +290,7 @@ export function defineStage(args: DefineStageArgs): StageBuild {
   const imageInputs = endImageInputCollection();
   const stemInputs = endStemInputCollection();
   const clipLengths = endClipLengthCollection();
+  const sceneTakes = endSceneTakeCollection();
   const respellings = endRespellCollection();
 
   return {
@@ -310,6 +313,7 @@ export function defineStage(args: DefineStageArgs): StageBuild {
     },
     assetKindsByShot,
     clipLengths,
+    sceneTakes,
     ...(thumbnail ? { thumbnail } : {}),
   };
 }

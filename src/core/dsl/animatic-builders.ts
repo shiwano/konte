@@ -25,6 +25,7 @@ import { assertRespellings } from "./respell.js";
 import { makePlatePlaceholder, parsePlaceholder, runInPlateDiscoveryMode } from "./shot-context.js";
 import { defineStage, openStage } from "./stage-define.js";
 import { assertCuesFitShot, tightenDerivedClipLengths } from "../clip-fit.js";
+import { fillSceneTakes } from "../scene-takes.js";
 import {
   assertLinesAttributable,
   attachCueKinds,
@@ -541,6 +542,7 @@ export function defineAnimatic<
     ...scriptFindings(definition, index),
   ];
   if (buildFindings.length > 0) definition.buildFindings = buildFindings;
+  fillSceneTakes(definition, index, built.sceneTakes);
   tightenDerivedClipLengths(definition, built.clipLengths);
   assertCuesFitShot(definition, built.clipLengths);
   assertLinesAttributable(definition, index);

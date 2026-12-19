@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { seed } from "../../core/dsl/shot-context.js";
+import { seed, takeTextPlaceholder } from "../../core/dsl/shot-context.js";
 import { KonteError } from "../../core/errors.js";
 import { prepareBackendInputs } from "../prepare-inputs.js";
 
@@ -112,5 +112,35 @@ describe("prepareBackendInputs", () => {
     );
     expect(err).toBeInstanceOf(KonteError);
     expect(err.code).toBe("DEPENDENCY_NOT_RESOLVED");
+  });
+
+  describe("a take's text", () => {
+    const LINE = "animatic:shot.01.line";
+    const TEXT = takeTextPlaceholder(LINE, "inputs.prompt");
+    const deps = { [LINE]: "assets/line.wav" };
+
+    it("is what takeText reads for the take the address resolves to", async () => {
+      const out = await prepareBackendInputs(
+        { text: TEXT },
+        deps,
+        "/proj",
+        upload,
+        SEED,
+        (address, field, file) => `${field} of ${address} at ${file}`,
+      );
+      expect(out.text).toBe("inputs.prompt of animatic:shot.01.line at assets/line.wav");
+    });
+
+    it("throws DEPENDENCY_NOT_RESOLVED when the take does not resolve", async () => {
+      await expect(
+        prepareBackendInputs({ text: TEXT }, {}, "/proj", upload, SEED, () => "x"),
+      ).rejects.toMatchObject({ code: "DEPENDENCY_NOT_RESOLVED" });
+    });
+
+    it("refuses a backend that sends no take's text", async () => {
+      await expect(
+        prepareBackendInputs({ text: TEXT }, deps, "/proj", upload, SEED),
+      ).rejects.toMatchObject({ code: "INVALID_ADAPTER_INPUT" });
+    });
   });
 });

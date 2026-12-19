@@ -5,7 +5,7 @@ import { framedCharacterIds } from "./dsl/direction-timeline.js";
 import { platesOf } from "./definition-addresses.js";
 import { spokenWordsIn } from "./dsl/spoken-cues.js";
 import { KonteError } from "./errors.js";
-import { extractRefs } from "./graph.js";
+import { extractHeardRefs } from "./graph.js";
 import type { AssetDefinition, StageDefinition } from "./types/index.js";
 import type { ScriptLine } from "./types/script.js";
 import { lineText } from "./types/script.js";
@@ -46,7 +46,7 @@ export function spokenTextsUnder(definition: StageDefinition, refs: readonly str
     seen.add(address);
     out.push(...(byAddress.get(address) ?? []));
     const entry = assetsOf(address);
-    if (entry) stack.push(...extractRefs(entry));
+    if (entry) stack.push(...extractHeardRefs(entry));
   }
   return out;
 }
@@ -228,7 +228,7 @@ export function splitHeardStems(definition: StageDefinition, index: DirectionInd
 
 // The lines a cue's words say, dropping one whose words only occur inside a longer line it says (a
 // narration quoting a character's "はい").
-function linesSaid(
+export function linesSaid(
   definition: StageDefinition,
   shotId: string,
   words: readonly string[],

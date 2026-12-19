@@ -45,7 +45,7 @@ import {
   type VideoDefinition,
 } from "./types/index.js";
 import { isVendorBackendAsset } from "./vendor-backend.js";
-import { parsePlaceholder } from "./dsl/shot-context.js";
+import { parsePlaceholder, parseTakeTextPlaceholder } from "./dsl/shot-context.js";
 import { KonteError } from "./errors.js";
 
 export interface DependencyGraph {
@@ -59,7 +59,7 @@ export interface DependencyGraph {
 
 type PendingReference = { from: string; ref: string };
 
-function collectRefs(value: unknown, refs: string[]): void {
+function collectRefs(value: unknown, refs: string[], heard = false): void {
   if (value === null || value === undefined) {
     return;
   }
@@ -75,12 +75,14 @@ function collectRefs(value: unknown, refs: string[]): void {
   }
   if (Array.isArray(value)) {
     for (const item of value) {
-      collectRefs(item, refs);
+      collectRefs(item, refs, heard);
     }
     return;
   }
-  for (const v of Object.values(value as Record<string, unknown>)) {
-    collectRefs(v, refs);
+  const values = Object.values(value as Record<string, unknown>);
+  if (heard && values.some((v) => typeof v === "string" && parseTakeTextPlaceholder(v))) return;
+  for (const v of values) {
+    collectRefs(v, refs, heard);
   }
 }
 
@@ -88,6 +90,15 @@ export function extractRefs(entry: AssetDefinition): string[] {
   if (entry.kind === "file") return [];
   const refs: string[] = [];
   collectRefs(entry.inputs, refs);
+  return refs;
+}
+
+// `extractRefs` without the scene's earlier lines a take is conditioned on (`sceneTakes`): what
+// the take itself holds.
+export function extractHeardRefs(entry: AssetDefinition): string[] {
+  if (entry.kind === "file") return [];
+  const refs: string[] = [];
+  collectRefs(entry.inputs, refs, true);
   return refs;
 }
 

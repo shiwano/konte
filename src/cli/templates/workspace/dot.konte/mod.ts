@@ -13766,6 +13766,7 @@ export interface DirectionIndex {
       cutin?: string;
     }
   >;
+  timeJumpIds: Set<string>;
   graphicIds: Set<string>;
   coverageIds: Set<string>;
   cutinById: Map<string, Cutin>;
@@ -18562,6 +18563,11 @@ export interface GGenInputDefBase<TField extends string> {
   array?: boolean;
   list?: true;
   itemKey?: string;
+  sceneTakes?: true;
+  itemText?: {
+    key: string;
+    from: TField;
+  };
   frame?: "start" | "end";
   soundtrack?: string;
   description?: string;
@@ -18668,13 +18674,25 @@ export type RequiredKeys<T extends Record<string, GGenInputDef>> = {
     ? K
     : never;
 }[keyof T];
+export type SceneTakeKeys<T extends Record<string, GGenInputDef>> = {
+  [K in keyof T]: T[K] extends {
+    sceneTakes: true;
+  }
+    ? K
+    : never;
+}[keyof T];
 export type GGenCallOptions<
   TInputs extends Record<string, GGenInputDef>,
   TDerivedKey extends PropertyKey = never,
 > = {
-  [K in Exclude<RequiredKeys<TInputs>, TDerivedKey>]: InputTSType$1<TInputs[K]>;
+  [K in Exclude<RequiredKeys<TInputs>, TDerivedKey | SceneTakeKeys<TInputs>>]: InputTSType$1<
+    TInputs[K]
+  >;
 } & {
-  [K in Exclude<keyof TInputs, RequiredKeys<TInputs> | TDerivedKey>]?: InputTSType$1<TInputs[K]>;
+  [K in Exclude<
+    keyof TInputs,
+    RequiredKeys<TInputs> | TDerivedKey | SceneTakeKeys<TInputs>
+  >]?: InputTSType$1<TInputs[K]>;
 };
 export interface GGenAssetConfig<
   K extends GGenAssetKind,
@@ -19087,6 +19105,17 @@ export declare const adapters: {
           readonly field: "inputs.prompt";
           readonly type: "spokenText";
           readonly required: true;
+        };
+        readonly previousTakes: {
+          readonly field: "inputs.previousTakes";
+          readonly type: "audio";
+          readonly sceneTakes: true;
+          readonly itemKey: "audio";
+          readonly itemText: {
+            readonly key: "text";
+            readonly from: "inputs.prompt";
+          };
+          readonly description: "Set by konte: the takes of the scene's last lines before this one, which the line carries the performance on from.";
         };
         readonly seed: {
           readonly field: "params.seed";

@@ -34,8 +34,14 @@ import {
   spokenWordsOf,
 } from "./input-resolve.js";
 import type { PromptStructure, PromptStructureValue } from "./prompt-structure.js";
+import { recordSceneTakeSlot } from "./scene-take-collect.js";
 import { setFieldPath } from "./set-field-path.js";
-import { getActiveFormat, seed } from "./shot-context.js";
+import {
+  getActiveFormat,
+  makeAddressPlaceholder,
+  seed,
+  takeTextPlaceholder,
+} from "./shot-context.js";
 import {
   assertValidatorInputs,
   promptInputName,
@@ -96,6 +102,12 @@ interface GGenInputDefBase<TField extends string> {
   list?: true;
   // A listed item is sent as `{ [itemKey]: value }`.
   itemKey?: string;
+  // konte lists here, as `{ [itemKey]: take }`, the takes of the lines before the one this asset
+  // voices in its scene, read off the direction; a stage file never passes it.
+  sceneTakes?: true;
+  // With `sceneTakes`, each item also carries under `key` the value at `from` of the request this
+  // operation generated that take from, filled at submission.
+  itemText?: { key: string; from: TField };
   // Appended to the list at `field` as a guide, `{ path, frame }`: frame 0 for `"start"`; for
   // `"end"` the shot's last played frame, or the first frame past it where the shot ends on a seam.
   frame?: "start" | "end";
@@ -171,13 +183,22 @@ type RequiredKeys<T extends Record<string, GGenInputDef>> = {
   [K in keyof T]: T[K] extends { required: true } ? K : never;
 }[keyof T];
 
+type SceneTakeKeys<T extends Record<string, GGenInputDef>> = {
+  [K in keyof T]: T[K] extends { sceneTakes: true } ? K : never;
+}[keyof T];
+
 export type GGenCallOptions<
   TInputs extends Record<string, GGenInputDef>,
   TDerivedKey extends PropertyKey = never,
 > = {
-  [K in Exclude<RequiredKeys<TInputs>, TDerivedKey>]: InputTSType<TInputs[K]>;
+  [K in Exclude<RequiredKeys<TInputs>, TDerivedKey | SceneTakeKeys<TInputs>>]: InputTSType<
+    TInputs[K]
+  >;
 } & {
-  [K in Exclude<keyof TInputs, RequiredKeys<TInputs> | TDerivedKey>]?: InputTSType<TInputs[K]>;
+  [K in Exclude<
+    keyof TInputs,
+    RequiredKeys<TInputs> | TDerivedKey | SceneTakeKeys<TInputs>
+  >]?: InputTSType<TInputs[K]>;
 };
 
 export interface GGenAssetConfig<
@@ -242,6 +263,13 @@ function isMedia(def: GGenInputDef): boolean {
 // they are rejected where the adapter is declared.
 function assertGGenInputs(inputs: Record<string, GGenInputDef>): void {
   const whole = new Map<string, string>();
+  const sceneTakes = Object.keys(inputs).filter((key) => inputs[key]!.sceneTakes);
+  if (sceneTakes.length > 1) {
+    throw new KonteError(
+      "VALIDATION_FAILED",
+      `Inputs ${sceneTakes.map((k) => `"${k}"`).join(", ")} are each filled with the scene's takes — declare one`,
+    );
+  }
   for (const [key, def] of Object.entries(inputs)) {
     if (def.field !== undefined && !/^(?:inputs|params|formats)\.[^.]+/.test(def.field)) {
       throw new KonteError(
@@ -256,10 +284,36 @@ function assertGGenInputs(inputs: Record<string, GGenInputDef>): void {
         `Input "${key}" is appended to a list, so it is an image, video or audio with a field`,
       );
     }
-    if (def.itemKey !== undefined && (def.list !== true || def.frame !== undefined)) {
+    if (
+      def.itemKey !== undefined &&
+      !def.sceneTakes &&
+      (def.list !== true || def.frame !== undefined)
+    ) {
       throw new KonteError(
         "VALIDATION_FAILED",
         `Input "${key}" names an itemKey, so it is appended with \`list\` and no \`frame\``,
+      );
+    }
+    if (def.itemText !== undefined && !def.sceneTakes) {
+      throw new KonteError(
+        "VALIDATION_FAILED",
+        `Input "${key}" names an itemText, which only an input filled with the scene's takes carries`,
+      );
+    }
+    if (
+      def.sceneTakes &&
+      (def.field === undefined ||
+        def.type !== "audio" ||
+        def.list ||
+        def.array ||
+        def.itemKey === undefined ||
+        def.itemText === undefined ||
+        def.itemKey === def.itemText.key)
+    ) {
+      throw new KonteError(
+        "VALIDATION_FAILED",
+        `Input "${key}" is filled with the scene's takes, so it is an audio with a field, an itemKey ` +
+          `and an itemText of another key, and no list`,
       );
     }
     if (def.frame !== undefined && (def.array || def.type === "video")) {
@@ -423,6 +477,15 @@ export function defineGGenAsset<
 
       for (const [key, def] of Object.entries(declared)) {
         const userValue = given[key];
+        if (def.sceneTakes) {
+          if (userValue !== undefined) {
+            throw new KonteError(
+              "INVALID_ADAPTER_INPUT",
+              `Input "${key}" is set by konte to the takes of the scene's earlier lines, so it takes no value`,
+            );
+          }
+          continue;
+        }
         if (key in derive) {
           if (userValue !== undefined) {
             throw new KonteError(
@@ -585,6 +648,25 @@ export function defineGGenAsset<
           setFieldPath(body, def.field, value);
           inputLabels[def.field] = key;
         }
+      }
+
+      for (const [key, def] of Object.entries(declared)) {
+        if (!def.sceneTakes) continue;
+        const { field, itemKey, itemText } = def as Required<GGenInputDef>;
+        recordSceneTakeSlot({
+          inputs: body,
+          operation: config.operation,
+          write: (addresses) => {
+            const list = listAt(body, field);
+            for (const address of addresses) {
+              inputLabels[`${field}.${list.length}.${itemKey}`] = key;
+              list.push({
+                [itemKey]: makeAddressPlaceholder(address),
+                [itemText.key]: takeTextPlaceholder(address, itemText.from),
+              });
+            }
+          },
+        });
       }
 
       const components = mergeGGenComponents(

@@ -42,6 +42,23 @@ describe("renameAddressText", () => {
     });
   });
 
+  it("renames the address a listed take's text is read from", () => {
+    expect(
+      renameAddressText(
+        {
+          audio: "__konte:video:shot.01.a__",
+          text: "__konte-take-text:inputs.prompt@video:shot.01.a__",
+          other: "__konte-take-text:inputs.prompt@video:shot.01.ab__",
+        },
+        moves,
+      ),
+    ).toEqual({
+      audio: "__konte:video:shot.01.b__",
+      text: "__konte-take-text:inputs.prompt@video:shot.01.b__",
+      other: "__konte-take-text:inputs.prompt@video:shot.01.ab__",
+    });
+  });
+
   it("renames an object key that is a moved address", () => {
     expect(renameAddressText({ kinds: { "video:shot.01.a": "sfx", other: "x" } }, moves)).toEqual({
       kinds: { "video:shot.01.b": "sfx", other: "x" },

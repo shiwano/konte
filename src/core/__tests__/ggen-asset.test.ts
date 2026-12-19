@@ -199,6 +199,85 @@ describe("defineGGenAsset()", () => {
     ).toThrow(/under inputs\., params\. or formats\./);
   });
 
+  it("refuses a take's text on an input konte does not fill with the scene's takes", () => {
+    expect(() =>
+      defineGGenAsset({
+        operation: "fish_drama3/audio.speech",
+        description: "bad",
+        allowedIn: ASSET_SITES,
+        inputs: {
+          takes: {
+            field: "inputs.previousTakes",
+            type: "audio",
+            list: true,
+            itemKey: "audio",
+            itemText: { key: "text", from: "inputs.prompt" },
+          },
+        },
+      }),
+    ).toThrow(/names an itemText/);
+  });
+
+  it("refuses scene takes whose text would overwrite the take", () => {
+    expect(() =>
+      defineGGenAsset({
+        operation: "fish_drama3/audio.speech",
+        description: "bad",
+        allowedIn: ASSET_SITES,
+        inputs: {
+          takes: {
+            field: "inputs.previousTakes",
+            type: "audio",
+            sceneTakes: true,
+            itemKey: "audio",
+            itemText: { key: "audio", from: "inputs.prompt" },
+          },
+        },
+      }),
+    ).toThrow(/filled with the scene's takes/);
+  });
+
+  it("refuses two inputs filled with the scene's takes", () => {
+    const takes = {
+      type: "audio",
+      sceneTakes: true,
+      itemKey: "audio",
+      itemText: { key: "text", from: "inputs.prompt" },
+    } as const;
+    expect(() =>
+      defineGGenAsset({
+        operation: "fish_drama3/audio.speech",
+        description: "bad",
+        allowedIn: ASSET_SITES,
+        inputs: {
+          a: { field: "inputs.previousTakes", ...takes },
+          b: { field: "inputs.otherTakes" as never, ...takes },
+        },
+      }),
+    ).toThrow(/declare one/);
+  });
+
+  it("refuses a value for the scene's takes, which konte sets", () => {
+    const speech = defineGGenAsset({
+      operation: "fish_drama3/audio.speech",
+      description: "speech",
+      allowedIn: ASSET_SITES,
+      inputs: {
+        script: { field: "inputs.prompt", type: "spokenText", required: true },
+        takes: {
+          field: "inputs.previousTakes",
+          type: "audio",
+          sceneTakes: true,
+          itemKey: "audio",
+          itemText: { key: "text", from: "inputs.prompt" },
+        },
+      },
+    });
+    expect(() =>
+      speech.createDefinition({ script: "はい。", takes: [makeMediaAsset("line.wav")] } as never),
+    ).toThrow(/set by konte/);
+  });
+
   it("refuses two inputs written whole to one field", () => {
     expect(() =>
       defineGGenAsset({

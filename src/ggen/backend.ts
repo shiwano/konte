@@ -92,6 +92,7 @@ export class GGenBackend implements GenerationBackend {
       this.roots.video,
       (absPath) => this.readable(absPath),
       seed,
+      (address, field, file) => takeText(def.operation, request, address, field, file),
     );
     await this.silence(body);
     await assertSubmitNotCancelled(request);
@@ -308,4 +309,34 @@ export class GGenBackend implements GenerationBackend {
     });
     return target;
   }
+}
+
+// A listed take's text: the value at `field` of the request the same operation generated it from —
+// the step that made its file, else its origin.
+function takeText(
+  operation: string,
+  request: GenerationRequest,
+  address: string,
+  field: string,
+  file: string,
+): string {
+  const text = (request.takeDefinitions?.(address, file) ?? [])
+    .map((source) =>
+      source.kind === "ggen" && source.operation === operation
+        ? field.split(".").reduce<unknown>(fieldOf, source.inputs)
+        : undefined,
+    )
+    .find((value) => typeof value === "string");
+  if (typeof text !== "string") {
+    throw new KonteError(
+      "DEPENDENCY_NOT_RESOLVED",
+      `${address} resolves to ${file}, which ${operation} did not generate from a ${field} — ` +
+        `list takes of the same adapter.`,
+    );
+  }
+  return text;
+}
+
+function fieldOf(value: unknown, key: string): unknown {
+  return value && typeof value === "object" ? (value as Record<string, unknown>)[key] : undefined;
 }

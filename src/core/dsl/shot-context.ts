@@ -211,6 +211,22 @@ export function parsePlaceholder(value: string): string | null {
   return null;
 }
 
+const TAKE_TEXT_PREFIX = "__konte-take-text:";
+
+// The value at `field` of the request the take resolved at `address` was generated from, filled
+// at submission. Not a dependency placeholder: the take's own media placeholder orders the job.
+export function takeTextPlaceholder(address: string, field: string): string {
+  return `${TAKE_TEXT_PREFIX}${field}@${address}${PLACEHOLDER_SUFFIX}`;
+}
+
+export function parseTakeTextPlaceholder(value: string): { address: string; field: string } | null {
+  if (!value.startsWith(TAKE_TEXT_PREFIX) || !value.endsWith(PLACEHOLDER_SUFFIX)) return null;
+  const body = value.slice(TAKE_TEXT_PREFIX.length, -PLACEHOLDER_SUFFIX.length);
+  const at = body.indexOf("@");
+  if (at <= 0) return null;
+  return { field: body.slice(0, at), address: body.slice(at + 1) };
+}
+
 // Whether a definition's inputs reference `__konte:seed__` anywhere. Mirrors the resolver's
 // recursion (arrays + plain objects) so the seam records a variant's seed only when it was
 // actually consumed — a seedless asset never gets a phantom seed that would mislead restore.

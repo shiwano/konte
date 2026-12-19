@@ -6,7 +6,7 @@ import { promisify } from "node:util";
 import { GGenError } from "@shiwano/ggen";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GenerationRequest } from "../../core/backend.js";
-import { seed as seedPlaceholder } from "../../core/dsl/shot-context.js";
+import { seed as seedPlaceholder, takeTextPlaceholder } from "../../core/dsl/shot-context.js";
 import { KonteError } from "../../core/errors.js";
 import { ffmpegBin } from "../../core/ffmpeg-binary.js";
 import type { GenerationJob } from "../../core/types/index.js";
@@ -83,6 +83,62 @@ describe("GGenBackend.submit", () => {
       },
     });
     expect(generate).not.toHaveBeenCalled();
+  });
+});
+
+describe("GGenBackend.submit previous takes", () => {
+  const LINE = "animatic:shot.01.line";
+  const speech = (takeDefinitions: GenerationRequest["takeDefinitions"]): GenerationRequest => ({
+    ...request({}, { [LINE]: "line.wav" }),
+    assetDefinition: {
+      kind: "ggen",
+      operation: "fish_drama3/audio.speech",
+      mediaType: "audio",
+      inputs: {
+        inputs: {
+          prompt: "帰って。",
+          previousTakes: [
+            { audio: `__konte:${LINE}__`, text: takeTextPlaceholder(LINE, "inputs.prompt") },
+          ],
+        },
+        params: {},
+      },
+    },
+    takeDefinitions,
+  });
+  const take = (prompt: string, operation = "fish_drama3/audio.speech") => ({
+    kind: "ggen" as const,
+    operation,
+    mediaType: "audio" as const,
+    inputs: { inputs: { prompt } },
+  });
+
+  it("sends each take with the script the same operation generated it from", async () => {
+    await fs.writeFile(path.join(root, "line.wav"), "wav");
+    const result = await new GGenBackend(roots()).submit(
+      speech((address, file) =>
+        address === LINE && file === "line.wav"
+          ? [take("upbeat jazz", "ace_step/audio.generate"), take("[angrily] 待ってた。")]
+          : [],
+      ),
+      jobWith({}),
+      1,
+    );
+    const stored = result.metadata!.ggenRequest as { inputs: Record<string, unknown> };
+    expect(stored.inputs.previousTakes).toEqual([
+      { audio: path.join(root, "line.wav"), text: "[angrily] 待ってた。" },
+    ]);
+  });
+
+  it("refuses a take another operation generated", async () => {
+    await fs.writeFile(path.join(root, "line.wav"), "wav");
+    await expect(
+      new GGenBackend(roots()).submit(
+        speech(() => [take("upbeat jazz", "ace_step/audio.generate")]),
+        jobWith({}),
+        1,
+      ),
+    ).rejects.toMatchObject({ code: "DEPENDENCY_NOT_RESOLVED" });
   });
 });
 

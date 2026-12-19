@@ -7,6 +7,9 @@ export type GenerationRequest = {
   variantId: string;
   outputDir: string;
   resolvedDependencies: Record<string, string>;
+  // The definitions the take at `file`, resolved for `address`, may have been generated from: its
+  // own, then its lineage's origin for a patched take.
+  takeDefinitions?: (address: string, file: string) => AssetDefinition[];
   // A line for the job log, emitted during submit. The local backend generates inside submit()
   // (there is no wait phase to observe), so what it has to say cannot ride WaitOptions.onLog.
   onLog?: (line: string) => void;
