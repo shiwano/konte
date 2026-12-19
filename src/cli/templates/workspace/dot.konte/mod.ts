@@ -15082,6 +15082,152 @@ export interface components {
        */
       type: "audio";
     };
+    BeatThisAudioAnalyzeRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/shiwano/beat-this-gguf/beat_this-final0.gguf",
+         *       "sha256": "9a910705036fde819f2a04bcac83650036870987a0ffbe4b3d8c808c10bcd3ad",
+         *       "url": "https://huggingface.co/shiwano/beat-this-gguf/resolve/main/beat_this-final0.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default json
+         * @enum {string}
+         */
+        beats?: "json";
+      };
+      inputs: {
+        /** @description Music, mixed to mono and resampled to 22.05 kHz. */
+        audios: components["schemas"]["MediaRef"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "beat_this/audio.analyze";
+      params: Record<string, unknown>;
+    };
+    Beats: {
+      /** @description Each beat's time in seconds from the start of the audio, in order. */
+      beats: number[];
+      /** @description The beats that start a bar, in order. */
+      downbeats: number[];
+    };
+    /** @description `Beats` as JSON. */
+    BeatsOutput: {
+      /** @enum {string} */
+      mediaType: "application/json";
+      name: string;
+      path: string;
+      sha256: string;
+      /** Format: int64 */
+      size: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "beats";
+    };
+    BsRoformerAudioSeparateRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/audio.cpp-gguf/BS-RoFormer-ep368-GGUF/bs-roformer-ep368-q8_0.gguf",
+         *       "sha256": "c3d3fc0ebf20a21f6dec38df66f919c892efed680dd006de367ec462611200bc",
+         *       "url": "https://huggingface.co/audio-cpp/audio.cpp-gguf/resolve/main/BS-RoFormer-ep368-GGUF/bs-roformer-ep368-q8_0.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default wav
+         * @enum {string}
+         */
+        audio?: "wav" | "ogg";
+      };
+      inputs: {
+        /** @description Resampled to 44.1 kHz. */
+        audios: components["schemas"]["MediaRef"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "bs_roformer/audio.separate";
+      params: Record<string, unknown>;
+    };
+    CohereAsr2AudioTranscribeRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/audio.cpp-gguf/Cohere-Transcribe-2-GGUF/cohere-transcribe-2.0-q8_0.gguf",
+         *       "sha256": "a06f3d11426cc7bc380d056bb97f6e66dc6d34a0a0bbbca5b0426612ca5c03c4",
+         *       "url": "https://huggingface.co/audio-cpp/audio.cpp-gguf/resolve/main/Cohere-Transcribe-2-GGUF/cohere-transcribe-2.0-q8_0.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default json
+         * @enum {string}
+         */
+        transcript?: "json";
+      };
+      inputs: {
+        audios: components["schemas"]["MediaRef"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "cohere_asr2/audio.transcribe";
+      params: {
+        /**
+         * @description Omitted detects the language.
+         * @enum {string}
+         */
+        language?:
+          | "ar"
+          | "de"
+          | "el"
+          | "en"
+          | "es"
+          | "fr"
+          | "it"
+          | "ja"
+          | "ko"
+          | "nl"
+          | "pl"
+          | "pt"
+          | "vi"
+          | "zh";
+        /**
+         * @description 1 decodes greedily.
+         * @default 1
+         */
+        numBeams?: number;
+        /**
+         * @description Times the transcript's spans; in ja and zh, a span is a tokenizer piece.
+         * @default true
+         */
+        timestamps?: boolean;
+        /**
+         * @description clean removes spoken fillers and repetitions.
+         * @default verbatim
+         * @enum {string}
+         */
+        transcriptMode?: "verbatim" | "clean";
+      };
+    };
     /** @description Omit `file` to use the registered default. */
     Component: {
       /** @description Path relative to a `--model-dir`. */
@@ -15159,6 +15305,9 @@ export interface components {
       kind:
         | "ace_step/audio.generate"
         | "anima/image.generate"
+        | "beat_this/audio.analyze"
+        | "bs_roformer/audio.separate"
+        | "cohere_asr2/audio.transcribe"
         | "fibo2/image.edit"
         | "fibo2/image.generate"
         | "fish_drama3/audio.speech"
@@ -15175,13 +15324,17 @@ export interface components {
         | "minimax_music3/audio.generate"
         | "moss_image/image.generate"
         | "moss_soundeffect/audio.generate"
+        | "moss_transcribe_diarize/audio.transcribe"
+        | "qwen3_asr/audio.transcribe"
         | "qwen3_tts/audio.speech"
         | "qwen3_tts:voicedesign/audio.speech"
         | "qwen_image_2_1/image.edit"
         | "qwen_image_2_1/image.generate"
         | "relay_vsr/video.upscale"
         | "seedvr2/video.upscale"
+        | "sidon/audio.enhance"
         | "stable_audio/audio.generate"
+        | "voice_isolator/audio.enhance"
         | "voxcpm2/audio.speech"
         | "yue2/audio.generate"
         | "z_image/image.generate"
@@ -15363,9 +15516,18 @@ export interface components {
         audio?: "wav" | "ogg";
       };
       inputs: {
-        audios?: components["schemas"]["MediaRef"][];
+        /**
+         * @description Earlier takes the speech continues, oldest first. Each `text` is the take's prompt.
+         * @default []
+         */
+        previousTakes?: components["schemas"]["Take"][];
+        /** @description `<|speaker:i|>` switches to the voice of `references[i]`; text before any tag is speaker 0. */
         prompt: string;
-        referenceText?: string;
+        /**
+         * @description Voice samples, `references[i]` the voice of speaker i. One without `text` is transcribed.
+         * @default []
+         */
+        references?: components["schemas"]["Reference"][];
       };
       /**
        * @description discriminator enum property added by openapi-typescript
@@ -15374,7 +15536,7 @@ export interface components {
       kind: "fish_drama3/audio.speech";
       params: {
         /**
-         * @description Maximum acoustic frames per text chunk. 0 sizes the limit from the prompt.
+         * @description Maximum acoustic frames per text chunk; a chunk that reaches it fails the job. 0 sizes the limit from the prompt.
          * @default 0
          */
         maxFrames?: number;
@@ -15748,7 +15910,9 @@ export interface components {
       | components["schemas"]["ImageOutput"]
       | components["schemas"]["AudioOutput"]
       | components["schemas"]["ImagesOutput"]
-      | components["schemas"]["VideoOutput"];
+      | components["schemas"]["VideoOutput"]
+      | components["schemas"]["TranscriptOutput"]
+      | components["schemas"]["BeatsOutput"];
     JobRequest:
       | components["schemas"]["Krea2ImageGenerateRequest"]
       | components["schemas"]["MinimaxH3VideoGenerateRequest"]
@@ -15780,6 +15944,13 @@ export interface components {
       | components["schemas"]["Yue2AudioGenerateRequest"]
       | components["schemas"]["MinimaxMusic3AudioGenerateRequest"]
       | components["schemas"]["MossSoundeffectAudioGenerateRequest"]
+      | components["schemas"]["Qwen3AsrAudioTranscribeRequest"]
+      | components["schemas"]["CohereAsr2AudioTranscribeRequest"]
+      | components["schemas"]["MossTranscribeDiarizeAudioTranscribeRequest"]
+      | components["schemas"]["BsRoformerAudioSeparateRequest"]
+      | components["schemas"]["VoiceIsolatorAudioEnhanceRequest"]
+      | components["schemas"]["SidonAudioEnhanceRequest"]
+      | components["schemas"]["BeatThisAudioAnalyzeRequest"]
       | components["schemas"]["FetchRequest"];
     /** @enum {string} */
     JobStatus:
@@ -16589,6 +16760,35 @@ export interface components {
         steps?: number;
       };
     };
+    MossTranscribeDiarizeAudioTranscribeRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/audio.cpp-gguf/MOSS-Transcribe-Diarize-GGUF/moss-transcribe-diarize-q8_0.gguf",
+         *       "sha256": "93eea5865615e270b827752945f2dfd0f522ed673f4f551675e9013170173679",
+         *       "url": "https://huggingface.co/audio-cpp/audio.cpp-gguf/resolve/main/MOSS-Transcribe-Diarize-GGUF/moss-transcribe-diarize-q8_0.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default json
+         * @enum {string}
+         */
+        transcript?: "json";
+      };
+      inputs: {
+        audios: components["schemas"]["MediaRef"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "moss_transcribe_diarize/audio.transcribe";
+      params: Record<string, unknown>;
+    };
     OperationDefinition: {
       components: {
         [key: string]: Record<string, unknown>;
@@ -16612,6 +16812,84 @@ export interface components {
       requestSchema: string;
       /** @description The incompatible version of the operation within its family; absent for the default. */
       variant?: string;
+    };
+    Qwen3AsrAudioTranscribeRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/audio.cpp-gguf/Qwen3-ForcedAligner-0.6B-GGUF/qwen3-forced-aligner-0.6b-q8_0.gguf",
+         *       "sha256": "d37d7be5f34ee71a495fe7f391267f1cab88e91b7b7b257df07061eecdea936e",
+         *       "url": "https://huggingface.co/audio-cpp/audio.cpp-gguf/resolve/main/Qwen3-ForcedAligner-0.6B-GGUF/qwen3-forced-aligner-0.6b-q8_0.gguf"
+         *     }
+         */
+        aligner?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/audio.cpp-gguf/Qwen3-ASR-1.7B-GGUF/qwen3-asr-1.7b-q8_0.gguf",
+         *       "sha256": "3bc2462eca3a3a8f56abcd860d0943ffdc0546547dde55a9d08589607d6f3936",
+         *       "url": "https://huggingface.co/audio-cpp/audio.cpp-gguf/resolve/main/Qwen3-ASR-1.7B-GGUF/qwen3-asr-1.7b-q8_0.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default json
+         * @enum {string}
+         */
+        transcript?: "json";
+      };
+      inputs: {
+        audios: components["schemas"]["MediaRef"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "qwen3_asr/audio.transcribe";
+      params: {
+        /**
+         * @description Omitted detects the language.
+         * @enum {string}
+         */
+        language?:
+          | "ar"
+          | "cs"
+          | "da"
+          | "de"
+          | "el"
+          | "en"
+          | "es"
+          | "fa"
+          | "fi"
+          | "fil"
+          | "fr"
+          | "hi"
+          | "hu"
+          | "id"
+          | "it"
+          | "ja"
+          | "ko"
+          | "mk"
+          | "ms"
+          | "nl"
+          | "pl"
+          | "pt"
+          | "ro"
+          | "ru"
+          | "sv"
+          | "th"
+          | "tr"
+          | "vi"
+          | "yue"
+          | "zh";
+        /**
+         * @description Times the transcript's spans in de, en, es, fr, it, ja, ko, pt, ru, yue and zh; in another language, spans is empty.
+         * @default true
+         */
+        timestamps?: boolean;
+      };
     };
     Qwen3TtsAudioSpeechRequest: {
       components?: {
@@ -16743,6 +17021,7 @@ export interface components {
         images: components["schemas"]["MediaRef"][];
         /** @default  */
         negativePrompt?: string;
+        /** @description `This is an RGBA image with transparency.` before the description and `The image has alpha channel and the background is transparent.` after it ask for a transparent background, kept with `alpha`. */
         prompt: string;
         width: number;
       };
@@ -16752,6 +17031,11 @@ export interface components {
        */
       kind: "qwen_image_2_1/image.edit";
       params: {
+        /**
+         * @description Gives an RGBA image with the model's alpha channel.
+         * @default false
+         */
+        alpha?: boolean;
         /** @default 4 */
         cfgScale?: number;
         /**
@@ -16809,6 +17093,7 @@ export interface components {
         height: number;
         /** @default  */
         negativePrompt?: string;
+        /** @description `This is an RGBA image with transparency.` before the description and `The image has alpha channel and the background is transparent.` after it ask for a transparent background, kept with `alpha`. */
         prompt: string;
         width: number;
       };
@@ -16818,6 +17103,11 @@ export interface components {
        */
       kind: "qwen_image_2_1/image.generate";
       params: {
+        /**
+         * @description Gives an RGBA image with the model's alpha channel.
+         * @default false
+         */
+        alpha?: boolean;
         /** @default 4 */
         cfgScale?: number;
         /**
@@ -16835,6 +17125,11 @@ export interface components {
         /** @default 40 */
         steps?: number;
       };
+    };
+    Reference: {
+      audio: components["schemas"]["MediaRef"];
+      /** @description What `audio` says, without speaker tags. */
+      text?: string;
     };
     RelayVsrVideoUpscaleRequest: {
       components?: {
@@ -16995,6 +17290,22 @@ export interface components {
        */
       type: "audio";
     };
+    /** @description `Beats` as JSON. */
+    SessionBeatsOutput: {
+      /** @description Absolute path of the output file. */
+      file: string;
+      /** @enum {string} */
+      mediaType: "application/json";
+      name: string;
+      sha256: string;
+      /** Format: int64 */
+      size: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "beats";
+    };
     /** @description Cancel a job. */
     SessionCancel: {
       /** @description Job ID. */
@@ -17128,8 +17439,10 @@ export interface components {
     };
     SessionOutput:
       | components["schemas"]["SessionAudioOutput"]
+      | components["schemas"]["SessionBeatsOutput"]
       | components["schemas"]["SessionImageOutput"]
       | components["schemas"]["SessionImagesOutput"]
+      | components["schemas"]["SessionTranscriptOutput"]
       | components["schemas"]["SessionVideoOutput"];
     /** @description Before `ready`, while the instance of `--runpod-gpu` starts. */
     SessionProvision: {
@@ -17195,6 +17508,22 @@ export interface components {
        */
       type: "succeeded";
     };
+    /** @description A `Transcript` as JSON. */
+    SessionTranscriptOutput: {
+      /** @description Absolute path of the output file. */
+      file: string;
+      /** @enum {string} */
+      mediaType: "application/json";
+      name: string;
+      sha256: string;
+      /** Format: int64 */
+      size: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "transcript";
+    };
     SessionVideoOutput: {
       audio?: {
         channels: number;
@@ -17218,6 +17547,36 @@ export interface components {
        */
       type: "video";
       width: number;
+    };
+    SidonAudioEnhanceRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/audio.cpp-gguf/Sidon-GGUF/sidon-v0.1-f32.gguf",
+         *       "sha256": "5af689683a8142764dd69c956a87455c34f8b685cce90ac4bcb722037bc8e360",
+         *       "url": "https://huggingface.co/audio-cpp/audio.cpp-gguf/resolve/main/Sidon-GGUF/sidon-v0.1-f32.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default wav
+         * @enum {string}
+         */
+        audio?: "wav" | "ogg";
+      };
+      inputs: {
+        /** @description One speaker's speech, resynthesized to remove noise and reverberation and restore bandwidth; the output is 48 kHz mono. */
+        audios: components["schemas"]["MediaRef"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "sidon/audio.enhance";
+      params: Record<string, unknown>;
     };
     StableAudioAudioGenerateRequest: {
       components?: {
@@ -17263,6 +17622,41 @@ export interface components {
         steps?: number;
       };
     };
+    Take: {
+      audio: components["schemas"]["MediaRef"];
+      text: string;
+    };
+    Transcript: {
+      /** @description The language's code, null when no speech was heard or the family did not identify it. */
+      language: string | null;
+      /** @description The transcript's parts in order, each a word, a character, a tokenizer piece or a speaker's turn by the family and the language. */
+      spans: components["schemas"]["TranscriptSpan"][];
+      text: string;
+    };
+    /** @description A `Transcript` as JSON. */
+    TranscriptOutput: {
+      /** @enum {string} */
+      mediaType: "application/json";
+      name: string;
+      path: string;
+      sha256: string;
+      /** Format: int64 */
+      size: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "transcript";
+    };
+    TranscriptSpan: {
+      /** @description Seconds from the start of the audio. */
+      end: number;
+      /** @description The speaker's label, null when the family does not tell speakers apart. */
+      speaker: string | null;
+      /** @description Seconds from the start of the audio. */
+      start: number;
+      text: string;
+    };
     Upload: {
       /** Format: date-time */
       createdAt: string;
@@ -17302,6 +17696,36 @@ export interface components {
        */
       type: "video";
       width: number;
+    };
+    VoiceIsolatorAudioEnhanceRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/Etherll/voice-isolator-GGUF/voice-isolator-offline-f32.gguf",
+         *       "sha256": "2ad7c614f2a1b8258f314167a62e124683c2a28511b0c5b17cda4625fde9ca54",
+         *       "url": "https://huggingface.co/Etherll/voice-isolator-GGUF/resolve/main/voice-isolator-offline-f32.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default wav
+         * @enum {string}
+         */
+        audio?: "wav" | "ogg";
+      };
+      inputs: {
+        /** @description The foreground voice is kept as it is and other sound removed; the output is 48 kHz mono. */
+        audios: components["schemas"]["MediaRef"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "voice_isolator/audio.enhance";
+      params: Record<string, unknown>;
     };
     Voxcpm2AudioSpeechRequest: {
       components?: {
@@ -17651,6 +18075,7 @@ export interface components {
         [name: string]: unknown;
       };
       content: {
+        "application/json": components["schemas"]["Transcript"] | components["schemas"]["Beats"];
         "audio/ogg": string;
         "audio/wav": string;
         "image/png": string;
@@ -17727,6 +18152,16 @@ declare class GGenVideo extends GGenFile {
     | undefined;
   constructor(output: S["SessionVideoOutput"], moves?: Moves);
 }
+export type GGenTranscriptContent = S["Transcript"];
+declare class GGenTranscript extends GGenFile {
+  constructor(output: S["SessionTranscriptOutput"], moves?: Moves);
+  read(): Promise<GGenTranscriptContent>;
+}
+export type GGenBeatsContent = S["Beats"];
+declare class GGenBeats extends GGenFile {
+  constructor(output: S["SessionBeatsOutput"], moves?: Moves);
+  read(): Promise<GGenBeatsContent>;
+}
 declare class GGenImages {
   readonly name: string;
   readonly mediaType: string;
@@ -17750,6 +18185,28 @@ export interface GGenKinds {
     request: S$1["AnimaImageGenerateRequest"];
     outputs: {
       image: GGenImage;
+    };
+    formatOutputs: {};
+  };
+  "beat_this/audio.analyze": {
+    request: S$1["BeatThisAudioAnalyzeRequest"];
+    outputs: {
+      beats: GGenBeats;
+    };
+    formatOutputs: {};
+  };
+  "bs_roformer/audio.separate": {
+    request: S$1["BsRoformerAudioSeparateRequest"];
+    outputs: {
+      instrumental: GGenAudio;
+      vocals: GGenAudio;
+    };
+    formatOutputs: {};
+  };
+  "cohere_asr2/audio.transcribe": {
+    request: S$1["CohereAsr2AudioTranscribeRequest"];
+    outputs: {
+      transcript: GGenTranscript;
     };
     formatOutputs: {};
   };
@@ -17895,6 +18352,20 @@ export interface GGenKinds {
     };
     formatOutputs: {};
   };
+  "moss_transcribe_diarize/audio.transcribe": {
+    request: S$1["MossTranscribeDiarizeAudioTranscribeRequest"];
+    outputs: {
+      transcript: GGenTranscript;
+    };
+    formatOutputs: {};
+  };
+  "qwen3_asr/audio.transcribe": {
+    request: S$1["Qwen3AsrAudioTranscribeRequest"];
+    outputs: {
+      transcript: GGenTranscript;
+    };
+    formatOutputs: {};
+  };
   "qwen3_tts/audio.speech": {
     request: S$1["Qwen3TtsAudioSpeechRequest"];
     outputs: {
@@ -17957,8 +18428,22 @@ export interface GGenKinds {
       };
     };
   };
+  "sidon/audio.enhance": {
+    request: S$1["SidonAudioEnhanceRequest"];
+    outputs: {
+      audio: GGenAudio;
+    };
+    formatOutputs: {};
+  };
   "stable_audio/audio.generate": {
     request: S$1["StableAudioAudioGenerateRequest"];
+    outputs: {
+      audio: GGenAudio;
+    };
+    formatOutputs: {};
+  };
+  "voice_isolator/audio.enhance": {
+    request: S$1["VoiceIsolatorAudioEnhanceRequest"];
     outputs: {
       audio: GGenAudio;
     };
@@ -18008,6 +18493,31 @@ export type GGenFormats<K extends GGenKind> =
   }
     ? F
     : undefined;
+export type FormatOutputs<K extends GGenKind, Name extends string> =
+  GGenKinds[K]["formatOutputs"] extends Record<Name, infer O> ? O : GGenKinds[K]["outputs"];
+export type FormatResult<K extends GGenKind, F> = F extends {
+  images: string;
+}
+  ? FormatOutputs<K, "Frames">
+  : F extends {
+        image: string;
+      }
+    ? FormatOutputs<K, "Frame">
+    : F extends {
+          audio: string;
+        }
+      ? FormatOutputs<K, "Audio">
+      : GGenKinds[K]["outputs"];
+export type GGenOutputs<K extends GGenKind, F> = F extends unknown ? FormatResult<K, F> : never;
+/** With `formats` that may take more than one shape, the union of their outputs. */
+export type GGenResult<K extends GGenKind, F = undefined> = GGenOutputs<K, F> & {
+  /** The request as run, with defaults and `seed` filled in. */
+  request: GGenRequest<K>;
+};
+/** An operation whose output konte keeps: one image, video or audio. */
+export type GGenAssetKind = {
+  [K in GGenKind]: Extract<keyof GGenResult<K>, MediaKind> extends never ? never : K;
+}[GGenKind];
 export type FormatKeys<K extends GGenKind> =
   Exclude<GGenFormats<K>, undefined> extends infer F
     ? F extends unknown
@@ -18051,6 +18561,7 @@ export interface GGenInputDefBase<TField extends string> {
   required?: boolean;
   array?: boolean;
   list?: true;
+  itemKey?: string;
   frame?: "start" | "end";
   soundtrack?: string;
   description?: string;
@@ -18166,7 +18677,7 @@ export type GGenCallOptions<
   [K in Exclude<keyof TInputs, RequiredKeys<TInputs> | TDerivedKey>]?: InputTSType$1<TInputs[K]>;
 };
 export interface GGenAssetConfig<
-  K extends GGenKind,
+  K extends GGenAssetKind,
   TInputs extends Record<string, GGenInputDef<GGenField<K>>>,
 > {
   operation: K;
@@ -18186,7 +18697,7 @@ export interface GGenAssetConfig<
   recommendedFor?: readonly AdapterUse[];
 }
 export declare function defineGGenAsset<
-  const K extends GGenKind,
+  const K extends GGenAssetKind,
   const TInputs extends Record<string, GGenInputDef<GGenField<K>>>,
   TDerived extends GGenScalarKey<TInputs> = never,
   const F extends GGenOutputFormats<K> | undefined = undefined,
@@ -18566,9 +19077,10 @@ export declare const adapters: {
     GGenCallOptions<
       {
         readonly referenceAudio: {
-          readonly field: "inputs.audios";
+          readonly field: "inputs.references";
           readonly type: "audio";
           readonly list: true;
+          readonly itemKey: "audio";
           readonly description: "The voice to clone. Omitted, the model invents one, a different person on every seed.";
         };
         readonly script: {
@@ -18585,7 +19097,7 @@ export declare const adapters: {
           readonly type: "number";
           readonly default: 0;
           readonly max: 8192;
-          readonly description: "A ceiling in frames, 21.5 per second; the take ends earlier at the end of speech. 0 sizes it from the script.";
+          readonly description: "A ceiling in frames, 21.5 per second; the take ends earlier at the end of speech, and a take that reaches it fails. 0 sizes it from the script.";
         };
         readonly shortenLongPauses: {
           readonly field: "params.shortenLongPauses";

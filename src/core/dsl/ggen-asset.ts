@@ -1,4 +1,4 @@
-import type { GGenFormats, GGenKind, GGenRequest } from "@shiwano/ggen";
+import type { GGenFormats, GGenKind, GGenRequest, GGenResult } from "@shiwano/ggen";
 import type { MediaAsset, MediaKind } from "../types/media.js";
 import type { GGenAssetDefinition } from "../types/index.js";
 import { KonteError } from "../errors.js";
@@ -42,6 +42,11 @@ import {
   runValidators,
   type AdapterValidator,
 } from "./validators/index.js";
+
+/** An operation whose output konte keeps: one image, video or audio. */
+type GGenAssetKind = {
+  [K in GGenKind]: Extract<keyof GGenResult<K>, MediaKind> extends never ? never : K;
+}[GGenKind];
 
 type FormatKeys<K extends GGenKind> =
   Exclude<GGenFormats<K>, undefined> extends infer F
@@ -89,6 +94,8 @@ interface GGenInputDefBase<TField extends string> {
   array?: boolean;
   // Appended to the list at `field`, after the inputs declared before it.
   list?: true;
+  // A listed item is sent as `{ [itemKey]: value }`.
+  itemKey?: string;
   // Appended to the list at `field` as a guide, `{ path, frame }`: frame 0 for `"start"`; for
   // `"end"` the shot's last played frame, or the first frame past it where the shot ends on a seam.
   frame?: "start" | "end";
@@ -174,7 +181,7 @@ export type GGenCallOptions<
 };
 
 export interface GGenAssetConfig<
-  K extends GGenKind,
+  K extends GGenAssetKind,
   TInputs extends Record<string, GGenInputDef<GGenField<K>>>,
 > {
   // `<family>[:<variant>]/<operation>`, as `ggen operations` lists it. What it makes — image, video
@@ -247,6 +254,12 @@ function assertGGenInputs(inputs: Record<string, GGenInputDef>): void {
       throw new KonteError(
         "VALIDATION_FAILED",
         `Input "${key}" is appended to a list, so it is an image, video or audio with a field`,
+      );
+    }
+    if (def.itemKey !== undefined && (def.list !== true || def.frame !== undefined)) {
+      throw new KonteError(
+        "VALIDATION_FAILED",
+        `Input "${key}" names an itemKey, so it is appended with \`list\` and no \`frame\``,
       );
     }
     if (def.frame !== undefined && (def.array || def.type === "video")) {
@@ -329,7 +342,7 @@ export function markBuiltInGGenAdapters(adapters: Iterable<object>): void {
 }
 
 export function defineGGenAsset<
-  const K extends GGenKind,
+  const K extends GGenAssetKind,
   const TInputs extends Record<string, GGenInputDef<GGenField<K>>>,
   TDerived extends GGenScalarKey<TInputs> = never,
   const F extends GGenOutputFormats<K> | undefined = undefined,
@@ -559,8 +572,14 @@ export function defineGGenAsset<
           const list = listAt(body, def.field);
           const silent = def.soundtrack !== undefined && resolved[def.soundtrack] === undefined;
           for (const item of Array.isArray(value) ? value : [value]) {
-            inputLabels[`${def.field}.${list.length}`] = key;
-            list.push(silent ? { path: item, silent: true } : item);
+            const media = silent ? { path: item, silent: true } : item;
+            if (def.itemKey === undefined) {
+              inputLabels[`${def.field}.${list.length}`] = key;
+              list.push(media);
+            } else {
+              inputLabels[`${def.field}.${list.length}.${def.itemKey}`] = key;
+              list.push({ [def.itemKey]: media });
+            }
           }
         } else {
           setFieldPath(body, def.field, value);

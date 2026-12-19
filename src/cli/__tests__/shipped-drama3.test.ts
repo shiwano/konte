@@ -54,9 +54,9 @@ describe("shipped Drama 3 adapter", () => {
     const { video } = await initWorkspace(path.join(ctx.dir, "b"));
     await fs.writeFile(path.join(video, "reference.tsx"), REFERENCE_TSX);
 
-    expect(request((await load(video, "voice")).asset).audios).toBeUndefined();
-    expect(request((await load(video, "noted")).asset).audios).toEqual([
-      "__konte:reference:voice__",
+    expect(request((await load(video, "voice")).asset).references).toBeUndefined();
+    expect(request((await load(video, "noted")).asset).references).toEqual([
+      { audio: "__konte:reference:voice__" },
     ]);
   });
 });

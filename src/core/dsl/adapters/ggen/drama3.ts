@@ -10,9 +10,10 @@ export const ggenDrama3 = defineGGenAsset({
   guide: "konte/guides/drama3.md",
   inputs: {
     referenceAudio: {
-      field: "inputs.audios",
+      field: "inputs.references",
       type: "audio",
       list: true,
+      itemKey: "audio",
       description:
         "The voice to clone. Omitted, the model invents one, a different person on every seed.",
     },
@@ -24,7 +25,7 @@ export const ggenDrama3 = defineGGenAsset({
       default: 0,
       max: 8192,
       description:
-        "A ceiling in frames, 21.5 per second; the take ends earlier at the end of speech. 0 sizes it from the script.",
+        "A ceiling in frames, 21.5 per second; the take ends earlier at the end of speech, and a take that reaches it fails. 0 sizes it from the script.",
     },
     shortenLongPauses: {
       field: "params.shortenLongPauses",
