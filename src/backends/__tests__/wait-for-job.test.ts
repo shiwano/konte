@@ -29,11 +29,20 @@ import { readHeardSpeech } from "../../core/speech-hearing.js";
 import { execFileAsync } from "../../core/exec-file.js";
 import { ASSET_SITES } from "../../core/dsl/adapter.js";
 
-const recognizeSpeech = vi.hoisted(() => vi.fn());
-vi.mock("../../core/sherpa.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../core/sherpa.js")>()),
-  recognizeSpeech,
+const transcribe = vi.hoisted(() => vi.fn());
+vi.mock("../../ggen/analyze.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../ggen/analyze.js")>()),
+  transcribe,
 }));
+
+const HEARD = {
+  language: "ja",
+  text: "おはよう",
+  spans: [
+    { text: "おは", start: 0.2, end: 0.6, speaker: null },
+    { text: "よう", start: 0.6, end: 0.9, speaker: null },
+  ],
+};
 
 function el(): React.ReactElement {
   return { type: Composition, props: { children: [] } } as unknown as React.ReactElement;
@@ -350,13 +359,18 @@ describe("waitForJob line hearing", () => {
   });
 
   it("keeps what a take that owes a line is heard to say beside it", async () => {
-    recognizeSpeech.mockResolvedValue([{ tokens: ["おは", "よう"], timestamps: [0.2, 0.6] }]);
+    transcribe.mockResolvedValue(HEARD);
     const { jobManager, variantId } = await setupLocalRunningJob(LINE_ADDRESS, writeSpeech);
 
     const result = await waitForJob(jobManager, variantId, roots, definitions());
 
     expect(result.status).toBe("completed");
-    expect(recognizeSpeech).toHaveBeenCalledWith([expect.stringMatching(/heard-0\.wav$/)], "en");
+    expect(transcribe).toHaveBeenCalledWith(
+      tmpDir,
+      expect.stringMatching(/heard\.wav$/),
+      "en",
+      expect.any(Function),
+    );
     const variant = (await StateManager.load(tmpDir)).getAssetState(LINE_ADDRESS).variants![
       variantId
     ]!;
@@ -368,7 +382,7 @@ describe("waitForJob line hearing", () => {
   });
 
   it("hears the step a patched take comes from against the lines of the take it corrects", async () => {
-    recognizeSpeech.mockResolvedValue([{ tokens: ["おは", "よう"], timestamps: [0.2, 0.6] }]);
+    transcribe.mockResolvedValue(HEARD);
     const step = "video:patch.v-src.fixed";
     const { jobManager, variantId } = await setupLocalRunningJob(step, writeSpeech);
     let sourceVariantId = "";
@@ -387,13 +401,13 @@ describe("waitForJob line hearing", () => {
     const result = await waitForJob(jobManager, variantId, roots, definitions());
 
     expect(result.status).toBe("completed");
-    expect(recognizeSpeech).toHaveBeenCalled();
+    expect(transcribe).toHaveBeenCalled();
     const variant = (await StateManager.load(tmpDir)).getAssetState(step).variants![variantId]!;
     expect(readHeardSpeech(tmpDir, step, variantId, variant.outputHash)).not.toBeNull();
   });
 
   it("completes a take whose line could not be recognized", async () => {
-    recognizeSpeech.mockRejectedValue(new Error("no recognizer"));
+    transcribe.mockRejectedValue(new Error("no recognizer"));
     const { jobManager, variantId } = await setupLocalRunningJob(LINE_ADDRESS, writeSpeech);
 
     const result = await waitForJob(jobManager, variantId, roots, definitions());
@@ -406,7 +420,7 @@ describe("waitForJob line hearing", () => {
   });
 
   it("does not hear a line in a language speech is not recognized in", async () => {
-    recognizeSpeech.mockClear();
+    transcribe.mockClear();
     const { jobManager, variantId } = await setupLocalRunningJob(LINE_ADDRESS, writeSpeech);
 
     const result = await waitForJob(jobManager, variantId, roots, {
@@ -415,17 +429,17 @@ describe("waitForJob line hearing", () => {
     });
 
     expect(result.status).toBe("completed");
-    expect(recognizeSpeech).not.toHaveBeenCalled();
+    expect(transcribe).not.toHaveBeenCalled();
   });
 
   it("does not hear a take that owes no line", async () => {
-    recognizeSpeech.mockClear();
+    transcribe.mockClear();
     const { jobManager, variantId } = await setupLocalRunningJob(ADDRESS, writeSpeech);
 
     expect((await waitForJob(jobManager, variantId, roots, definitions())).status).toBe(
       "completed",
     );
-    expect(recognizeSpeech).not.toHaveBeenCalled();
+    expect(transcribe).not.toHaveBeenCalled();
   });
 });
 

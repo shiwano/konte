@@ -1,5 +1,7 @@
 import * as path from "node:path";
 import { GGen, GGenError, type GGenOptions, type GGenProvision } from "@shiwano/ggen";
+import { loadKonteConfig } from "../core/config.js";
+import { sha256Hex } from "../core/content-hash.js";
 import { KonteError } from "../core/errors.js";
 import { ggenCacheDir, toolCacheShared } from "../core/tool-cache.js";
 import type { GGenConfig, GGenTarget } from "../core/types/config.js";
@@ -12,6 +14,26 @@ export const REMOTE_GGEN_HINT =
 
 export function ggenBinaryOptions(): { binaryDir: string; pruneBinaries: boolean } {
   return { binaryDir: path.join(ggenCacheDir(), "bin"), pruneBinaries: !toolCacheShared() };
+}
+
+// A relative `modelDir` is the workspace's, and an unnamed Runpod Pod is too, so every session
+// of this workspace reuses one Pod.
+export async function workspaceGGenConfig(workspaceRoot: string): Promise<GGenConfig | undefined> {
+  const config = (await loadKonteConfig(workspaceRoot)).ggen;
+  if (config === undefined) return undefined;
+  const { runpod, modelDir } = config;
+  return {
+    ...config,
+    ...(runpod !== undefined && runpod.name === undefined
+      ? {
+          runpod: {
+            ...runpod,
+            name: `konte-${sha256Hex(path.resolve(workspaceRoot)).slice(0, 12)}`,
+          },
+        }
+      : {}),
+    ...(modelDir !== undefined ? { modelDir: path.resolve(workspaceRoot, modelDir) } : {}),
+  };
 }
 
 function openOptions(config: GGenConfig | undefined, target: GGenTarget): GGenOptions {

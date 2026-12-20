@@ -17,7 +17,7 @@ import {
   spokenSourcesOf,
   takeDurationSec,
 } from "./line-marks.js";
-import { recognizesSpeechIn } from "./sherpa.js";
+import { recognizesSpeechIn } from "./speech-languages.js";
 import type { StateManager } from "./state/index.js";
 import type { AnimaticDefinition, StageDefinition } from "./types/index.js";
 import { loadDirectionDefinition } from "./loader.js";

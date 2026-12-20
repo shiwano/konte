@@ -176,12 +176,12 @@ Your agent creates an adapter with typed inputs, dependencies, and a prompting g
 ### Music
 
 - **Beat detection.** Your agent can time cuts to beats detected by [Beat This!](https://github.com/CPJKU/beat_this).
-- **Lyric alignment.** konte isolates vocals with [Spleeter](https://github.com/deezer/spleeter) and identifies when each line is sung.
+- **Lyric alignment.** konte isolates vocals with [BS-RoFormer](https://github.com/lucidrains/BS-RoFormer) and identifies when each line is sung.
 - **Song assembly.** Generate a song in sections and join them into a single track.
 
 ### Dialogue and subtitles
 
-- **Dialogue checks.** konte compares transcripts from [SenseVoice](https://github.com/FunAudioLLM/SenseVoice) or [Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) against the script and flags missing, changed, or truncated words. For Japanese, it compares readings.
+- **Dialogue checks.** konte compares transcripts from [Qwen3-ASR](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) against the script and flags missing, changed, or truncated words. For Japanese, it compares readings.
 - **Subtitle timing.** Subtitles follow the recorded dialogue and keep the original spelling, even when the speech model needs a phonetic spelling.
 
 ### Compositing

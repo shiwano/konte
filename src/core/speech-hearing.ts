@@ -1,108 +1,76 @@
 import { mkdirSync, readFileSync } from "node:fs";
+import type { GGenTranscriptContent } from "@shiwano/ggen";
 import * as path from "node:path";
+import { transcribe } from "../ggen/analyze.js";
 import { writeFileAtomic } from "./atomic-write.js";
-import { FFMPEG_CONCURRENCY, mapConcurrent } from "./concurrency.js";
 import { definitionForAddress, type StageDefinitions } from "./definition-hashes.js";
 import { tryParseAddress } from "./address.js";
 import { collectShots } from "./direction-frames.js";
 import type { Direction } from "./dsl/direction.js";
 import { type HearingProfile, loadHearing } from "./hearing/index.js";
+import { KonteError } from "./errors.js";
 import { lineMishearing, type SaidLine } from "./line-hearing.js";
 import { carriedSpelling } from "./spoken-text.js";
 import { lineText } from "./types/script.js";
 import { spokenLinesAt } from "./prompt-check.js";
 import { runFfmpeg } from "./ffmpeg-exec.js";
-import { type HeardTokens, recognizeSpeech } from "./sherpa.js";
+import { heardLanguage } from "./speech-languages.js";
 import { type HeardSpeech, HeardSpeechSchema } from "./types/index.js";
 import { variantDir } from "./variant-dir.js";
 
 const HEARD_SPEECH_FILE = "heard.json";
 
-// The recognizer is trained on utterances, not songs: a take is heard in windows of
-// `HEARING_WINDOW_SEC`, each starting `HEARING_STEP_SEC` after the last, and a token heard twice is
-// kept from the window it falls nearer the middle of.
-const HEARING_WINDOW_SEC = 20;
-const HEARING_STEP_SEC = 15;
-
-export function hearingWindows(durationSec: number): number[] {
-  const starts = [0];
-  while (starts.at(-1)! + HEARING_WINDOW_SEC < durationSec) {
-    starts.push(starts.at(-1)! + HEARING_STEP_SEC);
-  }
-  return starts;
-}
-
-// Each window's tokens on the take's clock, the overlap of two windows split down its middle.
-export function joinHeardWindows(
-  windows: readonly { startSec: number; heard: Pick<HeardTokens, "tokens" | "timestamps"> }[],
+/**
+ * A transcript's spans as tokens on its audio's clock, each carrying the transcript's text since
+ * the last.
+ */
+export function heardTokens(
+  transcript: Pick<GGenTranscriptContent, "text" | "spans">,
 ): HeardSpeech["heard"] {
-  const edge = (HEARING_WINDOW_SEC - HEARING_STEP_SEC) / 2;
-  return windows.flatMap(({ startSec, heard }, i) => {
-    const from = i === 0 ? -Infinity : edge;
-    const to = i === windows.length - 1 ? Infinity : HEARING_WINDOW_SEC - edge;
-    return heard.tokens.flatMap((text, k) => {
-      const at = heard.timestamps[k];
-      return at !== undefined && at >= from && at < to
-        ? [{ text, startSec: Math.round((startSec + at) * 1000) / 1000 }]
-        : [];
-    });
+  let at = 0;
+  return transcript.spans.map((span) => {
+    const found = transcript.text.indexOf(span.text, at);
+    const text = found < 0 ? span.text : transcript.text.slice(at, found + span.text.length);
+    if (found >= 0) at = found + span.text.length;
+    return { text, startSec: Math.round(span.start * 1000) / 1000 };
   });
 }
 
 /**
  * What the first audio stream of `file` (an audio or a video file) is heard to say, token by token
- * on the file's clock. `lang` is the BCP 47 tag of what is said; `workDir` holds the windows.
+ * on the file's clock, and the language it is heard in: `lang` (a BCP 47 tag `recognizesSpeechIn`
+ * accepts), or the one qwen3_asr tells where null. `root` is a directory of the workspace; `workDir`
+ * holds the audio sent.
  */
-export async function hearSpeech(
+export async function hearFile(
+  root: string,
   file: string,
-  durationSec: number,
-  lang: string,
-  workDir: string,
-): Promise<HeardSpeech["heard"]> {
-  const { starts, heard } = await hearWindows(file, durationSec, lang, workDir);
-  return joinHeardWindows(starts.map((startSec, i) => ({ startSec, heard: heard[i]! })));
-}
-
-/**
- * What `file` is heard to say window by window, each in the language SenseVoice hears it in (`lang`
- * null), or in `lang`.
- */
-export async function hearWindows(
-  file: string,
-  durationSec: number,
   lang: string | null,
   workDir: string,
-): Promise<{ starts: number[]; heard: HeardTokens[] }> {
-  const starts = hearingWindows(durationSec);
+  onLog?: (line: string) => void,
+): Promise<{ heard: HeardSpeech["heard"]; lang: string | null }> {
+  const language = lang === null ? null : heardLanguage(lang);
+  if (lang !== null && language === null) {
+    throw new KonteError("VALIDATION_FAILED", `Speech in "${lang}" is not recognized.`);
+  }
   mkdirSync(workDir, { recursive: true });
-  const wavs = await mapConcurrent(starts, FFMPEG_CONCURRENCY, async (startSec, i) => {
-    const wav = path.join(workDir, `heard-${i}.wav`);
-    await runFfmpeg(
-      [
-        "-v",
-        "quiet",
-        "-y",
-        "-ss",
-        String(startSec),
-        "-t",
-        String(HEARING_WINDOW_SEC),
-        "-i",
-        file,
-        "-map",
-        "0:a:0",
-        "-ac",
-        "1",
-        "-ar",
-        "16000",
-        "-c:a",
-        "pcm_s16le",
-        wav,
-      ],
-      "ffmpeg could not cut the hearing window",
-    );
-    return wav;
-  });
-  return { starts, heard: await recognizeSpeech(wavs, lang) };
+  const wav = path.join(workDir, "heard.wav");
+  await runFfmpeg(
+    ["-v", "quiet", "-y", "-i", file, "-map", "0:a:0", "-ac", "1", "-c:a", "pcm_s16le", wav],
+    "ffmpeg could not extract the audio to hear",
+  );
+  const transcript = await transcribe(root, wav, language, onLog);
+  return { heard: heardTokens(transcript), lang: transcript.language };
+}
+
+export async function hearSpeech(
+  root: string,
+  file: string,
+  lang: string,
+  workDir: string,
+  onLog?: (line: string) => void,
+): Promise<HeardSpeech["heard"]> {
+  return (await hearFile(root, file, lang, workDir, onLog)).heard;
 }
 
 function heardSpeechPath(videoRoot: string, address: string, variantId: string): string {

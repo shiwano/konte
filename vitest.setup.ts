@@ -32,26 +32,11 @@ if (!process.env.KONTE_UPDATE_CHECK) process.env.KONTE_UPDATE_CHECK = "0";
 // reachable from workspace setup — pin the override so a stray call can never pull ~150 MB.
 if (!process.env.KONTE_CHROMIUM_PATH) process.env.KONTE_CHROMIUM_PATH = "chrome-headless-shell";
 if (!process.env.KONTE_CLOUDFLARED_PATH) process.env.KONTE_CLOUDFLARED_PATH = "cloudflared";
-// A song take's analysis tracks its beats, separates its vocals and recognizes them; pin every tool
-// and model so no test pulls ~310 MB. A test that reads a take mocks the beat tracker, and the
-// analysis fails into the no-vocals reading.
+// A song take's analysis tracks its beats, and has ggen separate its vocals and recognize them; pin
+// the beat tracker's model so no test pulls it. ggen's binary is never fetched, so a test that reads
+// a take mocks the beat tracker, and the analysis fails into the no-vocals reading.
 if (!process.env.KONTE_BEAT_THIS_MODEL_DIR) {
   process.env.KONTE_BEAT_THIS_MODEL_DIR = path.join(os.tmpdir(), "konte-no-beat-this");
-}
-if (!process.env.KONTE_SHERPA_SEPARATION_PATH) {
-  process.env.KONTE_SHERPA_SEPARATION_PATH = "sherpa-onnx-offline-source-separation";
-}
-if (!process.env.KONTE_SPLEETER_MODEL_DIR) {
-  process.env.KONTE_SPLEETER_MODEL_DIR = path.join(os.tmpdir(), "konte-no-spleeter");
-}
-if (!process.env.KONTE_SHERPA_RECOGNIZER_PATH) {
-  process.env.KONTE_SHERPA_RECOGNIZER_PATH = "sherpa-onnx-offline";
-}
-if (!process.env.KONTE_SENSE_VOICE_MODEL_DIR) {
-  process.env.KONTE_SENSE_VOICE_MODEL_DIR = path.join(os.tmpdir(), "konte-no-sense-voice");
-}
-if (!process.env.KONTE_PARAKEET_MODEL_DIR) {
-  process.env.KONTE_PARAKEET_MODEL_DIR = path.join(os.tmpdir(), "konte-no-parakeet");
 }
 
 // The e2e suite spawns the real CLI, whose preAction type-checks the scaffolded project — on a

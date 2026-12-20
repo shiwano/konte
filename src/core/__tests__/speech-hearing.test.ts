@@ -2,31 +2,32 @@ import { describe, expect, it } from "vitest";
 import { englishHearing } from "../hearing/en.js";
 import type { StageDefinitions } from "../definition-hashes.js";
 import type { Direction } from "../dsl/direction.js";
-import {
-  hearingWindows,
-  joinHeardWindows,
-  linesSaidAt,
-  takeMishearing,
-} from "../speech-hearing.js";
+import { heardTokens, linesSaidAt, takeMishearing } from "../speech-hearing.js";
 
-describe("hearingWindows", () => {
-  it("starts a window every 15s until one reaches the end", () => {
-    expect(hearingWindows(12)).toEqual([0]);
-    expect(hearingWindows(40)).toEqual([0, 15, 30]);
-  });
-});
+describe("heardTokens", () => {
+  const span = (text: string, start: number) => ({ text, start, end: start, speaker: null });
 
-describe("joinHeardWindows", () => {
-  it("puts each token on the take's clock, a token heard twice kept from one window", () => {
-    const joined = joinHeardWindows([
-      { startSec: 0, heard: { tokens: ["A", "B", "C"], timestamps: [1, 16, 18] } },
-      { startSec: 15, heard: { tokens: ["B", "C", "D"], timestamps: [1, 3, 10] } },
+  it("keeps the transcript's text between spans on the span after it", () => {
+    const tokens = heardTokens({
+      text: "Good morning, Ann.",
+      spans: [span("Good", 0), span("morning", 0.16), span("Ann", 1.0004)],
+    });
+    expect(tokens).toEqual([
+      { text: "Good", startSec: 0 },
+      { text: " morning", startSec: 0.16 },
+      { text: ", Ann", startSec: 1 },
     ]);
-    expect(joined).toEqual([
-      { text: "A", startSec: 1 },
-      { text: "B", startSec: 16 },
-      { text: "C", startSec: 18 },
-      { text: "D", startSec: 25 },
+    expect(tokens.map((t) => t.text).join("")).toBe("Good morning, Ann");
+  });
+
+  it("keeps a span the text does not hold as it is", () => {
+    expect(heardTokens({ text: "日本語", spans: [span("日本", 0.8), span("語", 1.12)] })).toEqual([
+      { text: "日本", startSec: 0.8 },
+      { text: "語", startSec: 1.12 },
+    ]);
+    expect(heardTokens({ text: "abc", spans: [span("x", 0), span("b", 1)] })).toEqual([
+      { text: "x", startSec: 0 },
+      { text: "ab", startSec: 1 },
     ]);
   });
 });

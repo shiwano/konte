@@ -11,12 +11,12 @@ import {
   drawContactSheet,
   planContactSheetLayout,
 } from "./contact-sheet.js";
+import { separateVoice } from "../ggen/analyze.js";
 import { KonteError, errorMessage } from "./errors.js";
 import { x264Args } from "./ffmpeg.js";
 import { runFfmpeg } from "./ffmpeg-exec.js";
-import { separateSong } from "./sherpa.js";
 import { type SongTempo, songTempo } from "./song-grid.js";
-import { hearWindows, joinHeardWindows } from "./speech-hearing.js";
+import { hearFile } from "./speech-hearing.js";
 import { detectSceneChanges, extractFrameAt, lastSeekableTime } from "./frame-extract.js";
 import { type ClipStudy, ClipStudySchema } from "./types/index.js";
 import { probeHasAudio, probeVideo, type VideoProbeResult } from "./video-probe.js";
@@ -241,10 +241,10 @@ async function renderSheets(opts: {
   return sheets;
 }
 
-// The words the clip's separated voice is heard to say, and the language most of them are in.
+// The words the clip's separated voice is heard to say, and the language they are heard in.
 export async function hearVoice(
+  workspaceRoot: string,
   file: string,
-  durationSec: number,
   workDir: string,
 ): Promise<{ lang: string; lines: HeardClipLine[] } | null> {
   await fs.mkdir(workDir, { recursive: true });
@@ -254,21 +254,13 @@ export async function hearVoice(
     "ffmpeg could not extract the clip's audio",
   );
   const vocals = path.join(workDir, "vocals.wav");
-  await separateSong(stereo, {
+  await separateVoice(workspaceRoot, stereo, {
     vocalsWav: vocals,
     instrumentalWav: path.join(workDir, "instrumental.wav"),
   });
-  const { starts, heard } = await hearWindows(vocals, durationSec, null, workDir);
-  const tokens = joinHeardWindows(starts.map((startSec, i) => ({ startSec, heard: heard[i]! })));
-  if (tokens.length < MIN_HEARD_TOKENS) return null;
-  const byLang = new Map<string, number>();
-  for (const w of heard) {
-    if (w.lang && w.tokens.length > 0)
-      byLang.set(w.lang, (byLang.get(w.lang) ?? 0) + w.tokens.length);
-  }
-  const lang = [...byLang].sort((a, b) => b[1] - a[1])[0]?.[0];
-  if (!lang) return null;
-  return { lang, lines: heardLineSpans(tokens) };
+  const { heard, lang } = await hearFile(workspaceRoot, vocals, null, workDir);
+  if (heard.length < MIN_HEARD_TOKENS || !lang) return null;
+  return { lang, lines: heardLineSpans(heard) };
 }
 
 /**
@@ -318,7 +310,7 @@ export async function studyClip(opts: {
       tempo = musicTempo(beats, durationSec);
       if (!heard) {
         progress("listening for a voice");
-        const voice = await hearVoice(file, probe.duration, path.join(workDir, "voice"));
+        const voice = await hearVoice(workspaceRoot, file, path.join(workDir, "voice"));
         if (voice) {
           heard = {
             lang: voice.lang,

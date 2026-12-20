@@ -1,8 +1,8 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { sha256Hex } from "./content-hash.js";
+import { separateVoice } from "../ggen/analyze.js";
 import { runFfmpeg } from "./ffmpeg-exec.js";
-import { separateSong } from "./sherpa.js";
 import { songPartsVariantDir } from "./video-cache.js";
 
 type SongPart = "vocals" | "instrumental";
@@ -45,7 +45,7 @@ export async function songParts(
       ],
       "ffmpeg could not decode the song",
     );
-    await separateSong(stereo, {
+    await separateVoice(videoRoot, stereo, {
       vocalsWav: path.join(staging, "vocals.wav"),
       instrumentalWav: path.join(staging, "instrumental.wav"),
     });

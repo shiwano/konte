@@ -5,7 +5,7 @@ import { runFfmpeg } from "./ffmpeg-exec.js";
 import { ANALYSIS_RATE, readSongBeat, readSungPhrases } from "./song-beat.js";
 import { songParts } from "./song-parts.js";
 import { formatSongTempo, songTempo } from "./song-variant.js";
-import { recognizesSpeechIn } from "./sherpa.js";
+import { recognizesSpeechIn } from "./speech-languages.js";
 import { hearSpeech } from "./speech-hearing.js";
 import type { SongReading } from "./types/index.js";
 
@@ -36,7 +36,7 @@ async function decodeMono(file: string): Promise<Float32Array> {
 
 /**
  * Read one take of the song: its beats off the mix by Beat This!, and where it is sung and what it is
- * heard to sing off the vocal track sherpa-onnx separates from it. A separation that fails leaves `phrases`
+ * heard to sing off the vocal track ggen separates from it. A separation that fails leaves `phrases`
  * and `heard` null, a recognition that fails `heard` alone, and says why in `log`; the clock still
  * stands.
  */
@@ -76,7 +76,7 @@ export async function analyzeSongVariant(opts: {
       opts.log(`Warning: speech in ${opts.lang} is not recognized, so no line is placed`);
     } else {
       try {
-        heard = await hearSpeech(vocals, voice.length / ANALYSIS_RATE, opts.lang, opts.workDir);
+        heard = await hearSpeech(opts.videoRoot, vocals, opts.lang, opts.workDir, opts.log);
         opts.log(`Heard: ${heard.length} token(s)`);
       } catch (err) {
         opts.log(

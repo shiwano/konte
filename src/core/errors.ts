@@ -258,8 +258,6 @@ export type KonteErrorCode =
   | "JOINED_ARGUMENTS"
   | "PORT_IN_USE"
   | "CLOUDFLARED_SETUP_FAILED"
-  // The managed sherpa-onnx source separator or its spleeter model could not be provisioned.
-  | "SHERPA_SETUP_FAILED"
   // The managed Beat This! model could not be provisioned.
   | "BEAT_THIS_SETUP_FAILED"
   // The managed MoGe model, which reads a picture's depth for `imageLayout`, could not be provisioned.

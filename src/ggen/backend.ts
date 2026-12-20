@@ -18,7 +18,6 @@ import type {
   WaitOptions,
 } from "../core/backend.js";
 import { assertSubmitNotCancelled } from "../core/backend.js";
-import { loadKonteConfig } from "../core/config.js";
 import { sha256Hex } from "../core/content-hash.js";
 import { KonteError } from "../core/errors.js";
 import { runFfmpeg } from "../core/ffmpeg-exec.js";
@@ -29,7 +28,13 @@ import type { JobRecord } from "../core/types/index.js";
 import { videoCacheDir } from "../core/video-cache.js";
 import { freeLocalComfyUI } from "./free-comfyui.js";
 import { ggenRoute } from "./routing.js";
-import { GGEN_API_KEY_ENV, forgetGGenSession, ggenFailure, ggenSession } from "./session.js";
+import {
+  GGEN_API_KEY_ENV,
+  forgetGGenSession,
+  ggenFailure,
+  ggenSession,
+  workspaceGGenConfig,
+} from "./session.js";
 
 // What a job's submit records, and its wait sends: the request with every input resolved.
 const REQUEST_METADATA_KEY = "ggenRequest";
@@ -238,24 +243,8 @@ export class GGenBackend implements GenerationBackend {
     }
   }
 
-  // A relative `modelDir` is the workspace's, and an unnamed Runpod Pod is too, so every session
-  // of this workspace reuses one Pod.
-  private async config(): Promise<GGenConfig | undefined> {
-    const config = (await loadKonteConfig(this.roots.workspace)).ggen;
-    if (config === undefined) return undefined;
-    const { runpod, modelDir } = config;
-    return {
-      ...config,
-      ...(runpod !== undefined && runpod.name === undefined
-        ? {
-            runpod: {
-              ...runpod,
-              name: `konte-${sha256Hex(path.resolve(this.roots.workspace)).slice(0, 12)}`,
-            },
-          }
-        : {}),
-      ...(modelDir !== undefined ? { modelDir: path.resolve(this.roots.workspace, modelDir) } : {}),
-    };
+  private config(): Promise<GGenConfig | undefined> {
+    return workspaceGGenConfig(this.roots.workspace);
   }
 
   // Replaces each `{ path, silent: true }` a definition lists with that clip's picture alone.

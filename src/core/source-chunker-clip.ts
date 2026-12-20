@@ -124,7 +124,7 @@ async function ensureClipReading(
     };
     if (!heard && (await probeHasAudio(file))) {
       progress("listening for a voice");
-      const voice = await hearVoice(file, probe.duration, path.join(workDir, "voice"));
+      const voice = await hearVoice(workspaceRootOf(src), file, path.join(workDir, "voice"));
       if (voice) heard = { ...voice, from: "voice" };
     }
     const reading: ClipReading = {

@@ -7,7 +7,7 @@ import { KonteError, errorMessage } from "./errors.js";
 import { formatSeconds } from "./format-duration.js";
 import { normalizeKeyframesIfSparse } from "./keyframe-normalize.js";
 import { type PatchOutputOrigin, materializePatchOutput } from "./patch-output.js";
-import { recognizesSpeechIn } from "./sherpa.js";
+import { recognizesSpeechIn } from "./speech-languages.js";
 import { hearSpeech, writeHeardSpeech } from "./speech-hearing.js";
 import { StateManager } from "./state/index.js";
 import type { GenerationJob } from "./types/index.js";
@@ -103,10 +103,11 @@ export async function finalizeTake(input: FinalizeTakeInput): Promise<FinalizedT
     const workDir = videoCacheDir(videoRoot, "heard", `${job.id}-${input.workerId}`);
     try {
       const heard = await hearSpeech(
+        videoRoot,
         path.resolve(videoRoot, outputFile),
-        durationSec,
         lang,
         workDir,
+        log,
       );
       await writeHeardSpeech(videoRoot, job.address, job.variantId, { outputHash, heard });
       log(`Heard: ${heard.length} token(s)`);

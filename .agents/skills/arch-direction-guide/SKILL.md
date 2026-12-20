@@ -230,7 +230,7 @@ The `song` class reads the take the piece is cut against (`resolveSongVariant`: 
 
 A `song-analysis` job reads a take into `song.json` beside it, hashed in the variant's `song`, once per bytes and `policy.lang`:
 
-- Beats and bar heads by Beat This! (`beat-this.ts`), the meter and beat 0 from them, sung stretches and words off the vocal track sherpa-onnx separates.
+- Beats and bar heads by Beat This! (`beat-this.ts`), the meter and beat 0 from them, sung stretches and words off the vocal track ggen separates.
 - A generated take is queued as it lands; `konte song analyze` reads the current take and every unread one in place.
 - `song set --first-beat` picks which read beat is beat 0 (`firstBeatSet`), kept over a re-read.
 
