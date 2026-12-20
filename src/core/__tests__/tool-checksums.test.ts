@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { toolDownloadUrls } from "../../../scripts/lib/tool-download-urls.js";
 import { chromiumDownloadUrl } from "../chromium.js";
 import { cloudflaredDownloadSource } from "../cloudflared-binary.js";
-import { BEAT_THIS_URLS } from "../beat-this.js";
 import { MOGE_URLS } from "../moge.js";
 import { KonteError } from "../errors.js";
 import { ffmpegDownloadSources } from "../ffmpeg-binary.js";
@@ -49,7 +48,6 @@ const RESOLVERS: Record<string, (platform: NodeJS.Platform, arch: string) => str
   cloudflared: (platform, arch) => [cloudflaredDownloadSource(platform, arch).url],
   tsc: (platform, arch) => [tscDownloadUrl(platform, arch)],
   chromium: (platform, arch) => [chromiumDownloadUrl(platform, arch)],
-  beatThis: () => BEAT_THIS_URLS,
   moge: () => MOGE_URLS,
   ipadic: () => [IPADIC_URL],
 };

@@ -44,7 +44,7 @@ import {
 import { detectSceneChanges, extractFrameAt, lastSeekableTime } from "./frame-extract.js";
 import { probeHasAudio, type VideoProbeResult } from "./video-probe.js";
 
-const READING_VERSION = 1;
+const READING_VERSION = 2;
 const READING_FILE = "source-reading.json";
 
 export const WINDOW_SEC = 180;

@@ -19,6 +19,8 @@ import { type HeardSpeech, HeardSpeechSchema } from "./types/index.js";
 import { variantDir } from "./variant-dir.js";
 
 const HEARD_SPEECH_FILE = "heard.json";
+// The rate qwen3_asr reads.
+const HEARING_RATE = 16000;
 
 /**
  * A transcript's spans as tokens on its audio's clock, each carrying the transcript's text since
@@ -56,7 +58,22 @@ export async function hearFile(
   mkdirSync(workDir, { recursive: true });
   const wav = path.join(workDir, "heard.wav");
   await runFfmpeg(
-    ["-v", "quiet", "-y", "-i", file, "-map", "0:a:0", "-ac", "1", "-c:a", "pcm_s16le", wav],
+    [
+      "-v",
+      "quiet",
+      "-y",
+      "-i",
+      file,
+      "-map",
+      "0:a:0",
+      "-ac",
+      "1",
+      "-ar",
+      String(HEARING_RATE),
+      "-c:a",
+      "pcm_s16le",
+      wav,
+    ],
     "ffmpeg could not extract the audio to hear",
   );
   const transcript = await transcribe(root, wav, language, onLog);

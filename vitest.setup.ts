@@ -32,12 +32,9 @@ if (!process.env.KONTE_UPDATE_CHECK) process.env.KONTE_UPDATE_CHECK = "0";
 // reachable from workspace setup — pin the override so a stray call can never pull ~150 MB.
 if (!process.env.KONTE_CHROMIUM_PATH) process.env.KONTE_CHROMIUM_PATH = "chrome-headless-shell";
 if (!process.env.KONTE_CLOUDFLARED_PATH) process.env.KONTE_CLOUDFLARED_PATH = "cloudflared";
-// A song take's analysis tracks its beats, and has ggen separate its vocals and recognize them; pin
-// the beat tracker's model so no test pulls it. ggen's binary is never fetched, so a test that reads
-// a take mocks the beat tracker, and the analysis fails into the no-vocals reading.
-if (!process.env.KONTE_BEAT_THIS_MODEL_DIR) {
-  process.env.KONTE_BEAT_THIS_MODEL_DIR = path.join(os.tmpdir(), "konte-no-beat-this");
-}
+// A song take's analysis has ggen track its beats, separate its vocals and recognize them. ggen's
+// binary is never fetched, so a test that reads a take mocks the beat tracker, and the analysis
+// fails into the no-vocals reading.
 
 // The e2e suite spawns the real CLI, whose preAction type-checks the scaffolded project — on a
 // cold cache that downloads the managed native tsc from npm. The JS `tsc` takes the same

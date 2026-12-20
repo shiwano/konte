@@ -23,7 +23,7 @@ import { probeHasAudio, probeVideo, type VideoProbeResult } from "./video-probe.
 import { formatClock, formatSeconds } from "./format-duration.js";
 
 // Bumped whenever what a study reads, or how, changes: a study of another version is read again.
-const STUDY_VERSION = 2;
+const STUDY_VERSION = 3;
 
 export const MAX_CLIP_SEC = 30 * 60;
 
@@ -306,7 +306,11 @@ export async function studyClip(opts: {
     let tempo: SongTempo | null = null;
     if (await probeHasAudio(file)) {
       progress("listening for a beat");
-      const { beats, durationSec } = await detectBeats(file);
+      const { beats, durationSec } = await detectBeats(
+        workspaceRoot,
+        file,
+        path.join(workDir, "beats"),
+      );
       tempo = musicTempo(beats, durationSec);
       if (!heard) {
         progress("listening for a voice");

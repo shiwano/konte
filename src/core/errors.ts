@@ -258,8 +258,6 @@ export type KonteErrorCode =
   | "JOINED_ARGUMENTS"
   | "PORT_IN_USE"
   | "CLOUDFLARED_SETUP_FAILED"
-  // The managed Beat This! model could not be provisioned.
-  | "BEAT_THIS_SETUP_FAILED"
   // The managed MoGe model, which reads a picture's depth for `imageLayout`, could not be provisioned.
   | "MOGE_SETUP_FAILED"
   // The managed IPADIC, which reads a Japanese line's pronunciation, could not be provisioned.

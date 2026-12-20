@@ -1,4 +1,3 @@
-import { BEAT_THIS_URLS } from "../../src/core/beat-this.js";
 import { MOGE_URLS } from "../../src/core/moge.js";
 import { chromiumDownloadUrl } from "../../src/core/chromium.js";
 import { cloudflaredDownloadSource } from "../../src/core/cloudflared-binary.js";
@@ -57,6 +56,6 @@ export function toolDownloadUrls(): string[] {
   }
   for (const { platform, arch } of TSC_TARGETS) urls.push(tscDownloadUrl(platform, arch));
   for (const { platform, arch } of CHROMIUM_TARGETS) urls.push(chromiumDownloadUrl(platform, arch));
-  urls.push(...BEAT_THIS_URLS, ...MOGE_URLS, IPADIC_URL);
+  urls.push(...MOGE_URLS, IPADIC_URL);
   return [...new Set(urls)];
 }

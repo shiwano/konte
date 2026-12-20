@@ -51,53 +51,54 @@ export async function analyzeSongVariant(opts: {
   workDir: string;
   log: (line: string) => void;
 }): Promise<SongReading> {
-  const heardBeats = await detectBeats(opts.file);
-  const beat = readSongBeat(await decodeMono(opts.file), heardBeats);
-  const beatZero = beat.beats[beat.firstBeat];
-  opts.log(
-    `Clock: ${beat.beats.length} beat(s), ${formatSongTempo(songTempo(beat))}, ` +
-      `${beat.beatsPerBar}/bar, beat 0 at ${beatZero ?? 0}s, ` +
-      `${beat.sectionSecs.length} section boundary candidate(s)`,
-  );
-
-  let phrases: SongReading["phrases"] = null;
-  let heard: SongReading["heard"] = null;
-  fs.mkdirSync(opts.workDir, { recursive: true });
   try {
-    const { vocals } = await songParts(opts.videoRoot, {
-      variantId: opts.variantId,
-      file: opts.file,
-      outputHash: opts.outputHash,
-    });
-    const voice = await decodeMono(vocals);
-    phrases = readSungPhrases(voice);
-    opts.log(`Singing: ${phrases.length} sung stretch(es)`);
-    if (!recognizesSpeechIn(opts.lang)) {
-      opts.log(`Warning: speech in ${opts.lang} is not recognized, so no line is placed`);
-    } else {
-      try {
-        heard = await hearSpeech(opts.videoRoot, vocals, opts.lang, opts.workDir, opts.log);
-        opts.log(`Heard: ${heard.length} token(s)`);
-      } catch (err) {
-        opts.log(
-          `Warning: the vocal track could not be recognized, so no line is placed: ${errorMessage(err)}`,
-        );
-      }
-    }
-  } catch (err) {
+    const heardBeats = await detectBeats(opts.videoRoot, opts.file, opts.workDir, opts.log);
+    const beat = readSongBeat(await decodeMono(opts.file), heardBeats);
+    const beatZero = beat.beats[beat.firstBeat];
     opts.log(
-      `Warning: the vocal track could not be separated, so no line is placed: ${errorMessage(err)}`,
+      `Clock: ${beat.beats.length} beat(s), ${formatSongTempo(songTempo(beat))}, ` +
+        `${beat.beatsPerBar}/bar, beat 0 at ${beatZero ?? 0}s, ` +
+        `${beat.sectionSecs.length} section boundary candidate(s)`,
     );
+
+    let phrases: SongReading["phrases"] = null;
+    let heard: SongReading["heard"] = null;
+    try {
+      const { vocals } = await songParts(opts.videoRoot, {
+        variantId: opts.variantId,
+        file: opts.file,
+        outputHash: opts.outputHash,
+      });
+      const voice = await decodeMono(vocals);
+      phrases = readSungPhrases(voice);
+      opts.log(`Singing: ${phrases.length} sung stretch(es)`);
+      if (!recognizesSpeechIn(opts.lang)) {
+        opts.log(`Warning: speech in ${opts.lang} is not recognized, so no line is placed`);
+      } else {
+        try {
+          heard = await hearSpeech(opts.videoRoot, vocals, opts.lang, opts.workDir, opts.log);
+          opts.log(`Heard: ${heard.length} token(s)`);
+        } catch (err) {
+          opts.log(
+            `Warning: the vocal track could not be recognized, so no line is placed: ${errorMessage(err)}`,
+          );
+        }
+      }
+    } catch (err) {
+      opts.log(
+        `Warning: the vocal track could not be separated, so no line is placed: ${errorMessage(err)}`,
+      );
+    }
+
+    return {
+      beats: beat.beats,
+      firstBeat: beat.firstBeat,
+      beatsPerBar: beat.beatsPerBar,
+      sectionSecs: beat.sectionSecs,
+      phrases,
+      heard,
+    };
   } finally {
     fs.rmSync(opts.workDir, { recursive: true, force: true });
   }
-
-  return {
-    beats: beat.beats,
-    firstBeat: beat.firstBeat,
-    beatsPerBar: beat.beatsPerBar,
-    sectionSecs: beat.sectionSecs,
-    phrases,
-    heard,
-  };
 }

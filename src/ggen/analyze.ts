@@ -1,4 +1,9 @@
-import { type GGen, GGenError, type GGenTranscriptContent } from "@shiwano/ggen";
+import {
+  type GGen,
+  type GGenBeatsContent,
+  GGenError,
+  type GGenTranscriptContent,
+} from "@shiwano/ggen";
 import { KonteError } from "../core/errors.js";
 import { findWorkspaceRoot } from "../core/roots.js";
 import type { HeardLanguage } from "../core/speech-languages.js";
@@ -8,6 +13,7 @@ import { forgetGGenSession, ggenFailure, ggenSession, workspaceGGenConfig } from
 
 const TRANSCRIBE = "qwen3_asr/audio.transcribe";
 const SEPARATE = "bs_roformer/audio.separate";
+const BEATS = "beat_this/audio.analyze";
 
 // Runs `run` in the session `kind`'s model routes to, for the workspace `within` lies in. A session
 // that exited under it is replaced once.
@@ -81,6 +87,23 @@ export function separateVoice(
         inputs: { audios: [file] },
       });
       await Promise.all([vocals.save(out.vocalsWav), instrumental.save(out.instrumentalWav)]);
+    },
+    onLog,
+  );
+}
+
+/** The seconds of every beat and bar head Beat This! hears in the WAV `file`. */
+export function analyzeBeats(
+  within: string,
+  file: string,
+  onLog?: (line: string) => void,
+): Promise<GGenBeatsContent> {
+  return inSession(
+    within,
+    BEATS,
+    async (ggen) => {
+      const { beats } = await ggen.generate(BEATS, { inputs: { audios: [file] } });
+      return beats.read();
     },
     onLog,
   );

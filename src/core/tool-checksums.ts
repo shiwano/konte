@@ -33,10 +33,6 @@ export const TOOL_CHECKSUMS: Readonly<Record<string, string>> = {
     "d986a8ec7b030899fe66a8a288ed809a3543338705a3ce178cfb85869c5d80be",
   "https://github.com/lindera/lindera/releases/download/v6.2.0/lindera-ipadic-6.2.0.zip":
     "5ed4bba6b429030b0387df67d40d5751d35dedef0306f4bac6d957cad5f04b72",
-  "https://github.com/shiwano/beat-this-onnx/releases/download/final0/beat-this-final0.onnx":
-    "19f9357b4cdc98920affa3d4ac2bb064d035b59d1ff39cec0fcedce8f5a681f6",
-  "https://github.com/shiwano/beat-this-onnx/releases/download/final0/frontend.json":
-    "8a34752320ca399658b7d16488c40134f5b03b628f1aac4e495ad04a5c075472",
   "https://github.com/shiwano/moge-onnx/releases/download/v1/moge-2-vitb-normal-int8.onnx":
     "2d8c9f76b37379ef487686289a0f1b96fc26f3ee5b9acbe7005960699574fe71",
   "https://registry.npmjs.org/@typescript/typescript-darwin-arm64/-/typescript-darwin-arm64-7.0.2.tgz":
