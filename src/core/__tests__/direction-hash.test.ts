@@ -415,20 +415,6 @@ describe("directionPartHashes", () => {
     );
   });
 
-  it("keys the references once the brief names a clip, moving when what it takes is reworded", () => {
-    const key = "direction:brief.references";
-    expect(directionPartHashes(flat()).has(key)).toBe(false);
-    const withRef = (take: string) => {
-      const d = flat();
-      (d as { brief: { references?: unknown[] } }).brief.references = [
-        { clip: "studies/ref.mp4", take, avoid: "the lyric captions" },
-      ];
-      return directionPartHashes(d).get(key);
-    };
-    expect(withRef("the chorus cut rate")).toBeDefined();
-    expect(withRef("the chorus cut rate")).not.toBe(withRef("the backlit silhouettes"));
-  });
-
   it("moves a waiver's hash when its reason is reworded", () => {
     const d = flat();
     d.waivers!["multi-sentence-action_02"] = "reworded";
@@ -829,9 +815,6 @@ function everyPart(): Direction {
       look: "pastel",
       outOfScope: ["no dialogue"],
       tolerances: ["soft focus"],
-      references: [
-        { clip: "studies/ref.mp4", link: "https://example.com", take: "cuts", avoid: "captions" },
-      ],
       source: { span: "ch1", keep: ["the door"], drop: ["the dog"] },
     },
     characters: {
@@ -979,7 +962,6 @@ describe("direction hashes", () => {
       "direction:brief.logline": "5a53642a8ea4",
       "direction:brief.look": "4df3b614ea3f",
       "direction:brief.outOfScope": "53408cd07821",
-      "direction:brief.references": "3ba29b096d33",
       "direction:brief.source": "bb8c380e6e22",
       "direction:brief.tolerances": "c25630587bb6",
       "direction:brief.tone": "7024344971a6",

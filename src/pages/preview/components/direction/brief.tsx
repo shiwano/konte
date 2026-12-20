@@ -1,7 +1,6 @@
 import type React from "react";
 
 import type {
-  BriefReferenceInfo,
   BriefSourceInfo,
   DirectionBriefField,
   DirectionBriefFieldInfo,
@@ -17,42 +16,6 @@ const BRIEF_FIELD_LABELS: Record<DirectionBriefField, string> = m.fields;
 // An empty list field still gets a row — "the piece bans nothing", "the piece tolerates nothing" is
 // a position, and the reviewer's note on it is how an entry gets added.
 const BRIEF_EMPTY_LIST_TEXT: Record<DirectionBriefListField, string> = m.empty;
-
-function BriefReference({ reference }: { reference: BriefReferenceInfo }): React.ReactElement {
-  const clip = reference.clip.split("/").at(-1) ?? reference.clip;
-  return (
-    <div className="direction-brief-ref">
-      <div className="direction-brief-ref-text">
-        <div>
-          <span className="dir-inline-label">{m.take}</span> {reference.variant}
-        </div>
-        <div>
-          <span className="dir-inline-label">{m.avoid}</span> {reference.avoid}
-        </div>
-        <div className="direction-brief-ref-source">
-          {clip}
-          {reference.link && (
-            <>
-              {" · "}
-              <a href={reference.link} target="_blank" rel="noopener noreferrer">
-                {reference.link}
-              </a>
-            </>
-          )}
-        </div>
-      </div>
-      {reference.sheets.length > 0 && (
-        <div className="direction-brief-ref-sheets">
-          {reference.sheets.map((src) => (
-            <a key={src} href={src} target="_blank" rel="noopener noreferrer">
-              <img src={src} alt={clip} loading="lazy" />
-            </a>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
 
 // The chapters the piece is adapted from, and the adaptation map's keep and drop, each glossed.
 function BriefSource({ source }: { source: BriefSourceInfo }): React.ReactElement {
@@ -78,9 +41,6 @@ function BriefSource({ source }: { source: BriefSourceInfo }): React.ReactElemen
 }
 
 function briefValue(f: DirectionBriefFieldInfo): React.ReactNode {
-  if ("references" in f) {
-    return f.references.map((r, i) => <BriefReference key={i} reference={r} />);
-  }
   if ("source" in f) return <BriefSource source={f.source} />;
   if (!("items" in f)) return f.text;
   return f.items.length > 0 ? (

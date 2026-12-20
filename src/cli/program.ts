@@ -31,7 +31,6 @@ import { registerCredentialsCommand } from "./commands/credentials/command.js";
 import { registerProbeCommand } from "./commands/probe/index.js";
 import { registerVideoCommand } from "./commands/video/index.js";
 import { registerSongCommand } from "./commands/song.js";
-import { registerStudyCommand } from "./commands/study.js";
 import { registerSourceCommand } from "./commands/source.js";
 
 declare const KONTE_COMPILED: boolean | undefined;
@@ -76,7 +75,6 @@ export function buildProgram(opts: BuildProgramOptions = {}): Command {
   registerRenameCommand(program);
   registerProbeCommand(program);
   registerSongCommand(program);
-  registerStudyCommand(program);
   registerSourceCommand(program);
 
   registerJobCommand(program, opts.jobPollIntervalMs);

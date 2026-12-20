@@ -18,7 +18,6 @@ import {
   isDirectionBriefListField,
 } from "./address.js";
 import type {
-  BriefReference,
   CanvasSize,
   Cutin,
   Direction,
@@ -58,11 +57,10 @@ type DirectionLandmarkContent = {
 export type DirectionPartContent =
   | {
       kind: "brief";
-      field: Exclude<DirectionBriefField, "references" | "source">;
+      field: Exclude<DirectionBriefField, "source">;
       text: string | null;
       items: readonly string[] | null;
     }
-  | { kind: "references"; references: readonly BriefReference[] }
   // The original the piece is adapted from: the span and the adaptation map.
   | {
       kind: "source";
@@ -442,11 +440,6 @@ export function directionParts(direction: Direction): Map<string, DirectionPart>
   // nothing" is a position a reviewer takes and adds to.
   for (const field of DIRECTION_BRIEF_FIELDS) {
     const address = formatDirectionBriefAddress(field);
-    if (field === "references") {
-      const references = direction.brief?.references ?? [];
-      if (references.length > 0) put(address, references, { kind: "references", references });
-      continue;
-    }
     if (field === "source") {
       const source = direction.brief?.source;
       if (source) {

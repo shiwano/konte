@@ -272,12 +272,6 @@ export type KonteErrorCode =
   | "WS_UPGRADE_FAILED"
   | "PAGE_SHUTTING_DOWN"
   | "INTERNAL_ERROR"
-  // `konte study clip` was handed a file running past the 30 minutes it reads.
-  | "CLIP_TOO_LONG"
-  // `konte study clip` was handed a file that is missing or holds no picture ffprobe can read.
-  | "CLIP_UNREADABLE"
-  // `konte study clip` could not download the URL it was handed, or the URL is a page it cannot read.
-  | "CLIP_DOWNLOAD_FAILED"
   // A source's original is missing, or is no file its kind reads.
   | "SOURCE_UNREADABLE"
   // A comic whose binding neither ComicInfo.xml nor the PDF states, studied without `--binding`.

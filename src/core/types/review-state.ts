@@ -704,7 +704,6 @@ export type DirectionBriefField =
   | "look"
   | "outOfScope"
   | "tolerances"
-  | "references"
   | "source";
 
 export type DirectionBriefListField = "outOfScope" | "tolerances";
@@ -716,11 +715,10 @@ export type DirectionBriefListField = "outOfScope" | "tolerances";
 export type DirectionBriefFieldInfo = DirectionPartInfo &
   (
     | {
-        field: Exclude<DirectionBriefField, DirectionBriefListField | "references" | "source">;
+        field: Exclude<DirectionBriefField, DirectionBriefListField | "source">;
         text: string;
       }
     | { field: DirectionBriefListField; items: string[] }
-    | { field: "references"; references: BriefReferenceInfo[] }
     | { field: "source"; source: BriefSourceInfo }
   );
 
@@ -730,16 +728,6 @@ export interface BriefSourceInfo {
   span: string;
   keep: string[];
   drop: string[];
-}
-
-// A clip a human brought as "make it like this": what the piece takes from it and refuses of it, and
-// the sheets of its study (`konte study clip`) where one was made — empty where none was.
-export interface BriefReferenceInfo {
-  clip: string;
-  link: string | null;
-  variant: string;
-  avoid: string;
-  sheets: string[];
 }
 
 // One machine-checked policy field — the canvas, the typesetting, the song — reviewed as its own

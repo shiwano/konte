@@ -91,11 +91,4 @@ export {
   type AnimaticDefinition,
   AnimaticDefinitionSchema,
 } from "./animatic.js";
-export {
-  type ClipPageInfo,
-  ClipPageInfoSchema,
-  ClipSourceSchema,
-  type ClipStudy,
-  ClipStudySchema,
-} from "./study.js";
 export { type SourceFileFingerprint, type SourceIndex, SourceIndexSchema } from "./source.js";

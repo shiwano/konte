@@ -10,7 +10,9 @@ import {
   UNSNAPPED_NOTE,
   WINDOW_SEC,
   clipWindows,
+  heardLineSpans,
   prepareClipSource,
+  shotsBetween,
   sourceClipFrameAt,
   windowFrameTimes,
 } from "../source-chunker-clip.js";
@@ -132,4 +134,40 @@ describe("a source clip", () => {
     const again = await sourceClipFrameAt(src(), 1);
     expect(again.path).not.toBe(frame.path);
   }, 60_000);
+});
+
+describe("shotsBetween", () => {
+  it("splits the clip at each cut", () => {
+    expect(shotsBetween([2, 5], 9)).toEqual([
+      { startSec: 0, endSec: 2 },
+      { startSec: 2, endSec: 5 },
+      { startSec: 5, endSec: 9 },
+    ]);
+  });
+
+  it("drops a cut too close to the last one or to the end", () => {
+    expect(shotsBetween([0.1, 2, 2.1, 8.9], 9)).toEqual([
+      { startSec: 0, endSec: 2 },
+      { startSec: 2, endSec: 9 },
+    ]);
+  });
+
+  it("is one shot where nothing cuts", () => {
+    expect(shotsBetween([], 4)).toEqual([{ startSec: 0, endSec: 4 }]);
+  });
+});
+
+describe("heardLineSpans", () => {
+  it("opens a line at each pause, stamped with its clock", () => {
+    expect(
+      heardLineSpans([
+        { text: "今日", startSec: 4 },
+        { text: "は", startSec: 4.3 },
+        { text: "晴れ", startSec: 64 },
+      ]),
+    ).toEqual([
+      { startSec: 4, text: "今日は" },
+      { startSec: 64, text: "晴れ" },
+    ]);
+  });
 });

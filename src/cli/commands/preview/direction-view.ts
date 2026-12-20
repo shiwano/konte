@@ -1,7 +1,4 @@
-import * as path from "node:path";
 import { ratioOf } from "../../../core/aspect.js";
-import { cachedClipStudy } from "../../../core/study-clip.js";
-import { workspaceRootOrNull } from "../../../core/workspace-context.js";
 import {
   DIRECTION_BRIEF_FIELDS,
   DIRECTION_LYRICS_ADDRESS,
@@ -27,7 +24,6 @@ import { directionWaiverKey } from "../../../core/direction-findings.js";
 import { ROLE_FUNCTION_LABEL, PLEASURE_GLOSS } from "../../../core/lenses.js";
 import type { DirectionSectionStatus } from "../../../core/direction-acceptance.js";
 import type {
-  BriefReference,
   Direction,
   DirectionBrief,
   DirectionNode,
@@ -43,7 +39,6 @@ import { isAsideShot, isGraphicShot } from "../../../core/dsl/shot-kind.js";
 import { lyricText, singersOf } from "../../../core/dsl/direction-timeline.js";
 import type { DirectionFinding, RoleFunction } from "../../../core/direction-check.js";
 import type {
-  BriefReferenceInfo,
   BriefSourceInfo,
   DirectionBriefFieldInfo,
   DirectionCharacterInfo,
@@ -63,9 +58,6 @@ import type { Handoff } from "../../../core/types/index.js";
 import { shotFrameResolver } from "./shot-facts.js";
 import { sourceViewOf, spanLabelOf } from "../../../core/source-direction.js";
 
-// Where the page fetches a study's sheets, under `<workspace>/.konte/studies/`.
-export const STUDY_SHEET_BASE = "/api/study-sheets";
-
 // The span by its chapter headings, else as written where the source cannot be read.
 async function briefSourceView(
   direction: Direction,
@@ -78,26 +70,6 @@ async function briefSourceView(
     span: sv ? spanLabelOf(sv) : brief.span,
     keep: [...(brief.keep ?? [])],
     drop: [...(brief.drop ?? [])],
-  };
-}
-
-// A brief reference as the page shows it: the sheets of its study where one was made, never making
-// one.
-async function referenceView(videoRoot: string, ref: BriefReference): Promise<BriefReferenceInfo> {
-  const workspaceRoot = workspaceRootOrNull();
-  const study = workspaceRoot
-    ? await cachedClipStudy(workspaceRoot, path.resolve(videoRoot, ref.clip)).catch(() => null)
-    : null;
-  return {
-    clip: ref.clip,
-    link: ref.link ?? null,
-    variant: ref.take,
-    avoid: ref.avoid,
-    sheets: study
-      ? study.study.sheets.map(
-          (s) => `${STUDY_SHEET_BASE}/${path.basename(study.dir)}/${encodeURIComponent(s.file)}`,
-        )
-      : [],
   };
 }
 
@@ -285,15 +257,6 @@ async function briefFieldViews(vc: DirectionViewContext): Promise<DirectionBrief
     await Promise.all(
       DIRECTION_BRIEF_FIELDS.map(async (field): Promise<DirectionBriefFieldInfo | null> => {
         const view = vc.partView(formatDirectionBriefAddress(field));
-        if (field === "references") {
-          const references = brief.references ?? [];
-          if (references.length === 0) return null;
-          return {
-            ...view,
-            field,
-            references: await Promise.all(references.map((r) => referenceView(videoRoot, r))),
-          };
-        }
         if (field === "source") {
           const source = await briefSourceView(direction, videoRoot);
           return source ? { ...view, field, source } : null;

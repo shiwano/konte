@@ -1,5 +1,3 @@
-import * as fs from "node:fs";
-import * as path from "node:path";
 import {
   DIRECTION_SECTIONS,
   type DirectionSection,
@@ -116,7 +114,7 @@ export async function inspectDirection(videoRoot: string, scope: string | null):
     const status = statuses.get(scope);
     if (status !== undefined || view.orphans.includes(scope)) {
       const entry = entryOf(scope, status ?? "orphan");
-      printPart(entry, direction, videoRoot);
+      printPart(entry, direction);
       return;
     }
 
@@ -138,7 +136,7 @@ export async function inspectDirection(videoRoot: string, scope: string | null):
     console.log(`Parts: ${entries.length}`);
     for (const entry of entries) {
       console.log("");
-      printPartInList(entry, direction, videoRoot);
+      printPartInList(entry, direction);
     }
     return;
   }
@@ -223,7 +221,7 @@ function partLine(part: PartEntry, width: number): string {
   return `${part.address.padEnd(width)}  ${part.status}${feedbackTag(part.feedback)}`;
 }
 
-function printPart(part: PartEntry, direction: Direction, videoRoot: string): void {
+function printPart(part: PartEntry, direction: Direction): void {
   console.log(`Address: ${part.address}`);
   console.log(`Section: ${part.section}`);
   const accepted = part.acceptedAt ? ` (accepted ${part.acceptedAt})` : "";
@@ -231,7 +229,7 @@ function printPart(part: PartEntry, direction: Direction, videoRoot: string): vo
 
   if (part.content) {
     console.log("");
-    printContent(part.content, direction, videoRoot, { label: true });
+    printContent(part.content, direction, { label: true });
   }
 
   printFeedback(part.feedback);
@@ -239,9 +237,9 @@ function printPart(part: PartEntry, direction: Direction, videoRoot: string): vo
 
 // One part inside a scope listing. The address heads the block, so the content drops the label that
 // would restate it — reading a section is a read of its words, not of six copies of its scaffolding.
-function printPartInList(part: PartEntry, direction: Direction, videoRoot: string): void {
+function printPartInList(part: PartEntry, direction: Direction): void {
   console.log(`${part.address}  ${part.status}${feedbackTag(part.feedback)}`);
-  if (part.content) printContent(part.content, direction, videoRoot, { label: false });
+  if (part.content) printContent(part.content, direction, { label: false });
   for (const entry of part.feedback) {
     if (entry.staleness !== "stale") console.log(feedbackLine(entry));
   }
@@ -250,7 +248,6 @@ function printPartInList(part: PartEntry, direction: Direction, videoRoot: strin
 function printContent(
   content: DirectionPartContent,
   direction: Direction,
-  videoRoot: string,
   opts: { label: boolean },
 ): void {
   const heading = (text: string): void => {
@@ -272,24 +269,6 @@ function printContent(
       for (const item of content.keep) console.log(`  keep:   ${item}`);
       for (const item of content.drop) console.log(`  drop:   ${item}`);
       console.log("  Read it with konte source show — never the original read through");
-      return;
-    case "references":
-      heading("Brief: references");
-      content.references.forEach((ref, i) => {
-        console.log(`  ${i + 1}. ${ref.clip}${ref.link ? `  ${ref.link}` : ""}`);
-        console.log(`     take:  ${ref.take}`);
-        console.log(`     avoid: ${ref.avoid}`);
-        const clip = path.resolve(videoRoot, ref.clip);
-        if (fs.existsSync(clip)) {
-          console.log(`     konte study clip ${clip}`);
-        } else {
-          console.log(
-            ref.link
-              ? `     missing — konte study clip ${ref.link} downloads it; copy it to ${clip}`
-              : `     missing — ask the human for the file, save it to ${clip}`,
-          );
-        }
-      });
       return;
     case "format":
       heading("Policy: format");

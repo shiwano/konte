@@ -124,7 +124,6 @@ const RULES: readonly Rule[] = [
     [
       "src/core/http-retry.ts",
       "src/core/download.ts",
-      "src/core/clip-download.ts",
       "src/core/update-check.ts",
       "src/backends/http-util.ts",
       "src/comfyui/http-client.ts",

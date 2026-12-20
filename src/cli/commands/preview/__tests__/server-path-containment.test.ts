@@ -6,7 +6,6 @@ import {
   createStateReader,
   handleAssetRequest,
   handlePrerollAssetRequest,
-  handleStudySheetRequest,
   handleThumbnailAssetRequest,
 } from "../server.js";
 
@@ -193,30 +192,5 @@ describe("preroll assets", () => {
 
   it("rejects a malformed escape", () => {
     expect(handlePrerollAssetRequest(videoRoot, "%zz.wav").status).toBe(400);
-  });
-});
-
-describe("study sheets", () => {
-  const studies = () => path.join(ws.root, ".konte", "studies");
-
-  it("serves a file in the workspace's studies", async () => {
-    await writeFile(path.join(studies(), "sheet.png"), "png");
-
-    const res = handleStudySheetRequest(ws.root, "sheet.png");
-    expect(res.status).toBe(200);
-    expect(await res.text()).toBe("png");
-  });
-
-  it("refuses a `..` escape to the workspace's credentials", () => {
-    expect(handleStudySheetRequest(ws.root, "..%2F..%2Fkonte.credentials.json").status).toBe(403);
-  });
-
-  it("rejects a malformed escape", () => {
-    expect(handleStudySheetRequest(ws.root, "%zz.png").status).toBe(400);
-  });
-
-  it("refuses a symlink in the studies pointing out of them", async () => {
-    await symlink(credentials, path.join(studies(), "sheet.png"));
-    expect(handleStudySheetRequest(ws.root, "sheet.png").status).toBe(403);
   });
 });

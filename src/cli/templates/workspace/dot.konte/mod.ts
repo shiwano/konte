@@ -13621,12 +13621,6 @@ export type ViewsOf<D, L> = D extends {
       : View
     : View
   : View;
-export type BriefReference = {
-  clip: string;
-  link?: string;
-  take: string;
-  avoid: string;
-};
 export type BriefSource = {
   span: string;
   keep?: readonly string[];
@@ -13640,7 +13634,6 @@ export type DirectionBrief = {
   look?: string;
   outOfScope?: readonly string[];
   tolerances?: readonly string[];
-  references?: readonly BriefReference[];
   source?: BriefSource;
 };
 export type DirectionFormat = {

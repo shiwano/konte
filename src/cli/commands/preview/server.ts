@@ -46,8 +46,6 @@ import {
   recoverOutcome,
 } from "./review-outcome.js";
 import { handleGetDirectionState } from "./direction-review.js";
-import { STUDY_SHEET_BASE } from "./direction-view.js";
-import { studiesDir } from "../../../core/study-clip.js";
 import { workspaceRootOrNull } from "../../../core/workspace-context.js";
 import { handleGetReferenceState } from "./reference-review.js";
 import {
@@ -304,15 +302,6 @@ export async function createPreviewServer(opts: PreviewServerOptions): Promise<{
               handleSubmit(ctx, req, () => {
                 submitSeen = true;
               }),
-            );
-          }
-
-          if (pathname.startsWith(`${STUDY_SHEET_BASE}/`)) {
-            const workspaceRoot = workspaceRootOrNull();
-            if (!workspaceRoot) return errorResponse("File not found", "NOT_FOUND", 404);
-            return handleStudySheetRequest(
-              workspaceRoot,
-              pathname.slice(`${STUDY_SHEET_BASE}/`.length),
             );
           }
 
@@ -635,13 +624,6 @@ export function handleThumbnailAssetRequest(videoRoot: string, rawPath: string):
   const rel = decodePath(rawPath);
   if (rel === null) return errorResponse("Invalid thumbnail path", "INVALID_REQUEST", 400);
   return serveContainedFile(path.resolve(videoRoot, rel), thumbnailsDir);
-}
-
-export function handleStudySheetRequest(workspaceRoot: string, rawPath: string): Response {
-  const studies = studiesDir(workspaceRoot);
-  const name = decodePath(rawPath);
-  if (name === null) return errorResponse("Invalid study sheet path", "INVALID_REQUEST", 400);
-  return serveContainedFile(path.resolve(studies, name), studies);
 }
 
 // Serve a file, refusing one that resolves (symlinks followed) outside `root`.

@@ -19,7 +19,7 @@ Ask which of four inputs they have:
 - Concept — a script/shot list (honor it; map onto konte's shape with minimal restructuring) or a vague idea (then you propose).
 - Material — their own media to put _in_ the video (footage, character/product/logo image, BGM/SE). Separate "already have" from "to generate".
 - Source — the story itself comes from an existing work (a novel, a comic, a play or film script, a film to remake); it stands in for the concept. A script written for this video is a concept. → `konte video new <name> --template blank`, then `scenario-guide`'s adaptation.md.
-- Reference — a link/video/image shown as "make it like this" → direction, not material to include. Pin down _what_ to emulate (form, tone, pacing, palette, framing, motion, subtitles); read what you can (a video or a link: `konte study clip <file|url>`), ask the rest.
+- Reference — a link/video/image shown as "make it like this" → direction, not material to include. Ask _what_ to emulate (form, tone, pacing, palette, framing, motion, subtitles).
 
 ## 3. Hear what they picture — before any pitch
 
@@ -64,7 +64,7 @@ Nothing is written to disk until the human has said yes to the treatment, in so 
 ## 7. Author the direction
 
 - Read `direction-guide` first.
-- New piece → `konte video new <name> --template blank` (a source's exists since step 2), then copy the material already in hand to its `assets/files/`, a studied clip to `studies/` (`brief.references`).
+- New piece → `konte video new <name> --template blank` (a source's exists since step 2), then copy the material already in hand to its `assets/files/`.
 - A piece derived from an existing one → `konte video copy <src> <dest> --through <stage>` — `--through direction` to revise the direction.
 - Cut to a song → [song-first.md](references/song-first.md) before writing any shot.
 - Write `direction.ts` — the `brief` is step 6's treatment (its hook is `hook`, step 3's refused direction is `outOfScope`); add rosters, `policy` and `sequence: { lens, pleasure, shots }`; clear `konte status`'s direction findings (fix or waive), then make `direction-guide`'s three passes.

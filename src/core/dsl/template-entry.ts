@@ -56,7 +56,6 @@ export {
   type Framing,
   type View,
   type DirectionBrief,
-  type BriefReference,
   type BriefSource,
   type CanvasSize,
   type DirectionFormat,
