@@ -13,18 +13,13 @@ import {
   readDigest,
   sourceScenes,
   sourceViewIn,
-  sceneMeasure,
+  sceneSpokenSec,
   spanChunks,
   spanMeasure,
   untranscribedPages,
   spanLabelOf,
 } from "../../core/source-direction.js";
-import {
-  type SourceKind,
-  formatClipClock,
-  parseSpan,
-  sourceKindOfFile,
-} from "../../core/source-locator.js";
+import { type SourceKind, parseSpan, sourceKindOfFile } from "../../core/source-locator.js";
 import {
   DIGEST_DIR,
   INDEX_MD,
@@ -40,11 +35,9 @@ import {
   sourceDirOf,
   sourceRefIn,
   chunkSource,
+  refreshSourceIndex,
 } from "../../core/source-chunker.js";
-import { prepareClipSource, sourceClipFrameAt } from "../../core/source-chunker-clip.js";
 import { comicPage } from "../../core/source-chunker-comic.js";
-import { ensureFfmpeg, ensureFfprobe } from "../../core/ffmpeg.js";
-import { parseTimecode } from "../../core/timecode.js";
 import { formatClock } from "../../core/format-duration.js";
 import type { SourceIndex } from "../../core/types/index.js";
 import { getPathSize } from "./clean-utils.js";
@@ -148,11 +141,6 @@ async function runImport(
   requireKind(abs, file, kind);
   if (!(await replaceOther(videoRoot, abs, opts))) return;
   const src = await importOriginal(videoRoot, abs);
-  if (kind === "clip") {
-    await ensureFfmpeg();
-    await ensureFfprobe();
-    await prepareClipSource(src, progress);
-  }
   const { index } = await chunkSource(src, { progress, binding: opts.binding });
   await printImported(src, index);
 }
@@ -161,7 +149,7 @@ async function requireSourceView(span: string | undefined): Promise<SourceView> 
   if (span !== undefined && !parseSpan(span)) {
     throw new KonteError(
       "VALIDATION_FAILED",
-      `--span "${span}" is no span — a chunk or a range of them (c3-c5, v1.b3-b5, w2-w4), or a story or volume (s5, v1)`,
+      `--span "${span}" is no span — a chunk or a range of them (c3-c5, v1.b3-b5), or a story or volume (s5, v1)`,
     );
   }
   const videoRoot = requireVideoRoot();
@@ -170,7 +158,7 @@ async function requireSourceView(span: string | undefined): Promise<SourceView> 
   if (!sv) {
     throw new KonteError(
       "SOURCE_UNREADABLE",
-      "The video holds no source — konte source import text|comic|clip <file>",
+      "The video holds no source — konte source import text|comic <file>",
     );
   }
   return sv;
@@ -194,7 +182,6 @@ function measureLine(sv: SourceView): string {
   const floor = m.unread > 0 ? "+" : "";
   const parts = [`${m.scenes}${floor} scene${m.scenes === 1 && !floor ? "" : "s"}`];
   if (m.pages !== null) parts.push(`${m.pages} pages`);
-  if (m.runSec !== null) parts.push(`runs ${formatRun(m.runSec)}`);
   if (m.spokenSec !== null) {
     const lines = sv.index?.kind === "comic" ? "balloon" : "quoted line";
     const more = sv.index?.kind === "comic" ? floor : "";
@@ -231,12 +218,8 @@ async function printShow(sv: SourceView): Promise<void> {
     for (const located of own) {
       const { id, scene } = located;
       const present = scene.present.join(", ") || "no one";
-      const m = await sceneMeasure(sv, located);
-      const pace = !m
-        ? ""
-        : "runSec" in m
-          ? `  runs ${formatRun(m.runSec)}`
-          : `  speaks ${formatRun(m.spokenSec)}`;
+      const spokenSec = await sceneSpokenSec(sv, located);
+      const pace = spokenSec === null ? "" : `  speaks ${formatRun(spokenSec)}`;
       console.log(`    ${id}  ${scene.at}${pace}  ${scene.place} — ${present} — ${scene.change}`);
     }
   }
@@ -258,7 +241,7 @@ async function printShow(sv: SourceView): Promise<void> {
   if (lookless.length > 0) console.log(`  No look in the digest: ${lookless.join(", ")}`);
 }
 
-// One comic page or one clip moment, written at the original's own size.
+// One comic page, written at the original's own size.
 async function printAt(sv: SourceView, at: string): Promise<void> {
   const file = rel(path.join(sv.ref.dir, sv.ref.file));
   if (sv.index?.kind === "comic") {
@@ -280,18 +263,9 @@ async function printAt(sv: SourceView, at: string): Promise<void> {
     });
     return;
   }
-  if (sv.index?.kind === "clip") {
-    await ensureFfmpeg();
-    await ensureFfprobe();
-    const sec = parseTimecode(at);
-    const frame = await sourceClipFrameAt(sv.ref, sec);
-    console.log(`${file} at ${formatClipClock(sec)}`);
-    console.log(`  ${rel(frame.path)}  ${frame.probe.width}×${frame.probe.height}`);
-    return;
-  }
   throw new KonteError(
     "INVALID_OPTION",
-    "--at writes a comic page or a clip moment; a text reads in its chunk file",
+    "--at writes a comic page; a text reads in its chunk file",
   );
 }
 
@@ -354,27 +328,6 @@ Examples:
       }),
     { scope: "video", skipTypeCheck: true },
   );
-
-  declareScope(
-    importCmd
-      .command("clip <file>")
-      .description("A film or an episode: a video file")
-      .option("--no", NO_FLAG_DESCRIPTION)
-      .addHelpText(
-        "after",
-        `
-Copies the video into the video's source/ and writes source/chunks/ with no length cap, in windows of
-about 3 minutes (w1, w2 …) cut at the nearest shot change. Each window shows every shot — one frame
-per shot, one every 5 s of a shot past 10 s — on sheets labelled with the clock, and its w<n>.md
-lists the words heard in it, each line opened by its clock (01:12.5).
-
-Examples:
-  konte source import clip ~/films/film.mp4
-`,
-      )
-      .action(async (file: string, opts: ImportOptions) => runImport(file, "clip", opts)),
-    { scope: "video", skipTypeCheck: true },
-  );
 }
 
 export function registerSourceCommand(program: Command): void {
@@ -389,20 +342,16 @@ export function registerSourceCommand(program: Command): void {
       .command("show")
       .description("The span's scenes, its length at the original's pace, and how each name looks")
       .option("--span <span>", "The chunks to list, in place of brief.source.span (c3-c5, v1.b2)")
-      .option(
-        "--at <locator>",
-        "Write one comic page (v1.p31), with its transcription, or clip moment (01:12.5) full size",
-      )
+      .option("--at <locator>", "Write one comic page (v1.p31) full size, with its transcription")
       .addHelpText(
         "after",
         `
 Opens with the span at the original's pace: its scenes (one running on past a chunk counted once),
-what every line takes to say as written (a text's quotations, a comic's balloons), a comic's pages
-and a clip's run. Then, chapter by chapter, the chunk file holding the original's words and each
-scene the digest holds: its id, where it lies, what its lines take to say as written (a clip's: its
-run), its place, who is present and what changes. Then every
-look the digest holds by name, from the whole source, and the names it holds no look for. Before
-brief.source names a span, every chunk is listed.
+what every line takes to say as written (a text's quotations, a comic's balloons), and a comic's
+pages. Then, chapter by chapter, the chunk file holding the original's words and each scene the
+digest holds: its id, where it lies, what its lines take to say as written, its place, who is
+present and what changes. Then every look the digest holds by name, from the whole source, and the
+names it holds no look for. Before brief.source names a span, every chunk is listed.
 
 Examples:
   konte source show                 The span's scenes and every look
@@ -411,7 +360,10 @@ Examples:
 `,
       )
       .action(async (opts: { span?: string; at?: string }) => {
-        const sv = await requireSourceView(opts.span);
+        const read = await requireSourceView(opts.span);
+        const sv = read.index
+          ? read
+          : { ...read, index: (await refreshSourceIndex(read.ref)).index };
         if (opts.at !== undefined) await printAt(sv, opts.at);
         else await printShow(sv);
       }),

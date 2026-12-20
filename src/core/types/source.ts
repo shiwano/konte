@@ -14,7 +14,7 @@ export type SourceFileFingerprint = z.infer<typeof SourceFileFingerprintSchema>;
 // the original's fingerprint and its structure. The locator check reads this file alone.
 export const SourceIndexSchema = z.object({
   version: z.number().int(),
-  kind: z.enum(["text", "comic", "clip"]),
+  kind: z.enum(["text", "comic"]),
   // The original, relative to the source directory.
   file: z.string(),
   fingerprint: z.array(SourceFileFingerprintSchema),

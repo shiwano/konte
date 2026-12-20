@@ -14,7 +14,7 @@ export type SourceScene = {
 };
 
 // How a person or a place looks, where the original says so: a quote of the text, or a description
-// of the page or frame for a comic or a clip.
+// of the page for a comic.
 export type SourceLook = { of: string; at: string; text: string };
 
 // A piece of text on a comic page, in reading order: a balloon spoken, or a thought unspoken, by

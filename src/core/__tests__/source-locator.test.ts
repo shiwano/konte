@@ -3,7 +3,6 @@ import {
   chunkFileStems,
   chunkKind,
   chunkPositionPrefix,
-  formatClipClock,
   parseAt,
   parseSpan,
   resolveSpan,
@@ -16,11 +15,10 @@ describe("source locators", () => {
     expect(chunkKind("c3")).toBe("text");
     expect(chunkKind("s5.c2.1")).toBe("text");
     expect(chunkKind("v1.b3")).toBe("comic");
-    expect(chunkKind("w3")).toBe("clip");
     expect(chunkKind("c03")).toBeNull();
     expect(sourceKindOfFile("a.epub", false)).toBe("text");
     expect(sourceKindOfFile("pages", true)).toBe("comic");
-    expect(sourceKindOfFile("a.mkv", false)).toBe("clip");
+    expect(sourceKindOfFile("a.mkv", false)).toBeNull();
     expect(sourceKindOfFile("a.docx", false)).toBeNull();
   });
 
@@ -31,8 +29,6 @@ describe("source locators", () => {
     expect(parseAt("text", "c3.p12")).toEqual({ prefix: "c3", from: 12, to: 12 });
     expect(parseAt("text", "c3.p18-p12")).toBeNull();
     expect(parseAt("comic", "v1.p31-p34")).toEqual({ prefix: "v1", from: 31, to: 34 });
-    expect(parseAt("clip", "01:12.5-01:30.0")).toEqual({ prefix: "", from: 72.5, to: 90 });
-    expect(formatClipClock(72.5)).toBe("01:12.5");
   });
 
   it("reads a scene's chunk", () => {
@@ -57,7 +53,7 @@ describe("source locators", () => {
       "c26",
     ]);
     expect(parseSpan("s1.c2-s2")).toEqual({ from: "s1.c2", to: "s2" });
-    expect(resolveSpan(parseSpan("w9")!, ["w1", "w2"])).toBeNull();
+    expect(resolveSpan(parseSpan("c9")!, ["c1", "c2"])).toBeNull();
     expect(parseSpan("chapter 3")).toBeNull();
   });
 

@@ -16,14 +16,13 @@ A part named in words: find the chunks that hold it.
 
 - text — the titles in `chunks/index.md`, then a chunk file's opening lines where a title does not settle it.
 - comic — each bundle's contact sheet (`chunks/<stem>.jpg`), for the part's title page.
-- clip — each window's heard lines in its chunk file.
 
-The span: `c3`, `c3-c5`, `s1` (a story), `v1.b3-b5`, `v2` (a volume), `w4-w9`.
+The span: `c3`, `c3-c5`, `s1` (a story), `v1.b3-b5`, `v2` (a volume).
 
 ## Read only this
 
 - `chunks/index.md` — the row of each chunk names its chunk file and its digest file (`<stem>`).
-- Every chunk file of your span, in order: text, one paragraph per line opened by its locator; comic, the bundle's contact sheet and its pages; clip, the window's sheets and its heard lines. Skip a chunk whose digest file exists.
+- Every chunk file of your span, in order: text, one paragraph per line opened by its locator; comic, the bundle's contact sheet and its pages. Skip a chunk whose digest file exists.
 
 Nothing else: no `direction.ts`, no skill; discard what the caller volunteered about the video.
 
@@ -51,9 +50,9 @@ export default defineSourceChunk({
 });
 ```
 
-- `at` — a position or a range inside its chunk, never across two: `c3.p12` / `c3.p12-p18` (text; a split chapter keeps the chapter's paragraph numbers, so chunk `c3.2` writes `c3.p140`), `v1.p31` / `v1.p31-p34` (comic page), `01:12.5` / `01:12.5-01:30.0` (clip). Copy the locator off the chunk file; never compute one.
+- `at` — a position or a range inside its chunk, never across two: `c3.p12` / `c3.p12-p18` (text; a split chapter keeps the chapter's paragraph numbers, so chunk `c3.2` writes `c3.p140`), `v1.p31` / `v1.p31-p34` (comic page). Copy the locator off the chunk file; never compute one.
 - `scenes` — every scene of the chunk, keyed `<chunk>.s<n>` from 1: `place`, who is `present`, `change` (one sentence: what is different after it), `interior: true` where inner monologue carries it, `continues: true` on the last one where it runs on past the chunk's end.
-- `looks` — every description of how a person or a place looks (face, build, hair, clothes, a room), never a line or an act: text, the original quoted; comic and clip, what the picture shows at that page or moment.
+- `looks` — every description of how a person or a place looks (face, build, hair, clothes, a room), never a line or an act: text, the original quoted; comic, what the picture shows at that page.
 - `pages` — a comic's alone: every page by its locator, its panels in reading order (`rtl`: from the top right), each `{ picture, text: [{ kind, by?, text }] }`. `picture`: who, doing what, expression, framing, background (a title or blank page says so). `text`: every piece, as written, ruby as `牛田《この人》` — `balloon` / `thought` (`by` the speaker, or null), `caption`, `sfx`, `sign` (lettering in the picture).
 
 ## Rules

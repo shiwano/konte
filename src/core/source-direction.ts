@@ -10,7 +10,7 @@ import type { SourceChunk, SourceLook, SourcePanel, SourceScene } from "./dsl/so
 import { errorMessage } from "./errors.js";
 import type { Finding } from "./finding.js";
 import { quotedSpans, speechLangOf, spokenSecOf } from "./source-speech.js";
-import { chunkKind, formatClipClock, parseAt, parseSpan, resolveSpan } from "./source-locator.js";
+import { chunkKind, parseAt, parseSpan, resolveSpan } from "./source-locator.js";
 import {
   DIGEST_DIR,
   DIGEST_FILE_PATTERN,
@@ -105,17 +105,13 @@ export async function sourceViewOf(
 }
 
 /**
- * What a person calls a chunk: its heading, else its pages (comic) or its stretch of the clock
- * (clip), else its id.
+ * What a person calls a chunk: its heading, else its pages (comic), else its id.
  */
 export function chunkLabel(index: SourceIndex | null, chunk: string): string {
   const extent = index?.chunks.find((c) => c.id === chunk);
   if (!extent) return chunk;
   if (extent.title) return extent.title;
   if (index!.kind === "comic") return `pp. ${extent.from}–${extent.to}`;
-  if (index!.kind === "clip") {
-    return `${formatClipClock(extent.from)}–${formatClipClock(extent.to)}`;
-  }
   return chunk;
 }
 
@@ -144,13 +140,12 @@ export function unreadChunks(sv: SourceView): string[] {
 
 // How much the span holds at the original's own pace: its scenes, a scene running on past a chunk
 // counted once; what every line takes to say as written (a text's quotations, a comic's balloons);
-// a clip's run, and a comic's pages. `unread` chunks have no digest yet, so the scenes, and a
+// and a comic's pages. `unread` chunks have no digest yet, so the scenes, and a
 // comic's lines, are a floor.
 type SpanMeasure = {
   scenes: number;
   unread: number;
   spokenSec: number | null;
-  runSec: number | null;
   pages: number | null;
 };
 
@@ -176,7 +171,6 @@ export function spanMeasure(sv: SourceView): SpanMeasure {
     scenes,
     unread: chunks.filter((id) => !byId.has(id)).length,
     spokenSec,
-    runSec: kind === "clip" ? extents.reduce((sum, c) => sum + (c.to - c.from), 0) : null,
     pages: kind === "comic" ? extents.reduce((sum, c) => sum + (c.to - c.from + 1), 0) : null,
   };
 }
@@ -191,17 +185,14 @@ function balloonSec(pages: readonly (readonly SourcePanel[])[]): number {
 }
 
 // One scene at the original's pace, as `spanMeasure` takes the span: what its lines take to say as
-// written (text, comic), or its run (clip).
-export type SceneMeasure = { spokenSec: number } | { runSec: number };
-
-export async function sceneMeasure(
+// written.
+export async function sceneSpokenSec(
   sv: SourceView,
   located: LocatedScene,
-): Promise<SceneMeasure | null> {
+): Promise<number | null> {
   const kind = chunkKind(located.chunk);
   const at = kind && parseAt(kind, located.scene.at);
   if (!at) return null;
-  if (kind === "clip") return { runSec: at.to - at.from };
   if (kind === "comic") {
     const pages = Object.entries(sv.chunks.find((c) => c.chunk === located.chunk)?.pages ?? {})
       .filter(([page]) => {
@@ -209,14 +200,12 @@ export async function sceneMeasure(
         return p !== null && p.from >= at.from && p.to <= at.to;
       })
       .map(([, panels]) => panels);
-    return { spokenSec: balloonSec(pages) };
+    return balloonSec(pages);
   }
   const excerpt = await excerptOf(sv, located.chunk, located.scene.at);
   if (!excerpt || !("text" in excerpt)) return null;
   const paragraphs = excerpt.text.map((line) => line.slice(line.indexOf(" ") + 1));
-  return {
-    spokenSec: spokenSecOf(paragraphs.flatMap(quotedSpans), speechLangOf(paragraphs.join(""))),
-  };
+  return spokenSecOf(paragraphs.flatMap(quotedSpans), speechLangOf(paragraphs.join("")));
 }
 
 type LocatedScene = { id: string; chunk: string; scene: SourceScene };

@@ -55,7 +55,7 @@ async function inSession<T>(
 export function transcribe(
   within: string,
   file: string,
-  language: HeardLanguage | null,
+  language: HeardLanguage,
   onLog?: (line: string) => void,
 ): Promise<GGenTranscriptContent> {
   return inSession(
@@ -64,7 +64,7 @@ export function transcribe(
     async (ggen) => {
       const { transcript } = await ggen.generate(TRANSCRIBE, {
         inputs: { audios: [file] },
-        params: language === null ? {} : { language },
+        params: { language },
       });
       return transcript.read();
     },

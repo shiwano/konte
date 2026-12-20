@@ -23,7 +23,7 @@ const CHUNKS_DIR = "chunks";
 export const DIGEST_DIR = "digest";
 // A digest file under `digest/`, named after its chunk.
 export const DIGEST_FILE_PATTERN = /^[a-z0-9.]+\.ts$/;
-export const INDEX_JSON = "index.json";
+const INDEX_JSON = "index.json";
 export const INDEX_MD = "index.md";
 
 const IMAGE_EXTS = new Set([".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp"]);
@@ -78,7 +78,7 @@ function sourceKindOf(src: SourceRef): SourceKind {
     throw new KonteError(
       "SOURCE_UNREADABLE",
       `${src.file} is no source konte reads — text: .txt .md .epub; comic: a directory of pages, ` +
-        ".cbz .pdf .zip; clip: a video",
+        ".cbz .pdf .zip",
     );
   }
   return kind;
@@ -197,7 +197,6 @@ export type ChunkOptions = {
 const KINDS = new Map<SourceKind, () => Promise<SourceChunker>>([
   ["text", async () => (await import("./source-chunker-text.js")).TEXT_CHUNKER],
   ["comic", async () => (await import("./source-chunker-comic.js")).COMIC_CHUNKER],
-  ["clip", async () => (await import("./source-chunker-clip.js")).CLIP_CHUNKER],
 ]);
 
 async function chunkerOf(kind: SourceKind): Promise<SourceChunker> {

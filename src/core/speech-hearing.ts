@@ -39,20 +39,19 @@ export function heardTokens(
 }
 
 /**
- * What the first audio stream of `file` (an audio or a video file) is heard to say, token by token
- * on the file's clock, and the language it is heard in: `lang` (a BCP 47 tag `recognizesSpeechIn`
- * accepts), or the one qwen3_asr tells where null. `root` is a directory of the workspace; `workDir`
- * holds the audio sent.
+ * What the first audio stream of `file` (an audio or a video file) is heard to say in `lang` (a BCP
+ * 47 tag `recognizesSpeechIn` accepts), token by token on the file's clock. `root` is a directory of
+ * the workspace; `workDir` holds the audio sent.
  */
-export async function hearFile(
+export async function hearSpeech(
   root: string,
   file: string,
-  lang: string | null,
+  lang: string,
   workDir: string,
   onLog?: (line: string) => void,
-): Promise<{ heard: HeardSpeech["heard"]; lang: string | null }> {
-  const language = lang === null ? null : heardLanguage(lang);
-  if (lang !== null && language === null) {
+): Promise<HeardSpeech["heard"]> {
+  const language = heardLanguage(lang);
+  if (language === null) {
     throw new KonteError("VALIDATION_FAILED", `Speech in "${lang}" is not recognized.`);
   }
   mkdirSync(workDir, { recursive: true });
@@ -77,17 +76,7 @@ export async function hearFile(
     "ffmpeg could not extract the audio to hear",
   );
   const transcript = await transcribe(root, wav, language, onLog);
-  return { heard: heardTokens(transcript), lang: transcript.language };
-}
-
-export async function hearSpeech(
-  root: string,
-  file: string,
-  lang: string,
-  workDir: string,
-  onLog?: (line: string) => void,
-): Promise<HeardSpeech["heard"]> {
-  return (await hearFile(root, file, lang, workDir, onLog)).heard;
+  return heardTokens(transcript);
 }
 
 function heardSpeechPath(videoRoot: string, address: string, variantId: string): string {

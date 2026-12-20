@@ -708,7 +708,7 @@ function assertSourceSpan(span: string): void {
   if (!parseSpan(span)) {
     throw new KonteError(
       "VALIDATION_FAILED",
-      `brief.source.span "${span}" is no span — a chunk or a range of them (c3-c5, v1.b3-b5, w2-w4), or a story or volume (s5, v1)`,
+      `brief.source.span "${span}" is no span — a chunk or a range of them (c3-c5, v1.b3-b5), or a story or volume (s5, v1)`,
     );
   }
 }

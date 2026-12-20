@@ -11,7 +11,7 @@ import {
   excerptOf,
   looksByName,
   readDigest,
-  sceneMeasure,
+  sceneSpokenSec,
   sourceScenes,
   type SourceView,
   sourceViewIn,
@@ -278,7 +278,7 @@ describe("spanMeasure", () => {
     await chunkSource(ref, { progress: () => {} });
     const sv = (await sourceViewIn(videoRoot, "c1-c2"))!;
     const m = spanMeasure(sv);
-    expect(m).toMatchObject({ scenes: 2, unread: 0, runSec: null, pages: null });
+    expect(m).toMatchObject({ scenes: 2, unread: 0, pages: null });
     expect(m.spokenSec).toBeGreaterThan(0);
     expect(sv.index!.chunks.find((c) => c.id === "c2")!.spokenSec).toBe(0);
   });
@@ -316,7 +316,7 @@ describe("spanMeasure", () => {
       pages: {},
     };
     const both = spanMeasure(comicView([b1, b2], "v1"));
-    expect(both).toMatchObject({ scenes: 3, unread: 0, pages: 4, runSec: null });
+    expect(both).toMatchObject({ scenes: 3, unread: 0, pages: 4 });
     const balloonOnly = spanMeasure(comicView([b1], "v1.b1"));
     expect(balloonOnly.spokenSec).toBe(both.spokenSec);
     expect(both.spokenSec).toBeLessThan(2);
@@ -349,18 +349,18 @@ describe("spanMeasure", () => {
   });
 });
 
-describe("sceneMeasure", () => {
+describe("sceneSpokenSec", () => {
   it("measures a text scene by the quotations of its own paragraphs", async () => {
     writeDigest("c1.p2");
     await chunkSource(ref, { progress: () => {} });
     const sv = (await sourceViewIn(videoRoot, "c1-c2"))!;
     const scenes = sourceScenes(sv.chunks);
-    const quoted = await sceneMeasure(sv, scenes.get("c1.s1")!);
-    expect(quoted).toEqual({ spokenSec: sv.index!.chunks.find((c) => c.id === "c1")!.spokenSec });
-    expect(await sceneMeasure(sv, scenes.get("c2.s1")!)).toEqual({ spokenSec: 0 });
+    const quoted = await sceneSpokenSec(sv, scenes.get("c1.s1")!);
+    expect(quoted).toBe(sv.index!.chunks.find((c) => c.id === "c1")!.spokenSec);
+    expect(await sceneSpokenSec(sv, scenes.get("c2.s1")!)).toBe(0);
   });
 
-  it("measures a comic scene by the balloons of its pages, and a clip scene by its run", async () => {
+  it("measures a comic scene by the balloons of its pages", async () => {
     const b1: SourceChunk = {
       chunk: "v1.b1",
       scenes: { "v1.b1.s1": scene("v1.p1"), "v1.b1.s2": scene("v1.p2") },
@@ -372,12 +372,9 @@ describe("sceneMeasure", () => {
     };
     const sv = comicView([b1], "v1.b1");
     const scenes = sourceScenes(sv.chunks);
-    const first = await sceneMeasure(sv, scenes.get("v1.b1.s1")!);
-    expect(first).toEqual({ spokenSec: spanMeasure(sv).spokenSec });
-    expect(await sceneMeasure(sv, scenes.get("v1.b1.s2")!)).toEqual({ spokenSec: 0 });
-    expect(
-      await sceneMeasure(sv, { id: "w2.s1", chunk: "w2", scene: scene("01:10.0-01:25.5") }),
-    ).toEqual({ runSec: 15.5 });
+    const first = await sceneSpokenSec(sv, scenes.get("v1.b1.s1")!);
+    expect(first).toBe(spanMeasure(sv).spokenSec);
+    expect(await sceneSpokenSec(sv, scenes.get("v1.b1.s2")!)).toBe(0);
   });
 });
 

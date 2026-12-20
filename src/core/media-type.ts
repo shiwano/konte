@@ -1,7 +1,7 @@
 import type { StateManager } from "./state/index.js";
 import * as path from "node:path";
 
-export const VIDEO_EXTENSIONS: ReadonlySet<string> = new Set([
+const VIDEO_EXTENSIONS: ReadonlySet<string> = new Set([
   ".mp4",
   ".webm",
   ".mov",

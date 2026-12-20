@@ -4,22 +4,17 @@
 //   kind   chunk                      position   range in a chunk    span
 //   text   c3, s5.c2, c3.2            c3.p12     c3.p12-p18          c3-c5, s5
 //   comic  v1.b3                      v1.p31     v1.p31-p34          v1.b3-b5, v1
-//   clip   w3                         01:12.5    01:12.5-01:30.0     w2-w4
 //
 // Numbers are never zero-padded; a file name is (`chunkFileStems`).
 
-import { VIDEO_EXTENSIONS } from "./media-type.js";
-import { parseTimecode } from "./timecode.js";
 import * as path from "node:path";
 
-export type SourceKind = "text" | "comic" | "clip";
+export type SourceKind = "text" | "comic";
 
 const N = "[1-9]\\d*";
 const TEXT_PREFIX = `(?:s${N}\\.)?c${N}`;
 const TEXT_CHUNK = new RegExp(`^(${TEXT_PREFIX})(?:\\.${N})?$`);
 const COMIC_CHUNK = new RegExp(`^(v${N})\\.b${N}$`);
-const CLIP_CHUNK = new RegExp(`^w${N}$`);
-const CLOCK = "(?:\\d+:)?\\d{1,2}:\\d{2}(?:\\.\\d+)?";
 
 const TEXT_EXTS = new Set([".txt", ".md", ".epub"]);
 const COMIC_EXTS = new Set([".cbz", ".pdf", ".zip"]);
@@ -30,7 +25,6 @@ export function sourceKindOfFile(file: string, isDirectory: boolean): SourceKind
   const ext = path.extname(file).toLowerCase();
   if (TEXT_EXTS.has(ext)) return "text";
   if (COMIC_EXTS.has(ext)) return "comic";
-  if (VIDEO_EXTENSIONS.has(ext)) return "clip";
   return null;
 }
 
@@ -38,13 +32,12 @@ export function sourceKindOfFile(file: string, isDirectory: boolean): SourceKind
 export function chunkKind(chunk: string): SourceKind | null {
   if (TEXT_CHUNK.test(chunk)) return "text";
   if (COMIC_CHUNK.test(chunk)) return "comic";
-  if (CLIP_CHUNK.test(chunk)) return "clip";
   return null;
 }
 
 /**
  * What a position in `chunk` is written after: its chapter for text (`c3.2` → `c3`, whose paragraphs
- * are numbered through the chapter), its volume for comic, nothing for clip.
+ * are numbered through the chapter), its volume for comic.
  */
 export function chunkPositionPrefix(chunk: string): string {
   const text = TEXT_CHUNK.exec(chunk);
@@ -54,30 +47,11 @@ export function chunkPositionPrefix(chunk: string): string {
   return "";
 }
 
-/** `mm:ss.s`, the clock a clip locator is written on. */
-export function formatClipClock(sec: number): string {
-  const tenths = Math.round(sec * 10);
-  const whole = Math.floor(tenths / 10);
-  const h = Math.floor(whole / 3600);
-  const m = Math.floor((whole % 3600) / 60);
-  const s = whole % 60;
-  const mmss = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}.${tenths % 10}`;
-  return h > 0 ? `${h}:${mmss}` : mmss;
-}
-
-// A position or a range inside one chunk: paragraphs (text), pages (comic) or seconds (clip),
-// inclusive, after the chunk's position prefix.
+// A position or a range inside one chunk: paragraphs (text) or pages (comic), inclusive, after the chunk's position prefix.
 export type ParsedAt = { prefix: string; from: number; to: number };
 
 /** `at` as written in `kind`, or null where it is not one. */
 export function parseAt(kind: SourceKind, at: string): ParsedAt | null {
-  if (kind === "clip") {
-    const m = new RegExp(`^(${CLOCK})(?:-(${CLOCK}))?$`).exec(at);
-    if (!m) return null;
-    const from = parseTimecode(m[1]!);
-    const to = m[2] ? parseTimecode(m[2]) : from;
-    return to >= from ? { prefix: "", from, to } : null;
-  }
   const prefix = kind === "text" ? TEXT_PREFIX : `v${N}`;
   const m = new RegExp(`^(${prefix})\\.p(${N})(?:-p(${N}))?$`).exec(at);
   if (!m) return null;
