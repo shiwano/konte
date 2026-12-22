@@ -453,6 +453,7 @@ const ADAPTER_BUDGETS: Record<string, number> = {
   ggenStableAudio: 400,
   ggenYue2: 450,
   ggenZonos2: 1_150,
+  falKling45: 750,
   falNanoBanana2: 200,
   falNanoBanana2Edit: 200,
   falSeedance25: 550,

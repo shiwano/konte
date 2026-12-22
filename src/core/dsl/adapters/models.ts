@@ -1,3 +1,4 @@
+import { falKling45 } from "./fal/kling-4-5.js";
 import { falNanoBanana2, falNanoBanana2Edit } from "./fal/nano-banana-2.js";
 import { falSeedance25 } from "./fal/seedance-2-5.js";
 import { markBuiltInGGenAdapters } from "../ggen-asset.js";
@@ -28,6 +29,7 @@ export const modelAdapters = {
   ggenStableAudio,
   ggenYue2,
   ggenZonos2,
+  falKling45,
   falNanoBanana2,
   falNanoBanana2Edit,
   falSeedance25,

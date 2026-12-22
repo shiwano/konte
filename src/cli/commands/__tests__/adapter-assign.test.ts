@@ -58,7 +58,7 @@ describe("adapter assign command", () => {
       "upscale.video": "adapters.ggenRelayVsrUpscale",
     });
     expect(stdout).toMatch(
-      /^video\.shot\s+adapters\.ggenMinimaxH3R2v\s+\S+\s+adapters\.falSeedance25$/m,
+      /^video\.shot\s+adapters\.ggenMinimaxH3R2v\s+\S+\s+adapters\.falSeedance25, adapters\.falKling45$/m,
     );
     expect(stdout).toContain("(tell the human)");
     const generated = await fs.readFile(path.join(workspaceDir, ".konte", "assigned.ts"), "utf-8");

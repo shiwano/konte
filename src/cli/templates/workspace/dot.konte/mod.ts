@@ -20789,6 +20789,42 @@ export declare const adapters: {
     >,
     "audio"
   >;
+  falKling45: AssetAdapter<
+    FalCallOptions<{
+      readonly prompt: {
+        readonly field: "prompt";
+        readonly type: "prompt";
+        readonly required: true;
+      };
+      readonly startImage: {
+        readonly field: "start_image_url";
+        readonly type: "image";
+        readonly pin: "start";
+        readonly description: "Keyframe the shot starts from, addressed @image_1. The output ratio follows this frame. At least 300px a side, ratio between 2:5 and 5:2.";
+      };
+      readonly endImage: {
+        readonly field: "end_image_url";
+        readonly type: "image";
+        readonly pin: "end";
+        readonly description: "Frame the shot lands on, addressed @image_2. Sets the output ratio when there is no `startImage`. Same limits as `startImage`.";
+      };
+      readonly duration: {
+        readonly field: "duration";
+        readonly type: "seconds";
+        readonly default: 10;
+        readonly min: 3;
+        readonly max: 45;
+      };
+      readonly resolution: {
+        readonly field: "resolution";
+        readonly type: "string";
+        readonly default: "1080p";
+        readonly values: readonly ["480p", "1080p"];
+        readonly description: "480p is the model's draft tier, at about a quarter of the 1080p price.";
+      };
+    }>,
+    "video"
+  >;
   falNanoBanana2: AssetAdapter<
     FalCallOptions<{
       readonly prompt: {
