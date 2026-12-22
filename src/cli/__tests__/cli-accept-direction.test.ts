@@ -717,39 +717,6 @@ describe("accept direction", () => {
     expect(await statusOf("direction:policy.lang")).toBe("unaccepted");
   });
 
-  // SUNSET(0.6.0): brief sign-offs
-  it("clears a brief sign-off an earlier state recorded", async () => {
-    await run(["accept", "direction"], projectDir);
-    await seedOrphan("direction:brief.logline");
-    const recorded = async () =>
-      Object.keys((await StateManager.load(projectDir)).getDirectionAcceptance()?.parts ?? {});
-
-    const { stdout } = await run(
-      ["accept", "direction:brief.logline", "--off", "--verbose"],
-      projectDir,
-    );
-    expect(addressesUnder(stdout, "Cleared parts")).toEqual(["direction:brief.logline"]);
-    expect(await recorded()).not.toContain("direction:brief.logline");
-    expect((await inspect()).acceptance.status).toBe("accepted");
-  });
-
-  // SUNSET(0.6.0): brief sign-offs
-  it("holds nothing on a recorded brief sign-off, and sweeps it on the next write", async () => {
-    await run(["accept", "direction"], projectDir);
-    await seedOrphan("direction:brief.logline");
-    await seedOrphan("direction:brief.gone");
-    const recorded = async () =>
-      Object.keys((await StateManager.load(projectDir)).getDirectionAcceptance()?.parts ?? {});
-    expect(await recorded()).toContain("direction:brief.gone");
-
-    const before = await inspect();
-    expect(before.orphans).toEqual([]);
-    expect(before.acceptance).toMatchObject({ status: "accepted", blocking: 0 });
-
-    await run(["accept", "direction:policy.lang", "--off"], projectDir);
-    expect((await recorded()).filter((a) => a.startsWith("direction:brief"))).toEqual([]);
-  });
-
   it("refuses to clear a part carrying no sign-off", async () => {
     await expect(
       run(["accept", "direction:policy.lang", "--off"], projectDir),

@@ -1,12 +1,7 @@
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import pkg from "../../package.json" with { type: "json" };
-import {
-  linkWorkspaceBinary,
-  prepareAgentSettings,
-  retireMcpJson,
-  writeAgentSettings,
-} from "./agent-settings.js";
+import { linkWorkspaceBinary, prepareAgentSettings, writeAgentSettings } from "./agent-settings.js";
 import {
   AGENT_SETTINGS_FILES,
   BUNDLED_ADAPTERS,
@@ -41,8 +36,6 @@ interface WorkspaceSyncResult {
   /** A bundled adapter or guide the template dropped, left in place because a workspace file names it. */
   retained: string[];
   unwritable: string[];
-  // SUNSET(0.6.0): konte:upgrade
-  previousVersion: string | null;
 }
 
 function isUnwritable(err: unknown): boolean {
@@ -393,14 +386,11 @@ export async function syncWorkspace(workspaceRoot: string): Promise<WorkspaceSyn
 
   await appendMissingIgnores(workspaceRoot, template[".gitignore"]!);
   await writeAgentSettings(workspaceRoot, settings);
-  // SUNSET(0.6.0): konte MCP server
-  const mcpJson = await retireMcpJson(workspaceRoot);
-  if (mcpJson) (mcpJson === "removed" ? removed : updated).push(".mcp.json");
   if (linksBinary()) await linkWorkspaceBinary(workspaceRoot, process.execPath);
 
   if (unwritable.length === 0) {
     await writeLock(workspaceRoot, placed.filter(isRetirable));
     await writeVersionFile(workspaceRoot, previousVersion);
   }
-  return { created, updated, removed, retained, unwritable, previousVersion };
+  return { created, updated, removed, retained, unwritable };
 }

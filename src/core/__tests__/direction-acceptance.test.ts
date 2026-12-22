@@ -415,18 +415,6 @@ describe("the brief", () => {
   const briefParts = (direction: Direction) =>
     [...directionPartHashes(direction).keys()].filter((a) => directionSectionOf(a) === null);
 
-  const withLegacyBriefSignOffs = (acceptance: ReturnType<typeof acceptAll>) => ({
-    ...acceptance,
-    parts: {
-      ...acceptance.parts,
-      "direction:brief.logline": {
-        partHash: "stale0000000",
-        acceptedAt: "2026-01-01T00:00:00.000Z",
-      },
-      "direction:brief.tone": { partHash: "stale1111111", acceptedAt: "2026-01-01T00:00:00.000Z" },
-    },
-  });
-
   it("is a part with a hash and no sign-off", () => {
     const direction = makeDirection();
     expect(briefParts(direction)).toContain("direction:brief.logline");
@@ -472,45 +460,6 @@ describe("the brief", () => {
         expect(gateSatisfied(edited, acceptance)).toBe(before.gateSatisfied);
       }
     }
-  });
-
-  it("owes no review for a sign-off an earlier state recorded, live or cut", () => {
-    const direction = makeDirection();
-    delete direction.brief.tone;
-    const total = signedPartCount(direction);
-
-    const legacy = withLegacyBriefSignOffs(acceptAll(direction));
-    const view = directionAcceptanceView(direction, legacy);
-    expect(view.orphans).toEqual([]);
-    expect(view.blocking).toEqual([]);
-    expect(view.complete).toBe(true);
-    expect(gateSatisfied(direction, { ...legacy, whole: null })).toBe(true);
-    expect(summarizeDirectionAcceptance(direction, legacy)).toMatchObject({
-      status: "accepted",
-      blocking: 0,
-      gateBlocking: 0,
-      total,
-    });
-  });
-
-  it("sweeps a recorded sign-off on any write, before and after the whole was accepted", () => {
-    const direction = makeDirection();
-    const recorded = (acceptance: { parts: Record<string, unknown> } | null) =>
-      Object.keys(acceptance?.parts ?? {}).filter((a) => !isSignedDirectionPart(a));
-
-    const partial = withLegacyBriefSignOffs(acceptAllButWaivers(direction));
-    const bySection = applyDirectionSectionDecisions(direction, partial, { waivers: true });
-    expect(recorded(bySection)).toEqual([]);
-    expect(bySection.whole?.hash).toBe(directionHash(direction));
-
-    const byPart = applyDirectionPartDecisions(direction, partial, new Map()).acceptance;
-    expect(recorded(byPart)).toEqual([]);
-
-    const whole = withLegacyBriefSignOffs(acceptAll(direction));
-    const cascaded = applyDirectionShotCascade(direction, whole, ["01"]);
-    expect(cascaded.restamped).toEqual([]);
-    expect(recorded(cascaded.acceptance)).toEqual([]);
-    expect(cascaded.acceptance!.whole?.hash).toBe(directionHash(direction));
   });
 });
 

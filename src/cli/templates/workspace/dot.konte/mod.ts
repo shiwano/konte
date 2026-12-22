@@ -18823,19 +18823,15 @@ export interface PromptReferenceTagsSpec {
  * above it.
  */
 export declare function promptReferenceTags(spec: PromptReferenceTagsSpec): AdapterValidator;
-/**
- * Which decode the adapter runs. R2V and R2I always take the six sections; R2A takes them only when
- * a reference is wired, and three named fields when none is.
- */
-export type MinimaxH3Mode = "r2i" | "r2a" | "r2v";
+/** Which decode the adapter runs. */
+export type MinimaxH3Mode = "r2i" | "r2v";
 export interface MinimaxH3PromptSpec {
   mode: MinimaxH3Mode;
   prompt?: string;
   length?: string;
-  references?: readonly string[];
 }
 /**
- * The model reads six named fields (three on a bare R2A) and everything else as prose. Written for
+ * The model reads six named fields and everything else as prose. Written for
  * a prompt the adapter's `structure` assembles: the section headers, the task-type brackets, the
  * `[Shot N]` numbering and the cut-time format are rendered, so what is checked here is what the
  * author writes inside them, and what spans sections.

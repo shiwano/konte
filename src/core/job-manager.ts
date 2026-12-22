@@ -209,27 +209,6 @@ CREATE TABLE IF NOT EXISTS jobs (
 CREATE INDEX IF NOT EXISTS jobs_status ON jobs(status);
 `;
 
-// SUNSET(0.6.0): jobs kind and address columns
-function legacyColumns(db: Database): Set<string> {
-  const names = db
-    .query<{ name: string }, []>("PRAGMA table_info(jobs)")
-    .all()
-    .map((column) => column.name);
-  return new Set(names.filter((name) => name === "kind" || name === "address"));
-}
-
-// SUNSET(0.6.0): jobs kind and address columns
-function dropLegacyColumns(db: Database): void {
-  if (legacyColumns(db).size === 0) return;
-  db.transaction(() => {
-    const columns = legacyColumns(db);
-    if (columns.size === 0) return;
-    db.run("DROP INDEX IF EXISTS jobs_address");
-    if (columns.has("kind")) db.run("ALTER TABLE jobs DROP COLUMN kind");
-    if (columns.has("address")) db.run("ALTER TABLE jobs DROP COLUMN address");
-  }).immediate();
-}
-
 // SUNSET(0.7.0): jobs queued status
 function mergeQueuedIntoPending(db: Database): void {
   db.run(
@@ -263,7 +242,6 @@ function openDatabase(dbPath: string): Database {
     db.run("PRAGMA busy_timeout = 10000");
     db.run("PRAGMA journal_mode = WAL");
     db.run(SCHEMA);
-    dropLegacyColumns(db);
     mergeQueuedIntoPending(db);
     connections.set(dbPath, { db, ino: statSync(dbPath).ino });
     return db;

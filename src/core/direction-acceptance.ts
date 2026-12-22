@@ -70,12 +70,9 @@ export function isSignedDirectionPart(address: string): boolean {
 }
 
 // A deleted waiver owes no reader: removing one only puts its finding back in front of the machine
-// check, so its orphaned sign-off neither blocks nor is kept. Nor does a part the direction can no
-// longer declare — a field konte dropped was deleted by no author.
+// check, so its orphaned sign-off neither blocks nor is kept.
 function orphanOwesReview(address: string): boolean {
   if (!isDirectionScope(address)) return false;
-  // SUNSET(0.6.0): brief sign-offs
-  if (!isSignedDirectionPart(address)) return false;
   return directionSectionOf(address) !== "waivers";
 }
 

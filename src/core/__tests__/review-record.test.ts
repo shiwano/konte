@@ -491,24 +491,6 @@ describe("loadAllReviewRecords", () => {
     expect(await loadAllReviewRecords(tmpDir)).toEqual([]);
   });
 
-  // SUNSET(0.6.0): brief sign-offs
-  it("reads a record an earlier konte wrote with a brief decision, dropping that decision", async () => {
-    const filePath = (await saveReviewRecord(tmpDir, {
-      mode: "direction-preview",
-      stage: "direction",
-      createdAt: "2026-05-16T12:00:00.000Z",
-      context: { shots: [] },
-      decisions: [],
-      directionDecisions: { policy: "accepted" },
-    }))!;
-    const raw = JSON.parse(await fs.readFile(filePath, "utf-8"));
-    raw.directionDecisions.brief = "accepted";
-    await fs.writeFile(filePath, JSON.stringify(raw));
-
-    const [loaded] = await loadAllReviewRecords(tmpDir);
-    expect(loaded?.record.directionDecisions).toEqual({ policy: "accepted" });
-  });
-
   it("ids nested records by their stream-qualified path and round-trips through loadReviewRecordFile", async () => {
     const animatic: ReviewRecord = {
       mode: "animatic-preview",

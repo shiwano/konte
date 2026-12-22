@@ -3,13 +3,6 @@ import { minimaxH3Prompt } from "../dsl/validators/minimax-h3.js";
 import { LANGUAGE_NAMES } from "../typography.js";
 
 const r2i = minimaxH3Prompt({ mode: "r2i", prompt: "prompt", length: "length" });
-// SUNSET(0.6.0): audioMinimaxH3R2a
-const r2a = minimaxH3Prompt({
-  mode: "r2a",
-  prompt: "prompt",
-  length: "length",
-  references: ["image1", "audio1"],
-});
 const r2v = minimaxH3Prompt({ mode: "r2v", prompt: "prompt", length: "length" });
 
 interface Six {
@@ -34,16 +27,6 @@ function six(parts: Six = {}): string {
     `overall_soundscape: ${parts.soundscape ?? "N/A"}`,
     "",
     `non_diegetic_music: ${parts.music ?? "N/A"}`,
-  ].join("\n");
-}
-
-function three(description: string, soundscape = "A faint room tone.", music = "N/A"): string {
-  return [
-    `integrated_multimodal_description: ${description}`,
-    "",
-    `overall_soundscape: ${soundscape}`,
-    "",
-    `non_diegetic_music: ${music}`,
   ].join("\n");
 }
 
@@ -112,33 +95,6 @@ describe("minimaxH3Prompt() — shape", () => {
     expect(r2v({ prompt: six({ music: "" }), length: 124 }, ctx)).toContain(
       '"non_diegetic_music" is empty',
     );
-  });
-
-  it("takes the three-field shape on an R2A with no reference wired", () => {
-    expect(
-      r2a({ prompt: three("[Shot 1] watercolor. A close, dry recording.") }, ctx),
-    ).toBeUndefined();
-  });
-
-  it("takes the six-section shape on an R2A with a reference wired", () => {
-    expect(r2a({ prompt: three("[Shot 1] A recording."), audio1: "x" }, ctx)).toContain(
-      'names "integrated_multimodal_description", which this model does not read',
-    );
-  });
-
-  it("says which half of R2A's shape applies, and what moves it to the other", () => {
-    expect(r2a({ prompt: three("[Shot 1] A recording."), audio1: "x" }, ctx)).toContain(
-      "because a reference is wired (audio1)",
-    );
-    expect(r2a({ prompt: six(), length: 124 }, ctx)).toContain(
-      "while no reference is wired. Wire one",
-    );
-  });
-
-  it("adds no such reason on a mode whose shape is fixed", () => {
-    const message = r2v({ prompt: six().replace("summary:", "sumary:"), length: 124 }, ctx);
-    expect(message).toContain('It does carry "sumary:"');
-    expect(message).not.toContain("reference is wired");
   });
 });
 
@@ -360,10 +316,6 @@ describe("minimaxH3Prompt() — dialogue", () => {
 
 describe("minimaxH3Prompt() — declared inputs", () => {
   it("names the inputs it reads", () => {
-    expect(r2a.inputs).toEqual(["prompt", "length", "image1", "audio1"]);
-  });
-
-  it("names no reference slot outside R2A, whose shape does not turn on them", () => {
     expect(r2v.inputs).toEqual(["prompt", "length"]);
   });
 });

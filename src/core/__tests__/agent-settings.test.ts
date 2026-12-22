@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   linkWorkspaceBinary,
   prepareAgentSettings,
-  retireMcpJson,
   writeAgentSettings,
 } from "../agent-settings.js";
 
@@ -139,7 +138,7 @@ describe("environment-specific agent settings", () => {
     await writeAgentSettings(root, defaults);
     await fs.writeFile(
       path.join(root, ".codex/config.toml"),
-      `model = "custom"\ndeveloper_instructions = "personal"\n[mcp_servers.other]\ncommand = "other"\n[mcp_servers.other.env]\nTOKEN = "\${PRIVATE_TOKEN}"\n[mcp_servers.konte]\ncommand = "old"\nargs = ["mcp", "serve"]\n`,
+      `model = "custom"\ndeveloper_instructions = "personal"\n[mcp_servers.other]\ncommand = "other"\n[mcp_servers.other.env]\nTOKEN = "\${PRIVATE_TOKEN}"\n`,
     );
     await fs.writeFile(
       path.join(root, ".claude/settings.json"),
@@ -153,44 +152,12 @@ describe("environment-specific agent settings", () => {
     expect(config.model).toBe("custom");
     expect(config.developer_instructions).toBe("personal");
     expect(config.mcp_servers.other.env.TOKEN).toBe("${PRIVATE_TOKEN}");
-    // SUNSET(0.6.0): konte MCP server
-    expect(config.mcp_servers.konte).toBeUndefined();
     const settings = JSON.parse(files[".claude/settings.json"]!);
     expect(settings.env.CUSTOM).toBeUndefined();
     expect(settings.permissions.deny).toEqual(claude(defaults).permissions.deny);
     expect(settings.permissions.allow).toEqual(["Bash(konte:*)"]);
     await writeAgentSettings(root, files);
     expect(await prepareAgentSettings(root)).toEqual(files);
-  });
-
-  // SUNSET(0.6.0): konte MCP server
-  it("takes an earlier konte's MCP server out of the settings it rendered", async () => {
-    await fs.mkdir(path.join(root, ".codex"));
-    await fs.writeFile(
-      path.join(root, ".codex/config.toml"),
-      '[mcp_servers.konte]\ncommand = "old"\nargs = ["mcp", "serve"]\n',
-    );
-    expect(codex(await prepareAgentSettings(root)).mcp_servers).toBeUndefined();
-
-    const mcpJson = path.join(root, ".mcp.json");
-    const konte = { command: "old", args: ["mcp", "serve"], type: "stdio" };
-    await fs.writeFile(mcpJson, JSON.stringify({ mcpServers: { konte } }));
-    expect(await retireMcpJson(root)).toBe("removed");
-    await expect(fs.access(mcpJson)).rejects.toThrow();
-
-    await fs.writeFile(
-      mcpJson,
-      JSON.stringify({ mcpServers: { konte, other: { command: "keep" } } }),
-    );
-    expect(await retireMcpJson(root)).toBe("updated");
-    expect(JSON.parse(await fs.readFile(mcpJson, "utf8"))).toEqual({
-      mcpServers: { other: { command: "keep" } },
-    });
-    expect(await retireMcpJson(root)).toBeNull();
-
-    await fs.writeFile(mcpJson, "{ invalid");
-    expect(await retireMcpJson(root)).toBeNull();
-    expect(await fs.readFile(mcpJson, "utf8")).toBe("{ invalid");
   });
 
   it("replaces malformed Claude settings and preserves local settings", async () => {

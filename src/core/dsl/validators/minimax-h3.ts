@@ -2,12 +2,8 @@ import { LANGUAGE_NAMES } from "../../typography.js";
 import { formatCutTime } from "../prompt-structure.js";
 import type { AdapterValidator } from "./validator.js";
 
-/**
- * Which decode the adapter runs. R2V and R2I always take the six sections; R2A takes them only when
- * a reference is wired, and three named fields when none is.
- */
-// SUNSET(0.6.0): audioMinimaxH3R2a
-export type MinimaxH3Mode = "r2i" | "r2a" | "r2v";
+/** Which decode the adapter runs. */
+export type MinimaxH3Mode = "r2i" | "r2v";
 
 export interface MinimaxH3PromptSpec {
   mode: MinimaxH3Mode;
@@ -16,9 +12,6 @@ export interface MinimaxH3PromptSpec {
   // The input holding the take's frame count, read at 24fps to bound the cut times. Omit it to
   // leave them unbounded.
   length?: string;
-  // SUNSET(0.6.0): audioMinimaxH3R2a
-  // Every reference slot, for R2A to tell which of its two shapes applies. Ignored on the others.
-  references?: readonly string[];
 }
 
 const SIX_SECTIONS = [
@@ -26,13 +19,6 @@ const SIX_SECTIONS = [
   "summary",
   "retention_analysis",
   "detailed_description",
-  "overall_soundscape",
-  "non_diegetic_music",
-] as const;
-
-// SUNSET(0.6.0): audioMinimaxH3R2a
-const THREE_SECTIONS = [
-  "integrated_multimodal_description",
   "overall_soundscape",
   "non_diegetic_music",
 ] as const;
@@ -53,7 +39,7 @@ const REFERENCE_MARKERS = new Set(["reference", "weak_reference"]);
 const AUDIO_TAG = "Audio";
 
 /**
- * The model reads six named fields (three on a bare R2A) and everything else as prose. Written for
+ * The model reads six named fields and everything else as prose. Written for
  * a prompt the adapter's `structure` assembles: the section headers, the task-type brackets, the
  * `[Shot N]` numbering and the cut-time format are rendered, so what is checked here is what the
  * author writes inside them, and what spans sections.
@@ -74,47 +60,40 @@ export function minimaxH3Prompt(spec: MinimaxH3PromptSpec): AdapterValidator {
       return `The prompt is empty — every mode is conditioned on it, and an empty one renders noise.`;
     }
 
-    const { sections: expected, because } = expectedSections(spec, inputs);
     const sections = parseSections(prompt);
-    const shape = checkShape(prompt, sections, expected, because);
+    const shape = checkShape(prompt, sections);
     if (shape) return shape;
 
     const body = (name: string) => sections.find((s) => s.name === name)?.body ?? "";
-    const sixSection = expected === SIX_SECTIONS;
-    const descriptionName = sixSection
-      ? "detailed_description"
-      : "integrated_multimodal_description";
-    const description = body(descriptionName);
+    const description = body("detailed_description");
     const soundscape = body("overall_soundscape");
     const music = body("non_diegetic_music");
 
-    if (sixSection) {
-      const labels = parseDeclaredLabels(body("subject_definitions"));
-      const retentions = parseRetentionLines(body("retention_analysis"));
+    const labels = parseDeclaredLabels(body("subject_definitions"));
+    const retentions = parseRetentionLines(body("retention_analysis"));
 
-      const pairing = checkLabelPairing(labels, retentions);
-      if (pairing) return pairing;
+    const pairing = checkLabelPairing(labels, retentions);
+    if (pairing) return pairing;
 
-      const markers = checkMarkers(retentions);
-      if (markers) return markers;
+    const markers = checkMarkers(retentions);
+    if (markers) return markers;
 
-      const speaker = checkNoSpeakerIds(body("retention_analysis"));
-      if (speaker) return speaker;
+    const speaker = checkNoSpeakerIds(body("retention_analysis"));
+    if (speaker) return speaker;
 
-      const tasks = parseTaskTypes(body("summary"));
-      const agreement = checkAudioAgreement(tasks, retentions);
-      if (agreement) return agreement;
+    const tasks = parseTaskTypes(body("summary"));
+    const agreement = checkAudioAgreement(tasks, retentions);
+    if (agreement) return agreement;
 
-      const copy = checkFullyCopy(retentions, soundscape, music);
-      if (copy) return copy;
-    }
+    const copy = checkFullyCopy(retentions, soundscape, music);
+    if (copy) return copy;
 
     if (spec.mode === "r2i" && /\[Shot 2\]/.test(description)) {
       return `The description cuts to \`[Shot 2]\`, and R2I keeps the first frame alone — write the frame wanted as \`[Shot 1]\`.`;
     }
     const shots = checkShots(
       description,
-      sections.filter((s) => s.name !== descriptionName),
+      sections.filter((s) => s.name !== "detailed_description"),
       frameCount(spec, inputs),
     );
     if (shots) return shots;
@@ -123,11 +102,7 @@ export function minimaxH3Prompt(spec: MinimaxH3PromptSpec): AdapterValidator {
   };
 
   validator.inputs = [
-    ...new Set([
-      ...(spec.prompt ? [spec.prompt] : []),
-      ...(spec.length ? [spec.length] : []),
-      ...(spec.mode === "r2a" ? (spec.references ?? []) : []),
-    ]),
+    ...new Set([...(spec.prompt ? [spec.prompt] : []), ...(spec.length ? [spec.length] : [])]),
   ];
   return validator;
 }
@@ -143,33 +118,9 @@ interface RetentionLine {
   marker: string;
 }
 
-// SUNSET(0.6.0): audioMinimaxH3R2a
-// R2A is the one mode whose shape is not fixed by the adapter, so a shape rejection there says
-// which half it landed in and what moves it to the other.
-function expectedSections(
-  spec: MinimaxH3PromptSpec,
-  inputs: Readonly<Record<string, unknown>>,
-): { sections: typeof SIX_SECTIONS | typeof THREE_SECTIONS; because?: string } {
-  if (spec.mode !== "r2a") return { sections: SIX_SECTIONS };
-  const wired = (spec.references ?? []).filter((name) => inputs[name] !== undefined);
-  if (wired.length === 0) {
-    return {
-      sections: THREE_SECTIONS,
-      because:
-        "R2A takes these three while no reference is wired. Wire one and it takes the six sections instead.",
-    };
-  }
-  return {
-    sections: SIX_SECTIONS,
-    because:
-      `R2A takes the six sections because a reference is wired (${wired.join(", ")}). With none it ` +
-      `takes "integrated_multimodal_description", "overall_soundscape", "non_diegetic_music" instead.`,
-  };
-}
-
 const SECTION_HEADER = /^([a-z][a-z_]*):[ \t]?/;
 
-const FIELD_NAMES: ReadonlySet<string> = new Set<string>([...SIX_SECTIONS, ...THREE_SECTIONS]);
+const FIELD_NAMES: ReadonlySet<string> = new Set<string>(SIX_SECTIONS);
 
 // Only the model's own field names open a section. A body line may lead with a colon of its own
 // ("foreground: …"), and reading that as a seventh field would reject prose the model reads fine.
@@ -218,26 +169,11 @@ function editDistance(a: string, b: string): number {
   return previous[b.length]!;
 }
 
-function checkShape(
-  prompt: string,
-  sections: readonly Section[],
-  expected: readonly string[],
-  because: string | undefined,
-): string | undefined {
+function checkShape(prompt: string, sections: readonly Section[]): string | undefined {
   const found = sections.map((s) => s.name);
-  const shape = () =>
-    `The shape is:\n${expected.map((name) => `  ${name}:`).join("\n")}` +
-    (because ? `\n${because}` : "");
+  const shape = `The shape is:\n${SIX_SECTIONS.map((name) => `  ${name}:`).join("\n")}`;
 
-  const unknown = found.filter((name) => !expected.includes(name));
-  if (unknown.length > 0) {
-    return (
-      `The prompt names ${unknown.map((n) => `"${n}"`).join(", ")}, which this model does not read — ` +
-      `an unnamed field is read as prose. ${shape()}`
-    );
-  }
-
-  const missing = expected.filter((name) => !found.includes(name));
+  const missing = SIX_SECTIONS.filter((name) => !found.includes(name));
   if (missing.length > 0) {
     const misspelt = nearMisses(prompt, missing);
     return (
@@ -245,17 +181,17 @@ function checkShape(
       (misspelt.length > 0
         ? ` It does carry ${misspelt.map((n) => `"${n}:"`).join(", ")}, which the model reads as prose.`
         : "") +
-      ` ${shape()}`
+      ` ${shape}`
     );
   }
 
   const duplicated = found.filter((name, i) => found.indexOf(name) !== i);
   if (duplicated.length > 0) {
-    return `${[...new Set(duplicated)].map((n) => `"${n}"`).join(", ")} appears more than once — each section is written once. ${shape()}`;
+    return `${[...new Set(duplicated)].map((n) => `"${n}"`).join(", ")} appears more than once — each section is written once. ${shape}`;
   }
 
-  if (found.join("\n") !== expected.join("\n")) {
-    return `The sections are written out of order (${found.join(", ")}). ${shape()}`;
+  if (found.join("\n") !== SIX_SECTIONS.join("\n")) {
+    return `The sections are written out of order (${found.join(", ")}). ${shape}`;
   }
 
   const empty = sections.filter((s) => s.body === "").map((s) => s.name);

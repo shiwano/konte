@@ -57,14 +57,14 @@ export const ExportManifestSchema = z.object({
   canvas: z.object({ width: z.number(), height: z.number() }),
   // Whether an upscale model fed the deliverable; false when the composition alone was scaled to
   // the delivery.
-  // SUNSET(0.6.0): a manifest written before one upscale mode names its mode, or null.
+  // SUNSET(0.7.0): a manifest written before one upscale mode names its mode, or null.
   deliveryUpscale: z.preprocess(
     (v) => (v === "video" || v === "frame" ? true : v === null ? false : v),
     z.boolean(),
   ),
   // The thumbnail written beside the MP4, by file name; null when the video declares none.
   thumbnail: z.string().nullable(),
-  // SUNSET(0.6.0): a manifest written before renditions carries none.
+  // SUNSET(0.7.0): a manifest written before renditions carries none.
   renditions: z.array(ManifestRenditionSchema).default([]),
   // Every address this render resolved, across all three stages, plus the `#delivery` derivatives
   // it upscaled through — a resolution snapshot, not a claim about which bytes reached the MP4. An
