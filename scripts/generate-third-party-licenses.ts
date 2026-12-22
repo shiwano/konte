@@ -29,8 +29,6 @@ const TEXT_FALLBACKS: Record<string, string> = {
   degenerator: "MIT",
   "proxy-agent-negotiate": "MIT",
   "quickjs-wasi": "MIT",
-  "onnxruntime-common": "MIT",
-  "onnxruntime-web": "MIT",
   gsap: "LicenseRef-GSAP-Standard",
   boolbase: "ISC",
 };
@@ -39,8 +37,6 @@ const TEXT_FALLBACKS: Record<string, string> = {
 // someone other than the holder. Taken from the upstream repository's license file.
 const HOLDER_FALLBACKS: Record<string, string> = {
   "quickjs-wasi": "2026 Vercel, Inc.",
-  "onnxruntime-common": "Microsoft Corporation",
-  "onnxruntime-web": "Microsoft Corporation",
 };
 
 // A file konte embeds from a package under a license of its own, beside the package's: appended to

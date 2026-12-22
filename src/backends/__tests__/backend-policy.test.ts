@@ -77,6 +77,38 @@ describe("unconfiguredBackendAssets", () => {
   });
 });
 
+describe("unconfiguredBackendAssets on a layout read by depth", () => {
+  const layouts: VideoDefinition = defineVideo(
+    testDirection({
+      fps: 30,
+      size: { megapixels: 0.589824, delivery: { width: 1024, height: 576 } },
+    }),
+    {
+      timeline: () => {
+        const picture = asset("room", imageFile, { path: "assets/files/room.png" });
+        asset("moved", adapters.imageLayout, {
+          picture,
+          camera: { about: [10, 10], yaw: 30, distance: 2 },
+          set: { measure: { from: [10, 400], to: [10, 300], metres: 0.8 } },
+        });
+        asset("cropped", adapters.imageLayout, { picture, camera: { crop: [0, 0, 1024, 576] } });
+        return videoTimeline([]);
+      },
+    },
+  );
+  const toRunpod: KonteConfig = {
+    ggen: { runpod: { gpu: "NVIDIA A40" }, adapters: { depth_anything3: "runpod" } },
+  };
+
+  it("reports the one that reads depth on a ggen route with no credential", () => {
+    vi.stubEnv("RUNPOD_API_KEY", "");
+    expect(unconfiguredBackendAssets(layouts, "video", toRunpod)).toEqual([
+      { address: "video:timeline.moved", kind: "ggen" },
+    ]);
+    expect(unconfiguredBackendAssets(layouts, "video", withoutComfy)).toEqual([]);
+  });
+});
+
 describe("configuredVendorBackends", () => {
   it("reads comfy from its server URL and fal from its credential, and always holds ggen", () => {
     vi.stubEnv("COMFY_API_KEY", "");

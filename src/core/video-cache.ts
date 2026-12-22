@@ -34,7 +34,7 @@ export function cropVariantDir(videoRoot: string, variantId: string): string {
 }
 
 export function pointMapDir(videoRoot: string): string {
-  return videoCacheDir(videoRoot, "moge");
+  return videoCacheDir(videoRoot, "point-maps");
 }
 
 export function songPartsVariantDir(videoRoot: string, variantId: string): string {

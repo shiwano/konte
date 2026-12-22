@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { PointMap } from "../moge.js";
+import type { PointMap } from "../point-map.js";
 import type { RgbImage } from "../rgb-image.js";
 import {
   boxMesh,

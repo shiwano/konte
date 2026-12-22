@@ -7,9 +7,11 @@ import {
   layoutSize,
   pictureRoom,
   type LayoutFigure,
+  type LayoutSet,
 } from "../image-layout.js";
+import { DEPTH_MODEL } from "../depth-model.js";
 import type { FigureLook } from "../layout-figure.js";
-import type { PointMap } from "../moge.js";
+import type { PointMap } from "../point-map.js";
 import type { RgbImage } from "../rgb-image.js";
 import type { MediaAsset } from "../types/media.js";
 import type { LocalAssetDefinition } from "../types/index.js";
@@ -17,10 +19,17 @@ import type { Vec3 } from "../view-scene.js";
 
 const picture: MediaAsset<"image"> = { src: "__konte:reference:office__" };
 const camera = { about: [362, 824] as [number, number], yaw: 38, distance: 2.7 };
+const measured = { measure: { from: [10, 400], to: [10, 300], metres: 0.8 } } satisfies LayoutSet;
 
 function define(inputs: { [K in keyof ImageLayoutInputs]?: unknown }): LocalAssetDefinition {
   const { result } = runInPlateDiscoveryMode(
-    () => imageLayout.createDefinition({ picture, camera, ...inputs } as ImageLayoutInputs),
+    () =>
+      imageLayout.createDefinition({
+        picture,
+        camera,
+        set: measured,
+        ...inputs,
+      } as ImageLayoutInputs),
     { size: { width: 2496, height: 1248 } },
   );
   return result as LocalAssetDefinition;
@@ -28,7 +37,10 @@ function define(inputs: { [K in keyof ImageLayoutInputs]?: unknown }): LocalAsse
 
 describe("imageLayout", () => {
   it("holds the picture, the camera and the set, at the canvas's aspect", () => {
-    const set = { blocks: [{ min: [0, 0, -2], max: [1, 1, -1], color: "#2a2028" }] } as const;
+    const set = {
+      ...measured,
+      blocks: [{ min: [0, 0, -2], max: [1, 1, -1], color: "#2a2028" }],
+    } satisfies LayoutSet;
     expect(define({ set })).toEqual({
       kind: "local",
       operation: "layout",
@@ -38,6 +50,7 @@ describe("imageLayout", () => {
         picture: picture.src,
         camera: { ...camera, fovY: 45 },
         set,
+        depth: DEPTH_MODEL,
         width: 1424,
         height: 712,
       },
@@ -50,7 +63,7 @@ describe("imageLayout", () => {
   });
 
   it("demands a size where there is no canvas to take one from", () => {
-    expect(() => imageLayout.createDefinition({ picture, camera })).toThrow(
+    expect(() => imageLayout.createDefinition({ picture, camera, set: measured })).toThrow(
       /needs a width and height/,
     );
   });
@@ -69,6 +82,16 @@ describe("imageLayout", () => {
     expect(() => define({ set: { measure: { from: [0, 9], to: [0, 1], metres: 0 } } })).toThrow(
       /set\.measure\.metres/,
     );
+  });
+});
+
+describe("imageLayout from a moved camera", () => {
+  it("refuses a set with nothing to scale the room by, and the type does too", () => {
+    expect(() => define({ set: undefined })).toThrow(/needs the set's measure/);
+    expect(() => define({ set: {} })).toThrow(/needs the set's measure/);
+    // @ts-expect-error a moved camera needs a measure
+    const refused: ImageLayoutInputs = { picture, camera, set: {} };
+    expect(refused).toBeDefined();
   });
 });
 
@@ -114,12 +137,14 @@ describe("imageLayout with figures", () => {
     const set = { measure, blocks };
     expect(define({ set, figures: [standing] }).inputs).toMatchObject({ set, figures: [standing] });
     const { inputs } = define({ camera: { crop: [0, 0, 800, 400] }, set, figures: [standing] });
-    expect(inputs).toMatchObject({ set: { measure }, figures: [standing] });
+    expect(inputs).toMatchObject({ set: { measure }, figures: [standing], depth: DEPTH_MODEL });
     expect(inputs.set).not.toHaveProperty("blocks");
   });
 
   it("refuses figures with nothing to size them by, and the type does too", () => {
-    expect(() => define({ figures: [standing] })).toThrow(/need the set's measure/);
+    expect(() =>
+      define({ camera: { crop: [0, 0, 800, 400] }, set: undefined, figures: [standing] }),
+    ).toThrow(/need the set's measure/);
     // @ts-expect-error figures need a measure
     const refused: ImageLayoutInputs = { picture, camera, set: {}, figures: [] };
     expect(refused).toBeDefined();

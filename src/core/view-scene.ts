@@ -1,4 +1,4 @@
-import type { PointMap } from "./moge.js";
+import type { PointMap } from "./point-map.js";
 import type { RgbImage } from "./rgb-image.js";
 import {
   add,
@@ -36,7 +36,7 @@ const EDGE_RTOL = 0.04;
 
 /**
  * Two triangles per quad of valid pixels on every `DECIMATION`th pixel, after dropping each pixel
- * whose 3×3 depth span exceeds `EDGE_RTOL` of its depth — ComfyUI's `MoGePointMapToMesh`.
+ * whose 3×3 depth span exceeds `EDGE_RTOL` of its depth.
  */
 export function pointMapMesh(map: PointMap, texture: RgbImage): Mesh {
   const { width: W, height: H, points } = map;
@@ -156,8 +156,8 @@ function percentile(values: Float32Array | number[], p: number): number {
   return a[Math.min(a.length - 1, Math.max(0, Math.floor((p / 100) * (a.length - 1))))]!;
 }
 
-// The least a floor lies below the master's camera.
-const MIN_EYE = 0.5;
+// The least a floor lies below the master's camera, in the picture's median depths.
+const MIN_EYE = 0.15;
 
 /**
  * RANSAC over `points` for the plane holding the most of them within `tol`, its normal mostly up and

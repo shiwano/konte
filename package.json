@@ -48,7 +48,6 @@
     "double-metaphone": "2.0.1",
     "gsap": "3.15.0",
     "lindera-wasm": "6.2.0",
-    "onnxruntime-web": "1.30.0",
     "pdfjs-dist": "4.10.38",
     "proxy-agent": "^8.0.2",
     "puppeteer-core": "25.9.0",

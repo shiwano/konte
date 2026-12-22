@@ -136,6 +136,7 @@ Examples:
       const declared = given ? null : agreedMeasure(definitions, address);
       await ensureFfmpeg();
       const room = await readPictureRoom({
+        within: videoRoot,
         pictureFile: path.resolve(videoRoot, file),
         measure: given ?? declared?.measure,
         cacheDir: pointMapDir(videoRoot),

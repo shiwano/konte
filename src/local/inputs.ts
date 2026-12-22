@@ -109,6 +109,8 @@ const LOCAL_INPUTS = {
   cutFrame: z.object({ shot: z.string(), at: z.number() }),
   layout: z.object({
     picture: dependency,
+    // The depth model a moved camera or a crop with figures reads the picture by.
+    depth: z.string().optional(),
     camera: z.union([
       z.object({ crop: z.tuple([z.number(), z.number(), z.number(), z.number()]) }),
       z.object({

@@ -1,5 +1,6 @@
 import type { MediaAsset } from "../../types/media.js";
 import type { LocalAssetDefinition } from "../../types/index.js";
+import { DEPTH_MODEL } from "../../depth-model.js";
 import { KonteError } from "../../errors.js";
 import {
   layoutSize,
@@ -35,10 +36,12 @@ export type LayoutFrame = {
 
 export type ImageLayoutInputs = {
   picture: MediaAsset<"image">;
-  camera: OrbitCamera | LayoutCrop;
   width?: number;
   height?: number;
-} & ({ set?: LayoutSet; figures?: undefined } | { set: MeasuredSet; figures: LayoutFigure[] });
+} & (
+  | { camera: LayoutCrop; set?: LayoutSet; figures?: undefined }
+  | { camera: OrbitCamera | LayoutCrop; set: MeasuredSet; figures?: LayoutFigure[] }
+);
 
 // How far a crop's aspect may stand off the layout's before the picture reads as stretched.
 const STRETCH = 0.02;
@@ -192,7 +195,7 @@ export const imageLayout: AssetAdapter<ImageLayoutInputs, "image"> = {
     allowedIn: ASSET_SITES,
     mediaType: "image",
     description:
-      "A location's picture seen from another camera, by MoGe depth, with plain blocks for what " +
+      "A location's picture seen from another camera, by monocular depth, with plain blocks for what " +
       "the picture does not show — a rough layout an image model paints over, which fixes the " +
       "camera, where the walls, windows and furniture stand, and how the people in it are posed.",
     ref: "layout",
@@ -213,7 +216,7 @@ export const imageLayout: AssetAdapter<ImageLayoutInputs, "image"> = {
         type: "object",
         required: false,
         description:
-          "{ measure?, drop?, blocks? } — the room's scale, the picture's surfaces to remove, and the blocks to stand in it. One per location. A crop reads only its `measure`, for figures.",
+          "{ measure, drop?, blocks? } — the room's scale, the picture's surfaces to remove, and the blocks to stand in it. One per location. A crop without figures needs none; a crop with them reads only its `measure`.",
       },
       figures: {
         type: "object",
@@ -268,11 +271,26 @@ export const imageLayout: AssetAdapter<ImageLayoutInputs, "image"> = {
       assertCrop(crop, { width, height });
       return layout({
         camera: { crop },
-        ...(people && { set: { measure: people.measure }, figures: people.figures }),
+        ...(people && {
+          set: { measure: people.measure },
+          figures: people.figures,
+          depth: DEPTH_MODEL,
+        }),
       });
+    }
+    if (!set?.measure) {
+      refuse(
+        "A camera moved from the picture's needs the set's measure: one real height, which sets " +
+          "the room's metres its distance, eye, drop and blocks are written in.",
+      );
     }
     const camera: LayoutCamera = { ...inputs.camera, fovY: inputs.camera.fovY ?? 45 };
     assertOrbit(camera);
-    return layout({ camera, set: set ?? {}, ...(people && { figures: people.figures }) });
+    return layout({
+      camera,
+      set,
+      ...(people && { figures: people.figures }),
+      depth: DEPTH_MODEL,
+    });
   },
 };

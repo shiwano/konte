@@ -1,7 +1,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { sha256Hex } from "./content-hash.js";
-import { separateVoice } from "../ggen/analyze.js";
+import { SEPARATE, separateVoice } from "../ggen/analyze.js";
 import { runFfmpeg } from "./ffmpeg-exec.js";
 import { songPartsVariantDir } from "./video-cache.js";
 
@@ -10,13 +10,17 @@ type SongPart = "vocals" | "instrumental";
 type SongParts = Record<SongPart, string>;
 
 // A take of the song separated into its voice and the rest, each a WAV on the take's own clock.
-// Kept under the video's cache by the take's output hash, so each take is separated once.
+// Kept under the video's cache by the take's output hash and the separator, so each take is
+// separated once.
 export async function songParts(
   videoRoot: string,
   variant: { variantId: string; file: string; outputHash: string | null | undefined },
 ): Promise<SongParts> {
   const hash = variant.outputHash ?? sha256Hex(fs.readFileSync(variant.file));
-  const dir = path.join(songPartsVariantDir(videoRoot, variant.variantId), hash);
+  const dir = path.join(
+    songPartsVariantDir(videoRoot, variant.variantId),
+    sha256Hex(hash, SEPARATE),
+  );
   const parts: SongParts = {
     vocals: path.join(dir, "vocals.wav"),
     instrumental: path.join(dir, "instrumental.wav"),

@@ -250,6 +250,7 @@ export class LocalBackend implements GenerationBackend {
     }
     const { renderLayout } = await import("../core/image-layout.js");
     const { notes } = await renderLayout({
+      within: this.videoRoot,
       pictureFile: await this.resolveDependencyFile(inputs.picture, resolvedDependencies),
       camera: inputs.camera,
       set: inputs.set ?? {},

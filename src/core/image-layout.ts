@@ -2,6 +2,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { hashFile, sha256Hex } from "./content-hash.js";
 import { KonteError } from "./errors.js";
+import { makeWorkTmpDir } from "./exec-file.js";
 import {
   poseFigure,
   type FigureAdjust,
@@ -11,9 +12,9 @@ import {
   type SitLegs,
   type StandLegs,
 } from "./layout-figure.js";
-import { estimatePointMap, MOGE_URLS, type PointMap } from "./moge.js";
+import { DEPTH_MODEL } from "./depth-model.js";
+import { estimatePointMap, type PointMap } from "./point-map.js";
 import { readRgbImage, writePng, type RgbImage } from "./rgb-image.js";
-import { toolPin } from "./tool-checksums.js";
 import {
   boxMesh,
   directionToRoom,
@@ -149,17 +150,31 @@ function toHalf(map: PointMap): { map: PointMap; half: Float16Array } {
   return { map: { ...map, points: Float32Array.from(half) }, half };
 }
 
+// ggen reads a PNG alone, so any other picture goes to it as the one decoded here.
+async function estimatePicture(within: string, file: string, picture: RgbImage): Promise<PointMap> {
+  if (path.extname(file).toLowerCase() === ".png") return estimatePointMap(within, file);
+  const dir = await makeWorkTmpDir("konte-picture-");
+  try {
+    const png = path.join(dir, "picture.png");
+    await writePng(picture, png);
+    return await estimatePointMap(within, png);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 /**
  * `file`'s point map, its points rounded to float16 whether read or computed, kept under `cacheDir`
  * by the file's content and the model.
  */
 async function cachedPointMap(
+  within: string,
   file: string,
-  image: RgbImage,
+  picture: RgbImage,
   cacheDir: string | undefined,
 ): Promise<PointMap> {
-  if (!cacheDir) return toHalf(await estimatePointMap(image)).map;
-  const key = sha256Hex(await hashFile(file), toolPin(MOGE_URLS));
+  if (!cacheDir) return toHalf(await estimatePicture(within, file, picture)).map;
+  const key = sha256Hex(await hashFile(file), DEPTH_MODEL);
   const cached = path.join(cacheDir, `${key}.f16`);
   if (fs.existsSync(cached)) {
     const bytes = fs.readFileSync(cached);
@@ -175,7 +190,7 @@ async function cachedPointMap(
   const pending = inFlight.get(key);
   if (pending) return pending;
   const run = (async () => {
-    const { map, half } = toHalf(await estimatePointMap(image));
+    const { map, half } = toHalf(await estimatePicture(within, file, picture));
     const out = new Uint8Array(HEADER_BYTES + half.byteLength);
     out.set(new Uint8Array(Float32Array.from([map.width, map.height, map.fovX]).buffer));
     out.set(new Uint8Array(half.buffer), HEADER_BYTES);
@@ -346,14 +361,25 @@ export function pictureRoom(
   };
 }
 
-/** The room in the picture at `pictureFile`, its point map kept under `cacheDir`. */
+/**
+ * The room in the picture at `pictureFile`, its point map read through ggen for the workspace
+ * `within` lies in and kept under `cacheDir`.
+ */
 export async function readPictureRoom(options: {
+  within: string;
   pictureFile: string;
   measure?: LayoutMeasure;
   cacheDir?: string;
 }): Promise<PictureRoom> {
   const picture = await readRgbImage(options.pictureFile);
-  const map = await cachedPointMap(options.pictureFile, picture, options.cacheDir);
+  const map = await cachedPointMap(options.within, options.pictureFile, picture, options.cacheDir);
+  if (map.width !== picture.width || map.height !== picture.height) {
+    throw new KonteError(
+      "GENERATION_FAILED",
+      `The depth model read ${options.pictureFile} as ${map.width}x${map.height}, but it is ` +
+        `${picture.width}x${picture.height}`,
+    );
+  }
   return pictureRoom(map, picture, options.measure);
 }
 
@@ -458,6 +484,7 @@ export function drawLayout(
 
 /** Draws the layout of the picture at `pictureFile` into `outputFile`, and says what to know of it. */
 export async function renderLayout(options: {
+  within: string;
   pictureFile: string;
   camera: LayoutCamera | LayoutCrop;
   set: LayoutSet;
@@ -467,6 +494,7 @@ export async function renderLayout(options: {
   cacheDir?: string;
 }): Promise<{ notes: string[] }> {
   const room = await readPictureRoom({
+    within: options.within,
     pictureFile: options.pictureFile,
     measure: options.set.measure,
     cacheDir: options.cacheDir,

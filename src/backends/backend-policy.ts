@@ -1,3 +1,4 @@
+import { DEPTH_OPERATION } from "../core/depth-model.js";
 import { carriesPlaceholder } from "../core/redact.js";
 import { resolveHeaderTokens } from "../comfyui/token-resolver.js";
 import { type AssetStage } from "../core/address.js";
@@ -106,6 +107,12 @@ export function unconfiguredBackendAssets(
   for (const address of listAddresses(def, stage)) {
     const entry = getAssetEntry(def, address);
     const kind = entry.kind;
+    if (kind === "local" && entry.operation === "layout" && entry.inputs.depth !== undefined) {
+      if (!isBackendConfigured("ggen", config, DEPTH_OPERATION)) {
+        out.push({ address, kind: "ggen" });
+      }
+      continue;
+    }
     if (!isVendorBackendAsset(kind)) continue;
     if (!isBackendConfigured(kind, config, entry.kind === "ggen" ? entry.operation : undefined)) {
       out.push({ address, kind });

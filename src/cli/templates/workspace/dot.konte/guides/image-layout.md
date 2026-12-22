@@ -37,7 +37,7 @@ asset("studyCornerLayout", adapters.imageLayout, {
 
 ## set
 
-- `measure` — one real height: `from` a pixel on the floor, `to` one straight above it on the same thing. Write it first; every metre after it depends on it.
+- `measure` — one real height: `from` a pixel on the floor, `to` one straight above it on the same thing. A moved camera and `figures` need it; every metre depends on it.
 - `blocks` — boxes of one colour between two opposite corners, `yaw` turning one about its centre. Build the walls, floor, windows and large furniture the picture does not show, and no pattern, books or panes. A wall or floor is a thin box.
 - Probe the last thing the picture does show and continue from it. Stand a block a few centimetres behind a surface the picture shows, so the picture stays in front.
 - `drop` — boxes of space whose picture surfaces are removed. A thing close to the picture's camera breaks up when the camera turns: drop it and stand a block there.

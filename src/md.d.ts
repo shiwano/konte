@@ -11,16 +11,6 @@ declare module "*.css" {
   export default content;
 }
 
-// onnxruntime-web's WASM runtime, embedded as files (`with { type: "file" }`): the path it lands at.
-declare module "onnxruntime-web/ort-wasm-simd-threaded.mjs" {
-  const file: string;
-  export default file;
-}
-declare module "onnxruntime-web/ort-wasm-simd-threaded.wasm" {
-  const file: string;
-  export default file;
-}
-
 // lindera's WASM build, embedded as a file.
 declare module "*/lindera-wasm/lindera_wasm_bg.wasm" {
   const file: string;

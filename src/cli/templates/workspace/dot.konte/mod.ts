@@ -11605,3342 +11605,6 @@ export type JsxVideoInputs = {
  *   });
  */
 export declare const jsxVideo: AssetAdapter<JsxVideoInputs, "video">;
-export type Vec3 = [number, number, number];
-/** A row-major 3×3 rotation. */
-export type Mat3 = [number, number, number, number, number, number, number, number, number];
-/** Two opposite corners, in metres of the room frame. */
-export type Box = {
-  min: Vec3;
-  max: Vec3;
-};
-/** A box of one colour (`#rrggbb`), turned `yaw` degrees about its own centre. */
-export type Block = Box & {
-  color: string;
-  yaw?: number;
-};
-export type Build = {
-  hip: number;
-  hipWidth: number;
-  shoulder: number;
-  shoulderWidth: number;
-  neck: number;
-  head: number;
-  arm: [number, number];
-  leg: [number, number];
-  ankle: number;
-  hand: number;
-  stoop: number;
-  girth: number;
-};
-declare const BODY: {
-  adult: Build;
-  child: {
-    hip: number;
-    hipWidth: number;
-    shoulder: number;
-    shoulderWidth: number;
-    neck: number;
-    head: number;
-    arm: [number, number];
-    leg: [number, number];
-    ankle: number;
-    hand: number;
-    stoop: number;
-    girth: number;
-  };
-  elderly: {
-    stoop: number;
-    girth: number;
-    hip: number;
-    hipWidth: number;
-    shoulder: number;
-    shoulderWidth: number;
-    neck: number;
-    head: number;
-    arm: [number, number];
-    leg: [number, number];
-    ankle: number;
-    hand: number;
-  };
-  stocky: {
-    hipWidth: number;
-    shoulderWidth: number;
-    neck: number;
-    girth: number;
-    hip: number;
-    shoulder: number;
-    head: number;
-    arm: [number, number];
-    leg: [number, number];
-    ankle: number;
-    hand: number;
-    stoop: number;
-  };
-};
-export type Side = "L" | "R";
-export type HeldThing = {
-  /** Width, height and depth in metres. */
-  size: Vec3;
-  color: string;
-  at: "chest" | "face";
-};
-export type Footing = {
-  at: Vec3;
-  knee?: Vec3;
-  pitch?: number;
-  toe?: number;
-  off?: "seat";
-};
-export type Stance = Record<Side, Footing> & {
-  lift?: number;
-};
-declare const STAND: {
-  together: {
-    L: {
-      at: [number, number, number];
-    };
-    R: {
-      at: [number, number, number];
-    };
-  };
-  apart: Stance;
-  stepL: {
-    L: {
-      at: [number, number, number];
-      knee?: Vec3;
-      pitch?: number;
-      toe?: number;
-      off?: "seat";
-    };
-    R: Footing;
-  };
-  stepR: {
-    L: Footing;
-    R: {
-      at: [number, number, number];
-      knee?: Vec3;
-      pitch?: number;
-      toe?: number;
-      off?: "seat";
-    };
-  };
-};
-declare const SIT: {
-  together: Stance;
-  apart: Stance;
-  crossedL: {
-    L: Footing;
-    R: Footing;
-  };
-  crossedR: {
-    L: Footing;
-    R: Footing;
-  };
-  stretched: Stance;
-  tucked: Stance;
-  crossLegged: {
-    L: {
-      at: [number, number, number];
-      knee: [number, number, number];
-      toe: number;
-      off: "seat";
-    };
-    R: {
-      at: [number, number, number];
-      knee: [number, number, number];
-      toe: number;
-      off: "seat";
-    };
-  };
-  kneeling: {
-    lift: number;
-    L: Footing;
-    R: Footing;
-  };
-  kneesUp: Stance;
-};
-export type StandLegs = keyof typeof STAND;
-export type SitLegs = keyof typeof SIT;
-export type Shift = {
-  out?: number;
-  up?: number;
-  forward?: number;
-};
-export type BodyShift = {
-  left?: number;
-  up?: number;
-  forward?: number;
-};
-/**
- * What a figure does beyond its named pose, each added to what the pose gives. Shifts are metres
- * and turns degrees, left and right its own. `hips` moves the body over feet that stay; `elbows` and
- * `knees` swing the joint outward while the hand or foot stays; `toes` turns them out. A `lean` is
- * forward, a `nod` down, a `turn` and a `tilt` to its left.
- */
-export type FigureAdjust = {
-  hips?: BodyShift;
-  torso?: {
-    lean?: number;
-    turn?: number;
-    tilt?: number;
-  };
-  head?: {
-    nod?: number;
-    turn?: number;
-    tilt?: number;
-  };
-  held?: BodyShift;
-  hands?: Partial<Record<Side, Shift>>;
-  elbows?: Partial<Record<Side, number>>;
-  feet?: Partial<Record<Side, Shift>>;
-  knees?: Partial<Record<Side, number>>;
-  toes?: Partial<Record<Side, number>>;
-};
-export type Limb = {
-  root: Vec3;
-  bend: Vec3;
-  end: Vec3;
-};
-export type Spine = (t: number) => {
-  p: Vec3;
-  turn: Mat3;
-};
-export type Reach = `${"hands" | "feet"}.${Side}`;
-export type Joints = {
-  build: Build;
-  height: number;
-  seated: boolean;
-  hip: Vec3;
-  spine: Spine;
-  head: Vec3;
-  headRotation: Mat3;
-  chestRotation: Mat3;
-  arms: Record<
-    Side,
-    Limb & {
-      tip: Vec3;
-    }
-  >;
-  legs: Record<
-    Side,
-    Limb & {
-      foot: Mat3;
-    }
-  >;
-  grip: Vec3 | null;
-  misses: Partial<Record<Reach, number>>;
-};
-export type Surface = {
-  positions: Vec3[];
-  normals: Vec3[];
-  indices: number[];
-  color: string;
-};
-export type Profile = readonly (readonly [number, number, number?, number?])[];
-declare class Dresser {
-  readonly joints: Joints;
-  readonly surfaces: Surface[];
-  private readonly m;
-  constructor(joints: Joints);
-  private tube;
-  ellipsoid(centre: Vec3, radii: Vec3, color: string, turn?: Mat3): void;
-  bone(a: Vec3, b: Vec3, profile: Profile, color: string): void;
-  torso(profile: Profile, color: string, open?: number): void;
-  hang(profile: Profile, color: string, open?: number): void;
-  limb({ root, bend, end }: Limb, upper: string, lower: string, r: number, ends: number): void;
-  hand(side: Side, color: string): void;
-  shoe(side: Side, color: string): void;
-  head(at: Vec3, radii: Vec3, color: string): void;
-  headRound(profile: readonly (readonly [number, number])[], back: number, color: string): void;
-  headHoop(at: Vec3, radius: number, thickness: number, color: string): void;
-  strip(points: readonly (readonly [number, number])[], half: number, color: string): void;
-  held({ size, color, at }: HeldThing): void;
-}
-export type Draw = (d: Dresser, color: string) => void;
-declare const HAIR: {
-  short: Draw;
-  balding: (d: Dresser, color: string) => void;
-  bob: Draw;
-  long: (d: Dresser, color: string) => void;
-  bun: (d: Dresser, color: string) => void;
-};
-declare const TOP: {
-  shirt: (d: Dresser, color: string) => void;
-  hoodie: (d: Dresser, color: string) => void;
-  jacket: (d: Dresser, color: string, inner: string) => void;
-  longCoat: (d: Dresser, color: string, inner: string) => void;
-};
-declare const BOTTOM: {
-  trousers: (d: Dresser, color: string) => void;
-  skirt: (d: Dresser, color: string, skin: string, shins: string) => void;
-  longSkirt: (d: Dresser, color: string, skin: string, shins: string) => void;
-};
-declare const EXTRA: {
-  roundGlasses: {
-    color: string;
-    draw: (d: Dresser, color: string) => void;
-  };
-  hat: {
-    color: string;
-    draw: (d: Dresser, color: string) => void;
-  };
-  beard: {
-    color: string;
-    draw: (d: Dresser, color: string) => void;
-  };
-  tie: {
-    color: string;
-    draw: (d: Dresser, color: string) => void;
-  };
-};
-/**
- * How a character reads as an outline and rough colours, one per character. Every colour is
- * `#rrggbb` and `height` is metres. A `top`'s third entry is what shows under a jacket or coat;
- * `legs` colours the legs under a skirt, `skin` when absent. `attach` adds an ellipsoid to the head
- * for an outline no part gives, `at` and `size` in radii of the head from its centre: +x its left,
- * +y up, +z where it faces.
- */
-export type FigureLook = {
-  body: keyof typeof BODY;
-  height: number;
-  skin: string;
-  hair: readonly [keyof typeof HAIR, string];
-  top: readonly [keyof typeof TOP, string, string?];
-  bottom: readonly [keyof typeof BOTTOM, string];
-  legs?: string;
-  shoes?: string;
-  extras?: readonly (readonly [keyof typeof EXTRA, string?])[];
-  attach?: readonly {
-    at: Vec3;
-    size: Vec3;
-    color: string;
-  }[];
-};
-/** A pixel of the picture. */
-export type PicturePoint = [x: number, y: number];
-/**
- * One real height, which sets the room's scale: `from` a pixel on the floor, `to` one straight above
- * it on the same thing, `metres` the height between them.
- */
-export type LayoutMeasure = {
-  from: PicturePoint;
-  to: PicturePoint;
-  metres: number;
-};
-/** What a location's picture does not say about its room, in metres of the room's frame. */
-export type LayoutSet = {
-  measure?: LayoutMeasure;
-  drop?: Box[];
-  blocks?: Block[];
-};
-/** A pixel of the picture, standing for what it shows, or a place in the room in metres. */
-export type LayoutPoint = PicturePoint | Vec3;
-/**
- * A person in the room. `standAt` is the floor under a standing one, `seatAt` a place on the seat of
- * a seated one. `facing` is degrees from the picture's camera: 0 toward it, positive toward the
- * picture's right. `legs` names how they are placed, `together` when absent — `crossedL` the left
- * over the right, `stepL` the left ahead; `crossLegged`, `kneeling` and `kneesUp` rest on the seat
- * itself, the floor or a couch. `hands` puts its own left or right hand on a thing, over what `arms`
- * and `holds` say, the body leaning as far as that needs; `feet` stands a foot on one, over `legs`.
- * `looksAt` turns the head. `adjust` moves what all of these give.
- */
-export type LayoutFigure = {
-  look: FigureLook;
-  facing: number;
-  holds?: HeldThing;
-  hands?: {
-    L?: LayoutPoint;
-    R?: LayoutPoint;
-  };
-  feet?: {
-    L?: LayoutPoint;
-    R?: LayoutPoint;
-  };
-  looksAt?: LayoutPoint;
-  adjust?: FigureAdjust;
-} & (
-  | {
-      pose: "stand";
-      standAt: LayoutPoint;
-      legs?: StandLegs;
-      arms?: "down";
-    }
-  | {
-      pose: "sit";
-      seatAt: LayoutPoint;
-      legs?: SitLegs;
-      arms?: "down" | "lap";
-    }
-);
-/**
- * `about` is the point the camera turns around and looks at — a pixel of the picture, or a place in
- * the room in metres — and `aim` the height it looks at there instead. `yaw` turns it from the
- * picture's camera in degrees, rightward; `distance` is how far off it stands on the floor, `eye`
- * how high (the picture camera's height when absent). What is nearer than `near` is not drawn.
- */
-export type LayoutCamera = {
-  about: PicturePoint | Vec3;
-  yaw: number;
-  distance: number;
-  eye?: number;
-  aim?: number;
-  fovY: number;
-  near?: number;
-};
-/** A window of the picture, in its pixels, from the picture's own camera; people stand in it. */
-export type LayoutCrop = {
-  crop: [x: number, y: number, width: number, height: number];
-};
-export type OrbitCamera = Omit<LayoutCamera, "fovY"> & {
-  fovY?: number;
-};
-export type MeasuredSet = LayoutSet & {
-  measure: LayoutMeasure;
-};
-/** A setup's frame, which its plate's layout and its keyframes' share. */
-export type LayoutFrame = {
-  picture: MediaAsset<"image">;
-  camera: OrbitCamera | LayoutCrop;
-  set: MeasuredSet;
-};
-export type ImageLayoutInputs = {
-  picture: MediaAsset<"image">;
-  camera: OrbitCamera | LayoutCrop;
-  width?: number;
-  height?: number;
-} & (
-  | {
-      set?: LayoutSet;
-      figures?: undefined;
-    }
-  | {
-      set: MeasuredSet;
-      figures: LayoutFigure[];
-    }
-);
-export declare const imageLayout: AssetAdapter<ImageLayoutInputs, "image">;
-declare const ScriptLineSchema: z.ZodUnion<
-  [
-    z.ZodObject<
-      {
-        character: z.ZodString;
-        text: z.ZodString;
-        acting: z.ZodOptional<z.ZodString>;
-      },
-      "strip",
-      z.ZodTypeAny,
-      {
-        text: string;
-        character: string;
-        acting?: string | undefined;
-      },
-      {
-        text: string;
-        character: string;
-        acting?: string | undefined;
-      }
-    >,
-    z.ZodObject<
-      {
-        speaker: z.ZodString;
-        text: z.ZodString;
-        acting: z.ZodOptional<z.ZodNever>;
-      },
-      "strip",
-      z.ZodTypeAny,
-      {
-        text: string;
-        speaker: string;
-        acting?: undefined;
-      },
-      {
-        text: string;
-        speaker: string;
-        acting?: undefined;
-      }
-    >,
-    z.ZodObject<
-      {
-        narration: z.ZodString;
-        acting: z.ZodOptional<z.ZodNever>;
-      },
-      "strip",
-      z.ZodTypeAny,
-      {
-        narration: string;
-        acting?: undefined;
-      },
-      {
-        narration: string;
-        acting?: undefined;
-      }
-    >,
-  ]
->;
-export type ScriptLine = z.infer<typeof ScriptLineSchema>;
-export type WhoOf<L> = L extends {
-  character: infer C extends string;
-}
-  ? C
-  : L extends {
-        speaker: string;
-      }
-    ? "speaker"
-    : "narration";
-export type TextOf<L> = L extends {
-  narration: infer N extends string;
-}
-  ? N
-  : L extends {
-        text: infer T extends string;
-      }
-    ? T
-    : string;
-export type SpeakerOf<S extends readonly unknown[]> = WhoOf<S[number]>;
-export type TextsBy<
-  S extends readonly unknown[],
-  W extends string,
-  Acc extends readonly string[] = [],
-> = S extends readonly [infer H, ...infer T]
-  ? TextsBy<T, W, WhoOf<H> extends W ? [...Acc, TextOf<H>] : Acc>
-  : S extends readonly []
-    ? Acc
-    : readonly string[];
-/**
- * What a stage's `build`/`animatic` receives as `script`: the shot's words keyed by who says them
- * (`script.cat[0]`, `script.narration[0]`).
- */
-export type ShotScript<S extends readonly ScriptLine[] = readonly ScriptLine[]> = {
-  readonly [W in SpeakerOf<S>]: TextsBy<S, W>;
-};
-export interface ShotOptions {
-  duration: number;
-}
-export interface VideoShotOptions extends ShotOptions {
-  action: string;
-}
-/**
- * One developed shot of either stage: its id, the closure that builds its `<Composition>`, and the
- * shot facts the direction injected.
- */
-export interface ShotInput<TId extends string = string> {
-  __shotInput: true;
-  __graphicShot?: true;
-  id: TId;
-  fn: ShotFunction;
-  options: VideoShotOptions;
-}
-/**
- * An "undeveloped shot" marker that carries no composition/asset/job and nothing of its own; the shot
- * it stands for is the direction's `action`. It lets a stage file mirror the whole direction before
- * every shot is built; preview renders it as a black tile, and export refuses while any remain.
- */
-export interface PendingShotInput<TId extends string = string> {
-  __shotInput: true;
-  __pendingShot: true;
-  id: TId;
-  options: VideoShotOptions;
-}
-/**
- * A shot that occupies the clock without being part of the arc (see `AsideShot`). The video
- * authors it like any other shot (`fn` builds the picture, usually a `file`); the animatic never
- * boards it and carries it with no `fn` at all, konte filling that span with a labelled slug.
- */
-export interface AsideShotInput<TId extends string = string> {
-  __shotInput: true;
-  __asideShot: true;
-  id: TId;
-  fn?: ShotFunction;
-  options: AsideShotOptions;
-}
-export interface AsideShotOptions extends ShotOptions {
-  label: string;
-}
-export type AnyShotInput<TId extends string = string> =
-  | ShotInput<TId>
-  | PendingShotInput<TId>
-  | AsideShotInput<TId>;
-/**
- * One animatic shot as `video.tsx` reaches it: its takes by name and kind, plus the `stem` konte
- * mixes from the shot's cues, which an audio-driven motion model takes, the `narrationStem` and
- * `offFrameStem` it mixes apart from the narration and from the lines of a character the frame does
- * not hold, which only `<Audio>` places, and on a song the `songStem` a motion model hears of the
- * shot's span of it.
- *
- * The board shot's own rendering is not reachable; a V2V route wants `#composition` rendered to video
- * first.
- *
- * Each accessor names the media kind it expects and is checked against what the shot actually
- * declared: an unknown name, a kind mismatch, or an undeveloped (pendingShot) target throws while the
- * definition loads.
- */
-export interface AnimaticShotRef extends ShotHandle {
-  readonly stem: MediaAsset<"audio">;
-  readonly narrationStem: HeardStem;
-  readonly offFrameStem: HeardStem;
-  readonly songStem: MediaAsset<"audio">;
-}
-export interface AnimaticRef {
-  shot(id: string): AnimaticShotRef;
-}
-/** A finding's message as its dictionary key and parts. */
-export type FindingText = {
-  key: string;
-  params: unknown;
-};
-export type SpendCommand = "generate" | "reroll" | "patch" | "export";
-export type SpendReach = "stage" | "stage+downstream" | "downstream" | "edge";
-export type FindingTraits = {
-  reads: "definition" | "take";
-  clears: "fix" | "waive" | "vouch" | "accept";
-  holds: {
-    spend?: {
-      reach: SpendReach;
-      commands?: readonly SpendCommand[];
-      named?: true;
-    };
-    accept?: true;
-    preview?: true;
-  };
-  onset: "always" | "after-direction-accepted" | "after-take";
-  signsOff: boolean;
-};
-export type DirectionFindingClass =
-  | "arc"
-  | "pacing"
-  | "characters"
-  | "props"
-  | "locations"
-  | "setups"
-  | "staging"
-  | "typesetting"
-  | "song";
-export type DirectionFindingSpec<Clears extends "fix" | "waive", SignsOff extends boolean> = {
-  traits: FindingTraits & {
-    clears: Clears;
-    signsOff: SignsOff;
-  };
-  class: DirectionFindingClass;
-  waiverScope: "shot" | "setup" | null;
-  fixStage: "direction" | "reference" | "animatic" | "video";
-  remedy: string;
-  nodeScoped?: true;
-  awaitsShots?: true;
-  part?: (subject: string) => string;
-};
-declare const DIRECTION_FINDINGS: {
-  "missing-role": DirectionFindingSpec<"waive", false>;
-  "no-payoff": DirectionFindingSpec<"waive", false>;
-  "role-out-of-order": DirectionFindingSpec<"waive", false>;
-  "lens-role-mismatch": DirectionFindingSpec<"fix", false>;
-  "too-few-consecutive": DirectionFindingSpec<"waive", false>;
-  "empty-synopsis": DirectionFindingSpec<"fix", false>;
-  "unearned-payoff": DirectionFindingSpec<"waive", false>;
-  "role-overweight": DirectionFindingSpec<"waive", false>;
-  "role-underweight": DirectionFindingSpec<"waive", false>;
-  "character-unreferenced": DirectionFindingSpec<"waive", false>;
-  "unused-character": DirectionFindingSpec<"fix", false>;
-  "character-voice-missing": DirectionFindingSpec<"waive", false>;
-  "character-voice-unreferenced": DirectionFindingSpec<"waive", false>;
-  "unused-character-voice": DirectionFindingSpec<"fix", false>;
-  "narrator-missing": DirectionFindingSpec<"waive", false>;
-  "narrator-unreferenced": DirectionFindingSpec<"waive", false>;
-  "unused-narrator": DirectionFindingSpec<"fix", false>;
-  "prop-unreferenced": DirectionFindingSpec<"waive", false>;
-  "unused-prop": DirectionFindingSpec<"fix", false>;
-  "location-unreferenced": DirectionFindingSpec<"waive", false>;
-  "unused-location": DirectionFindingSpec<"fix", false>;
-  "setup-unrealized": DirectionFindingSpec<"waive", true>;
-  "plate-unanchored": DirectionFindingSpec<"waive", false>;
-  "plate-unnested": DirectionFindingSpec<"waive", false>;
-  "axis-unrealized": DirectionFindingSpec<"waive", true>;
-  "plate-unowed": DirectionFindingSpec<"waive", false>;
-  "setup-unconsumed": DirectionFindingSpec<"waive", true>;
-  "unused-setup": DirectionFindingSpec<"fix", false>;
-  "setup-atomized": DirectionFindingSpec<"waive", true>;
-  "view-unrealized": DirectionFindingSpec<"waive", false>;
-  "plate-unviewed": DirectionFindingSpec<"waive", false>;
-  "plate-unlaid": DirectionFindingSpec<"waive", true>;
-  "view-unanchored": DirectionFindingSpec<"waive", false>;
-  "view-unnamed": DirectionFindingSpec<"waive", true>;
-  "multi-sentence-action": DirectionFindingSpec<"waive", false>;
-  "off-grid-duration": DirectionFindingSpec<"fix", false>;
-  "off-beat-cut": DirectionFindingSpec<"waive", false>;
-  "fonts-undeclared": DirectionFindingSpec<"waive", false>;
-  "lineup-flipped": DirectionFindingSpec<"waive", false>;
-  "lineup-gap": DirectionFindingSpec<"waive", false>;
-  "lineup-vacuous": DirectionFindingSpec<"fix", false>;
-  "lineup-inconsistent": DirectionFindingSpec<"waive", false>;
-  "location-backtrack": DirectionFindingSpec<"waive", false>;
-  "character-unconsumed": DirectionFindingSpec<"waive", true>;
-  "panel-unposed": DirectionFindingSpec<"waive", true>;
-  "slot-order-mismatch": DirectionFindingSpec<"waive", true>;
-  "plate-recropped": DirectionFindingSpec<"waive", true>;
-  "landmark-flipped": DirectionFindingSpec<"waive", false>;
-  "subject-unnamed": DirectionFindingSpec<"waive", true>;
-  "prop-unnamed": DirectionFindingSpec<"waive", true>;
-  "passer-unconsumed": DirectionFindingSpec<"waive", true>;
-  "passer-unnamed": DirectionFindingSpec<"waive", true>;
-  "plate-unnamed": DirectionFindingSpec<"waive", true>;
-  "landmark-unnamed": DirectionFindingSpec<"waive", true>;
-  "join-lineup-mismatch": DirectionFindingSpec<"fix", false>;
-  "join-unpinned": DirectionFindingSpec<"waive", true>;
-  "join-unshown": DirectionFindingSpec<"waive", true>;
-  "opening-key": DirectionFindingSpec<"waive", true>;
-  "song-unreferenced": DirectionFindingSpec<"fix", false>;
-  "lyric-unplaced": DirectionFindingSpec<"waive", false>;
-  "song-overrun": DirectionFindingSpec<"waive", false>;
-};
-export type DirectionFindings = typeof DIRECTION_FINDINGS;
-export type DirectionFindingCode = keyof DirectionFindings;
-export type WaivableCode = {
-  [K in DirectionFindingCode]: DirectionFindings[K]["traits"]["clears"] extends "waive" ? K : never;
-}[DirectionFindingCode];
-export type DirectionJudgedCode = {
-  [K in DirectionFindingCode]: DirectionFindings[K]["traits"]["signsOff"] extends true ? K : never;
-}[DirectionFindingCode];
-/**
- * The code this check reports.
- *   - pin-unanchored: the pinned image is a reference sheet or a plate.
- */
-export type PinFindingCode = "pin-unanchored";
-export type PinSubject = "sheet" | "plate";
-export type PinFinding = {
-  code: PinFindingCode;
-  source: string;
-  subject: PinSubject;
-  sites: readonly {
-    address: string;
-    input: string;
-    pin: "start" | "end";
-  }[];
-};
-declare const PROMPT_FINDING_CODES: readonly [
-  "prompt-negation",
-  "prompt-not-yet",
-  "prompt-double-negative",
-];
-export type PromptFindingCode = (typeof PROMPT_FINDING_CODES)[number];
-export type PromptFinding = {
-  code: PromptFindingCode;
-  phrase: string;
-  addresses: readonly string[];
-};
-export type OtherJudgedCode =
-  | "prompt-negation"
-  | "prompt-not-yet"
-  | "prompt-double-negative"
-  | "landmark-unheld"
-  | "stem-unmouthed";
-export type AcceptJudgedCode = DirectionJudgedCode | OtherJudgedCode;
-/**
- * The dramatic function a role performs — the five-stage skeleton the classical arc schemas share
- * (Freytag's pyramid, three-act, kishōtenketsu): ground establishes a state, turn breaks it, build
- * escalates it, payoff lands the climax, settle lets it ring.
- */
-export type RoleFunction = "ground" | "turn" | "build" | "payoff" | "settle";
-export type ArcItem<Role extends string> = {
-  id: string;
-  role: Role;
-  synopsis: string;
-  duration?: number;
-};
-export type LensRole<Role extends string> = {
-  role: Role;
-  fn?: RoleFunction;
-  required?: boolean;
-  minConsecutive?: number;
-  minShare?: number;
-  maxShare?: number;
-};
-export type LensSpec<Role extends string> = {
-  name: string;
-  roles: LensRole<Role>[];
-  payoff: Role;
-};
-export type DirectionFindingFields = {
-  subject?: string;
-  path?: readonly string[];
-  covers?: readonly string[];
-  message: string;
-  text?: FindingText;
-};
-export type DirectionFinding =
-  | (DirectionFindingFields & {
-      code: Extract<DirectionFindingCode, AcceptJudgedCode>;
-      judgedBy: readonly string[];
-    })
-  | (DirectionFindingFields & {
-      code: Exclude<DirectionFindingCode, AcceptJudgedCode>;
-      judgedBy?: never;
-    });
-export type CheckArcOptions = {
-  noun?: string;
-  textLabel?: string;
-};
-export declare function checkArc<Role extends string>(
-  lens: LensSpec<Role>,
-  items: ArcItem<Role>[],
-  options?: CheckArcOptions,
-): DirectionFinding[];
-/**
- * The emotional reward a video aims for — orthogonal to the lens (structure): a `mini-drama` can be
- * `cute` or `scary`. Every node names one, root and child alike.
- */
-export type Pleasure =
-  | "cute"
-  | "funny"
-  | "cool"
-  | "beautiful"
-  | "scary"
-  | "satisfying"
-  | "surprising"
-  | "emotional"
-  | "mysterious"
-  | "awe";
-/**
- * The built-in lenses. Each names its `roles` and the dramatic `fn` each performs in this lens, so
- * the engine checks theory ("a climax must be earned") off the role itself. A role with no `fn` is a
- * container, exempt from the function checks — no built-in declares one; a project opts out of the
- * arc engine in its own `defineLens`. Share budgets are act-ratio guards — a grounding role past ~40%
- * of the runtime is front-loaded, a settling role past ~25% outstays the climax it is meant to let
- * ring. Both are waivable pacing findings, never targets. A lens over shots and a lens over sequences
- * live in one registry: any node names any lens, and the checker only flags a role its lens does not
- * declare (a waivable `lens-role-mismatch`).
- */
-export declare const BUILTIN_LENSES: readonly [
-  {
-    readonly name: "mini-drama";
-    readonly payoff: "hero";
-    readonly roles: [
-      {
-        readonly role: "ordinary";
-        readonly fn: "ground";
-        readonly maxShare: 0.4;
-      },
-      {
-        readonly role: "disruption";
-        readonly fn: "turn";
-      },
-      {
-        readonly role: "pressure";
-        readonly fn: "build";
-      },
-      {
-        readonly role: "hero";
-        readonly fn: "payoff";
-      },
-      {
-        readonly role: "release";
-        readonly fn: "settle";
-        readonly required: false;
-        readonly maxShare: 0.25;
-      },
-    ];
-  },
-  {
-    readonly name: "comedy";
-    readonly payoff: "button";
-    readonly roles: [
-      {
-        readonly role: "setup";
-        readonly fn: "ground";
-      },
-      {
-        readonly role: "violation";
-        readonly fn: "turn";
-      },
-      {
-        readonly role: "escalation";
-        readonly fn: "build";
-        readonly required: false;
-      },
-      {
-        readonly role: "button";
-        readonly fn: "payoff";
-      },
-    ];
-  },
-  {
-    readonly name: "satisfying-process";
-    readonly payoff: "completion";
-    readonly roles: [
-      {
-        readonly role: "before";
-        readonly fn: "ground";
-        readonly maxShare: 0.4;
-      },
-      {
-        readonly role: "method";
-        readonly fn: "build";
-      },
-      {
-        readonly role: "rhythm";
-        readonly fn: "build";
-        readonly minConsecutive: 2;
-      },
-      {
-        readonly role: "completion";
-        readonly fn: "payoff";
-      },
-      {
-        readonly role: "after-glow";
-        readonly fn: "settle";
-        readonly required: false;
-        readonly maxShare: 0.25;
-      },
-    ];
-  },
-  {
-    readonly name: "mood-piece";
-    readonly payoff: "peak";
-    readonly roles: [
-      {
-        readonly role: "atmosphere";
-        readonly fn: "ground";
-      },
-      {
-        readonly role: "motif";
-        readonly fn: "build";
-      },
-      {
-        readonly role: "variation";
-        readonly fn: "build";
-      },
-      {
-        readonly role: "peak";
-        readonly fn: "payoff";
-      },
-      {
-        readonly role: "fade";
-        readonly fn: "settle";
-        readonly required: false;
-        readonly maxShare: 0.25;
-      },
-    ];
-  },
-  {
-    readonly name: "transformation";
-    readonly payoff: "reveal";
-    readonly roles: [
-      {
-        readonly role: "before";
-        readonly fn: "ground";
-        readonly maxShare: 0.4;
-      },
-      {
-        readonly role: "process";
-        readonly fn: "build";
-        readonly minConsecutive: 2;
-      },
-      {
-        readonly role: "reveal";
-        readonly fn: "payoff";
-      },
-      {
-        readonly role: "after-glow";
-        readonly fn: "settle";
-        readonly required: false;
-        readonly maxShare: 0.25;
-      },
-    ];
-  },
-  {
-    readonly name: "product-demo";
-    readonly payoff: "result";
-    readonly roles: [
-      {
-        readonly role: "problem";
-        readonly fn: "ground";
-        readonly maxShare: 0.4;
-      },
-      {
-        readonly role: "solution";
-        readonly fn: "turn";
-      },
-      {
-        readonly role: "demonstration";
-        readonly fn: "build";
-      },
-      {
-        readonly role: "result";
-        readonly fn: "payoff";
-      },
-      {
-        readonly role: "call-to-action";
-        readonly fn: "settle";
-        readonly required: false;
-        readonly maxShare: 0.2;
-      },
-    ];
-  },
-  {
-    readonly name: "kishotenketsu";
-    readonly payoff: "ketsu";
-    readonly roles: [
-      {
-        readonly role: "ki";
-        readonly fn: "ground";
-        readonly maxShare: 0.4;
-      },
-      {
-        readonly role: "sho";
-        readonly fn: "build";
-      },
-      {
-        readonly role: "ten";
-        readonly fn: "turn";
-      },
-      {
-        readonly role: "ketsu";
-        readonly fn: "payoff";
-      },
-    ];
-  },
-  {
-    readonly name: "three-act";
-    readonly payoff: "climax-act";
-    readonly roles: [
-      {
-        readonly role: "setup-act";
-        readonly fn: "ground";
-        readonly maxShare: 0.4;
-      },
-      {
-        readonly role: "confrontation-act";
-        readonly fn: "build";
-      },
-      {
-        readonly role: "climax-act";
-        readonly fn: "payoff";
-        readonly minShare: 0.15;
-      },
-      {
-        readonly role: "resolution-act";
-        readonly fn: "settle";
-        readonly required: false;
-      },
-    ];
-  },
-];
-/**
- * One built-in lens, with its name and role literals intact — what the type layer reads to pin a
- * node's `role` to the lens it names. A `defineLens` spec widens to `LensSpec<string>`, so a custom
- * lens is not in this union and its roles fall through to `lens-role-mismatch`.
- */
-export type BuiltinLens = (typeof BUILTIN_LENSES)[number];
-export declare function findBuiltinLens(name: string): LensSpec<string> | undefined;
-export type LensSpecInput = {
-  name: string;
-  payoff: string;
-  roles: readonly LensRole<string>[];
-};
-export declare function defineLens(spec: LensSpecInput): LensSpec<string>;
-export type CanvasSize = {
-  width: number;
-  height: number;
-};
-/**
- * The authored half of `policy.format.size`: what ships, and what it may cost to get there.
- */
-export type CanvasBudget = {
-  megapixels: number;
-  delivery: CanvasSize;
-};
-/**
- * A reference sheet's shape: a character is portrait, a location is a master, and a prop is squared,
- * as is anything outside the rosters.
- */
-export type ReferenceShape = "portrait" | "square" | "master";
-export type NarrativeShotShape = {
-  id: string;
-  kind?: "shot";
-  role: string;
-  action: string;
-  setup: string;
-  duration?: number;
-  beats?: number;
-  script?: readonly ScriptLine[];
-  telop?: readonly string[];
-  lineup: readonly string[];
-  lineupTo?: readonly string[];
-  passing?: readonly string[];
-  props?: readonly string[];
-  join?: ShotJoin;
-  cutin?: CutinShape;
-  coverage?: true;
-};
-export type CutinShape = {
-  setup: string;
-  lineup: readonly string[];
-  lineupTo?: readonly string[];
-  passing?: readonly string[];
-  props?: readonly string[];
-  join?: ShotJoin;
-};
-export type GraphicShotShape = {
-  id: string;
-  kind: "graphic";
-  role: string;
-  action: string;
-  duration?: number;
-  beats?: number;
-  script?: readonly ScriptLine[];
-  telop?: readonly string[];
-  cutin?: CutinShape;
-  setup?: never;
-  lineup?: never;
-  lineupTo?: never;
-  passing?: never;
-  props?: never;
-  join?: never;
-  coverage?: never;
-};
-export type AsideShotShape = {
-  id: string;
-  kind: "aside";
-  label: string;
-  duration?: number;
-  beats?: number;
-  telop?: readonly string[];
-  cutin?: never;
-};
-export type ShotShape = NarrativeShotShape | GraphicShotShape | AsideShotShape;
-export type NodeBodyShape =
-  | {
-      shots: readonly ShotShape[];
-    }
-  | {
-      sequences: readonly ChildNodeShape[];
-    };
-export type NodeCommonShape = {
-  lens: string;
-  pleasure: Pleasure;
-  waivers?: DirectionViolation<"konte: a waiver belongs in the direction's top-level `waivers`, not on a sequence">;
-};
-export type ChildNodeShape = NodeCommonShape & {
-  id: string;
-  role: string;
-  synopsis: string;
-} & NodeBodyShape;
-export type RootNodeShape = NodeCommonShape & NodeBodyShape;
-export type DirectionInput = {
-  brief: DirectionBrief;
-  characters: Record<string, Character>;
-  props?: Record<string, Prop>;
-  locations: Record<string, Location$1>;
-  setups: Record<string, Setup>;
-  narrator?: Voice;
-  lenses?: readonly LensSpec<string>[];
-  policy: DirectionPolicy;
-  lyrics?: DirectionLyrics;
-  waivers?: Record<string, string>;
-  sequence: RootNodeShape;
-};
-export type ConstrainRosterIds<R> = R & {
-  [K in keyof R & string as ValidatedIdentifier<K> extends string
-    ? never
-    : K]: ValidatedIdentifier<K>;
-};
-export type SubjectIdOf<D extends DirectionInput> = Extract<keyof D["characters"], string>;
-export type LineupSubjectViolation<T extends string> = {
-  [P in `konte: lineup id "${T}" is not a declared character id`]: never;
-};
-export type ConstrainLineup<L, Subjects extends string> = {
-  [K in keyof L]: string extends L[K]
-    ? L[K]
-    : L[K] extends Subjects
-      ? L[K]
-      : L[K] extends string
-        ? LineupSubjectViolation<L[K]>
-        : never;
-};
-export type DeclaredLensNameOf<D> = D extends {
-  lenses: readonly (infer L)[];
-}
-  ? L extends {
-      name: infer N;
-    }
-    ? N
-    : never
-  : never;
-export type LensRolesOf<Name, Declared> = string extends Name
-  ? string
-  : [Declared] extends [never]
-    ? BuiltinLensRolesOf<Name>
-    : [Name] extends [Declared]
-      ? string
-      : BuiltinLensRolesOf<Name>;
-export type BuiltinLensRolesOf<Name> =
-  Extract<
-    BuiltinLens,
-    {
-      name: Name;
-    }
-  > extends infer L
-    ? [L] extends [never]
-      ? string
-      : L extends {
-            roles: infer B extends readonly {
-              role: string;
-            }[];
-          }
-        ? B[number]["role"]
-        : string
-    : string;
-export type ConstrainRole<Item, Roles extends string> = Item extends {
-  role: infer R;
-}
-  ? string extends R
-    ? unknown
-    : string extends Roles
-      ? unknown
-      : [R] extends [Roles]
-        ? unknown
-        : {
-            role: DirectionViolation<`konte: "${R & string}" is not a role this node's lens declares`>;
-          }
-  : unknown;
-export type IsWidenedArray<A> = A extends readonly unknown[]
-  ? number extends A["length"]
-    ? true
-    : false
-  : false;
-export type DirectionViolation<M extends string> = {
-  [P in M]: never;
-};
-export type ConstrainKnownFields<V, S> =
-  HasUnknownField<V, S> extends true
-    ? V extends readonly unknown[]
-      ? {
-          [I in keyof V]: ConstrainKnownFields<V[I], ElementShapeOf<S>>;
-        }
-      : {
-          [K in keyof V as K extends ShapeKeyOf<NonNullable<S>>
-            ? HasUnknownField<V[K], ShapeValueOf<NonNullable<S>, K>> extends true
-              ? K
-              : never
-            : K]: K extends ShapeKeyOf<NonNullable<S>>
-            ? ConstrainKnownFields<V[K], ShapeValueOf<NonNullable<S>, K>>
-            : DirectionViolation<`konte: "${K & string}" is not a field konte reads here`>;
-        }
-    : unknown;
-export type HasUnknownField<V, S> = V extends
-  | string
-  | number
-  | boolean
-  | bigint
-  | symbol
-  | null
-  | undefined
-  ? false
-  : [NonNullable<S>] extends [V]
-    ? false
-    : V extends readonly unknown[]
-      ? true extends {
-          [I in keyof V]: HasUnknownField<V[I], ElementShapeOf<S>>;
-        }[number]
-        ? true
-        : false
-      : V extends object
-        ? NonNullable<S> extends readonly unknown[] | string | number | boolean
-          ? false
-          : true extends {
-                [K in keyof V]-?: K extends ShapeKeyOf<NonNullable<S>>
-                  ? HasUnknownField<V[K], ShapeValueOf<NonNullable<S>, K>>
-                  : true;
-              }[keyof V]
-            ? true
-            : false
-        : false;
-export type ElementShapeOf<S> = NonNullable<S> extends readonly (infer E)[] ? E : unknown;
-export type ShapeKeyOf<S> = S extends unknown ? keyof S : never;
-export type ShapeValueOf<S, K> = S extends unknown ? (K extends keyof S ? S[K] : never) : never;
-export type ConstrainLineupTo<F, LT> = F extends {
-  lineup: infer L extends readonly string[];
-}
-  ? IsWidenedArray<L> extends true
-    ? unknown
-    : IsWidenedArray<LT> extends true
-      ? unknown
-      : [L] extends [LT]
-        ? [LT] extends [L]
-          ? {
-              lineupTo: DirectionViolation<"konte: this `lineupTo` is the `lineup` again \u2014 write the order the shot leaves behind, or drop it">;
-            }
-          : unknown
-        : unknown
-  : unknown;
-export type FrameEndpointIds<F> =
-  | (F extends {
-      lineup: readonly (infer I extends string)[];
-    }
-      ? I
-      : never)
-  | (F extends {
-      lineupTo: readonly (infer I extends string)[];
-    }
-      ? I
-      : never);
-export type ConstrainPassing<F, P, Subjects extends string> = {
-  [K in keyof P]: P[K] extends string
-    ? string extends P[K]
-      ? P[K]
-      : P[K] extends Subjects
-        ? string extends FrameEndpointIds<F>
-          ? P[K]
-          : P[K] extends FrameEndpointIds<F>
-            ? DirectionViolation<"konte: a passing character is absent from both `lineup` and `lineupTo`">
-            : P[K]
-        : DirectionViolation<`konte: "${P[K]}" is not a declared character`>
-    : P[K];
-};
-export type ConstrainFrameLineups<F, Subjects extends string> = (F extends {
-  lineup: infer L extends readonly string[];
-}
-  ? {
-      lineup: ConstrainLineup<L, Subjects>;
-    }
-  : unknown) &
-  (F extends {
-    lineupTo: infer L extends readonly string[];
-  }
-    ? {
-        lineupTo: ConstrainLineup<L, Subjects>;
-      } & ConstrainLineupTo<F, L>
-    : unknown) &
-  (F extends {
-    passing: infer P;
-  }
-    ? {
-        passing: ConstrainPassing<F, P, Subjects>;
-      }
-    : unknown);
-export type PropIdOf<D extends DirectionInput> = D extends {
-  props: infer P;
-}
-  ? Extract<keyof P, string>
-  : never;
-export type PropsViolation<T extends string> = {
-  [P in `konte: props id "${T}" is not a declared prop id`]: never;
-};
-export type ConstrainProps<P, Ids extends string> = {
-  [K in keyof P]: string extends P[K]
-    ? P[K]
-    : P[K] extends Ids
-      ? P[K]
-      : P[K] extends string
-        ? PropsViolation<P[K]>
-        : never;
-};
-export type ConstrainFrameProps<F, Ids extends string> = F extends {
-  props: infer P;
-}
-  ? {
-      props: ConstrainProps<P, Ids>;
-    }
-  : [Ids] extends [never]
-    ? unknown
-    : string extends Ids
-      ? unknown
-      : {
-          props: DirectionViolation<"konte: this direction declares props, so every frame states the ones it shows in `props` \u2014 `[]` where none">;
-        };
-export type ConstrainDuration<B> = B extends {
-  kind: "aside";
-}
-  ? unknown
-  : B extends {
-        duration: infer N;
-      }
-    ? number extends N
-      ? unknown
-      : `${N & number}` extends `${string}.${infer Decimals}`
-        ? Decimals extends "5"
-          ? unknown
-          : {
-              duration: DirectionViolation<"konte: a shot's duration is a multiple of 0.5s, so it lands a whole frame at every fps">;
-            }
-        : [N] extends [0]
-          ? {
-              duration: DirectionViolation<"konte: a shot's duration is a multiple of 0.5s, so it lands a whole frame at every fps">;
-            }
-          : unknown
-    : unknown;
-export type ConstrainSpan<B, Clocked extends boolean> = boolean extends Clocked
-  ? ConstrainDuration<B>
-  : Clocked extends true
-    ? (B extends {
-        duration: number;
-      }
-        ? {
-            duration: DirectionViolation<"konte: this direction is cut to policy.song, so a shot's span is `beats`, not `duration`">;
-          }
-        : unknown) &
-        (B extends {
-          beats: number;
-        }
-          ? unknown
-          : {
-              beats: DirectionViolation<"konte: this direction is cut to policy.song, so every shot declares its span in `beats`">;
-            })
-    : (B extends {
-        beats: number;
-      }
-        ? {
-            beats: DirectionViolation<"konte: `beats` counts on policy.song, which this direction does not declare \u2014 a shot's span is `duration` in seconds">;
-          }
-        : unknown) &
-        (B extends {
-          duration: number;
-        }
-          ? ConstrainDuration<B>
-          : {
-              duration: DirectionViolation<"konte: every shot declares its span \u2014 `duration` in seconds">;
-            });
-export type ConstrainAction<B> = B extends {
-  action: infer A;
-}
-  ? [A] extends [""]
-    ? {
-        action: DirectionViolation<"konte: `action` is the one thing this shot lands \u2014 it cannot be empty">;
-      }
-    : unknown
-  : unknown;
-export type ConstrainSynopsis<N> = N extends {
-  synopsis: infer S;
-}
-  ? [S] extends [""]
-    ? {
-        synopsis: DirectionViolation<"konte: `synopsis` is what this act of the arc IS \u2014 it cannot be empty">;
-      }
-    : unknown
-  : unknown;
-export type ShotBefore<Shots, Id extends string, Prev = null> = Shots extends readonly [
-  infer H extends {
-    id: string;
-  },
-  ...infer T extends readonly {
-    id: string;
-  }[],
-]
-  ? H extends {
-      id: Id;
-    }
-    ? Prev
-    : ShotBefore<T, Id, H>
-  : never;
-export type SameSetup<PS, S> = string extends PS
-  ? true
-  : string extends S
-    ? true
-    : [PS] extends [S]
-      ? [S] extends [PS]
-        ? true
-        : false
-      : false;
-export type RunsOnFrom<P, S> = [P] extends [never]
-  ? true
-  : P extends null
-    ? false
-    : P extends {
-          kind: "aside" | "graphic";
-        }
-      ? false
-      : P extends {
-            setup: infer PS;
-          }
-        ? SameSetup<PS, S>
-        : false;
-export type CutinRunsOnFrom<P, S> = [P] extends [never]
-  ? true
-  : P extends {
-        cutin: {
-          setup: infer PS;
-        };
-      }
-    ? SameSetup<PS, S>
-    : false;
-export type IsCoverage<P> = [P] extends [never]
-  ? false
-  : P extends {
-        coverage: true;
-      }
-    ? true
-    : false;
-export type ConstrainJoin<B, Shots> = B extends {
-  join: "continuous";
-  id: infer Id extends string;
-  setup: infer S;
-}
-  ? IsCoverage<ShotBefore<Shots, Id>> extends true
-    ? {
-        join: DirectionViolation<"konte: the shot before is a coverage shot, whose camera ends wherever the model cut to, so no take runs on from it \u2014 drop the join, or declare a jump">;
-      }
-    : RunsOnFrom<ShotBefore<Shots, Id>, S> extends true
-      ? unknown
-      : {
-          join: DirectionViolation<"konte: `continuous` is one unbroken take with the shot before it on the clock, so that shot is a narrative shot on this same setup \u2014 declare a jump, or drop the join">;
-        }
-  : unknown;
-export type ConstrainCoverage<B> = B extends {
-  coverage: true;
-}
-  ? (B extends {
-      lineupTo: readonly string[];
-    }
-      ? {
-          lineupTo: DirectionViolation<"konte: a coverage shot's frame after the opening is the model's cut, so it declares no `lineupTo`">;
-        }
-      : unknown) &
-      (B extends {
-        cutin: object;
-      }
-        ? {
-            cutin: DirectionViolation<"konte: a coverage shot cuts inside its own take, so it carries no `cutin`">;
-          }
-        : unknown)
-  : unknown;
-export type ConstrainCutinJoin<B, Shots> = B extends {
-  id: infer Id extends string;
-  cutin: {
-    join: "continuous";
-    setup: infer S;
-  };
-}
-  ? CutinRunsOnFrom<ShotBefore<Shots, Id>, S> extends true
-    ? unknown
-    : {
-        cutin: {
-          join: DirectionViolation<"konte: a `continuous` cutin runs on from the cutin over the shot before it on the clock, so that shot carries a cutin on this same setup \u2014 declare a jump, or drop the join">;
-        };
-      }
-  : unknown;
-export type ConstrainShotIds<
-  Arr,
-  Subjects extends string,
-  PropIds extends string,
-  Roles extends string,
-  Shots,
-  Clocked extends boolean,
-> = {
-  [K in keyof Arr]: Omit<Arr[K], "id" | "lineup" | "lineupTo" | "passing" | "props" | "cutin"> & {
-    id: ValidatedIdentifier<
-      Arr[K] extends {
-        id: infer I extends string;
-      }
-        ? I
-        : never
-    >;
-  } & ConstrainFrameLineups<Arr[K], Subjects> &
-    (Arr[K] extends {
-      kind: "graphic" | "aside";
-    }
-      ? unknown
-      : ConstrainFrameProps<Arr[K], PropIds>) &
-    ConstrainSpan<Arr[K], Clocked> &
-    ConstrainAction<Arr[K]> &
-    ConstrainRole<Arr[K], Roles> &
-    ConstrainJoin<Arr[K], Shots> &
-    ConstrainCutinJoin<Arr[K], Shots> &
-    ConstrainCoverage<Arr[K]> &
-    (Arr[K] extends {
-      cutin: infer C;
-    }
-      ? {
-          cutin: Omit<C, "lineup" | "lineupTo" | "passing" | "props"> &
-            ConstrainFrameLineups<C, Subjects> &
-            ConstrainFrameProps<C, PropIds>;
-        }
-      : unknown);
-};
-export type ConstrainNodeIds<
-  N,
-  Subjects extends string,
-  PropIds extends string,
-  Lenses,
-  Shots,
-  Clocked extends boolean,
-> = N &
-  (N extends {
-    id: infer I extends string;
-  }
-    ? {
-        id: ValidatedIdentifier<I>;
-      }
-    : unknown) &
-  ConstrainSynopsis<N> &
-  (N extends {
-    shots: infer S;
-  }
-    ? {
-        shots: ConstrainShotIds<
-          S,
-          Subjects,
-          PropIds,
-          LensRolesOf<LensNameOf<N>, Lenses>,
-          Shots,
-          Clocked
-        >;
-      }
-    : unknown) &
-  (N extends {
-    sequences: infer Q;
-  }
-    ? {
-        sequences: ConstrainSequenceIds<
-          Q,
-          Subjects,
-          PropIds,
-          Lenses,
-          LensRolesOf<LensNameOf<N>, Lenses>,
-          Shots,
-          Clocked
-        >;
-      }
-    : unknown);
-export type LensNameOf<N> = N extends {
-  lens: infer L;
-}
-  ? L
-  : string;
-export type ConstrainSequenceIds<
-  Arr,
-  Subjects extends string,
-  PropIds extends string,
-  Lenses,
-  ParentRoles extends string,
-  Shots,
-  Clocked extends boolean,
-> = {
-  [K in keyof Arr]: ConstrainNodeIds<Arr[K], Subjects, PropIds, Lenses, Shots, Clocked> &
-    ConstrainRole<Arr[K], ParentRoles>;
-};
-export type ConstrainVoiceId<V> = V extends {
-  id: infer I extends string;
-}
-  ? {
-      id: ValidatedIdentifier<I>;
-    }
-  : unknown;
-export type ConstrainCastVoiceIds<R> = {
-  [K in keyof R]: R[K] &
-    (R[K] extends {
-      voice: infer V;
-    }
-      ? {
-          voice: ConstrainVoiceId<V>;
-        }
-      : unknown);
-};
-export type ConstrainLandmarkIds<R> = {
-  [K in keyof R]: R[K] &
-    (R[K] extends {
-      landmarks: infer L;
-    }
-      ? {
-          landmarks: ConstrainRosterIds<L>;
-        }
-      : unknown) &
-    (R[K] extends {
-      landmarks: infer L;
-      views: infer V;
-    }
-      ? string extends keyof L
-        ? unknown
-        : {
-            views: {
-              [W in keyof V]: V[W] extends {
-                holds: infer H;
-              }
-                ? {
-                    holds: ConstrainHolds<H, Extract<keyof L, string>, Extract<keyof L, string>, W>;
-                  }
-                : unknown;
-            };
-          }
-      : unknown);
-};
-export type LandmarkIdOf<D extends DirectionInput, S> = S extends {
-  location: infer L;
-}
-  ? L extends keyof D["locations"]
-    ? D["locations"][L] extends {
-        landmarks: infer M;
-      }
-      ? Extract<keyof M, string>
-      : string
-    : string
-  : string;
-export type SetupViewOf<Setups, S, Depth extends unknown[] = []> = Depth["length"] extends 3
-  ? View
-  : S extends {
-        view: infer V extends View;
-      }
-    ? V
-    : S extends {
-          within: infer W extends keyof Setups;
-        }
-      ? SetupViewOf<Setups, Setups[W], [...Depth, unknown]>
-      : View;
-export type SeenIdOf<D extends DirectionInput, S, V> = S extends {
-  location: infer L;
-}
-  ? L extends keyof D["locations"]
-    ? D["locations"][L] extends {
-        views: infer VS;
-      }
-      ? [V] extends [keyof VS]
-        ? VS[V] extends {
-            holds: infer H extends readonly string[];
-          }
-          ? H[number]
-          : LandmarkIdOf<D, S>
-        : LandmarkIdOf<D, S>
-      : LandmarkIdOf<D, S>
-    : string
-  : string;
-export type HoldsLandmarkViolation<T extends string> = {
-  [P in `konte: holds id "${T}" is not a landmark of this location`]: never;
-};
-export type HoldsViewViolation<T extends string, V> = {
-  [P in `konte: holds id "${T}" is not in the location's views.${V & string}.holds`]: never;
-};
-export type ConstrainHolds<H, Landmarks extends string, Seen extends string, V> = {
-  [K in keyof H]: string extends H[K]
-    ? H[K]
-    : H[K] extends Seen
-      ? H[K]
-      : H[K] extends Landmarks
-        ? HoldsViewViolation<H[K], V>
-        : H[K] extends string
-          ? HoldsLandmarkViolation<H[K]>
-          : never;
-};
-export type HoldsRequired = {
-  "konte: this setup is not an insert, so `holds` must name at least one landmark": never;
-};
-export type ConstrainSetupHolds<S, Landmarks extends string, Seen extends string, V> = S extends {
-  holds: infer H;
-}
-  ? {
-      holds: ConstrainHolds<H, Landmarks, Seen, V>;
-    } & (S extends {
-      framing: infer F;
-    }
-      ? "insert" extends F
-        ? unknown
-        : H extends readonly []
-          ? {
-              holds: readonly [HoldsRequired];
-            }
-          : unknown
-      : unknown)
-  : unknown;
-export type WiderThan<F> = F extends "close"
-  ? "wide" | "medium"
-  : F extends "medium"
-    ? "wide"
-    : never;
-export type WithinViolation<M extends string> = {
-  [P in M]: never;
-};
-export type ConstrainWithinTarget<S, T, W extends string, F> = T extends {
-  location: infer TL;
-  framing: infer TF;
-}
-  ? S extends {
-      location: infer SL;
-    }
-    ? string extends SL
-      ? unknown
-      : string extends TL
-        ? unknown
-        : [SL] extends [TL]
-          ? Framing extends TF
-            ? unknown
-            : [TF] extends [WiderThan<F>]
-              ? unknown
-              : {
-                  within: WithinViolation<`konte: within "${W}" is ${TF & string}, not wider than this ${F & string}`>;
-                }
-          : {
-              within: WithinViolation<`konte: within "${W}" is set in another location`>;
-            }
-    : unknown
-  : unknown;
-export type ConstrainSetupWithin<S, Setups> = S extends {
-  within: infer W;
-}
-  ? [W] extends [null | undefined]
-    ? unknown
-    : string extends W
-      ? unknown
-      : S extends {
-            framing: infer F;
-          }
-        ? Framing extends F
-          ? unknown
-          : [F] extends ["insert"]
-            ? {
-                within: WithinViolation<"konte: an insert holds nothing, so it is no window">;
-              }
-            : W extends keyof Setups & string
-              ? ConstrainWithinTarget<S, Setups[W], W, F>
-              : W extends string
-                ? {
-                    within: WithinViolation<`konte: within id "${W}" is not a declared setup`>;
-                  }
-                : unknown
-        : unknown
-  : unknown;
-export type ConstrainSetupView<D extends DirectionInput, S> = S extends {
-  view: infer V extends string;
-  location: infer L;
-}
-  ? View extends V
-    ? unknown
-    : L extends keyof D["locations"]
-      ? D["locations"][L] extends {
-          views: infer VS;
-        }
-        ? [V] extends [keyof VS]
-          ? unknown
-          : {
-              view: DirectionViolation<`konte: view "${V}" is not one location "${L & string}" declares in \`views\``>;
-            }
-        : unknown
-      : unknown
-  : unknown;
-export type ConstrainSetupIds<D extends DirectionInput> = ConstrainRosterIds<D["setups"]> & {
-  [K in keyof D["setups"]]: ConstrainSetupHolds<
-    D["setups"][K],
-    LandmarkIdOf<D, D["setups"][K]>,
-    SeenIdOf<D, D["setups"][K], SetupViewOf<D["setups"], D["setups"][K]>>,
-    SetupViewOf<D["setups"], D["setups"][K]>
-  > &
-    ConstrainSetupWithin<D["setups"][K], D["setups"]> &
-    ConstrainSetupView<D, D["setups"][K]>;
-};
-export type ClockedOf<D extends DirectionInput> = D["policy"] extends {
-  song: string;
-}
-  ? true
-  : "song" extends keyof D["policy"]
-    ? boolean
-    : false;
-export type WaiverKey = WaivableCode | `${WaivableCode}_${string}`;
-export type ConstrainWaiverKeys<W> = {
-  [K in keyof W & string as string extends K
-    ? never
-    : K extends WaiverKey
-      ? never
-      : K]: DirectionViolation<`konte: "${K}" names no code a waiver cancels — key it \`<code>\` or \`<code>_<subject>\` as the finding reads`>;
-};
-export type ConstrainIds<D extends DirectionInput> = {
-  characters: ConstrainRosterIds<D["characters"]> & ConstrainCastVoiceIds<D["characters"]>;
-  locations: ConstrainRosterIds<D["locations"]> & ConstrainLandmarkIds<D["locations"]>;
-  setups: ConstrainSetupIds<D>;
-  sequence: ConstrainNodeIds<
-    D["sequence"],
-    SubjectIdOf<D>,
-    PropIdOf<D>,
-    DeclaredLensNameOf<D>,
-    DirectionShotTuple<D>,
-    ClockedOf<D>
-  >;
-} & (D extends {
-  waivers: infer W;
-}
-  ? {
-      waivers: ConstrainWaiverKeys<W>;
-    }
-  : unknown) &
-  (D extends {
-    props: infer P;
-  }
-    ? {
-        props: ConstrainRosterIds<P>;
-      }
-    : unknown) &
-  (D extends {
-    narrator: infer N;
-  }
-    ? {
-        narrator: ConstrainVoiceId<N>;
-      }
-    : unknown) &
-  (D["policy"] extends {
-    song: infer S extends string;
-  }
-    ? {
-        policy: {
-          song: ValidatedIdentifier<S>;
-        };
-      }
-    : unknown) &
-  (D extends {
-    lyrics: infer L;
-  }
-    ? ClockedOf<D> extends false
-      ? {
-          lyrics: DirectionViolation<"konte: `lyrics` are sung on the song policy.song names, which this direction does not declare">;
-        }
-      : string extends LyricSingerIdsOf<L>
-        ? unknown
-        : [Exclude<LyricSingerIdsOf<L>, SubjectIdOf<D>>] extends [never]
-          ? unknown
-          : {
-              lyrics: DirectionViolation<`konte: singer "${Exclude<LyricSingerIdsOf<L>, SubjectIdOf<D>> & string}" is not a declared character id`>;
-            }
-    : unknown);
-export type SingerIdsOf<G> = G extends readonly (infer X)[] ? X : G;
-export type LyricSingerIdsOf<L> = L extends readonly (infer S)[]
-  ? S extends {
-      singer: infer G;
-      lines: infer Lines;
-    }
-    ?
-        | SingerIdsOf<G>
-        | (Lines extends readonly (infer Line)[]
-            ? Line extends {
-                singer: infer G2;
-              }
-              ? SingerIdsOf<G2>
-              : never
-            : never)
-    : never
-  : never;
-export declare function lyricText(line: LyricLine): string;
-export type TimedShotTiming = {
-  start: number;
-  duration: number;
-  startBeat?: number;
-  beats?: number;
-};
-export type BeatShotTiming = {
-  start: null;
-  duration: null;
-  startBeat: number;
-  beats: number;
-};
-export type ShotTiming = TimedShotTiming | BeatShotTiming;
-export type DirectionTimeline = {
-  fps: number;
-  song: string | null;
-  songGrid: {
-    beatSec: (beat: number) => number;
-    beatAt: (sec: number) => number;
-    beatsPerBar: number;
-  } | null;
-  leadFrames: number;
-  timings: Map<string, ShotTiming>;
-};
-export type LyricPlacementEntry = {
-  key: string;
-  section: string;
-  text: string;
-  singer: readonly string[];
-} & (
-  | {
-      start: number;
-      end: number;
-      set: boolean;
-    }
-  | {
-      start: null;
-      end: null;
-      set: false;
-    }
-);
-export type Voice = {
-  id: string;
-  description: string;
-};
-export type Character = {
-  name: string;
-  promptDepiction: string;
-  description: string;
-  voice?: Voice;
-  figure?: false;
-};
-export type Prop = {
-  name: string;
-  promptDepiction: string;
-  description: string;
-};
-type Location$1 = {
-  name: string;
-  description: string;
-  landmarks: Record<string, Landmark>;
-  views: LocationViews;
-};
-export type LocationViews = {
-  front: LocationView;
-} & {
-  [V in ImagedView]?: LocationView;
-};
-export type LocationView = {
-  holds: readonly string[];
-};
-export type Landmark = {
-  name: string;
-  promptDepiction: string;
-  description: string;
-};
-export type Framing = "wide" | "medium" | "close" | "insert";
-export type Setup = {
-  name: string;
-  description: string;
-  location: string;
-  framing: Framing;
-  holds: readonly string[];
-} & (
-  | {
-      within: string;
-      view?: never;
-    }
-  | {
-      within?: null;
-      view: View;
-    }
-);
-export type LocationIdOf<D> = D extends {
-  locations: infer L;
-}
-  ? Extract<keyof L, string>
-  : string;
-export type ViewsOf<D, L> = D extends {
-  locations: infer M;
-}
-  ? L extends keyof M
-    ? M[L] extends {
-        views: infer V;
-      }
-      ? Extract<keyof V, View>
-      : View
-    : View
-  : View;
-export type BriefSource = {
-  span: string;
-  keep?: readonly string[];
-  drop?: readonly string[];
-};
-export type DirectionBrief = {
-  logline: string;
-  hook?: string;
-  audience?: string;
-  tone?: string;
-  look?: string;
-  outOfScope?: readonly string[];
-  tolerances?: readonly string[];
-  source?: BriefSource;
-};
-export type DirectionFormat = {
-  fps: number;
-  size: CanvasBudget;
-};
-export type ResolvedDirectionFormat = {
-  fps: number;
-  size: CanvasBudget & {
-    base: CanvasSize;
-  };
-};
-export type DirectionPolicy = {
-  format: DirectionFormat;
-  lang: LanguageTag;
-  fonts?: readonly string[];
-  song?: string;
-};
-export type NarrativeShot = Omit<ArcItem<string>, "synopsis" | "duration"> & {
-  kind?: "shot";
-  action: string;
-  setup: string;
-  duration?: number;
-  beats?: number;
-  script?: readonly ScriptLine[];
-  telop?: readonly string[];
-  lineup: readonly string[];
-  lineupTo?: readonly string[];
-  passing?: readonly string[];
-  props?: readonly string[];
-  join?: ShotJoin;
-  cutin?: Cutin;
-  coverage?: true;
-};
-export type Cutin = {
-  setup: string;
-  lineup: readonly string[];
-  lineupTo?: readonly string[];
-  passing?: readonly string[];
-  props?: readonly string[];
-  join?: ShotJoin;
-};
-export type GraphicShot = Omit<
-  NarrativeShot,
-  "kind" | "setup" | "lineup" | "lineupTo" | "passing" | "props" | "join" | "coverage"
-> & {
-  kind: "graphic";
-  cutin?: Cutin;
-};
-export type AsideShot = {
-  kind: "aside";
-  id: string;
-  label: string;
-  duration?: number;
-  beats?: number;
-  telop?: readonly string[];
-};
-export type Shot = NarrativeShot | GraphicShot | AsideShot;
-export type DirectionNode = {
-  id?: string;
-  role?: string;
-  synopsis?: string;
-  lens: string;
-  pleasure: Pleasure;
-  shots?: Shot[];
-  sequences?: DirectionNode[];
-};
-export type Singer = string | readonly [string, ...string[]];
-export type LyricLine =
-  | string
-  | {
-      text: string;
-      singer: Singer;
-    };
-export type LyricSection = {
-  label: string;
-  singer: Singer;
-  lines: readonly LyricLine[];
-};
-export type DirectionLyrics = readonly LyricSection[];
-export type Direction = {
-  brief: DirectionBrief;
-  characters: Record<string, Character>;
-  props?: Record<string, Prop>;
-  locations: Record<string, Location$1>;
-  setups: Record<string, Setup>;
-  narrator?: Voice;
-  lenses?: LensSpec<string>[];
-  policy: DirectionPolicy;
-  lyrics?: DirectionLyrics;
-  waivers?: Record<string, string>;
-  sequence: DirectionNode;
-};
-export type ShotIdOf<D> = DirectionIdTuple<D>[number];
-export declare function deriveShotHinges(
-  direction: Direction,
-  action: string,
-  setupId: string,
-  propIds: readonly string[],
-): {
-  name: string;
-  notInSet: boolean;
-}[];
-export interface DirectionIndex {
-  format: ResolvedDirectionFormat;
-  typography: Typography;
-  timeline: DirectionTimeline;
-  lyrics: LyricPlacementEntry[] | null;
-  durationById: Map<string, number | null>;
-  actionById: Map<string, string>;
-  hingeById: Map<string, ReturnType<typeof deriveShotHinges>>;
-  setupById: Map<string, string>;
-  framingById: Map<string, Framing>;
-  locationById: Map<string, string>;
-  scriptById: Map<string, readonly ScriptLine[]>;
-  lineupById: Map<string, readonly string[]>;
-  lineupToById: Map<string, readonly string[]>;
-  passingById: Map<string, readonly string[]>;
-  continuedById: Map<
-    string,
-    {
-      main?: string;
-      cutin?: string;
-    }
-  >;
-  timeJumpIds: Set<string>;
-  graphicIds: Set<string>;
-  coverageIds: Set<string>;
-  cutinById: Map<string, Cutin>;
-  cutinFrameById: Map<
-    string,
-    {
-      framing: Framing;
-      location: string;
-    }
-  >;
-  asideIds: Set<string>;
-  labelById: Map<string, string>;
-  referenceShapeById: Map<string, ReferenceShape>;
-}
-declare const DIRECTION_KEY: unique symbol;
-export type DirectionHandle<D> = DirectionIndex & {
-  readonly __direction?: D;
-};
-export type DirectionEntry<D> = D & {
-  readonly [DIRECTION_KEY]: DirectionHandle<D>;
-};
-export declare function defineDirection<const D extends DirectionInput>(
-  direction: D & ConstrainIds<D> & NoInfer<ConstrainKnownFields<D, DirectionInput>>,
-): DirectionEntry<D>;
-export type StageShotStarter<D, TStage extends ShotStage> = <TId extends string>(
-  id: StepId<D, DirectionIdTuple<D>, TId, "shot", true>,
-  build: (
-    ctx: StageShotContext<ScriptOf<D, TId>, LineupOf<D, TId>, LineupToOf<D, TId>, CutinOf<D, TId>> &
-      ShotSongOf<D> & {
-        shot: StageShots<never>;
-      },
-  ) => ReturnType<ShotFunction>,
-) => StartChain<D, TId, TStage>;
-export type StageGraphicShotStarter<D, TStage extends ShotStage> = <TId extends string>(
-  id: StepId<D, DirectionIdTuple<D>, TId, "graphicShot", true>,
-  build: (
-    ctx: GraphicShotContext<ScriptOf<D, TId>, CutinOf<D, TId>> &
-      ShotSongOf<D> & {
-        shot: StageShots<never>;
-      },
-  ) => ReturnType<ShotFunction>,
-) => StartChain<D, TId, TStage>;
-export type StagePendingShotStarter<D, TStage extends ShotStage> = <TId extends string>(
-  id: StepId<D, DirectionIdTuple<D>, TId, "pendingShot", true>,
-) => StartChain<D, TId, TStage>;
-export type StageAsideShotStarter<D> = <TId extends string>(
-  id: StepId<D, DirectionIdTuple<D>, TId, "asideShot", true>,
-) => StartChain<D, TId, "animatic">;
-export type VideoAsideShotStarter<D> = <TId extends string>(
-  id: StepId<D, DirectionIdTuple<D>, TId, "asideShot", true>,
-  build: (ctx: AsideShotContext & ShotSongOf<D>) => ReturnType<ShotFunction>,
-) => StartChain<D, TId, "video">;
-export type StartChain<D, TId extends string, TStage extends ShotStage> = StageChain<
-  D,
-  StepRest<DirectionIdTuple<D>, TId>,
-  StepIds<DirectionIdTuple<D>, TId>,
-  TStage
->;
-export type MapIds<
-  S extends readonly {
-    id: string;
-  }[],
-> = {
-  [K in keyof S]: S[K]["id"];
-};
-export type NodeIdTuple<N> = N extends {
-  shots: infer S extends readonly {
-    id: string;
-  }[];
-}
-  ? MapIds<S>
-  : N extends {
-        sequences: infer Q extends readonly unknown[];
-      }
-    ? FlattenNodeIds<Q>
-    : [];
-export type FlattenNodeIds<
-  Q extends readonly unknown[],
-  Acc extends string[] = [],
-> = Q extends readonly [infer H, ...infer T extends readonly unknown[]]
-  ? FlattenNodeIds<T, [...Acc, ...NodeIdTuple<H>]>
-  : Acc;
-export type DirectionIdTuple<D> = D extends {
-  sequence: infer Root;
-}
-  ? NodeIdTuple<Root>
-  : never;
-export type NodeShotTuple<N> = N extends {
-  shots: infer S extends readonly {
-    id: string;
-  }[];
-}
-  ? S
-  : N extends {
-        sequences: infer Q extends readonly unknown[];
-      }
-    ? FlattenNodeShots<Q>
-    : [];
-export type FlattenNodeShots<
-  Q extends readonly unknown[],
-  Acc extends readonly {
-    id: string;
-  }[] = [],
-> = Q extends readonly [infer H, ...infer T extends readonly unknown[]]
-  ? FlattenNodeShots<T, [...Acc, ...NodeShotTuple<H>]>
-  : Acc;
-export type DirectionShotTuple<D> = D extends {
-  sequence: infer Root;
-}
-  ? NodeShotTuple<Root>
-  : never;
-export type ShotOf<D, TId extends string> = Extract<
-  DirectionShotTuple<D>[number],
-  {
-    id: TId;
-  }
->;
-export type ScriptOf<D, TId extends string> = [ShotOf<D, TId>] extends [never]
-  ? readonly ScriptLine[]
-  : ShotOf<D, TId> extends {
-        script: infer S extends readonly ScriptLine[];
-      }
-    ? S
-    : readonly [];
-export type LineupOf<D, TId extends string> = [ShotOf<D, TId>] extends [never]
-  ? readonly string[]
-  : ShotOf<D, TId> extends {
-        lineup: infer L extends readonly string[];
-      }
-    ? L
-    : readonly [];
-export type LineupToOf<D, TId extends string> = [ShotOf<D, TId>] extends [never]
-  ? readonly string[] | null
-  : ShotOf<D, TId> extends {
-        lineupTo: infer L extends readonly string[];
-      }
-    ? L
-    : null;
-export type CutinOf<D, TId extends string> = [ShotOf<D, TId>] extends [never]
-  ? StageCutinContext | null
-  : ShotOf<D, TId> extends {
-        cutin: infer C;
-      }
-    ? StageCutinContext<
-        C extends {
-          lineup: infer L extends readonly string[];
-        }
-          ? L
-          : readonly [],
-        C extends {
-          lineupTo: infer L extends readonly string[];
-        }
-          ? L
-          : null
-      >
-    : null;
-export type Head<Ids extends readonly string[]> = Ids extends readonly [
-  infer A extends string,
-  ...string[],
-]
-  ? A
-  : never;
-export type Tail<Ids extends readonly string[]> = Ids extends readonly [
-  string,
-  ...infer R extends string[],
-]
-  ? R
-  : [];
-/**
- * The shot values a stage `build` receives, injected from the direction. `framing` and `location` are
- * read through the shot's `setup`.
- */
-export type StageShotContext<
-  S extends readonly ScriptLine[],
-  L extends readonly string[] | null = readonly string[] | null,
-  LT extends readonly string[] | null = readonly string[] | null,
-  C extends StageCutinContext | null = StageCutinContext | null,
-> = {
-  duration: number;
-  setup: string;
-  framing: Framing;
-  location: string;
-  script: ShotScript<S>;
-  lineup: L;
-  lineupTo: LT;
-  cutin: C;
-};
-/**
- * The second camera frame over a shot, as a build receives it: the direction's `cutin` with its
- * `framing` and `location` read through its setup, and its lineup pair handed over unchanged.
- */
-export type StageCutinContext<
-  L extends readonly string[] = readonly string[],
-  LT extends readonly string[] | null = readonly string[] | null,
-> = {
-  setup: string;
-  framing: Framing;
-  location: string;
-  lineup: L;
-  lineupTo: LT;
-};
-/**
- * The shot values a GRAPHIC build receives.
- */
-export type GraphicShotContext<
-  S extends readonly ScriptLine[],
-  C extends StageCutinContext | null = StageCutinContext | null,
-> = {
-  duration: number;
-  script: ShotScript<S>;
-  cutin: C;
-};
-/**
- * `beat(n)`: the second, from the shot's head, of its `n`th beat — read off the song's own grid, so a
- * beat lands on the same frame whichever shot counts to it. Only a direction with `policy.song` has
- * one.
- */
-export type ShotClockContext = {
-  beat: (n: number) => number;
-};
-export type ShotClockOf<D> = D extends {
-  policy: {
-    song: string;
-  };
-}
-  ? ShotClockContext
-  : {};
-/**
- * `lyrics`: the lyric lines the shot hears, each with the `characters` ids singing it and its
- * seconds from the shot's head — where the song take sings it. A line sung from before the shot
- * starts at 0; one sung past its end runs past it. Only a direction with `lyrics` has them.
- */
-export type ShotLyricsContext = {
-  lyrics: readonly {
-    text: string;
-    singer: readonly string[];
-    start: number;
-    end: number;
-  }[];
-};
-export type ShotLyricsOf<D> = D extends {
-  lyrics: object;
-}
-  ? ShotLyricsContext
-  : {};
-export type ShotSongOf<D> = ShotClockOf<D> & ShotLyricsOf<D>;
-/**
- * The shot values an ASIDE build receives. The four fields describing a camera view are absent, not
- * blank. Only the video builds an aside.
- */
-export type AsideShotContext = {
-  duration: number;
-  label: string;
-};
-export type IsAsideShot<D, Id extends string> =
-  ShotOf<D, Id> extends {
-    kind: "aside";
-  }
-    ? true
-    : false;
-export type IsGraphicShot<D, Id extends string> =
-  ShotOf<D, Id> extends {
-    kind: "graphic";
-  }
-    ? true
-    : false;
-export type NarrativeIdOf<D, Id extends string> = [ShotOf<D, Id>] extends [never]
-  ? Id
-  : IsAsideShot<D, Id> extends true
-    ? never
-    : IsGraphicShot<D, Id> extends true
-      ? never
-      : Id;
-export type GraphicIdOf<D, Id extends string> = [ShotOf<D, Id>] extends [never]
-  ? Id
-  : IsGraphicShot<D, Id> extends true
-    ? Id
-    : never;
-export type ArcIdOf<D, Id extends string> = [ShotOf<D, Id>] extends [never]
-  ? Id
-  : IsAsideShot<D, Id> extends true
-    ? never
-    : Id;
-export type AsideIdOf<D, Id extends string> = [ShotOf<D, Id>] extends [never]
-  ? Id
-  : IsAsideShot<D, Id> extends true
-    ? Id
-    : never;
-/**
- * A chain that has not yet reached the final direction shot carries this branded string as `__complete`
- * instead of `true`, so returning it from `timeline` fails with a message naming the first gap.
- */
-export type ChainIncomplete<Missing extends string> =
-  `konte: shot chain is missing shot "${Missing}" — keep calling .nextShot until every direction shot is covered`;
-export type ChainComplete<TRest extends readonly string[]> = TRest extends readonly []
-  ? true
-  : ChainIncomplete<Head<TRest>>;
-export type StepKind = "shot" | "graphicShot" | "pendingShot" | "asideShot";
-export type FitsKind<D, TId extends string, K extends StepKind> = K extends "shot"
-  ? NarrativeIdOf<D, TId>
-  : K extends "graphicShot"
-    ? GraphicIdOf<D, TId>
-    : K extends "pendingShot"
-      ? ArcIdOf<D, TId>
-      : AsideIdOf<D, TId>;
-export type StepCall<TStart extends boolean, K extends StepKind> = TStart extends true
-  ? K
-  : `.next${Capitalize<K>}`;
-export type KindOf<D, TId extends string> =
-  IsAsideShot<D, TId> extends true
-    ? ["an aside", "asideShot"]
-    : IsGraphicShot<D, TId> extends true
-      ? ["a graphic", "graphicShot"]
-      : ["a narrative", "shot"];
-export type HoldCall<
-  TStart extends boolean,
-  D,
-  TId extends string,
-> = `${StepCall<TStart, IsAsideShot<D, TId> extends true ? "asideShot" : "pendingShot">}("${TId}")`;
-/**
- * The `id` a step takes: `TId` itself when it is the direction's next shot and of the step's kind,
- * else a message naming the fix, so the type error reads as the instruction.
- */
-export type StepId<
-  D,
-  TRest extends readonly string[],
-  TId extends string,
-  K extends StepKind,
-  TStart extends boolean,
-> =
-  TId extends Head<TRest>
-    ? [FitsKind<D, TId, K>] extends [never]
-      ? `konte: shot "${TId}" is ${KindOf<D, TId>[0]} shot — place it with ${StepCall<TStart, KindOf<D, TId>[1]>}("${TId}")`
-      : TId
-    : TId extends TRest[number]
-      ? `konte: direction.ts places shot "${Head<TRest>}" before "${TId}" — add ${HoldCall<TStart, D, Head<TRest>>} ahead of this step`
-      : TId extends DirectionIdTuple<D>[number]
-        ? `konte: direction.ts places shot "${TId}" earlier — move this step up to its place`
-        : `konte: shot "${TId}" is not in direction.ts — remove this step`;
-export type StepRest<TRest extends readonly string[], TId extends string> =
-  TId extends Head<TRest> ? Tail<TRest> : TId extends TRest[number] ? After<TRest, TId> : TRest;
-export type After<TRest extends readonly string[], TId extends string> = TRest extends readonly [
-  infer A extends string,
-  ...infer R extends string[],
-]
-  ? A extends TId
-    ? R
-    : After<R, TId>
-  : [];
-export type StepIds<TRest extends readonly string[], TId extends string> = TId extends TRest[number]
-  ? TId
-  : never;
-/**
- * A stage's shot list, built by walking the direction with `.nextShot` / `.nextPendingShot`. The
- * injected `shot(firstId, …)` or `pendingShot(firstId)` starts it (id pinned to the first shot); each
- * step mints the *successor* shot — its id is computed from the direction, never passed — and hands
- * every shot placed so far to the build as `shot`. `timeline` must return a chain whose `__complete` is
- * `true`, which only holds once the last shot is reached, so order and full coverage are both
- * enforced by the type. `__shotIds` accumulates the covered ids so timeline soundtrack anchors are
- * checked against them. No terminal call: the engine reads `__shots` directly.
- */
-export interface StageChain<
-  D,
-  TRest extends readonly string[],
-  TIds extends string,
-  TStage extends ShotStage,
-> {
-  readonly __complete: ChainComplete<TRest>;
-  readonly __shots: readonly AnyShotInput[];
-  readonly __shotIds: TIds;
-  nextShot<TId extends string>(
-    id: StepId<D, TRest, TId, "shot", false>,
-    build: (
-      ctx: StageShotContext<
-        ScriptOf<D, TId>,
-        LineupOf<D, TId>,
-        LineupToOf<D, TId>,
-        CutinOf<D, TId>
-      > &
-        ShotSongOf<D> & {
-          shot: StageShots<TIds>;
-        },
-    ) => ReturnType<ShotFunction>,
-  ): StageChain<D, StepRest<TRest, TId>, TIds | StepIds<TRest, TId>, TStage>;
-  nextGraphicShot<TId extends string>(
-    id: StepId<D, TRest, TId, "graphicShot", false>,
-    build: (
-      ctx: GraphicShotContext<ScriptOf<D, TId>, CutinOf<D, TId>> &
-        ShotSongOf<D> & {
-          shot: StageShots<TIds>;
-        },
-    ) => ReturnType<ShotFunction>,
-  ): StageChain<D, StepRest<TRest, TId>, TIds | StepIds<TRest, TId>, TStage>;
-  nextPendingShot<TId extends string>(
-    id: StepId<D, TRest, TId, "pendingShot", false>,
-  ): StageChain<D, StepRest<TRest, TId>, TIds | StepIds<TRest, TId>, TStage>;
-  nextAsideShot<TId extends string>(
-    id: StepId<D, TRest, TId, "asideShot", false>,
-    ...build: TStage extends "video"
-      ? [build: (ctx: AsideShotContext & ShotSongOf<D>) => ReturnType<ShotFunction>]
-      : []
-  ): StageChain<D, StepRest<TRest, TId>, TIds | StepIds<TRest, TId>, TStage>;
-}
-/**
- * The structural witness a stage's `timeline.shots` requires: a chain that reached the end.
- */
-export type StageTerminal<TIds extends string = string> = {
-  readonly __complete: true;
-  readonly __shots: readonly AnyShotInput[];
-  readonly __shotIds: TIds;
-};
-/**
- * A stage `timeline` always returns an object: the completed shot chain under `shots` (a bare `[]`
- * for an empty or not-yet-authored stage), plus optional timeline-spanning `soundtracks` whose
- * anchors are checked against the shots' ids.
- */
-export type StageTimelineReturn<Ids extends string = string, D = unknown> = {
-  shots: StageTerminal<Ids> | readonly never[];
-  soundtracks?: ReadonlyArray<SoundtrackEntry<NoInfer<Ids>>>;
-  overlay?: (ctx: OverlayContext<D>) => React.ReactElement;
-};
-/**
- * The `setups` roster ids this direction declares — the only keys a plate may be filed under.
- */
-export type SetupIdOf<D> = D extends {
-  setups: infer S;
-}
-  ? Extract<keyof S, string>
-  : string;
-/**
- * One plate as `plates` returns it: the picture of that frame with nobody in it.
- */
-export type AnimaticPlate = MediaAsset<"image">;
-/**
- * The plates a `plates` callback may return: one per shared camera position, keyed by its `setups`
- * roster id. Partial — a setup only one shot names has nothing to hold together and owes none.
- */
-export type AnimaticPlates<D> = Partial<Record<SetupIdOf<D>, AnimaticPlate>>;
-export interface DefineAnimaticOptions<
-  D = unknown,
-  Ids extends string = string,
-  TPlates extends AnimaticPlates<D> = AnimaticPlates<D>,
-> {
-  plates?: (args: { format: VideoFormat }) => TPlates;
-  timeline: (args: {
-    format: VideoFormat;
-    shot: StageShotStarter<D, "animatic">;
-    graphicShot: StageGraphicShotStarter<D, "animatic">;
-    pendingShot: StagePendingShotStarter<D, "animatic">;
-    asideShot: StageAsideShotStarter<D>;
-    plates: TPlates;
-  }) => StageTimelineReturn<Ids, D>;
-}
-/**
- * The animatic: the storyboard laid on the direction's clock, with the shot's lines sounding over
- * it. Each shot returns a `<Composition>` whose keyframes are `<Panel>`s and whose spoken lines are
- * `<Audio>`; konte derives the shot's mixed-down `#stem` from those cues, clamped to the shot, and
- * the video stage takes both the keyframes and the stem as its inputs.
- */
-export declare function defineAnimatic<
-  const D,
-  Ids extends string = string,
-  TPlates extends AnimaticPlates<D> = AnimaticPlates<D>,
->(
-  direction: DirectionEntry<D>,
-  opts: DefineAnimaticOptions<D, Ids, TPlates>,
-): AnimaticDefinition & AnimaticRef;
-/**
- * A board shot's mix of lines no mouth in its frame speaks — `animatic.shot(id).narrationStem`, or
- * `.offFrameStem` for a character the frame does not hold. Only `<Audio>` takes it.
- */
-export interface HeardStem {
-  readonly src: string;
-  readonly __kind?: "heardStem";
-}
-/**
- * A timeline-spanning audio bed / music track. Placed in the `soundtracks` array of the
- * `timeline()` return — not inside a shot composition. `from`/`until` anchor the span to shot
- * positions (shot-internal seconds, resolved to absolute time at render via accumulated actual
- * durations). Beds loop to fill their span and may overlap (each is its own muxed track).
- */
-export declare function soundtrack<const TId extends string = never>(
-  id: string,
-  src: MediaAsset<"audio">,
-  options: SoundtrackOptions<TId>,
-): SoundtrackEntry<TId>;
-/**
- * What a stage's `overlay` build receives, on the timeline's clock: `duration` is the timeline's; on
- * a direction with `policy.song`, `beat(n)` is the second of the song's `n`th beat, and on one with
- * `lyrics`, `lyrics` every placed line.
- *
- * The overlay is the one picture layer a timeline lays over every shot — lyrics sung across a cut,
- * a title, a credit — the picture twin of `soundtracks`. Its build returns a `<Composition>` of text,
- * images and animation (no `<Video>`, no `<Audio>`), so an entrance that starts in one shot carries
- * on through the cut. The shot accepts sign it off; once they all stand, an overlay changed after
- * them is reviewed on its own, at `<stage>:timeline#overlay`.
- */
-export type OverlayContext<D = unknown> = {
-  duration: number;
-} & ShotSongOf<D>;
-/**
- * One already-placed shot's assets by name. Each accessor names the media kind it expects and checks
- * it against what that shot declared: an unknown name, a kind mismatch, or an undeveloped
- * (pendingShot) target throws while the definition loads.
- */
-export interface ShotHandle {
-  video(assetName: string): MediaAsset<"video">;
-  image(assetName: string): MediaAsset<"image">;
-  audio(assetName: string): MediaAsset<"audio">;
-}
-/**
- * The `shot` accessor every stage build receives — any shot the chain has ALREADY placed, by id.
- * `TIds` is the chain's covered-id cursor, so a later shot, an unknown id, and the shot being built
- * are all type errors. A video shot normally references the animatic, not a prior video shot; to
- * share an asset with a shot that is not downstream of it, hoist it to a timeline or reference asset
- * (which stays in scope).
- */
-export type StageShots<TIds extends string = string> = (shotId: TIds) => ShotHandle;
-/**
- * What the video's `thumbnail.compose` receives: the working canvas, `shot`, every shot the timeline
- * placed, by id, and `frame`, the cut at `thumbnail.at`.
- */
-export interface ThumbnailContext<TIds extends string = string> {
-  format: VideoFormat;
-  shot: StageShots<TIds>;
-  frame: MediaAsset<"image">;
-}
-/** The video's thumbnail: `at`, `compose`, or both. */
-export interface ThumbnailSpec<TIds extends string = string> {
-  at?: number;
-  compose?: (ctx: ThumbnailContext<TIds>) => React.ReactElement;
-}
-/**
- * The video's export wiring. It carries no delivery `size` — the delivery resolution is
- * `direction.policy.format.size.delivery`; here the author only wires HOW to reach it (the upscaler).
- * Provide `delivery.upscale` iff the direction declares a `size.delivery`.
- */
-export interface DefineVideoExport {
-  delivery?: {
-    upscale: DeliveryUpscaleFn;
-  };
-  renditions?: readonly Rendition[];
-}
-export interface DefineVideoOptions<D = unknown, Ids extends string = string> {
-  export?: DefineVideoExport;
-  timeline: (args: {
-    format: VideoFormat;
-    shot: StageShotStarter<D, "video">;
-    graphicShot: StageGraphicShotStarter<D, "video">;
-    pendingShot: StagePendingShotStarter<D, "video">;
-    asideShot: VideoAsideShotStarter<D>;
-  }) => StageTimelineReturn<Ids, D>;
-  thumbnail?: ThumbnailSpec<NoInfer<Ids>> | false;
-}
-export declare function defineVideo<const D, Ids extends string = string>(
-  direction: DirectionEntry<D>,
-  opts: DefineVideoOptions<D, Ids>,
-): VideoDefinition;
-/**
- * The line as one model has to be spelled it: `respell(script.ane[0], "かあちゃん、飴玉ちょうだい。")`
- * returns the second string and files it as standing for the first.
- *
- * The respelling is written at the take that needs it: two takes of one line may spell it
- * differently, and swapping a speech model never touches `direction.ts`, which keeps the words a
- * subtitle and every review surface show. The voiced check then accepts either spelling, the mix
- * reads the cue as that line's voice, and the prompt check skips it as the line quoted verbatim.
- * No hash reads it.
- */
-export declare function respell(line: string, as: string): string;
-export declare function isAsideShot(shot: Shot): shot is AsideShot;
-export declare function isGraphicShot(shot: Shot): shot is GraphicShot;
-/**
- * Apply an upscale adapter to its inputs, returning the definition (AssetDefinition). Used
- * inside `export.delivery.upscale` to wire konte's injected inputs into the chosen adapter:
- *
- *   upscale: ({ video }) => upscale(adapters.ggenRelayVsrUpscale, { video }),
- *
- * The adapter's input names drive completion, so you only pass what that upscaler takes.
- *
- * An adapter whose `allowedIn` lacks `upscale` is refused.
- */
-export declare function upscale<A extends AnyAssetAdapter>(
-  adapter: A,
-  given: AdapterInputs<A>,
-): AssetDefinition;
-/**
- * The adapter assigned to each production step, one member per use the workspace's
- * `konte.config.json` assigns. The workspace's generated `.konte/assigned.ts` declares them.
- */
-export interface AssignedAdapters {}
-/** `assigned.imageDesign` is the adapter `konte adapter assign` gave `image.design`. */
-export declare const assigned: AssignedAdapters;
-/**
- * A cross-input constraint the adapter's schema cannot express (H3's `<Picture N>` ordinals). It is
- * handed the resolved inputs keyed by input name — caller value, default or format-derived, with an
- * omitted one absent — and returns why it rejects them, or nothing when they pass. Must be pure and
- * deterministic: a media value is a `__konte:…__` placeholder during discovery and a file path
- * during a render, and only its presence is the same in both.
- */
-export type AdapterValidator = ((
-  inputs: Readonly<Record<string, unknown>>,
-  context?: AdapterValidatorContext,
-) => string | undefined) & {
-  inputs?: readonly string[];
-};
-/**
- * The adapter's own shape: `promptInput` is the name of its one `"prompt"` input, undefined when it
- * declares none or several.
- */
-export type AdapterValidatorContext = {
-  promptInput?: string;
-};
-/**
- * The value (or values) an input carries when it is not set — an empty string, a `"Auto"` menu
- * entry, the space a workflow leaves in a negative prompt. An absent input is always unset.
- */
-export type UnsetValue = string | number | boolean | readonly (string | number | boolean)[];
-/**
- * An equality match over other resolved inputs. It holds when every entry does.
- */
-export type InputMatch = Readonly<Record<string, string | number | boolean>>;
-export interface InertInputsSpec {
-  inputs: Readonly<Record<string, UnsetValue>>;
-  when?: InputMatch;
-  whenNot?: InputMatch;
-  whenUnset?: Readonly<Record<string, UnsetValue>>;
-  reason: string;
-  fix: string;
-}
-/**
- * Rejects an input the model will not read in the configuration it was given: a negative prompt
- * under a sampler running at CFG 1, a preset menu overridden by a prose description. Nothing fails
- * at generation time — the take comes back as if the input had never been written.
- */
-export declare function inertInputs(spec: InertInputsSpec): AdapterValidator;
-export interface RequireOneOfSpec {
-  inputs: Readonly<Record<string, UnsetValue>>;
-  reason: string;
-}
-/**
- * Rejects a combination in which nothing supplies something the model requires. Each input alone is
- * optional — it is their all being unset that the model rejects.
- */
-export declare function requireOneOf(spec: RequireOneOfSpec): AdapterValidator;
-/**
- * The slots one prompt tag numbers, in the order the model numbers them. A plain array is
- * exhaustive: every wired slot has to be named. `exhaustive: false` drops that half — either because
- * naming a reference is the author's call (Qwen Image Edit's `image 1` need not appear in a
- * local-edit delta), or because the count is only a ceiling (a silent reference clip carries no
- * `<Audio N>`).
- */
-export type PromptTagSlots =
-  | readonly string[]
-  | {
-      slots: readonly string[];
-      exhaustive: false;
-    };
-export interface PromptReferenceTagsSpec {
-  prompt?: string;
-  form?: "bracketed" | "bare";
-  tags: Readonly<Record<string, PromptTagSlots>>;
-}
-/**
- * Rejects a prompt whose reference ordinals do not match the references actually wired.
- *
- * A model that tags its references by ordinal (`<Picture N>`) numbers them by the order the wired
- * ones survive, not by slot — so an ordinal with nothing behind it silently lands on another
- * reference. Slots of one numbered family must also fill upward, since a gap renumbers everything
- * above it.
- */
-export declare function promptReferenceTags(spec: PromptReferenceTagsSpec): AdapterValidator;
-/**
- * Which decode the adapter runs. R2V and R2I always take the six sections; R2A takes them only when
- * a reference is wired, and three named fields when none is.
- */
-export type MinimaxH3Mode = "r2i" | "r2a" | "r2v";
-export interface MinimaxH3PromptSpec {
-  mode: MinimaxH3Mode;
-  prompt?: string;
-  length?: string;
-  references?: readonly string[];
-}
-/**
- * The model reads six named fields (three on a bare R2A) and everything else as prose. Written for
- * a prompt the adapter's `structure` assembles: the section headers, the task-type brackets, the
- * `[Shot N]` numbering and the cut-time format are rendered, so what is checked here is what the
- * author writes inside them, and what spans sections.
- */
-export declare function minimaxH3Prompt(spec: MinimaxH3PromptSpec): AdapterValidator;
-export declare const minimaxH3Dialogue: RegExp;
-export type SourceScene = {
-  at: string;
-  place: string;
-  present: readonly string[];
-  change: string;
-  interior?: boolean;
-  continues?: boolean;
-};
-export type SourceLook = {
-  of: string;
-  at: string;
-  text: string;
-};
-export type SourcePanelText =
-  | {
-      kind: "balloon" | "thought";
-      by: string | null;
-      text: string;
-    }
-  | {
-      kind: "caption" | "sfx" | "sign";
-      text: string;
-    };
-export type SourcePanel = {
-  picture: string;
-  text: readonly SourcePanelText[];
-};
-export type SourceChunk<C extends string = string, S extends string = string> = {
-  readonly chunk: C;
-  readonly scenes: Readonly<Record<S, SourceScene>>;
-  readonly looks: readonly SourceLook[];
-  readonly pages?: Readonly<Record<string, readonly SourcePanel[]>>;
-  readonly notes?: string;
-};
-export type PagesOf<C extends string> = C extends `${infer V}.b${number}`
-  ? {
-      pages: Readonly<Record<`${V}.p${number}`, readonly SourcePanel[]>>;
-    }
-  : {
-      pages?: never;
-    };
-export type SceneKeys<C extends string, S> = {
-  [K in keyof S]: K extends `${C}.s${number}` ? SourceScene : never;
-};
-export declare function defineSourceChunk<
-  const C extends string,
-  const S extends Record<string, SourceScene>,
->(
-  digest: {
-    chunk: C;
-    scenes: S & SceneKeys<C, S>;
-    looks?: readonly SourceLook[];
-    notes?: string;
-  } & PagesOf<C>,
-): SourceChunk<C, Extract<keyof S, string>>;
-export type ReferenceAssetMap = Record<string, MediaAsset<MediaKind>>;
-/**
- * The ref surface: `reference.character` / `reference.bgm`, each a MediaAsset placeholder
- * typed to the media kind its asset() produced.
- */
-export type ReferenceRef<TAssets extends ReferenceAssetMap> = {
-  readonly [K in keyof TAssets]: TAssets[K];
-};
-/**
- * `reference.view.<locationId>.<view>`: per location, the image of each view it declares other than
- * `front`, which is `reference.<locationId>` itself.
- */
-export type ReferenceViewRef<D> = {
-  readonly [L in LocationIdOf<D>]: {
-    readonly [V in Exclude<ViewsOf<D, L>, "front">]: MediaAsset<"image">;
-  };
-};
-/**
- * The view images a `views` callback may return: per location, one image per view it declares other
- * than `front`, which is the location's own `reference:<id>`.
- */
-export type ReferenceViews<D> = {
-  [L in LocationIdOf<D>]?: {
-    [V in Exclude<ViewsOf<D, L>, "front">]?: MediaAsset<"image">;
-  };
-};
-export interface DefineReferenceOptions<TAssets extends ReferenceAssetMap, D = unknown> {
-  references: (args: { format: VideoFormat }) => TAssets;
-  views?: (args: { format: VideoFormat; reference: ReferenceRef<TAssets> }) => ReferenceViews<D>;
-}
-/**
- * Declares the reference stage: the direction, then `references` (a flat callback returning a named
- * map of asset()s) and `views`. The returned object IS both the ReferenceDefinition (loaded by konte)
- * and the ref used by animatic/video to fabricate `reference:<name>` placeholders, with
- * `reference.view` holding the view images the direction's locations declare.
- *
- * The direction is taken for its typesetting (`policy.lang` + `policy.fonts`) and for the canvas
- * each sheet is sized off: its long edge, at the shape the asset's roster asks for
- * (`deriveReferenceSize`); a view image takes its location's. An adapter's `width`/`height` are
- * therefore filled in like a stage's; passing them overrides.
- */
-export declare function defineReference<const D, TAssets extends ReferenceAssetMap>(
-  direction: DirectionEntry<D>,
-  opts: DefineReferenceOptions<TAssets, D>,
-): ReferenceDefinition &
-  ReferenceRef<TAssets> & {
-    readonly view: ReferenceViewRef<D>;
-  };
-/**
- * What a patch file's callback receives. `source` is the variant being patched, as a MediaAsset
- * whose placeholder is the variant's own address, so the adapter sees exactly the take named by the
- * file, never whatever currently resolves. Its kind is the type argument, so the take can be fed to a
- * typed adapter input.
- */
-export interface PatchContext<TKind extends MediaKind> {
-  source: MediaAsset<TKind>;
-}
-/**
- * The steps a patch declared, and which one is its output. `assets` are addressed
- * `<stage>:patch.<sourceVariantId>.<name>`; the output's definition is what lands as a new variant
- * at the source's own address.
- */
-export interface PatchBuild {
-  assets: Record<string, AssetDefinition>;
-  outputName: string;
-  prompts?: readonly PromptOccurrence[];
-  pins?: readonly PinOccurrence[];
-}
-export interface PatchDefinition {
-  build(ctx: PatchBuildContext): PatchBuild;
-}
-export interface PatchBuildContext {
-  stage: AssetStage;
-  sourceAddress: string;
-  sourceVariantId: string;
-  format?: BuildFormat;
-}
-/**
- * Declares a correction to one generated variant, authored in `patches/<variantId>.ts`. The
- * callback runs like a stage's `timeline()`: it declares steps with `asset(...)` and returns the
- * one that is the correction's output. A step is a real generated asset with its own address, so a
- * multi-step fix (resize, then edit) is ordinary graph work.
- *
- * The type argument pins the source's media kind and holds the output to that same kind.
- */
-export declare function definePatch<TKind extends MediaKind>(
-  fn: (ctx: PatchContext<TKind>) => MediaAsset<TKind>,
-): PatchDefinition;
-export type AdapterInputType =
-  | "string"
-  | "prompt"
-  | "negativePrompt"
-  | "spokenText"
-  | "number"
-  | "boolean"
-  | "seed"
-  | "width"
-  | "height"
-  | "fps"
-  | "frames"
-  | "seconds"
-  | "image"
-  | "video"
-  | "audio";
-/**
- * A `default` may be a value or a pure function of the active build format. The function must be
- * deterministic: its result lands in the hashed AssetDefinition. `format` is undefined outside a
- * discovery pass (a delivery upscale) and `format.duration` is set only inside a video shot, so
- * guard for both and return a static fallback.
- */
-export type AdapterInputDefault =
-  | string
-  | number
-  | boolean
-  | ((format: BuildFormat | undefined) => string | number | boolean);
-/**
- * The arithmetic grid a model accepts a number on: `step * k + offset` for a whole `k >= 0`, so
- * the offset is also the floor. `{ step: 32 }` is a plain multiple (H3's 32-pixel size grid),
- * `{ step: 17, offset: 5 }` an offset one (H3's 5, 22, 39, … frame counts).
- */
-export interface AdapterInputGrid {
-  step: number;
-  offset?: number;
-}
-export type AdapterInputDef = AdapterInputDefBase &
-  (
-    | {
-        type: Exclude<AdapterInputType, "prompt">;
-        structure?: never;
-      }
-    | {
-        type: "prompt";
-        structure?: PromptStructure;
-      }
-  );
-export interface AdapterInputDefBase {
-  nodeId: string;
-  field: string;
-  default?: AdapterInputDefault;
-  grid?: AdapterInputGrid;
-  max?: number;
-  clock?: number;
-  fill?: "speech";
-  pin?: DeclaredPin;
-  stem?: true;
-  turbo?: true;
-  values?: readonly string[];
-  required?: boolean;
-  also?: readonly {
-    nodeId: string;
-    field: string;
-  }[];
-  branch?: readonly (
-    | string
-    | {
-        nodeId: string;
-        passThrough: string;
-      }
-  )[];
-  description?: string;
-}
-export interface AdapterOutputDef {
-  nodeId: string;
-  type: MediaKind;
-}
-export interface ComfyAssetConfig<
-  TInputs extends Record<string, AdapterInputDef>,
-  TOutputs extends Record<string, AdapterOutputDef>,
-> {
-  workflow: string;
-  description: string;
-  inputs: TInputs;
-  outputs: TOutputs;
-  primary?: keyof TOutputs & string;
-  models?: readonly ComfyModelDeclaration[];
-  nodes?: readonly ComfyNodeDeclaration[];
-  deterministic?: boolean;
-  guide?: string | readonly string[];
-  validators?: AdapterValidator | readonly AdapterValidator[];
-  promptExemptions?: readonly RegExp[];
-  spokenTextPattern?: RegExp;
-  spokenCuePattern?: RegExp;
-  allowedIn: AllowedSites;
-  minPixels?: number;
-  uses?: readonly AdapterUse[];
-  recommendedFor?: readonly AdapterUse[];
-}
-export type ComfyDerive<
-  TInputs extends Record<string, AdapterInputDef>,
-  TKeys extends keyof TInputs,
-> = {
-  [K in TKeys]: (inputs: Omit<ComfyResolvedInputs<TInputs>, TKeys>) => InputTSType<TInputs[K]>;
-};
-export type ComfyScalarKey<TInputs extends Record<string, AdapterInputDef>> = {
-  [K in keyof TInputs]: TInputs[K] extends {
-    type: "string" | "number" | "boolean";
-  }
-    ? K
-    : never;
-}[keyof TInputs];
-export type ResolvedTSType<T extends AdapterInputDef> = T extends {
-  type: "image" | "video" | "audio" | "prompt";
-}
-  ? string
-  : InputTSType<T>;
-export type ComfyResolvedInputs<TInputs extends Record<string, AdapterInputDef>> = {
-  [K in keyof TInputs]: TInputs[K] extends
-    | {
-        required: true;
-      }
-    | {
-        default: {};
-      }
-    | {
-        type: "seed";
-      }
-    ? ResolvedTSType<TInputs[K]>
-    : ResolvedTSType<TInputs[K]> | undefined;
-};
-export type InputTSType<T extends AdapterInputDef> = T extends {
-  type: "string";
-  values: readonly (infer V)[];
-}
-  ? V
-  : T extends {
-        type: "prompt";
-        structure: infer S extends PromptStructure;
-      }
-    ? PromptStructureValue<S>
-    : T extends {
-          type: "string" | "prompt" | "negativePrompt" | "spokenText";
-        }
-      ? string
-      : T extends {
-            type: "number" | "width" | "height" | "fps" | "frames" | "seconds";
-          }
-        ? number
-        : T extends {
-              type: "boolean";
-            }
-          ? boolean
-          : T extends {
-                type: "seed";
-              }
-            ? number | string
-            : T extends {
-                  type: "image";
-                }
-              ? MediaAsset<"image">
-              : T extends {
-                    type: "video";
-                  }
-                ? MediaAsset<"video">
-                : T extends {
-                      type: "audio";
-                    }
-                  ? MediaAsset<"audio">
-                  : never;
-export type ComfyRequiredKeys<T extends Record<string, AdapterInputDef>> = {
-  [K in keyof T]: T[K] extends {
-    required: true;
-  }
-    ? K
-    : never;
-}[keyof T];
-export type ComfyOptionalKeys<T extends Record<string, AdapterInputDef>> = Exclude<
-  keyof T,
-  ComfyRequiredKeys<T>
->;
-export type ComfyCallOptions<
-  TInputs extends Record<string, AdapterInputDef>,
-  TDerivedKey extends PropertyKey = never,
-> = {
-  [K in Exclude<ComfyRequiredKeys<TInputs>, TDerivedKey>]: InputTSType<TInputs[K]>;
-} & {
-  [K in Exclude<ComfyOptionalKeys<TInputs>, TDerivedKey>]?: InputTSType<TInputs[K]>;
-};
-export type PrimaryOutputKind<
-  TOutputs extends Record<string, AdapterOutputDef>,
-  TPrimary extends (keyof TOutputs & string) | undefined,
-> = TPrimary extends string
-  ? TOutputs[TPrimary]["type"]
-  : TOutputs[keyof TOutputs & string]["type"];
-export declare function defineComfyAsset<
-  const TInputs extends Record<string, AdapterInputDef>,
-  const TOutputs extends Record<string, AdapterOutputDef>,
-  TPrimary extends (keyof TOutputs & string) | undefined = undefined,
-  TDerived extends ComfyScalarKey<TInputs> = never,
->(
-  config: ComfyAssetConfig<TInputs, TOutputs> & {
-    primary?: TPrimary;
-    derive?: ComfyDerive<TInputs, TDerived>;
-  },
-): AssetAdapter<ComfyCallOptions<TInputs, TDerived>, PrimaryOutputKind<TOutputs, TPrimary>>;
-/**
- * `"prompt"` and `"negativePrompt"` are the two halves of the conditioning the prompt check reads,
- * each on its own polarity; see AdapterInputType.
- */
-export type FalInputType =
-  | "string"
-  | "prompt"
-  | "negativePrompt"
-  | "spokenText"
-  | "number"
-  | "boolean"
-  | "seed"
-  | "seconds"
-  | "image"
-  | "video"
-  | "audio";
-export type FalInputDef = FalInputDefBase &
-  (
-    | {
-        type: Exclude<FalInputType, "prompt">;
-        structure?: never;
-      }
-    | {
-        type: "prompt";
-        structure?: PromptStructure;
-      }
-  );
-export interface FalInputDefBase {
-  field: string;
-  fixed?: true;
-  default?: string | number | boolean;
-  pin?: "start" | "end";
-  stem?: true;
-  turbo?: true;
-  values?: readonly string[];
-  min?: number;
-  max?: number;
-  required?: boolean;
-  array?: boolean;
-  description?: string;
-}
-export interface FalAssetConfig<
-  TInputs extends Record<string, FalInputDef>,
-  TMedia extends MediaKind = MediaKind,
-> {
-  endpointId: string;
-  endpoints?: Readonly<Record<string, readonly (keyof TInputs & string)[]>>;
-  description: string;
-  mediaType: TMedia;
-  inputs: TInputs;
-  deterministic?: boolean;
-  guide?: string | readonly string[];
-  validators?: AdapterValidator | readonly AdapterValidator[];
-  promptExemptions?: readonly RegExp[];
-  spokenTextPattern?: RegExp;
-  spokenCuePattern?: RegExp;
-  allowedIn: AllowedSites;
-  uses?: readonly AdapterUse[];
-  recommendedFor?: readonly AdapterUse[];
-}
-export type FalInputTSType<T extends FalInputDef> = T extends {
-  type: "string" | "seconds";
-  values: readonly (infer V)[];
-}
-  ? V
-  : T extends {
-        type: "prompt";
-        structure: infer S extends PromptStructure;
-      }
-    ? PromptStructureValue<S>
-    : T extends {
-          type: "string" | "prompt" | "negativePrompt" | "spokenText";
-        }
-      ? string
-      : T extends {
-            type: "number" | "seconds";
-          }
-        ? number
-        : T extends {
-              type: "boolean";
-            }
-          ? boolean
-          : T extends {
-                type: "seed";
-              }
-            ? number | string
-            : T extends {
-                  type: "image";
-                }
-              ? T extends {
-                  array: true;
-                }
-                ? MediaAsset<"image">[]
-                : MediaAsset<"image">
-              : T extends {
-                    type: "video";
-                  }
-                ? T extends {
-                    array: true;
-                  }
-                  ? MediaAsset<"video">[]
-                  : MediaAsset<"video">
-                : T extends {
-                      type: "audio";
-                    }
-                  ? T extends {
-                      array: true;
-                    }
-                    ? MediaAsset<"audio">[]
-                    : MediaAsset<"audio">
-                  : never;
-export type FalFixedKeys<T extends Record<string, FalInputDef>> = {
-  [K in keyof T]: T[K] extends {
-    fixed: true;
-  }
-    ? K
-    : never;
-}[keyof T];
-export type FalRequiredKeys<T extends Record<string, FalInputDef>> = {
-  [K in keyof T]: T[K] extends {
-    fixed: true;
-  }
-    ? never
-    : T[K] extends {
-          required: true;
-        }
-      ? K
-      : never;
-}[keyof T];
-export type FalOptionalKeys<T extends Record<string, FalInputDef>> = Exclude<
-  keyof T,
-  FalRequiredKeys<T> | FalFixedKeys<T>
->;
-export type FalCallOptions<TInputs extends Record<string, FalInputDef>> = {
-  [K in FalRequiredKeys<TInputs>]: FalInputTSType<TInputs[K]>;
-} & {
-  [K in FalOptionalKeys<TInputs>]?: FalInputTSType<TInputs[K]>;
-};
-export declare function defineFalAsset<
-  const TInputs extends Record<string, FalInputDef>,
-  const TMedia extends MediaKind,
->(config: FalAssetConfig<TInputs, TMedia>): AssetAdapter<FalCallOptions<TInputs>, TMedia>;
 export interface components {
   schemas: {
     AceStepAudioGenerateRequest: {
@@ -19332,6 +15996,3343 @@ export type GGenResult<K extends GGenKind, F = undefined> = GGenOutputs<K, F> & 
   /** The request as run, with defaults and `seed` filled in. */
   request: GGenRequest<K>;
 };
+export type Vec3 = [number, number, number];
+/** A row-major 3×3 rotation. */
+export type Mat3 = [number, number, number, number, number, number, number, number, number];
+/** Two opposite corners, in metres of the room frame. */
+export type Box = {
+  min: Vec3;
+  max: Vec3;
+};
+/** A box of one colour (`#rrggbb`), turned `yaw` degrees about its own centre. */
+export type Block = Box & {
+  color: string;
+  yaw?: number;
+};
+export type Build = {
+  hip: number;
+  hipWidth: number;
+  shoulder: number;
+  shoulderWidth: number;
+  neck: number;
+  head: number;
+  arm: [number, number];
+  leg: [number, number];
+  ankle: number;
+  hand: number;
+  stoop: number;
+  girth: number;
+};
+declare const BODY: {
+  adult: Build;
+  child: {
+    hip: number;
+    hipWidth: number;
+    shoulder: number;
+    shoulderWidth: number;
+    neck: number;
+    head: number;
+    arm: [number, number];
+    leg: [number, number];
+    ankle: number;
+    hand: number;
+    stoop: number;
+    girth: number;
+  };
+  elderly: {
+    stoop: number;
+    girth: number;
+    hip: number;
+    hipWidth: number;
+    shoulder: number;
+    shoulderWidth: number;
+    neck: number;
+    head: number;
+    arm: [number, number];
+    leg: [number, number];
+    ankle: number;
+    hand: number;
+  };
+  stocky: {
+    hipWidth: number;
+    shoulderWidth: number;
+    neck: number;
+    girth: number;
+    hip: number;
+    shoulder: number;
+    head: number;
+    arm: [number, number];
+    leg: [number, number];
+    ankle: number;
+    hand: number;
+    stoop: number;
+  };
+};
+export type Side = "L" | "R";
+export type HeldThing = {
+  /** Width, height and depth in metres. */
+  size: Vec3;
+  color: string;
+  at: "chest" | "face";
+};
+export type Footing = {
+  at: Vec3;
+  knee?: Vec3;
+  pitch?: number;
+  toe?: number;
+  off?: "seat";
+};
+export type Stance = Record<Side, Footing> & {
+  lift?: number;
+};
+declare const STAND: {
+  together: {
+    L: {
+      at: [number, number, number];
+    };
+    R: {
+      at: [number, number, number];
+    };
+  };
+  apart: Stance;
+  stepL: {
+    L: {
+      at: [number, number, number];
+      knee?: Vec3;
+      pitch?: number;
+      toe?: number;
+      off?: "seat";
+    };
+    R: Footing;
+  };
+  stepR: {
+    L: Footing;
+    R: {
+      at: [number, number, number];
+      knee?: Vec3;
+      pitch?: number;
+      toe?: number;
+      off?: "seat";
+    };
+  };
+};
+declare const SIT: {
+  together: Stance;
+  apart: Stance;
+  crossedL: {
+    L: Footing;
+    R: Footing;
+  };
+  crossedR: {
+    L: Footing;
+    R: Footing;
+  };
+  stretched: Stance;
+  tucked: Stance;
+  crossLegged: {
+    L: {
+      at: [number, number, number];
+      knee: [number, number, number];
+      toe: number;
+      off: "seat";
+    };
+    R: {
+      at: [number, number, number];
+      knee: [number, number, number];
+      toe: number;
+      off: "seat";
+    };
+  };
+  kneeling: {
+    lift: number;
+    L: Footing;
+    R: Footing;
+  };
+  kneesUp: Stance;
+};
+export type StandLegs = keyof typeof STAND;
+export type SitLegs = keyof typeof SIT;
+export type Shift = {
+  out?: number;
+  up?: number;
+  forward?: number;
+};
+export type BodyShift = {
+  left?: number;
+  up?: number;
+  forward?: number;
+};
+/**
+ * What a figure does beyond its named pose, each added to what the pose gives. Shifts are metres
+ * and turns degrees, left and right its own. `hips` moves the body over feet that stay; `elbows` and
+ * `knees` swing the joint outward while the hand or foot stays; `toes` turns them out. A `lean` is
+ * forward, a `nod` down, a `turn` and a `tilt` to its left.
+ */
+export type FigureAdjust = {
+  hips?: BodyShift;
+  torso?: {
+    lean?: number;
+    turn?: number;
+    tilt?: number;
+  };
+  head?: {
+    nod?: number;
+    turn?: number;
+    tilt?: number;
+  };
+  held?: BodyShift;
+  hands?: Partial<Record<Side, Shift>>;
+  elbows?: Partial<Record<Side, number>>;
+  feet?: Partial<Record<Side, Shift>>;
+  knees?: Partial<Record<Side, number>>;
+  toes?: Partial<Record<Side, number>>;
+};
+export type Limb = {
+  root: Vec3;
+  bend: Vec3;
+  end: Vec3;
+};
+export type Spine = (t: number) => {
+  p: Vec3;
+  turn: Mat3;
+};
+export type Reach = `${"hands" | "feet"}.${Side}`;
+export type Joints = {
+  build: Build;
+  height: number;
+  seated: boolean;
+  hip: Vec3;
+  spine: Spine;
+  head: Vec3;
+  headRotation: Mat3;
+  chestRotation: Mat3;
+  arms: Record<
+    Side,
+    Limb & {
+      tip: Vec3;
+    }
+  >;
+  legs: Record<
+    Side,
+    Limb & {
+      foot: Mat3;
+    }
+  >;
+  grip: Vec3 | null;
+  misses: Partial<Record<Reach, number>>;
+};
+export type Surface = {
+  positions: Vec3[];
+  normals: Vec3[];
+  indices: number[];
+  color: string;
+};
+export type Profile = readonly (readonly [number, number, number?, number?])[];
+declare class Dresser {
+  readonly joints: Joints;
+  readonly surfaces: Surface[];
+  private readonly m;
+  constructor(joints: Joints);
+  private tube;
+  ellipsoid(centre: Vec3, radii: Vec3, color: string, turn?: Mat3): void;
+  bone(a: Vec3, b: Vec3, profile: Profile, color: string): void;
+  torso(profile: Profile, color: string, open?: number): void;
+  hang(profile: Profile, color: string, open?: number): void;
+  limb({ root, bend, end }: Limb, upper: string, lower: string, r: number, ends: number): void;
+  hand(side: Side, color: string): void;
+  shoe(side: Side, color: string): void;
+  head(at: Vec3, radii: Vec3, color: string): void;
+  headRound(profile: readonly (readonly [number, number])[], back: number, color: string): void;
+  headHoop(at: Vec3, radius: number, thickness: number, color: string): void;
+  strip(points: readonly (readonly [number, number])[], half: number, color: string): void;
+  held({ size, color, at }: HeldThing): void;
+}
+export type Draw = (d: Dresser, color: string) => void;
+declare const HAIR: {
+  short: Draw;
+  balding: (d: Dresser, color: string) => void;
+  bob: Draw;
+  long: (d: Dresser, color: string) => void;
+  bun: (d: Dresser, color: string) => void;
+};
+declare const TOP: {
+  shirt: (d: Dresser, color: string) => void;
+  hoodie: (d: Dresser, color: string) => void;
+  jacket: (d: Dresser, color: string, inner: string) => void;
+  longCoat: (d: Dresser, color: string, inner: string) => void;
+};
+declare const BOTTOM: {
+  trousers: (d: Dresser, color: string) => void;
+  skirt: (d: Dresser, color: string, skin: string, shins: string) => void;
+  longSkirt: (d: Dresser, color: string, skin: string, shins: string) => void;
+};
+declare const EXTRA: {
+  roundGlasses: {
+    color: string;
+    draw: (d: Dresser, color: string) => void;
+  };
+  hat: {
+    color: string;
+    draw: (d: Dresser, color: string) => void;
+  };
+  beard: {
+    color: string;
+    draw: (d: Dresser, color: string) => void;
+  };
+  tie: {
+    color: string;
+    draw: (d: Dresser, color: string) => void;
+  };
+};
+/**
+ * How a character reads as an outline and rough colours, one per character. Every colour is
+ * `#rrggbb` and `height` is metres. A `top`'s third entry is what shows under a jacket or coat;
+ * `legs` colours the legs under a skirt, `skin` when absent. `attach` adds an ellipsoid to the head
+ * for an outline no part gives, `at` and `size` in radii of the head from its centre: +x its left,
+ * +y up, +z where it faces.
+ */
+export type FigureLook = {
+  body: keyof typeof BODY;
+  height: number;
+  skin: string;
+  hair: readonly [keyof typeof HAIR, string];
+  top: readonly [keyof typeof TOP, string, string?];
+  bottom: readonly [keyof typeof BOTTOM, string];
+  legs?: string;
+  shoes?: string;
+  extras?: readonly (readonly [keyof typeof EXTRA, string?])[];
+  attach?: readonly {
+    at: Vec3;
+    size: Vec3;
+    color: string;
+  }[];
+};
+/** A pixel of the picture. */
+export type PicturePoint = [x: number, y: number];
+/**
+ * One real height, which sets the room's scale: `from` a pixel on the floor, `to` one straight above
+ * it on the same thing, `metres` the height between them.
+ */
+export type LayoutMeasure = {
+  from: PicturePoint;
+  to: PicturePoint;
+  metres: number;
+};
+/** What a location's picture does not say about its room, in metres of the room's frame. */
+export type LayoutSet = {
+  measure?: LayoutMeasure;
+  drop?: Box[];
+  blocks?: Block[];
+};
+/** A pixel of the picture, standing for what it shows, or a place in the room in metres. */
+export type LayoutPoint = PicturePoint | Vec3;
+/**
+ * A person in the room. `standAt` is the floor under a standing one, `seatAt` a place on the seat of
+ * a seated one. `facing` is degrees from the picture's camera: 0 toward it, positive toward the
+ * picture's right. `legs` names how they are placed, `together` when absent — `crossedL` the left
+ * over the right, `stepL` the left ahead; `crossLegged`, `kneeling` and `kneesUp` rest on the seat
+ * itself, the floor or a couch. `hands` puts its own left or right hand on a thing, over what `arms`
+ * and `holds` say, the body leaning as far as that needs; `feet` stands a foot on one, over `legs`.
+ * `looksAt` turns the head. `adjust` moves what all of these give.
+ */
+export type LayoutFigure = {
+  look: FigureLook;
+  facing: number;
+  holds?: HeldThing;
+  hands?: {
+    L?: LayoutPoint;
+    R?: LayoutPoint;
+  };
+  feet?: {
+    L?: LayoutPoint;
+    R?: LayoutPoint;
+  };
+  looksAt?: LayoutPoint;
+  adjust?: FigureAdjust;
+} & (
+  | {
+      pose: "stand";
+      standAt: LayoutPoint;
+      legs?: StandLegs;
+      arms?: "down";
+    }
+  | {
+      pose: "sit";
+      seatAt: LayoutPoint;
+      legs?: SitLegs;
+      arms?: "down" | "lap";
+    }
+);
+/**
+ * `about` is the point the camera turns around and looks at — a pixel of the picture, or a place in
+ * the room in metres — and `aim` the height it looks at there instead. `yaw` turns it from the
+ * picture's camera in degrees, rightward; `distance` is how far off it stands on the floor, `eye`
+ * how high (the picture camera's height when absent). What is nearer than `near` is not drawn.
+ */
+export type LayoutCamera = {
+  about: PicturePoint | Vec3;
+  yaw: number;
+  distance: number;
+  eye?: number;
+  aim?: number;
+  fovY: number;
+  near?: number;
+};
+/** A window of the picture, in its pixels, from the picture's own camera; people stand in it. */
+export type LayoutCrop = {
+  crop: [x: number, y: number, width: number, height: number];
+};
+export type OrbitCamera = Omit<LayoutCamera, "fovY"> & {
+  fovY?: number;
+};
+export type MeasuredSet = LayoutSet & {
+  measure: LayoutMeasure;
+};
+/** A setup's frame, which its plate's layout and its keyframes' share. */
+export type LayoutFrame = {
+  picture: MediaAsset<"image">;
+  camera: OrbitCamera | LayoutCrop;
+  set: MeasuredSet;
+};
+export type ImageLayoutInputs = {
+  picture: MediaAsset<"image">;
+  width?: number;
+  height?: number;
+} & (
+  | {
+      camera: LayoutCrop;
+      set?: LayoutSet;
+      figures?: undefined;
+    }
+  | {
+      camera: OrbitCamera | LayoutCrop;
+      set: MeasuredSet;
+      figures?: LayoutFigure[];
+    }
+);
+export declare const imageLayout: AssetAdapter<ImageLayoutInputs, "image">;
+declare const ScriptLineSchema: z.ZodUnion<
+  [
+    z.ZodObject<
+      {
+        character: z.ZodString;
+        text: z.ZodString;
+        acting: z.ZodOptional<z.ZodString>;
+      },
+      "strip",
+      z.ZodTypeAny,
+      {
+        text: string;
+        character: string;
+        acting?: string | undefined;
+      },
+      {
+        text: string;
+        character: string;
+        acting?: string | undefined;
+      }
+    >,
+    z.ZodObject<
+      {
+        speaker: z.ZodString;
+        text: z.ZodString;
+        acting: z.ZodOptional<z.ZodNever>;
+      },
+      "strip",
+      z.ZodTypeAny,
+      {
+        text: string;
+        speaker: string;
+        acting?: undefined;
+      },
+      {
+        text: string;
+        speaker: string;
+        acting?: undefined;
+      }
+    >,
+    z.ZodObject<
+      {
+        narration: z.ZodString;
+        acting: z.ZodOptional<z.ZodNever>;
+      },
+      "strip",
+      z.ZodTypeAny,
+      {
+        narration: string;
+        acting?: undefined;
+      },
+      {
+        narration: string;
+        acting?: undefined;
+      }
+    >,
+  ]
+>;
+export type ScriptLine = z.infer<typeof ScriptLineSchema>;
+export type WhoOf<L> = L extends {
+  character: infer C extends string;
+}
+  ? C
+  : L extends {
+        speaker: string;
+      }
+    ? "speaker"
+    : "narration";
+export type TextOf<L> = L extends {
+  narration: infer N extends string;
+}
+  ? N
+  : L extends {
+        text: infer T extends string;
+      }
+    ? T
+    : string;
+export type SpeakerOf<S extends readonly unknown[]> = WhoOf<S[number]>;
+export type TextsBy<
+  S extends readonly unknown[],
+  W extends string,
+  Acc extends readonly string[] = [],
+> = S extends readonly [infer H, ...infer T]
+  ? TextsBy<T, W, WhoOf<H> extends W ? [...Acc, TextOf<H>] : Acc>
+  : S extends readonly []
+    ? Acc
+    : readonly string[];
+/**
+ * What a stage's `build`/`animatic` receives as `script`: the shot's words keyed by who says them
+ * (`script.cat[0]`, `script.narration[0]`).
+ */
+export type ShotScript<S extends readonly ScriptLine[] = readonly ScriptLine[]> = {
+  readonly [W in SpeakerOf<S>]: TextsBy<S, W>;
+};
+export interface ShotOptions {
+  duration: number;
+}
+export interface VideoShotOptions extends ShotOptions {
+  action: string;
+}
+/**
+ * One developed shot of either stage: its id, the closure that builds its `<Composition>`, and the
+ * shot facts the direction injected.
+ */
+export interface ShotInput<TId extends string = string> {
+  __shotInput: true;
+  __graphicShot?: true;
+  id: TId;
+  fn: ShotFunction;
+  options: VideoShotOptions;
+}
+/**
+ * An "undeveloped shot" marker that carries no composition/asset/job and nothing of its own; the shot
+ * it stands for is the direction's `action`. It lets a stage file mirror the whole direction before
+ * every shot is built; preview renders it as a black tile, and export refuses while any remain.
+ */
+export interface PendingShotInput<TId extends string = string> {
+  __shotInput: true;
+  __pendingShot: true;
+  id: TId;
+  options: VideoShotOptions;
+}
+/**
+ * A shot that occupies the clock without being part of the arc (see `AsideShot`). The video
+ * authors it like any other shot (`fn` builds the picture, usually a `file`); the animatic never
+ * boards it and carries it with no `fn` at all, konte filling that span with a labelled slug.
+ */
+export interface AsideShotInput<TId extends string = string> {
+  __shotInput: true;
+  __asideShot: true;
+  id: TId;
+  fn?: ShotFunction;
+  options: AsideShotOptions;
+}
+export interface AsideShotOptions extends ShotOptions {
+  label: string;
+}
+export type AnyShotInput<TId extends string = string> =
+  | ShotInput<TId>
+  | PendingShotInput<TId>
+  | AsideShotInput<TId>;
+/**
+ * One animatic shot as `video.tsx` reaches it: its takes by name and kind, plus the `stem` konte
+ * mixes from the shot's cues, which an audio-driven motion model takes, the `narrationStem` and
+ * `offFrameStem` it mixes apart from the narration and from the lines of a character the frame does
+ * not hold, which only `<Audio>` places, and on a song the `songStem` a motion model hears of the
+ * shot's span of it.
+ *
+ * The board shot's own rendering is not reachable; a V2V route wants `#composition` rendered to video
+ * first.
+ *
+ * Each accessor names the media kind it expects and is checked against what the shot actually
+ * declared: an unknown name, a kind mismatch, or an undeveloped (pendingShot) target throws while the
+ * definition loads.
+ */
+export interface AnimaticShotRef extends ShotHandle {
+  readonly stem: MediaAsset<"audio">;
+  readonly narrationStem: HeardStem;
+  readonly offFrameStem: HeardStem;
+  readonly songStem: MediaAsset<"audio">;
+}
+export interface AnimaticRef {
+  shot(id: string): AnimaticShotRef;
+}
+/** A finding's message as its dictionary key and parts. */
+export type FindingText = {
+  key: string;
+  params: unknown;
+};
+export type SpendCommand = "generate" | "reroll" | "patch" | "export";
+export type SpendReach = "stage" | "stage+downstream" | "downstream" | "edge";
+export type FindingTraits = {
+  reads: "definition" | "take";
+  clears: "fix" | "waive" | "vouch" | "accept";
+  holds: {
+    spend?: {
+      reach: SpendReach;
+      commands?: readonly SpendCommand[];
+      named?: true;
+    };
+    accept?: true;
+    preview?: true;
+  };
+  onset: "always" | "after-direction-accepted" | "after-take";
+  signsOff: boolean;
+};
+export type DirectionFindingClass =
+  | "arc"
+  | "pacing"
+  | "characters"
+  | "props"
+  | "locations"
+  | "setups"
+  | "staging"
+  | "typesetting"
+  | "song";
+export type DirectionFindingSpec<Clears extends "fix" | "waive", SignsOff extends boolean> = {
+  traits: FindingTraits & {
+    clears: Clears;
+    signsOff: SignsOff;
+  };
+  class: DirectionFindingClass;
+  waiverScope: "shot" | "setup" | null;
+  fixStage: "direction" | "reference" | "animatic" | "video";
+  remedy: string;
+  nodeScoped?: true;
+  awaitsShots?: true;
+  part?: (subject: string) => string;
+};
+declare const DIRECTION_FINDINGS: {
+  "missing-role": DirectionFindingSpec<"waive", false>;
+  "no-payoff": DirectionFindingSpec<"waive", false>;
+  "role-out-of-order": DirectionFindingSpec<"waive", false>;
+  "lens-role-mismatch": DirectionFindingSpec<"fix", false>;
+  "too-few-consecutive": DirectionFindingSpec<"waive", false>;
+  "empty-synopsis": DirectionFindingSpec<"fix", false>;
+  "unearned-payoff": DirectionFindingSpec<"waive", false>;
+  "role-overweight": DirectionFindingSpec<"waive", false>;
+  "role-underweight": DirectionFindingSpec<"waive", false>;
+  "character-unreferenced": DirectionFindingSpec<"waive", false>;
+  "unused-character": DirectionFindingSpec<"fix", false>;
+  "character-voice-missing": DirectionFindingSpec<"waive", false>;
+  "character-voice-unreferenced": DirectionFindingSpec<"waive", false>;
+  "unused-character-voice": DirectionFindingSpec<"fix", false>;
+  "narrator-missing": DirectionFindingSpec<"waive", false>;
+  "narrator-unreferenced": DirectionFindingSpec<"waive", false>;
+  "unused-narrator": DirectionFindingSpec<"fix", false>;
+  "prop-unreferenced": DirectionFindingSpec<"waive", false>;
+  "unused-prop": DirectionFindingSpec<"fix", false>;
+  "location-unreferenced": DirectionFindingSpec<"waive", false>;
+  "unused-location": DirectionFindingSpec<"fix", false>;
+  "setup-unrealized": DirectionFindingSpec<"waive", true>;
+  "plate-unanchored": DirectionFindingSpec<"waive", false>;
+  "plate-unnested": DirectionFindingSpec<"waive", false>;
+  "axis-unrealized": DirectionFindingSpec<"waive", true>;
+  "plate-unowed": DirectionFindingSpec<"waive", false>;
+  "setup-unconsumed": DirectionFindingSpec<"waive", true>;
+  "unused-setup": DirectionFindingSpec<"fix", false>;
+  "setup-atomized": DirectionFindingSpec<"waive", true>;
+  "view-unrealized": DirectionFindingSpec<"waive", false>;
+  "plate-unviewed": DirectionFindingSpec<"waive", false>;
+  "plate-unlaid": DirectionFindingSpec<"waive", true>;
+  "view-unanchored": DirectionFindingSpec<"waive", false>;
+  "view-unnamed": DirectionFindingSpec<"waive", true>;
+  "multi-sentence-action": DirectionFindingSpec<"waive", false>;
+  "off-grid-duration": DirectionFindingSpec<"fix", false>;
+  "off-beat-cut": DirectionFindingSpec<"waive", false>;
+  "fonts-undeclared": DirectionFindingSpec<"waive", false>;
+  "lineup-flipped": DirectionFindingSpec<"waive", false>;
+  "lineup-gap": DirectionFindingSpec<"waive", false>;
+  "lineup-vacuous": DirectionFindingSpec<"fix", false>;
+  "lineup-inconsistent": DirectionFindingSpec<"waive", false>;
+  "location-backtrack": DirectionFindingSpec<"waive", false>;
+  "character-unconsumed": DirectionFindingSpec<"waive", true>;
+  "panel-unposed": DirectionFindingSpec<"waive", true>;
+  "slot-order-mismatch": DirectionFindingSpec<"waive", true>;
+  "plate-recropped": DirectionFindingSpec<"waive", true>;
+  "landmark-flipped": DirectionFindingSpec<"waive", false>;
+  "subject-unnamed": DirectionFindingSpec<"waive", true>;
+  "prop-unnamed": DirectionFindingSpec<"waive", true>;
+  "passer-unconsumed": DirectionFindingSpec<"waive", true>;
+  "passer-unnamed": DirectionFindingSpec<"waive", true>;
+  "plate-unnamed": DirectionFindingSpec<"waive", true>;
+  "landmark-unnamed": DirectionFindingSpec<"waive", true>;
+  "join-lineup-mismatch": DirectionFindingSpec<"fix", false>;
+  "join-unpinned": DirectionFindingSpec<"waive", true>;
+  "join-unshown": DirectionFindingSpec<"waive", true>;
+  "opening-key": DirectionFindingSpec<"waive", true>;
+  "song-unreferenced": DirectionFindingSpec<"fix", false>;
+  "lyric-unplaced": DirectionFindingSpec<"waive", false>;
+  "song-overrun": DirectionFindingSpec<"waive", false>;
+};
+export type DirectionFindings = typeof DIRECTION_FINDINGS;
+export type DirectionFindingCode = keyof DirectionFindings;
+export type WaivableCode = {
+  [K in DirectionFindingCode]: DirectionFindings[K]["traits"]["clears"] extends "waive" ? K : never;
+}[DirectionFindingCode];
+export type DirectionJudgedCode = {
+  [K in DirectionFindingCode]: DirectionFindings[K]["traits"]["signsOff"] extends true ? K : never;
+}[DirectionFindingCode];
+/**
+ * The code this check reports.
+ *   - pin-unanchored: the pinned image is a reference sheet or a plate.
+ */
+export type PinFindingCode = "pin-unanchored";
+export type PinSubject = "sheet" | "plate";
+export type PinFinding = {
+  code: PinFindingCode;
+  source: string;
+  subject: PinSubject;
+  sites: readonly {
+    address: string;
+    input: string;
+    pin: "start" | "end";
+  }[];
+};
+declare const PROMPT_FINDING_CODES: readonly [
+  "prompt-negation",
+  "prompt-not-yet",
+  "prompt-double-negative",
+];
+export type PromptFindingCode = (typeof PROMPT_FINDING_CODES)[number];
+export type PromptFinding = {
+  code: PromptFindingCode;
+  phrase: string;
+  addresses: readonly string[];
+};
+export type OtherJudgedCode =
+  | "prompt-negation"
+  | "prompt-not-yet"
+  | "prompt-double-negative"
+  | "landmark-unheld"
+  | "stem-unmouthed";
+export type AcceptJudgedCode = DirectionJudgedCode | OtherJudgedCode;
+/**
+ * The dramatic function a role performs — the five-stage skeleton the classical arc schemas share
+ * (Freytag's pyramid, three-act, kishōtenketsu): ground establishes a state, turn breaks it, build
+ * escalates it, payoff lands the climax, settle lets it ring.
+ */
+export type RoleFunction = "ground" | "turn" | "build" | "payoff" | "settle";
+export type ArcItem<Role extends string> = {
+  id: string;
+  role: Role;
+  synopsis: string;
+  duration?: number;
+};
+export type LensRole<Role extends string> = {
+  role: Role;
+  fn?: RoleFunction;
+  required?: boolean;
+  minConsecutive?: number;
+  minShare?: number;
+  maxShare?: number;
+};
+export type LensSpec<Role extends string> = {
+  name: string;
+  roles: LensRole<Role>[];
+  payoff: Role;
+};
+export type DirectionFindingFields = {
+  subject?: string;
+  path?: readonly string[];
+  covers?: readonly string[];
+  message: string;
+  text?: FindingText;
+};
+export type DirectionFinding =
+  | (DirectionFindingFields & {
+      code: Extract<DirectionFindingCode, AcceptJudgedCode>;
+      judgedBy: readonly string[];
+    })
+  | (DirectionFindingFields & {
+      code: Exclude<DirectionFindingCode, AcceptJudgedCode>;
+      judgedBy?: never;
+    });
+export type CheckArcOptions = {
+  noun?: string;
+  textLabel?: string;
+};
+export declare function checkArc<Role extends string>(
+  lens: LensSpec<Role>,
+  items: ArcItem<Role>[],
+  options?: CheckArcOptions,
+): DirectionFinding[];
+/**
+ * The emotional reward a video aims for — orthogonal to the lens (structure): a `mini-drama` can be
+ * `cute` or `scary`. Every node names one, root and child alike.
+ */
+export type Pleasure =
+  | "cute"
+  | "funny"
+  | "cool"
+  | "beautiful"
+  | "scary"
+  | "satisfying"
+  | "surprising"
+  | "emotional"
+  | "mysterious"
+  | "awe";
+/**
+ * The built-in lenses. Each names its `roles` and the dramatic `fn` each performs in this lens, so
+ * the engine checks theory ("a climax must be earned") off the role itself. A role with no `fn` is a
+ * container, exempt from the function checks — no built-in declares one; a project opts out of the
+ * arc engine in its own `defineLens`. Share budgets are act-ratio guards — a grounding role past ~40%
+ * of the runtime is front-loaded, a settling role past ~25% outstays the climax it is meant to let
+ * ring. Both are waivable pacing findings, never targets. A lens over shots and a lens over sequences
+ * live in one registry: any node names any lens, and the checker only flags a role its lens does not
+ * declare (a waivable `lens-role-mismatch`).
+ */
+export declare const BUILTIN_LENSES: readonly [
+  {
+    readonly name: "mini-drama";
+    readonly payoff: "hero";
+    readonly roles: [
+      {
+        readonly role: "ordinary";
+        readonly fn: "ground";
+        readonly maxShare: 0.4;
+      },
+      {
+        readonly role: "disruption";
+        readonly fn: "turn";
+      },
+      {
+        readonly role: "pressure";
+        readonly fn: "build";
+      },
+      {
+        readonly role: "hero";
+        readonly fn: "payoff";
+      },
+      {
+        readonly role: "release";
+        readonly fn: "settle";
+        readonly required: false;
+        readonly maxShare: 0.25;
+      },
+    ];
+  },
+  {
+    readonly name: "comedy";
+    readonly payoff: "button";
+    readonly roles: [
+      {
+        readonly role: "setup";
+        readonly fn: "ground";
+      },
+      {
+        readonly role: "violation";
+        readonly fn: "turn";
+      },
+      {
+        readonly role: "escalation";
+        readonly fn: "build";
+        readonly required: false;
+      },
+      {
+        readonly role: "button";
+        readonly fn: "payoff";
+      },
+    ];
+  },
+  {
+    readonly name: "satisfying-process";
+    readonly payoff: "completion";
+    readonly roles: [
+      {
+        readonly role: "before";
+        readonly fn: "ground";
+        readonly maxShare: 0.4;
+      },
+      {
+        readonly role: "method";
+        readonly fn: "build";
+      },
+      {
+        readonly role: "rhythm";
+        readonly fn: "build";
+        readonly minConsecutive: 2;
+      },
+      {
+        readonly role: "completion";
+        readonly fn: "payoff";
+      },
+      {
+        readonly role: "after-glow";
+        readonly fn: "settle";
+        readonly required: false;
+        readonly maxShare: 0.25;
+      },
+    ];
+  },
+  {
+    readonly name: "mood-piece";
+    readonly payoff: "peak";
+    readonly roles: [
+      {
+        readonly role: "atmosphere";
+        readonly fn: "ground";
+      },
+      {
+        readonly role: "motif";
+        readonly fn: "build";
+      },
+      {
+        readonly role: "variation";
+        readonly fn: "build";
+      },
+      {
+        readonly role: "peak";
+        readonly fn: "payoff";
+      },
+      {
+        readonly role: "fade";
+        readonly fn: "settle";
+        readonly required: false;
+        readonly maxShare: 0.25;
+      },
+    ];
+  },
+  {
+    readonly name: "transformation";
+    readonly payoff: "reveal";
+    readonly roles: [
+      {
+        readonly role: "before";
+        readonly fn: "ground";
+        readonly maxShare: 0.4;
+      },
+      {
+        readonly role: "process";
+        readonly fn: "build";
+        readonly minConsecutive: 2;
+      },
+      {
+        readonly role: "reveal";
+        readonly fn: "payoff";
+      },
+      {
+        readonly role: "after-glow";
+        readonly fn: "settle";
+        readonly required: false;
+        readonly maxShare: 0.25;
+      },
+    ];
+  },
+  {
+    readonly name: "product-demo";
+    readonly payoff: "result";
+    readonly roles: [
+      {
+        readonly role: "problem";
+        readonly fn: "ground";
+        readonly maxShare: 0.4;
+      },
+      {
+        readonly role: "solution";
+        readonly fn: "turn";
+      },
+      {
+        readonly role: "demonstration";
+        readonly fn: "build";
+      },
+      {
+        readonly role: "result";
+        readonly fn: "payoff";
+      },
+      {
+        readonly role: "call-to-action";
+        readonly fn: "settle";
+        readonly required: false;
+        readonly maxShare: 0.2;
+      },
+    ];
+  },
+  {
+    readonly name: "kishotenketsu";
+    readonly payoff: "ketsu";
+    readonly roles: [
+      {
+        readonly role: "ki";
+        readonly fn: "ground";
+        readonly maxShare: 0.4;
+      },
+      {
+        readonly role: "sho";
+        readonly fn: "build";
+      },
+      {
+        readonly role: "ten";
+        readonly fn: "turn";
+      },
+      {
+        readonly role: "ketsu";
+        readonly fn: "payoff";
+      },
+    ];
+  },
+  {
+    readonly name: "three-act";
+    readonly payoff: "climax-act";
+    readonly roles: [
+      {
+        readonly role: "setup-act";
+        readonly fn: "ground";
+        readonly maxShare: 0.4;
+      },
+      {
+        readonly role: "confrontation-act";
+        readonly fn: "build";
+      },
+      {
+        readonly role: "climax-act";
+        readonly fn: "payoff";
+        readonly minShare: 0.15;
+      },
+      {
+        readonly role: "resolution-act";
+        readonly fn: "settle";
+        readonly required: false;
+      },
+    ];
+  },
+];
+/**
+ * One built-in lens, with its name and role literals intact — what the type layer reads to pin a
+ * node's `role` to the lens it names. A `defineLens` spec widens to `LensSpec<string>`, so a custom
+ * lens is not in this union and its roles fall through to `lens-role-mismatch`.
+ */
+export type BuiltinLens = (typeof BUILTIN_LENSES)[number];
+export declare function findBuiltinLens(name: string): LensSpec<string> | undefined;
+export type LensSpecInput = {
+  name: string;
+  payoff: string;
+  roles: readonly LensRole<string>[];
+};
+export declare function defineLens(spec: LensSpecInput): LensSpec<string>;
+export type CanvasSize = {
+  width: number;
+  height: number;
+};
+/**
+ * The authored half of `policy.format.size`: what ships, and what it may cost to get there.
+ */
+export type CanvasBudget = {
+  megapixels: number;
+  delivery: CanvasSize;
+};
+/**
+ * A reference sheet's shape: a character is portrait, a location is a master, and a prop is squared,
+ * as is anything outside the rosters.
+ */
+export type ReferenceShape = "portrait" | "square" | "master";
+export type NarrativeShotShape = {
+  id: string;
+  kind?: "shot";
+  role: string;
+  action: string;
+  setup: string;
+  duration?: number;
+  beats?: number;
+  script?: readonly ScriptLine[];
+  telop?: readonly string[];
+  lineup: readonly string[];
+  lineupTo?: readonly string[];
+  passing?: readonly string[];
+  props?: readonly string[];
+  join?: ShotJoin;
+  cutin?: CutinShape;
+  coverage?: true;
+};
+export type CutinShape = {
+  setup: string;
+  lineup: readonly string[];
+  lineupTo?: readonly string[];
+  passing?: readonly string[];
+  props?: readonly string[];
+  join?: ShotJoin;
+};
+export type GraphicShotShape = {
+  id: string;
+  kind: "graphic";
+  role: string;
+  action: string;
+  duration?: number;
+  beats?: number;
+  script?: readonly ScriptLine[];
+  telop?: readonly string[];
+  cutin?: CutinShape;
+  setup?: never;
+  lineup?: never;
+  lineupTo?: never;
+  passing?: never;
+  props?: never;
+  join?: never;
+  coverage?: never;
+};
+export type AsideShotShape = {
+  id: string;
+  kind: "aside";
+  label: string;
+  duration?: number;
+  beats?: number;
+  telop?: readonly string[];
+  cutin?: never;
+};
+export type ShotShape = NarrativeShotShape | GraphicShotShape | AsideShotShape;
+export type NodeBodyShape =
+  | {
+      shots: readonly ShotShape[];
+    }
+  | {
+      sequences: readonly ChildNodeShape[];
+    };
+export type NodeCommonShape = {
+  lens: string;
+  pleasure: Pleasure;
+  waivers?: DirectionViolation<"konte: a waiver belongs in the direction's top-level `waivers`, not on a sequence">;
+};
+export type ChildNodeShape = NodeCommonShape & {
+  id: string;
+  role: string;
+  synopsis: string;
+} & NodeBodyShape;
+export type RootNodeShape = NodeCommonShape & NodeBodyShape;
+export type DirectionInput = {
+  brief: DirectionBrief;
+  characters: Record<string, Character>;
+  props?: Record<string, Prop>;
+  locations: Record<string, Location$1>;
+  setups: Record<string, Setup>;
+  narrator?: Voice;
+  lenses?: readonly LensSpec<string>[];
+  policy: DirectionPolicy;
+  lyrics?: DirectionLyrics;
+  waivers?: Record<string, string>;
+  sequence: RootNodeShape;
+};
+export type ConstrainRosterIds<R> = R & {
+  [K in keyof R & string as ValidatedIdentifier<K> extends string
+    ? never
+    : K]: ValidatedIdentifier<K>;
+};
+export type SubjectIdOf<D extends DirectionInput> = Extract<keyof D["characters"], string>;
+export type LineupSubjectViolation<T extends string> = {
+  [P in `konte: lineup id "${T}" is not a declared character id`]: never;
+};
+export type ConstrainLineup<L, Subjects extends string> = {
+  [K in keyof L]: string extends L[K]
+    ? L[K]
+    : L[K] extends Subjects
+      ? L[K]
+      : L[K] extends string
+        ? LineupSubjectViolation<L[K]>
+        : never;
+};
+export type DeclaredLensNameOf<D> = D extends {
+  lenses: readonly (infer L)[];
+}
+  ? L extends {
+      name: infer N;
+    }
+    ? N
+    : never
+  : never;
+export type LensRolesOf<Name, Declared> = string extends Name
+  ? string
+  : [Declared] extends [never]
+    ? BuiltinLensRolesOf<Name>
+    : [Name] extends [Declared]
+      ? string
+      : BuiltinLensRolesOf<Name>;
+export type BuiltinLensRolesOf<Name> =
+  Extract<
+    BuiltinLens,
+    {
+      name: Name;
+    }
+  > extends infer L
+    ? [L] extends [never]
+      ? string
+      : L extends {
+            roles: infer B extends readonly {
+              role: string;
+            }[];
+          }
+        ? B[number]["role"]
+        : string
+    : string;
+export type ConstrainRole<Item, Roles extends string> = Item extends {
+  role: infer R;
+}
+  ? string extends R
+    ? unknown
+    : string extends Roles
+      ? unknown
+      : [R] extends [Roles]
+        ? unknown
+        : {
+            role: DirectionViolation<`konte: "${R & string}" is not a role this node's lens declares`>;
+          }
+  : unknown;
+export type IsWidenedArray<A> = A extends readonly unknown[]
+  ? number extends A["length"]
+    ? true
+    : false
+  : false;
+export type DirectionViolation<M extends string> = {
+  [P in M]: never;
+};
+export type ConstrainKnownFields<V, S> =
+  HasUnknownField<V, S> extends true
+    ? V extends readonly unknown[]
+      ? {
+          [I in keyof V]: ConstrainKnownFields<V[I], ElementShapeOf<S>>;
+        }
+      : {
+          [K in keyof V as K extends ShapeKeyOf<NonNullable<S>>
+            ? HasUnknownField<V[K], ShapeValueOf<NonNullable<S>, K>> extends true
+              ? K
+              : never
+            : K]: K extends ShapeKeyOf<NonNullable<S>>
+            ? ConstrainKnownFields<V[K], ShapeValueOf<NonNullable<S>, K>>
+            : DirectionViolation<`konte: "${K & string}" is not a field konte reads here`>;
+        }
+    : unknown;
+export type HasUnknownField<V, S> = V extends
+  | string
+  | number
+  | boolean
+  | bigint
+  | symbol
+  | null
+  | undefined
+  ? false
+  : [NonNullable<S>] extends [V]
+    ? false
+    : V extends readonly unknown[]
+      ? true extends {
+          [I in keyof V]: HasUnknownField<V[I], ElementShapeOf<S>>;
+        }[number]
+        ? true
+        : false
+      : V extends object
+        ? NonNullable<S> extends readonly unknown[] | string | number | boolean
+          ? false
+          : true extends {
+                [K in keyof V]-?: K extends ShapeKeyOf<NonNullable<S>>
+                  ? HasUnknownField<V[K], ShapeValueOf<NonNullable<S>, K>>
+                  : true;
+              }[keyof V]
+            ? true
+            : false
+        : false;
+export type ElementShapeOf<S> = NonNullable<S> extends readonly (infer E)[] ? E : unknown;
+export type ShapeKeyOf<S> = S extends unknown ? keyof S : never;
+export type ShapeValueOf<S, K> = S extends unknown ? (K extends keyof S ? S[K] : never) : never;
+export type ConstrainLineupTo<F, LT> = F extends {
+  lineup: infer L extends readonly string[];
+}
+  ? IsWidenedArray<L> extends true
+    ? unknown
+    : IsWidenedArray<LT> extends true
+      ? unknown
+      : [L] extends [LT]
+        ? [LT] extends [L]
+          ? {
+              lineupTo: DirectionViolation<"konte: this `lineupTo` is the `lineup` again \u2014 write the order the shot leaves behind, or drop it">;
+            }
+          : unknown
+        : unknown
+  : unknown;
+export type FrameEndpointIds<F> =
+  | (F extends {
+      lineup: readonly (infer I extends string)[];
+    }
+      ? I
+      : never)
+  | (F extends {
+      lineupTo: readonly (infer I extends string)[];
+    }
+      ? I
+      : never);
+export type ConstrainPassing<F, P, Subjects extends string> = {
+  [K in keyof P]: P[K] extends string
+    ? string extends P[K]
+      ? P[K]
+      : P[K] extends Subjects
+        ? string extends FrameEndpointIds<F>
+          ? P[K]
+          : P[K] extends FrameEndpointIds<F>
+            ? DirectionViolation<"konte: a passing character is absent from both `lineup` and `lineupTo`">
+            : P[K]
+        : DirectionViolation<`konte: "${P[K]}" is not a declared character`>
+    : P[K];
+};
+export type ConstrainFrameLineups<F, Subjects extends string> = (F extends {
+  lineup: infer L extends readonly string[];
+}
+  ? {
+      lineup: ConstrainLineup<L, Subjects>;
+    }
+  : unknown) &
+  (F extends {
+    lineupTo: infer L extends readonly string[];
+  }
+    ? {
+        lineupTo: ConstrainLineup<L, Subjects>;
+      } & ConstrainLineupTo<F, L>
+    : unknown) &
+  (F extends {
+    passing: infer P;
+  }
+    ? {
+        passing: ConstrainPassing<F, P, Subjects>;
+      }
+    : unknown);
+export type PropIdOf<D extends DirectionInput> = D extends {
+  props: infer P;
+}
+  ? Extract<keyof P, string>
+  : never;
+export type PropsViolation<T extends string> = {
+  [P in `konte: props id "${T}" is not a declared prop id`]: never;
+};
+export type ConstrainProps<P, Ids extends string> = {
+  [K in keyof P]: string extends P[K]
+    ? P[K]
+    : P[K] extends Ids
+      ? P[K]
+      : P[K] extends string
+        ? PropsViolation<P[K]>
+        : never;
+};
+export type ConstrainFrameProps<F, Ids extends string> = F extends {
+  props: infer P;
+}
+  ? {
+      props: ConstrainProps<P, Ids>;
+    }
+  : [Ids] extends [never]
+    ? unknown
+    : string extends Ids
+      ? unknown
+      : {
+          props: DirectionViolation<"konte: this direction declares props, so every frame states the ones it shows in `props` \u2014 `[]` where none">;
+        };
+export type ConstrainDuration<B> = B extends {
+  kind: "aside";
+}
+  ? unknown
+  : B extends {
+        duration: infer N;
+      }
+    ? number extends N
+      ? unknown
+      : `${N & number}` extends `${string}.${infer Decimals}`
+        ? Decimals extends "5"
+          ? unknown
+          : {
+              duration: DirectionViolation<"konte: a shot's duration is a multiple of 0.5s, so it lands a whole frame at every fps">;
+            }
+        : [N] extends [0]
+          ? {
+              duration: DirectionViolation<"konte: a shot's duration is a multiple of 0.5s, so it lands a whole frame at every fps">;
+            }
+          : unknown
+    : unknown;
+export type ConstrainSpan<B, Clocked extends boolean> = boolean extends Clocked
+  ? ConstrainDuration<B>
+  : Clocked extends true
+    ? (B extends {
+        duration: number;
+      }
+        ? {
+            duration: DirectionViolation<"konte: this direction is cut to policy.song, so a shot's span is `beats`, not `duration`">;
+          }
+        : unknown) &
+        (B extends {
+          beats: number;
+        }
+          ? unknown
+          : {
+              beats: DirectionViolation<"konte: this direction is cut to policy.song, so every shot declares its span in `beats`">;
+            })
+    : (B extends {
+        beats: number;
+      }
+        ? {
+            beats: DirectionViolation<"konte: `beats` counts on policy.song, which this direction does not declare \u2014 a shot's span is `duration` in seconds">;
+          }
+        : unknown) &
+        (B extends {
+          duration: number;
+        }
+          ? ConstrainDuration<B>
+          : {
+              duration: DirectionViolation<"konte: every shot declares its span \u2014 `duration` in seconds">;
+            });
+export type ConstrainAction<B> = B extends {
+  action: infer A;
+}
+  ? [A] extends [""]
+    ? {
+        action: DirectionViolation<"konte: `action` is the one thing this shot lands \u2014 it cannot be empty">;
+      }
+    : unknown
+  : unknown;
+export type ConstrainSynopsis<N> = N extends {
+  synopsis: infer S;
+}
+  ? [S] extends [""]
+    ? {
+        synopsis: DirectionViolation<"konte: `synopsis` is what this act of the arc IS \u2014 it cannot be empty">;
+      }
+    : unknown
+  : unknown;
+export type ShotBefore<Shots, Id extends string, Prev = null> = Shots extends readonly [
+  infer H extends {
+    id: string;
+  },
+  ...infer T extends readonly {
+    id: string;
+  }[],
+]
+  ? H extends {
+      id: Id;
+    }
+    ? Prev
+    : ShotBefore<T, Id, H>
+  : never;
+export type SameSetup<PS, S> = string extends PS
+  ? true
+  : string extends S
+    ? true
+    : [PS] extends [S]
+      ? [S] extends [PS]
+        ? true
+        : false
+      : false;
+export type RunsOnFrom<P, S> = [P] extends [never]
+  ? true
+  : P extends null
+    ? false
+    : P extends {
+          kind: "aside" | "graphic";
+        }
+      ? false
+      : P extends {
+            setup: infer PS;
+          }
+        ? SameSetup<PS, S>
+        : false;
+export type CutinRunsOnFrom<P, S> = [P] extends [never]
+  ? true
+  : P extends {
+        cutin: {
+          setup: infer PS;
+        };
+      }
+    ? SameSetup<PS, S>
+    : false;
+export type IsCoverage<P> = [P] extends [never]
+  ? false
+  : P extends {
+        coverage: true;
+      }
+    ? true
+    : false;
+export type ConstrainJoin<B, Shots> = B extends {
+  join: "continuous";
+  id: infer Id extends string;
+  setup: infer S;
+}
+  ? IsCoverage<ShotBefore<Shots, Id>> extends true
+    ? {
+        join: DirectionViolation<"konte: the shot before is a coverage shot, whose camera ends wherever the model cut to, so no take runs on from it \u2014 drop the join, or declare a jump">;
+      }
+    : RunsOnFrom<ShotBefore<Shots, Id>, S> extends true
+      ? unknown
+      : {
+          join: DirectionViolation<"konte: `continuous` is one unbroken take with the shot before it on the clock, so that shot is a narrative shot on this same setup \u2014 declare a jump, or drop the join">;
+        }
+  : unknown;
+export type ConstrainCoverage<B> = B extends {
+  coverage: true;
+}
+  ? (B extends {
+      lineupTo: readonly string[];
+    }
+      ? {
+          lineupTo: DirectionViolation<"konte: a coverage shot's frame after the opening is the model's cut, so it declares no `lineupTo`">;
+        }
+      : unknown) &
+      (B extends {
+        cutin: object;
+      }
+        ? {
+            cutin: DirectionViolation<"konte: a coverage shot cuts inside its own take, so it carries no `cutin`">;
+          }
+        : unknown)
+  : unknown;
+export type ConstrainCutinJoin<B, Shots> = B extends {
+  id: infer Id extends string;
+  cutin: {
+    join: "continuous";
+    setup: infer S;
+  };
+}
+  ? CutinRunsOnFrom<ShotBefore<Shots, Id>, S> extends true
+    ? unknown
+    : {
+        cutin: {
+          join: DirectionViolation<"konte: a `continuous` cutin runs on from the cutin over the shot before it on the clock, so that shot carries a cutin on this same setup \u2014 declare a jump, or drop the join">;
+        };
+      }
+  : unknown;
+export type ConstrainShotIds<
+  Arr,
+  Subjects extends string,
+  PropIds extends string,
+  Roles extends string,
+  Shots,
+  Clocked extends boolean,
+> = {
+  [K in keyof Arr]: Omit<Arr[K], "id" | "lineup" | "lineupTo" | "passing" | "props" | "cutin"> & {
+    id: ValidatedIdentifier<
+      Arr[K] extends {
+        id: infer I extends string;
+      }
+        ? I
+        : never
+    >;
+  } & ConstrainFrameLineups<Arr[K], Subjects> &
+    (Arr[K] extends {
+      kind: "graphic" | "aside";
+    }
+      ? unknown
+      : ConstrainFrameProps<Arr[K], PropIds>) &
+    ConstrainSpan<Arr[K], Clocked> &
+    ConstrainAction<Arr[K]> &
+    ConstrainRole<Arr[K], Roles> &
+    ConstrainJoin<Arr[K], Shots> &
+    ConstrainCutinJoin<Arr[K], Shots> &
+    ConstrainCoverage<Arr[K]> &
+    (Arr[K] extends {
+      cutin: infer C;
+    }
+      ? {
+          cutin: Omit<C, "lineup" | "lineupTo" | "passing" | "props"> &
+            ConstrainFrameLineups<C, Subjects> &
+            ConstrainFrameProps<C, PropIds>;
+        }
+      : unknown);
+};
+export type ConstrainNodeIds<
+  N,
+  Subjects extends string,
+  PropIds extends string,
+  Lenses,
+  Shots,
+  Clocked extends boolean,
+> = N &
+  (N extends {
+    id: infer I extends string;
+  }
+    ? {
+        id: ValidatedIdentifier<I>;
+      }
+    : unknown) &
+  ConstrainSynopsis<N> &
+  (N extends {
+    shots: infer S;
+  }
+    ? {
+        shots: ConstrainShotIds<
+          S,
+          Subjects,
+          PropIds,
+          LensRolesOf<LensNameOf<N>, Lenses>,
+          Shots,
+          Clocked
+        >;
+      }
+    : unknown) &
+  (N extends {
+    sequences: infer Q;
+  }
+    ? {
+        sequences: ConstrainSequenceIds<
+          Q,
+          Subjects,
+          PropIds,
+          Lenses,
+          LensRolesOf<LensNameOf<N>, Lenses>,
+          Shots,
+          Clocked
+        >;
+      }
+    : unknown);
+export type LensNameOf<N> = N extends {
+  lens: infer L;
+}
+  ? L
+  : string;
+export type ConstrainSequenceIds<
+  Arr,
+  Subjects extends string,
+  PropIds extends string,
+  Lenses,
+  ParentRoles extends string,
+  Shots,
+  Clocked extends boolean,
+> = {
+  [K in keyof Arr]: ConstrainNodeIds<Arr[K], Subjects, PropIds, Lenses, Shots, Clocked> &
+    ConstrainRole<Arr[K], ParentRoles>;
+};
+export type ConstrainVoiceId<V> = V extends {
+  id: infer I extends string;
+}
+  ? {
+      id: ValidatedIdentifier<I>;
+    }
+  : unknown;
+export type ConstrainCastVoiceIds<R> = {
+  [K in keyof R]: R[K] &
+    (R[K] extends {
+      voice: infer V;
+    }
+      ? {
+          voice: ConstrainVoiceId<V>;
+        }
+      : unknown);
+};
+export type ConstrainLandmarkIds<R> = {
+  [K in keyof R]: R[K] &
+    (R[K] extends {
+      landmarks: infer L;
+    }
+      ? {
+          landmarks: ConstrainRosterIds<L>;
+        }
+      : unknown) &
+    (R[K] extends {
+      landmarks: infer L;
+      views: infer V;
+    }
+      ? string extends keyof L
+        ? unknown
+        : {
+            views: {
+              [W in keyof V]: V[W] extends {
+                holds: infer H;
+              }
+                ? {
+                    holds: ConstrainHolds<H, Extract<keyof L, string>, Extract<keyof L, string>, W>;
+                  }
+                : unknown;
+            };
+          }
+      : unknown);
+};
+export type LandmarkIdOf<D extends DirectionInput, S> = S extends {
+  location: infer L;
+}
+  ? L extends keyof D["locations"]
+    ? D["locations"][L] extends {
+        landmarks: infer M;
+      }
+      ? Extract<keyof M, string>
+      : string
+    : string
+  : string;
+export type SetupViewOf<Setups, S, Depth extends unknown[] = []> = Depth["length"] extends 3
+  ? View
+  : S extends {
+        view: infer V extends View;
+      }
+    ? V
+    : S extends {
+          within: infer W extends keyof Setups;
+        }
+      ? SetupViewOf<Setups, Setups[W], [...Depth, unknown]>
+      : View;
+export type SeenIdOf<D extends DirectionInput, S, V> = S extends {
+  location: infer L;
+}
+  ? L extends keyof D["locations"]
+    ? D["locations"][L] extends {
+        views: infer VS;
+      }
+      ? [V] extends [keyof VS]
+        ? VS[V] extends {
+            holds: infer H extends readonly string[];
+          }
+          ? H[number]
+          : LandmarkIdOf<D, S>
+        : LandmarkIdOf<D, S>
+      : LandmarkIdOf<D, S>
+    : string
+  : string;
+export type HoldsLandmarkViolation<T extends string> = {
+  [P in `konte: holds id "${T}" is not a landmark of this location`]: never;
+};
+export type HoldsViewViolation<T extends string, V> = {
+  [P in `konte: holds id "${T}" is not in the location's views.${V & string}.holds`]: never;
+};
+export type ConstrainHolds<H, Landmarks extends string, Seen extends string, V> = {
+  [K in keyof H]: string extends H[K]
+    ? H[K]
+    : H[K] extends Seen
+      ? H[K]
+      : H[K] extends Landmarks
+        ? HoldsViewViolation<H[K], V>
+        : H[K] extends string
+          ? HoldsLandmarkViolation<H[K]>
+          : never;
+};
+export type HoldsRequired = {
+  "konte: this setup is not an insert, so `holds` must name at least one landmark": never;
+};
+export type ConstrainSetupHolds<S, Landmarks extends string, Seen extends string, V> = S extends {
+  holds: infer H;
+}
+  ? {
+      holds: ConstrainHolds<H, Landmarks, Seen, V>;
+    } & (S extends {
+      framing: infer F;
+    }
+      ? "insert" extends F
+        ? unknown
+        : H extends readonly []
+          ? {
+              holds: readonly [HoldsRequired];
+            }
+          : unknown
+      : unknown)
+  : unknown;
+export type WiderThan<F> = F extends "close"
+  ? "wide" | "medium"
+  : F extends "medium"
+    ? "wide"
+    : never;
+export type WithinViolation<M extends string> = {
+  [P in M]: never;
+};
+export type ConstrainWithinTarget<S, T, W extends string, F> = T extends {
+  location: infer TL;
+  framing: infer TF;
+}
+  ? S extends {
+      location: infer SL;
+    }
+    ? string extends SL
+      ? unknown
+      : string extends TL
+        ? unknown
+        : [SL] extends [TL]
+          ? Framing extends TF
+            ? unknown
+            : [TF] extends [WiderThan<F>]
+              ? unknown
+              : {
+                  within: WithinViolation<`konte: within "${W}" is ${TF & string}, not wider than this ${F & string}`>;
+                }
+          : {
+              within: WithinViolation<`konte: within "${W}" is set in another location`>;
+            }
+    : unknown
+  : unknown;
+export type ConstrainSetupWithin<S, Setups> = S extends {
+  within: infer W;
+}
+  ? [W] extends [null | undefined]
+    ? unknown
+    : string extends W
+      ? unknown
+      : S extends {
+            framing: infer F;
+          }
+        ? Framing extends F
+          ? unknown
+          : [F] extends ["insert"]
+            ? {
+                within: WithinViolation<"konte: an insert holds nothing, so it is no window">;
+              }
+            : W extends keyof Setups & string
+              ? ConstrainWithinTarget<S, Setups[W], W, F>
+              : W extends string
+                ? {
+                    within: WithinViolation<`konte: within id "${W}" is not a declared setup`>;
+                  }
+                : unknown
+        : unknown
+  : unknown;
+export type ConstrainSetupView<D extends DirectionInput, S> = S extends {
+  view: infer V extends string;
+  location: infer L;
+}
+  ? View extends V
+    ? unknown
+    : L extends keyof D["locations"]
+      ? D["locations"][L] extends {
+          views: infer VS;
+        }
+        ? [V] extends [keyof VS]
+          ? unknown
+          : {
+              view: DirectionViolation<`konte: view "${V}" is not one location "${L & string}" declares in \`views\``>;
+            }
+        : unknown
+      : unknown
+  : unknown;
+export type ConstrainSetupIds<D extends DirectionInput> = ConstrainRosterIds<D["setups"]> & {
+  [K in keyof D["setups"]]: ConstrainSetupHolds<
+    D["setups"][K],
+    LandmarkIdOf<D, D["setups"][K]>,
+    SeenIdOf<D, D["setups"][K], SetupViewOf<D["setups"], D["setups"][K]>>,
+    SetupViewOf<D["setups"], D["setups"][K]>
+  > &
+    ConstrainSetupWithin<D["setups"][K], D["setups"]> &
+    ConstrainSetupView<D, D["setups"][K]>;
+};
+export type ClockedOf<D extends DirectionInput> = D["policy"] extends {
+  song: string;
+}
+  ? true
+  : "song" extends keyof D["policy"]
+    ? boolean
+    : false;
+export type WaiverKey = WaivableCode | `${WaivableCode}_${string}`;
+export type ConstrainWaiverKeys<W> = {
+  [K in keyof W & string as string extends K
+    ? never
+    : K extends WaiverKey
+      ? never
+      : K]: DirectionViolation<`konte: "${K}" names no code a waiver cancels — key it \`<code>\` or \`<code>_<subject>\` as the finding reads`>;
+};
+export type ConstrainIds<D extends DirectionInput> = {
+  characters: ConstrainRosterIds<D["characters"]> & ConstrainCastVoiceIds<D["characters"]>;
+  locations: ConstrainRosterIds<D["locations"]> & ConstrainLandmarkIds<D["locations"]>;
+  setups: ConstrainSetupIds<D>;
+  sequence: ConstrainNodeIds<
+    D["sequence"],
+    SubjectIdOf<D>,
+    PropIdOf<D>,
+    DeclaredLensNameOf<D>,
+    DirectionShotTuple<D>,
+    ClockedOf<D>
+  >;
+} & (D extends {
+  waivers: infer W;
+}
+  ? {
+      waivers: ConstrainWaiverKeys<W>;
+    }
+  : unknown) &
+  (D extends {
+    props: infer P;
+  }
+    ? {
+        props: ConstrainRosterIds<P>;
+      }
+    : unknown) &
+  (D extends {
+    narrator: infer N;
+  }
+    ? {
+        narrator: ConstrainVoiceId<N>;
+      }
+    : unknown) &
+  (D["policy"] extends {
+    song: infer S extends string;
+  }
+    ? {
+        policy: {
+          song: ValidatedIdentifier<S>;
+        };
+      }
+    : unknown) &
+  (D extends {
+    lyrics: infer L;
+  }
+    ? ClockedOf<D> extends false
+      ? {
+          lyrics: DirectionViolation<"konte: `lyrics` are sung on the song policy.song names, which this direction does not declare">;
+        }
+      : string extends LyricSingerIdsOf<L>
+        ? unknown
+        : [Exclude<LyricSingerIdsOf<L>, SubjectIdOf<D>>] extends [never]
+          ? unknown
+          : {
+              lyrics: DirectionViolation<`konte: singer "${Exclude<LyricSingerIdsOf<L>, SubjectIdOf<D>> & string}" is not a declared character id`>;
+            }
+    : unknown);
+export type SingerIdsOf<G> = G extends readonly (infer X)[] ? X : G;
+export type LyricSingerIdsOf<L> = L extends readonly (infer S)[]
+  ? S extends {
+      singer: infer G;
+      lines: infer Lines;
+    }
+    ?
+        | SingerIdsOf<G>
+        | (Lines extends readonly (infer Line)[]
+            ? Line extends {
+                singer: infer G2;
+              }
+              ? SingerIdsOf<G2>
+              : never
+            : never)
+    : never
+  : never;
+export declare function lyricText(line: LyricLine): string;
+export type TimedShotTiming = {
+  start: number;
+  duration: number;
+  startBeat?: number;
+  beats?: number;
+};
+export type BeatShotTiming = {
+  start: null;
+  duration: null;
+  startBeat: number;
+  beats: number;
+};
+export type ShotTiming = TimedShotTiming | BeatShotTiming;
+export type DirectionTimeline = {
+  fps: number;
+  song: string | null;
+  songGrid: {
+    beatSec: (beat: number) => number;
+    beatAt: (sec: number) => number;
+    beatsPerBar: number;
+  } | null;
+  leadFrames: number;
+  timings: Map<string, ShotTiming>;
+};
+export type LyricPlacementEntry = {
+  key: string;
+  section: string;
+  text: string;
+  singer: readonly string[];
+} & (
+  | {
+      start: number;
+      end: number;
+      set: boolean;
+    }
+  | {
+      start: null;
+      end: null;
+      set: false;
+    }
+);
+export type Voice = {
+  id: string;
+  description: string;
+};
+export type Character = {
+  name: string;
+  promptDepiction: string;
+  description: string;
+  voice?: Voice;
+  figure?: false;
+};
+export type Prop = {
+  name: string;
+  promptDepiction: string;
+  description: string;
+};
+type Location$1 = {
+  name: string;
+  description: string;
+  landmarks: Record<string, Landmark>;
+  views: LocationViews;
+};
+export type LocationViews = {
+  front: LocationView;
+} & {
+  [V in ImagedView]?: LocationView;
+};
+export type LocationView = {
+  holds: readonly string[];
+};
+export type Landmark = {
+  name: string;
+  promptDepiction: string;
+  description: string;
+};
+export type Framing = "wide" | "medium" | "close" | "insert";
+export type Setup = {
+  name: string;
+  description: string;
+  location: string;
+  framing: Framing;
+  holds: readonly string[];
+} & (
+  | {
+      within: string;
+      view?: never;
+    }
+  | {
+      within?: null;
+      view: View;
+    }
+);
+export type LocationIdOf<D> = D extends {
+  locations: infer L;
+}
+  ? Extract<keyof L, string>
+  : string;
+export type ViewsOf<D, L> = D extends {
+  locations: infer M;
+}
+  ? L extends keyof M
+    ? M[L] extends {
+        views: infer V;
+      }
+      ? Extract<keyof V, View>
+      : View
+    : View
+  : View;
+export type BriefSource = {
+  span: string;
+  keep?: readonly string[];
+  drop?: readonly string[];
+};
+export type DirectionBrief = {
+  logline: string;
+  hook?: string;
+  audience?: string;
+  tone?: string;
+  look?: string;
+  outOfScope?: readonly string[];
+  tolerances?: readonly string[];
+  source?: BriefSource;
+};
+export type DirectionFormat = {
+  fps: number;
+  size: CanvasBudget;
+};
+export type ResolvedDirectionFormat = {
+  fps: number;
+  size: CanvasBudget & {
+    base: CanvasSize;
+  };
+};
+export type DirectionPolicy = {
+  format: DirectionFormat;
+  lang: LanguageTag;
+  fonts?: readonly string[];
+  song?: string;
+};
+export type NarrativeShot = Omit<ArcItem<string>, "synopsis" | "duration"> & {
+  kind?: "shot";
+  action: string;
+  setup: string;
+  duration?: number;
+  beats?: number;
+  script?: readonly ScriptLine[];
+  telop?: readonly string[];
+  lineup: readonly string[];
+  lineupTo?: readonly string[];
+  passing?: readonly string[];
+  props?: readonly string[];
+  join?: ShotJoin;
+  cutin?: Cutin;
+  coverage?: true;
+};
+export type Cutin = {
+  setup: string;
+  lineup: readonly string[];
+  lineupTo?: readonly string[];
+  passing?: readonly string[];
+  props?: readonly string[];
+  join?: ShotJoin;
+};
+export type GraphicShot = Omit<
+  NarrativeShot,
+  "kind" | "setup" | "lineup" | "lineupTo" | "passing" | "props" | "join" | "coverage"
+> & {
+  kind: "graphic";
+  cutin?: Cutin;
+};
+export type AsideShot = {
+  kind: "aside";
+  id: string;
+  label: string;
+  duration?: number;
+  beats?: number;
+  telop?: readonly string[];
+};
+export type Shot = NarrativeShot | GraphicShot | AsideShot;
+export type DirectionNode = {
+  id?: string;
+  role?: string;
+  synopsis?: string;
+  lens: string;
+  pleasure: Pleasure;
+  shots?: Shot[];
+  sequences?: DirectionNode[];
+};
+export type Singer = string | readonly [string, ...string[]];
+export type LyricLine =
+  | string
+  | {
+      text: string;
+      singer: Singer;
+    };
+export type LyricSection = {
+  label: string;
+  singer: Singer;
+  lines: readonly LyricLine[];
+};
+export type DirectionLyrics = readonly LyricSection[];
+export type Direction = {
+  brief: DirectionBrief;
+  characters: Record<string, Character>;
+  props?: Record<string, Prop>;
+  locations: Record<string, Location$1>;
+  setups: Record<string, Setup>;
+  narrator?: Voice;
+  lenses?: LensSpec<string>[];
+  policy: DirectionPolicy;
+  lyrics?: DirectionLyrics;
+  waivers?: Record<string, string>;
+  sequence: DirectionNode;
+};
+export type ShotIdOf<D> = DirectionIdTuple<D>[number];
+export declare function deriveShotHinges(
+  direction: Direction,
+  action: string,
+  setupId: string,
+  propIds: readonly string[],
+): {
+  name: string;
+  notInSet: boolean;
+}[];
+export interface DirectionIndex {
+  format: ResolvedDirectionFormat;
+  typography: Typography;
+  timeline: DirectionTimeline;
+  lyrics: LyricPlacementEntry[] | null;
+  durationById: Map<string, number | null>;
+  actionById: Map<string, string>;
+  hingeById: Map<string, ReturnType<typeof deriveShotHinges>>;
+  setupById: Map<string, string>;
+  framingById: Map<string, Framing>;
+  locationById: Map<string, string>;
+  scriptById: Map<string, readonly ScriptLine[]>;
+  lineupById: Map<string, readonly string[]>;
+  lineupToById: Map<string, readonly string[]>;
+  passingById: Map<string, readonly string[]>;
+  continuedById: Map<
+    string,
+    {
+      main?: string;
+      cutin?: string;
+    }
+  >;
+  timeJumpIds: Set<string>;
+  graphicIds: Set<string>;
+  coverageIds: Set<string>;
+  cutinById: Map<string, Cutin>;
+  cutinFrameById: Map<
+    string,
+    {
+      framing: Framing;
+      location: string;
+    }
+  >;
+  asideIds: Set<string>;
+  labelById: Map<string, string>;
+  referenceShapeById: Map<string, ReferenceShape>;
+}
+declare const DIRECTION_KEY: unique symbol;
+export type DirectionHandle<D> = DirectionIndex & {
+  readonly __direction?: D;
+};
+export type DirectionEntry<D> = D & {
+  readonly [DIRECTION_KEY]: DirectionHandle<D>;
+};
+export declare function defineDirection<const D extends DirectionInput>(
+  direction: D & ConstrainIds<D> & NoInfer<ConstrainKnownFields<D, DirectionInput>>,
+): DirectionEntry<D>;
+export type StageShotStarter<D, TStage extends ShotStage> = <TId extends string>(
+  id: StepId<D, DirectionIdTuple<D>, TId, "shot", true>,
+  build: (
+    ctx: StageShotContext<ScriptOf<D, TId>, LineupOf<D, TId>, LineupToOf<D, TId>, CutinOf<D, TId>> &
+      ShotSongOf<D> & {
+        shot: StageShots<never>;
+      },
+  ) => ReturnType<ShotFunction>,
+) => StartChain<D, TId, TStage>;
+export type StageGraphicShotStarter<D, TStage extends ShotStage> = <TId extends string>(
+  id: StepId<D, DirectionIdTuple<D>, TId, "graphicShot", true>,
+  build: (
+    ctx: GraphicShotContext<ScriptOf<D, TId>, CutinOf<D, TId>> &
+      ShotSongOf<D> & {
+        shot: StageShots<never>;
+      },
+  ) => ReturnType<ShotFunction>,
+) => StartChain<D, TId, TStage>;
+export type StagePendingShotStarter<D, TStage extends ShotStage> = <TId extends string>(
+  id: StepId<D, DirectionIdTuple<D>, TId, "pendingShot", true>,
+) => StartChain<D, TId, TStage>;
+export type StageAsideShotStarter<D> = <TId extends string>(
+  id: StepId<D, DirectionIdTuple<D>, TId, "asideShot", true>,
+) => StartChain<D, TId, "animatic">;
+export type VideoAsideShotStarter<D> = <TId extends string>(
+  id: StepId<D, DirectionIdTuple<D>, TId, "asideShot", true>,
+  build: (ctx: AsideShotContext & ShotSongOf<D>) => ReturnType<ShotFunction>,
+) => StartChain<D, TId, "video">;
+export type StartChain<D, TId extends string, TStage extends ShotStage> = StageChain<
+  D,
+  StepRest<DirectionIdTuple<D>, TId>,
+  StepIds<DirectionIdTuple<D>, TId>,
+  TStage
+>;
+export type MapIds<
+  S extends readonly {
+    id: string;
+  }[],
+> = {
+  [K in keyof S]: S[K]["id"];
+};
+export type NodeIdTuple<N> = N extends {
+  shots: infer S extends readonly {
+    id: string;
+  }[];
+}
+  ? MapIds<S>
+  : N extends {
+        sequences: infer Q extends readonly unknown[];
+      }
+    ? FlattenNodeIds<Q>
+    : [];
+export type FlattenNodeIds<
+  Q extends readonly unknown[],
+  Acc extends string[] = [],
+> = Q extends readonly [infer H, ...infer T extends readonly unknown[]]
+  ? FlattenNodeIds<T, [...Acc, ...NodeIdTuple<H>]>
+  : Acc;
+export type DirectionIdTuple<D> = D extends {
+  sequence: infer Root;
+}
+  ? NodeIdTuple<Root>
+  : never;
+export type NodeShotTuple<N> = N extends {
+  shots: infer S extends readonly {
+    id: string;
+  }[];
+}
+  ? S
+  : N extends {
+        sequences: infer Q extends readonly unknown[];
+      }
+    ? FlattenNodeShots<Q>
+    : [];
+export type FlattenNodeShots<
+  Q extends readonly unknown[],
+  Acc extends readonly {
+    id: string;
+  }[] = [],
+> = Q extends readonly [infer H, ...infer T extends readonly unknown[]]
+  ? FlattenNodeShots<T, [...Acc, ...NodeShotTuple<H>]>
+  : Acc;
+export type DirectionShotTuple<D> = D extends {
+  sequence: infer Root;
+}
+  ? NodeShotTuple<Root>
+  : never;
+export type ShotOf<D, TId extends string> = Extract<
+  DirectionShotTuple<D>[number],
+  {
+    id: TId;
+  }
+>;
+export type ScriptOf<D, TId extends string> = [ShotOf<D, TId>] extends [never]
+  ? readonly ScriptLine[]
+  : ShotOf<D, TId> extends {
+        script: infer S extends readonly ScriptLine[];
+      }
+    ? S
+    : readonly [];
+export type LineupOf<D, TId extends string> = [ShotOf<D, TId>] extends [never]
+  ? readonly string[]
+  : ShotOf<D, TId> extends {
+        lineup: infer L extends readonly string[];
+      }
+    ? L
+    : readonly [];
+export type LineupToOf<D, TId extends string> = [ShotOf<D, TId>] extends [never]
+  ? readonly string[] | null
+  : ShotOf<D, TId> extends {
+        lineupTo: infer L extends readonly string[];
+      }
+    ? L
+    : null;
+export type CutinOf<D, TId extends string> = [ShotOf<D, TId>] extends [never]
+  ? StageCutinContext | null
+  : ShotOf<D, TId> extends {
+        cutin: infer C;
+      }
+    ? StageCutinContext<
+        C extends {
+          lineup: infer L extends readonly string[];
+        }
+          ? L
+          : readonly [],
+        C extends {
+          lineupTo: infer L extends readonly string[];
+        }
+          ? L
+          : null
+      >
+    : null;
+export type Head<Ids extends readonly string[]> = Ids extends readonly [
+  infer A extends string,
+  ...string[],
+]
+  ? A
+  : never;
+export type Tail<Ids extends readonly string[]> = Ids extends readonly [
+  string,
+  ...infer R extends string[],
+]
+  ? R
+  : [];
+/**
+ * The shot values a stage `build` receives, injected from the direction. `framing` and `location` are
+ * read through the shot's `setup`.
+ */
+export type StageShotContext<
+  S extends readonly ScriptLine[],
+  L extends readonly string[] | null = readonly string[] | null,
+  LT extends readonly string[] | null = readonly string[] | null,
+  C extends StageCutinContext | null = StageCutinContext | null,
+> = {
+  duration: number;
+  setup: string;
+  framing: Framing;
+  location: string;
+  script: ShotScript<S>;
+  lineup: L;
+  lineupTo: LT;
+  cutin: C;
+};
+/**
+ * The second camera frame over a shot, as a build receives it: the direction's `cutin` with its
+ * `framing` and `location` read through its setup, and its lineup pair handed over unchanged.
+ */
+export type StageCutinContext<
+  L extends readonly string[] = readonly string[],
+  LT extends readonly string[] | null = readonly string[] | null,
+> = {
+  setup: string;
+  framing: Framing;
+  location: string;
+  lineup: L;
+  lineupTo: LT;
+};
+/**
+ * The shot values a GRAPHIC build receives.
+ */
+export type GraphicShotContext<
+  S extends readonly ScriptLine[],
+  C extends StageCutinContext | null = StageCutinContext | null,
+> = {
+  duration: number;
+  script: ShotScript<S>;
+  cutin: C;
+};
+/**
+ * `beat(n)`: the second, from the shot's head, of its `n`th beat — read off the song's own grid, so a
+ * beat lands on the same frame whichever shot counts to it. Only a direction with `policy.song` has
+ * one.
+ */
+export type ShotClockContext = {
+  beat: (n: number) => number;
+};
+export type ShotClockOf<D> = D extends {
+  policy: {
+    song: string;
+  };
+}
+  ? ShotClockContext
+  : {};
+/**
+ * `lyrics`: the lyric lines the shot hears, each with the `characters` ids singing it and its
+ * seconds from the shot's head — where the song take sings it. A line sung from before the shot
+ * starts at 0; one sung past its end runs past it. Only a direction with `lyrics` has them.
+ */
+export type ShotLyricsContext = {
+  lyrics: readonly {
+    text: string;
+    singer: readonly string[];
+    start: number;
+    end: number;
+  }[];
+};
+export type ShotLyricsOf<D> = D extends {
+  lyrics: object;
+}
+  ? ShotLyricsContext
+  : {};
+export type ShotSongOf<D> = ShotClockOf<D> & ShotLyricsOf<D>;
+/**
+ * The shot values an ASIDE build receives. The four fields describing a camera view are absent, not
+ * blank. Only the video builds an aside.
+ */
+export type AsideShotContext = {
+  duration: number;
+  label: string;
+};
+export type IsAsideShot<D, Id extends string> =
+  ShotOf<D, Id> extends {
+    kind: "aside";
+  }
+    ? true
+    : false;
+export type IsGraphicShot<D, Id extends string> =
+  ShotOf<D, Id> extends {
+    kind: "graphic";
+  }
+    ? true
+    : false;
+export type NarrativeIdOf<D, Id extends string> = [ShotOf<D, Id>] extends [never]
+  ? Id
+  : IsAsideShot<D, Id> extends true
+    ? never
+    : IsGraphicShot<D, Id> extends true
+      ? never
+      : Id;
+export type GraphicIdOf<D, Id extends string> = [ShotOf<D, Id>] extends [never]
+  ? Id
+  : IsGraphicShot<D, Id> extends true
+    ? Id
+    : never;
+export type ArcIdOf<D, Id extends string> = [ShotOf<D, Id>] extends [never]
+  ? Id
+  : IsAsideShot<D, Id> extends true
+    ? never
+    : Id;
+export type AsideIdOf<D, Id extends string> = [ShotOf<D, Id>] extends [never]
+  ? Id
+  : IsAsideShot<D, Id> extends true
+    ? Id
+    : never;
+/**
+ * A chain that has not yet reached the final direction shot carries this branded string as `__complete`
+ * instead of `true`, so returning it from `timeline` fails with a message naming the first gap.
+ */
+export type ChainIncomplete<Missing extends string> =
+  `konte: shot chain is missing shot "${Missing}" — keep calling .nextShot until every direction shot is covered`;
+export type ChainComplete<TRest extends readonly string[]> = TRest extends readonly []
+  ? true
+  : ChainIncomplete<Head<TRest>>;
+export type StepKind = "shot" | "graphicShot" | "pendingShot" | "asideShot";
+export type FitsKind<D, TId extends string, K extends StepKind> = K extends "shot"
+  ? NarrativeIdOf<D, TId>
+  : K extends "graphicShot"
+    ? GraphicIdOf<D, TId>
+    : K extends "pendingShot"
+      ? ArcIdOf<D, TId>
+      : AsideIdOf<D, TId>;
+export type StepCall<TStart extends boolean, K extends StepKind> = TStart extends true
+  ? K
+  : `.next${Capitalize<K>}`;
+export type KindOf<D, TId extends string> =
+  IsAsideShot<D, TId> extends true
+    ? ["an aside", "asideShot"]
+    : IsGraphicShot<D, TId> extends true
+      ? ["a graphic", "graphicShot"]
+      : ["a narrative", "shot"];
+export type HoldCall<
+  TStart extends boolean,
+  D,
+  TId extends string,
+> = `${StepCall<TStart, IsAsideShot<D, TId> extends true ? "asideShot" : "pendingShot">}("${TId}")`;
+/**
+ * The `id` a step takes: `TId` itself when it is the direction's next shot and of the step's kind,
+ * else a message naming the fix, so the type error reads as the instruction.
+ */
+export type StepId<
+  D,
+  TRest extends readonly string[],
+  TId extends string,
+  K extends StepKind,
+  TStart extends boolean,
+> =
+  TId extends Head<TRest>
+    ? [FitsKind<D, TId, K>] extends [never]
+      ? `konte: shot "${TId}" is ${KindOf<D, TId>[0]} shot — place it with ${StepCall<TStart, KindOf<D, TId>[1]>}("${TId}")`
+      : TId
+    : TId extends TRest[number]
+      ? `konte: direction.ts places shot "${Head<TRest>}" before "${TId}" — add ${HoldCall<TStart, D, Head<TRest>>} ahead of this step`
+      : TId extends DirectionIdTuple<D>[number]
+        ? `konte: direction.ts places shot "${TId}" earlier — move this step up to its place`
+        : `konte: shot "${TId}" is not in direction.ts — remove this step`;
+export type StepRest<TRest extends readonly string[], TId extends string> =
+  TId extends Head<TRest> ? Tail<TRest> : TId extends TRest[number] ? After<TRest, TId> : TRest;
+export type After<TRest extends readonly string[], TId extends string> = TRest extends readonly [
+  infer A extends string,
+  ...infer R extends string[],
+]
+  ? A extends TId
+    ? R
+    : After<R, TId>
+  : [];
+export type StepIds<TRest extends readonly string[], TId extends string> = TId extends TRest[number]
+  ? TId
+  : never;
+/**
+ * A stage's shot list, built by walking the direction with `.nextShot` / `.nextPendingShot`. The
+ * injected `shot(firstId, …)` or `pendingShot(firstId)` starts it (id pinned to the first shot); each
+ * step mints the *successor* shot — its id is computed from the direction, never passed — and hands
+ * every shot placed so far to the build as `shot`. `timeline` must return a chain whose `__complete` is
+ * `true`, which only holds once the last shot is reached, so order and full coverage are both
+ * enforced by the type. `__shotIds` accumulates the covered ids so timeline soundtrack anchors are
+ * checked against them. No terminal call: the engine reads `__shots` directly.
+ */
+export interface StageChain<
+  D,
+  TRest extends readonly string[],
+  TIds extends string,
+  TStage extends ShotStage,
+> {
+  readonly __complete: ChainComplete<TRest>;
+  readonly __shots: readonly AnyShotInput[];
+  readonly __shotIds: TIds;
+  nextShot<TId extends string>(
+    id: StepId<D, TRest, TId, "shot", false>,
+    build: (
+      ctx: StageShotContext<
+        ScriptOf<D, TId>,
+        LineupOf<D, TId>,
+        LineupToOf<D, TId>,
+        CutinOf<D, TId>
+      > &
+        ShotSongOf<D> & {
+          shot: StageShots<TIds>;
+        },
+    ) => ReturnType<ShotFunction>,
+  ): StageChain<D, StepRest<TRest, TId>, TIds | StepIds<TRest, TId>, TStage>;
+  nextGraphicShot<TId extends string>(
+    id: StepId<D, TRest, TId, "graphicShot", false>,
+    build: (
+      ctx: GraphicShotContext<ScriptOf<D, TId>, CutinOf<D, TId>> &
+        ShotSongOf<D> & {
+          shot: StageShots<TIds>;
+        },
+    ) => ReturnType<ShotFunction>,
+  ): StageChain<D, StepRest<TRest, TId>, TIds | StepIds<TRest, TId>, TStage>;
+  nextPendingShot<TId extends string>(
+    id: StepId<D, TRest, TId, "pendingShot", false>,
+  ): StageChain<D, StepRest<TRest, TId>, TIds | StepIds<TRest, TId>, TStage>;
+  nextAsideShot<TId extends string>(
+    id: StepId<D, TRest, TId, "asideShot", false>,
+    ...build: TStage extends "video"
+      ? [build: (ctx: AsideShotContext & ShotSongOf<D>) => ReturnType<ShotFunction>]
+      : []
+  ): StageChain<D, StepRest<TRest, TId>, TIds | StepIds<TRest, TId>, TStage>;
+}
+/**
+ * The structural witness a stage's `timeline.shots` requires: a chain that reached the end.
+ */
+export type StageTerminal<TIds extends string = string> = {
+  readonly __complete: true;
+  readonly __shots: readonly AnyShotInput[];
+  readonly __shotIds: TIds;
+};
+/**
+ * A stage `timeline` always returns an object: the completed shot chain under `shots` (a bare `[]`
+ * for an empty or not-yet-authored stage), plus optional timeline-spanning `soundtracks` whose
+ * anchors are checked against the shots' ids.
+ */
+export type StageTimelineReturn<Ids extends string = string, D = unknown> = {
+  shots: StageTerminal<Ids> | readonly never[];
+  soundtracks?: ReadonlyArray<SoundtrackEntry<NoInfer<Ids>>>;
+  overlay?: (ctx: OverlayContext<D>) => React.ReactElement;
+};
+/**
+ * The `setups` roster ids this direction declares — the only keys a plate may be filed under.
+ */
+export type SetupIdOf<D> = D extends {
+  setups: infer S;
+}
+  ? Extract<keyof S, string>
+  : string;
+/**
+ * One plate as `plates` returns it: the picture of that frame with nobody in it.
+ */
+export type AnimaticPlate = MediaAsset<"image">;
+/**
+ * The plates a `plates` callback may return: one per shared camera position, keyed by its `setups`
+ * roster id. Partial — a setup only one shot names has nothing to hold together and owes none.
+ */
+export type AnimaticPlates<D> = Partial<Record<SetupIdOf<D>, AnimaticPlate>>;
+export interface DefineAnimaticOptions<
+  D = unknown,
+  Ids extends string = string,
+  TPlates extends AnimaticPlates<D> = AnimaticPlates<D>,
+> {
+  plates?: (args: { format: VideoFormat }) => TPlates;
+  timeline: (args: {
+    format: VideoFormat;
+    shot: StageShotStarter<D, "animatic">;
+    graphicShot: StageGraphicShotStarter<D, "animatic">;
+    pendingShot: StagePendingShotStarter<D, "animatic">;
+    asideShot: StageAsideShotStarter<D>;
+    plates: TPlates;
+  }) => StageTimelineReturn<Ids, D>;
+}
+/**
+ * The animatic: the storyboard laid on the direction's clock, with the shot's lines sounding over
+ * it. Each shot returns a `<Composition>` whose keyframes are `<Panel>`s and whose spoken lines are
+ * `<Audio>`; konte derives the shot's mixed-down `#stem` from those cues, clamped to the shot, and
+ * the video stage takes both the keyframes and the stem as its inputs.
+ */
+export declare function defineAnimatic<
+  const D,
+  Ids extends string = string,
+  TPlates extends AnimaticPlates<D> = AnimaticPlates<D>,
+>(
+  direction: DirectionEntry<D>,
+  opts: DefineAnimaticOptions<D, Ids, TPlates>,
+): AnimaticDefinition & AnimaticRef;
+/**
+ * A board shot's mix of lines no mouth in its frame speaks — `animatic.shot(id).narrationStem`, or
+ * `.offFrameStem` for a character the frame does not hold. Only `<Audio>` takes it.
+ */
+export interface HeardStem {
+  readonly src: string;
+  readonly __kind?: "heardStem";
+}
+/**
+ * A timeline-spanning audio bed / music track. Placed in the `soundtracks` array of the
+ * `timeline()` return — not inside a shot composition. `from`/`until` anchor the span to shot
+ * positions (shot-internal seconds, resolved to absolute time at render via accumulated actual
+ * durations). Beds loop to fill their span and may overlap (each is its own muxed track).
+ */
+export declare function soundtrack<const TId extends string = never>(
+  id: string,
+  src: MediaAsset<"audio">,
+  options: SoundtrackOptions<TId>,
+): SoundtrackEntry<TId>;
+/**
+ * What a stage's `overlay` build receives, on the timeline's clock: `duration` is the timeline's; on
+ * a direction with `policy.song`, `beat(n)` is the second of the song's `n`th beat, and on one with
+ * `lyrics`, `lyrics` every placed line.
+ *
+ * The overlay is the one picture layer a timeline lays over every shot — lyrics sung across a cut,
+ * a title, a credit — the picture twin of `soundtracks`. Its build returns a `<Composition>` of text,
+ * images and animation (no `<Video>`, no `<Audio>`), so an entrance that starts in one shot carries
+ * on through the cut. The shot accepts sign it off; once they all stand, an overlay changed after
+ * them is reviewed on its own, at `<stage>:timeline#overlay`.
+ */
+export type OverlayContext<D = unknown> = {
+  duration: number;
+} & ShotSongOf<D>;
+/**
+ * One already-placed shot's assets by name. Each accessor names the media kind it expects and checks
+ * it against what that shot declared: an unknown name, a kind mismatch, or an undeveloped
+ * (pendingShot) target throws while the definition loads.
+ */
+export interface ShotHandle {
+  video(assetName: string): MediaAsset<"video">;
+  image(assetName: string): MediaAsset<"image">;
+  audio(assetName: string): MediaAsset<"audio">;
+}
+/**
+ * The `shot` accessor every stage build receives — any shot the chain has ALREADY placed, by id.
+ * `TIds` is the chain's covered-id cursor, so a later shot, an unknown id, and the shot being built
+ * are all type errors. A video shot normally references the animatic, not a prior video shot; to
+ * share an asset with a shot that is not downstream of it, hoist it to a timeline or reference asset
+ * (which stays in scope).
+ */
+export type StageShots<TIds extends string = string> = (shotId: TIds) => ShotHandle;
+/**
+ * What the video's `thumbnail.compose` receives: the working canvas, `shot`, every shot the timeline
+ * placed, by id, and `frame`, the cut at `thumbnail.at`.
+ */
+export interface ThumbnailContext<TIds extends string = string> {
+  format: VideoFormat;
+  shot: StageShots<TIds>;
+  frame: MediaAsset<"image">;
+}
+/** The video's thumbnail: `at`, `compose`, or both. */
+export interface ThumbnailSpec<TIds extends string = string> {
+  at?: number;
+  compose?: (ctx: ThumbnailContext<TIds>) => React.ReactElement;
+}
+/**
+ * The video's export wiring. It carries no delivery `size` — the delivery resolution is
+ * `direction.policy.format.size.delivery`; here the author only wires HOW to reach it (the upscaler).
+ * Provide `delivery.upscale` iff the direction declares a `size.delivery`.
+ */
+export interface DefineVideoExport {
+  delivery?: {
+    upscale: DeliveryUpscaleFn;
+  };
+  renditions?: readonly Rendition[];
+}
+export interface DefineVideoOptions<D = unknown, Ids extends string = string> {
+  export?: DefineVideoExport;
+  timeline: (args: {
+    format: VideoFormat;
+    shot: StageShotStarter<D, "video">;
+    graphicShot: StageGraphicShotStarter<D, "video">;
+    pendingShot: StagePendingShotStarter<D, "video">;
+    asideShot: VideoAsideShotStarter<D>;
+  }) => StageTimelineReturn<Ids, D>;
+  thumbnail?: ThumbnailSpec<NoInfer<Ids>> | false;
+}
+export declare function defineVideo<const D, Ids extends string = string>(
+  direction: DirectionEntry<D>,
+  opts: DefineVideoOptions<D, Ids>,
+): VideoDefinition;
+/**
+ * The line as one model has to be spelled it: `respell(script.ane[0], "かあちゃん、飴玉ちょうだい。")`
+ * returns the second string and files it as standing for the first.
+ *
+ * The respelling is written at the take that needs it: two takes of one line may spell it
+ * differently, and swapping a speech model never touches `direction.ts`, which keeps the words a
+ * subtitle and every review surface show. The voiced check then accepts either spelling, the mix
+ * reads the cue as that line's voice, and the prompt check skips it as the line quoted verbatim.
+ * No hash reads it.
+ */
+export declare function respell(line: string, as: string): string;
+export declare function isAsideShot(shot: Shot): shot is AsideShot;
+export declare function isGraphicShot(shot: Shot): shot is GraphicShot;
+/**
+ * Apply an upscale adapter to its inputs, returning the definition (AssetDefinition). Used
+ * inside `export.delivery.upscale` to wire konte's injected inputs into the chosen adapter:
+ *
+ *   upscale: ({ video }) => upscale(adapters.ggenRelayVsrUpscale, { video }),
+ *
+ * The adapter's input names drive completion, so you only pass what that upscaler takes.
+ *
+ * An adapter whose `allowedIn` lacks `upscale` is refused.
+ */
+export declare function upscale<A extends AnyAssetAdapter>(
+  adapter: A,
+  given: AdapterInputs<A>,
+): AssetDefinition;
+/**
+ * The adapter assigned to each production step, one member per use the workspace's
+ * `konte.config.json` assigns. The workspace's generated `.konte/assigned.ts` declares them.
+ */
+export interface AssignedAdapters {}
+/** `assigned.imageDesign` is the adapter `konte adapter assign` gave `image.design`. */
+export declare const assigned: AssignedAdapters;
+/**
+ * A cross-input constraint the adapter's schema cannot express (H3's `<Picture N>` ordinals). It is
+ * handed the resolved inputs keyed by input name — caller value, default or format-derived, with an
+ * omitted one absent — and returns why it rejects them, or nothing when they pass. Must be pure and
+ * deterministic: a media value is a `__konte:…__` placeholder during discovery and a file path
+ * during a render, and only its presence is the same in both.
+ */
+export type AdapterValidator = ((
+  inputs: Readonly<Record<string, unknown>>,
+  context?: AdapterValidatorContext,
+) => string | undefined) & {
+  inputs?: readonly string[];
+};
+/**
+ * The adapter's own shape: `promptInput` is the name of its one `"prompt"` input, undefined when it
+ * declares none or several.
+ */
+export type AdapterValidatorContext = {
+  promptInput?: string;
+};
+/**
+ * The value (or values) an input carries when it is not set — an empty string, a `"Auto"` menu
+ * entry, the space a workflow leaves in a negative prompt. An absent input is always unset.
+ */
+export type UnsetValue = string | number | boolean | readonly (string | number | boolean)[];
+/**
+ * An equality match over other resolved inputs. It holds when every entry does.
+ */
+export type InputMatch = Readonly<Record<string, string | number | boolean>>;
+export interface InertInputsSpec {
+  inputs: Readonly<Record<string, UnsetValue>>;
+  when?: InputMatch;
+  whenNot?: InputMatch;
+  whenUnset?: Readonly<Record<string, UnsetValue>>;
+  reason: string;
+  fix: string;
+}
+/**
+ * Rejects an input the model will not read in the configuration it was given: a negative prompt
+ * under a sampler running at CFG 1, a preset menu overridden by a prose description. Nothing fails
+ * at generation time — the take comes back as if the input had never been written.
+ */
+export declare function inertInputs(spec: InertInputsSpec): AdapterValidator;
+export interface RequireOneOfSpec {
+  inputs: Readonly<Record<string, UnsetValue>>;
+  reason: string;
+}
+/**
+ * Rejects a combination in which nothing supplies something the model requires. Each input alone is
+ * optional — it is their all being unset that the model rejects.
+ */
+export declare function requireOneOf(spec: RequireOneOfSpec): AdapterValidator;
+/**
+ * The slots one prompt tag numbers, in the order the model numbers them. A plain array is
+ * exhaustive: every wired slot has to be named. `exhaustive: false` drops that half — either because
+ * naming a reference is the author's call (Qwen Image Edit's `image 1` need not appear in a
+ * local-edit delta), or because the count is only a ceiling (a silent reference clip carries no
+ * `<Audio N>`).
+ */
+export type PromptTagSlots =
+  | readonly string[]
+  | {
+      slots: readonly string[];
+      exhaustive: false;
+    };
+export interface PromptReferenceTagsSpec {
+  prompt?: string;
+  form?: "bracketed" | "bare";
+  tags: Readonly<Record<string, PromptTagSlots>>;
+}
+/**
+ * Rejects a prompt whose reference ordinals do not match the references actually wired.
+ *
+ * A model that tags its references by ordinal (`<Picture N>`) numbers them by the order the wired
+ * ones survive, not by slot — so an ordinal with nothing behind it silently lands on another
+ * reference. Slots of one numbered family must also fill upward, since a gap renumbers everything
+ * above it.
+ */
+export declare function promptReferenceTags(spec: PromptReferenceTagsSpec): AdapterValidator;
+/**
+ * Which decode the adapter runs. R2V and R2I always take the six sections; R2A takes them only when
+ * a reference is wired, and three named fields when none is.
+ */
+export type MinimaxH3Mode = "r2i" | "r2a" | "r2v";
+export interface MinimaxH3PromptSpec {
+  mode: MinimaxH3Mode;
+  prompt?: string;
+  length?: string;
+  references?: readonly string[];
+}
+/**
+ * The model reads six named fields (three on a bare R2A) and everything else as prose. Written for
+ * a prompt the adapter's `structure` assembles: the section headers, the task-type brackets, the
+ * `[Shot N]` numbering and the cut-time format are rendered, so what is checked here is what the
+ * author writes inside them, and what spans sections.
+ */
+export declare function minimaxH3Prompt(spec: MinimaxH3PromptSpec): AdapterValidator;
+export declare const minimaxH3Dialogue: RegExp;
+export type SourceScene = {
+  at: string;
+  place: string;
+  present: readonly string[];
+  change: string;
+  interior?: boolean;
+  continues?: boolean;
+};
+export type SourceLook = {
+  of: string;
+  at: string;
+  text: string;
+};
+export type SourcePanelText =
+  | {
+      kind: "balloon" | "thought";
+      by: string | null;
+      text: string;
+    }
+  | {
+      kind: "caption" | "sfx" | "sign";
+      text: string;
+    };
+export type SourcePanel = {
+  picture: string;
+  text: readonly SourcePanelText[];
+};
+export type SourceChunk<C extends string = string, S extends string = string> = {
+  readonly chunk: C;
+  readonly scenes: Readonly<Record<S, SourceScene>>;
+  readonly looks: readonly SourceLook[];
+  readonly pages?: Readonly<Record<string, readonly SourcePanel[]>>;
+  readonly notes?: string;
+};
+export type PagesOf<C extends string> = C extends `${infer V}.b${number}`
+  ? {
+      pages: Readonly<Record<`${V}.p${number}`, readonly SourcePanel[]>>;
+    }
+  : {
+      pages?: never;
+    };
+export type SceneKeys<C extends string, S> = {
+  [K in keyof S]: K extends `${C}.s${number}` ? SourceScene : never;
+};
+export declare function defineSourceChunk<
+  const C extends string,
+  const S extends Record<string, SourceScene>,
+>(
+  digest: {
+    chunk: C;
+    scenes: S & SceneKeys<C, S>;
+    looks?: readonly SourceLook[];
+    notes?: string;
+  } & PagesOf<C>,
+): SourceChunk<C, Extract<keyof S, string>>;
+export type ReferenceAssetMap = Record<string, MediaAsset<MediaKind>>;
+/**
+ * The ref surface: `reference.character` / `reference.bgm`, each a MediaAsset placeholder
+ * typed to the media kind its asset() produced.
+ */
+export type ReferenceRef<TAssets extends ReferenceAssetMap> = {
+  readonly [K in keyof TAssets]: TAssets[K];
+};
+/**
+ * `reference.view.<locationId>.<view>`: per location, the image of each view it declares other than
+ * `front`, which is `reference.<locationId>` itself.
+ */
+export type ReferenceViewRef<D> = {
+  readonly [L in LocationIdOf<D>]: {
+    readonly [V in Exclude<ViewsOf<D, L>, "front">]: MediaAsset<"image">;
+  };
+};
+/**
+ * The view images a `views` callback may return: per location, one image per view it declares other
+ * than `front`, which is the location's own `reference:<id>`.
+ */
+export type ReferenceViews<D> = {
+  [L in LocationIdOf<D>]?: {
+    [V in Exclude<ViewsOf<D, L>, "front">]?: MediaAsset<"image">;
+  };
+};
+export interface DefineReferenceOptions<TAssets extends ReferenceAssetMap, D = unknown> {
+  references: (args: { format: VideoFormat }) => TAssets;
+  views?: (args: { format: VideoFormat; reference: ReferenceRef<TAssets> }) => ReferenceViews<D>;
+}
+/**
+ * Declares the reference stage: the direction, then `references` (a flat callback returning a named
+ * map of asset()s) and `views`. The returned object IS both the ReferenceDefinition (loaded by konte)
+ * and the ref used by animatic/video to fabricate `reference:<name>` placeholders, with
+ * `reference.view` holding the view images the direction's locations declare.
+ *
+ * The direction is taken for its typesetting (`policy.lang` + `policy.fonts`) and for the canvas
+ * each sheet is sized off: its long edge, at the shape the asset's roster asks for
+ * (`deriveReferenceSize`); a view image takes its location's. An adapter's `width`/`height` are
+ * therefore filled in like a stage's; passing them overrides.
+ */
+export declare function defineReference<const D, TAssets extends ReferenceAssetMap>(
+  direction: DirectionEntry<D>,
+  opts: DefineReferenceOptions<TAssets, D>,
+): ReferenceDefinition &
+  ReferenceRef<TAssets> & {
+    readonly view: ReferenceViewRef<D>;
+  };
+/**
+ * What a patch file's callback receives. `source` is the variant being patched, as a MediaAsset
+ * whose placeholder is the variant's own address, so the adapter sees exactly the take named by the
+ * file, never whatever currently resolves. Its kind is the type argument, so the take can be fed to a
+ * typed adapter input.
+ */
+export interface PatchContext<TKind extends MediaKind> {
+  source: MediaAsset<TKind>;
+}
+/**
+ * The steps a patch declared, and which one is its output. `assets` are addressed
+ * `<stage>:patch.<sourceVariantId>.<name>`; the output's definition is what lands as a new variant
+ * at the source's own address.
+ */
+export interface PatchBuild {
+  assets: Record<string, AssetDefinition>;
+  outputName: string;
+  prompts?: readonly PromptOccurrence[];
+  pins?: readonly PinOccurrence[];
+}
+export interface PatchDefinition {
+  build(ctx: PatchBuildContext): PatchBuild;
+}
+export interface PatchBuildContext {
+  stage: AssetStage;
+  sourceAddress: string;
+  sourceVariantId: string;
+  format?: BuildFormat;
+}
+/**
+ * Declares a correction to one generated variant, authored in `patches/<variantId>.ts`. The
+ * callback runs like a stage's `timeline()`: it declares steps with `asset(...)` and returns the
+ * one that is the correction's output. A step is a real generated asset with its own address, so a
+ * multi-step fix (resize, then edit) is ordinary graph work.
+ *
+ * The type argument pins the source's media kind and holds the output to that same kind.
+ */
+export declare function definePatch<TKind extends MediaKind>(
+  fn: (ctx: PatchContext<TKind>) => MediaAsset<TKind>,
+): PatchDefinition;
+export type AdapterInputType =
+  | "string"
+  | "prompt"
+  | "negativePrompt"
+  | "spokenText"
+  | "number"
+  | "boolean"
+  | "seed"
+  | "width"
+  | "height"
+  | "fps"
+  | "frames"
+  | "seconds"
+  | "image"
+  | "video"
+  | "audio";
+/**
+ * A `default` may be a value or a pure function of the active build format. The function must be
+ * deterministic: its result lands in the hashed AssetDefinition. `format` is undefined outside a
+ * discovery pass (a delivery upscale) and `format.duration` is set only inside a video shot, so
+ * guard for both and return a static fallback.
+ */
+export type AdapterInputDefault =
+  | string
+  | number
+  | boolean
+  | ((format: BuildFormat | undefined) => string | number | boolean);
+/**
+ * The arithmetic grid a model accepts a number on: `step * k + offset` for a whole `k >= 0`, so
+ * the offset is also the floor. `{ step: 32 }` is a plain multiple (H3's 32-pixel size grid),
+ * `{ step: 17, offset: 5 }` an offset one (H3's 5, 22, 39, … frame counts).
+ */
+export interface AdapterInputGrid {
+  step: number;
+  offset?: number;
+}
+export type AdapterInputDef = AdapterInputDefBase &
+  (
+    | {
+        type: Exclude<AdapterInputType, "prompt">;
+        structure?: never;
+      }
+    | {
+        type: "prompt";
+        structure?: PromptStructure;
+      }
+  );
+export interface AdapterInputDefBase {
+  nodeId: string;
+  field: string;
+  default?: AdapterInputDefault;
+  grid?: AdapterInputGrid;
+  max?: number;
+  clock?: number;
+  fill?: "speech";
+  pin?: DeclaredPin;
+  stem?: true;
+  turbo?: true;
+  values?: readonly string[];
+  required?: boolean;
+  also?: readonly {
+    nodeId: string;
+    field: string;
+  }[];
+  branch?: readonly (
+    | string
+    | {
+        nodeId: string;
+        passThrough: string;
+      }
+  )[];
+  description?: string;
+}
+export interface AdapterOutputDef {
+  nodeId: string;
+  type: MediaKind;
+}
+export interface ComfyAssetConfig<
+  TInputs extends Record<string, AdapterInputDef>,
+  TOutputs extends Record<string, AdapterOutputDef>,
+> {
+  workflow: string;
+  description: string;
+  inputs: TInputs;
+  outputs: TOutputs;
+  primary?: keyof TOutputs & string;
+  models?: readonly ComfyModelDeclaration[];
+  nodes?: readonly ComfyNodeDeclaration[];
+  deterministic?: boolean;
+  guide?: string | readonly string[];
+  validators?: AdapterValidator | readonly AdapterValidator[];
+  promptExemptions?: readonly RegExp[];
+  spokenTextPattern?: RegExp;
+  spokenCuePattern?: RegExp;
+  allowedIn: AllowedSites;
+  minPixels?: number;
+  uses?: readonly AdapterUse[];
+  recommendedFor?: readonly AdapterUse[];
+}
+export type ComfyDerive<
+  TInputs extends Record<string, AdapterInputDef>,
+  TKeys extends keyof TInputs,
+> = {
+  [K in TKeys]: (inputs: Omit<ComfyResolvedInputs<TInputs>, TKeys>) => InputTSType<TInputs[K]>;
+};
+export type ComfyScalarKey<TInputs extends Record<string, AdapterInputDef>> = {
+  [K in keyof TInputs]: TInputs[K] extends {
+    type: "string" | "number" | "boolean";
+  }
+    ? K
+    : never;
+}[keyof TInputs];
+export type ResolvedTSType<T extends AdapterInputDef> = T extends {
+  type: "image" | "video" | "audio" | "prompt";
+}
+  ? string
+  : InputTSType<T>;
+export type ComfyResolvedInputs<TInputs extends Record<string, AdapterInputDef>> = {
+  [K in keyof TInputs]: TInputs[K] extends
+    | {
+        required: true;
+      }
+    | {
+        default: {};
+      }
+    | {
+        type: "seed";
+      }
+    ? ResolvedTSType<TInputs[K]>
+    : ResolvedTSType<TInputs[K]> | undefined;
+};
+export type InputTSType<T extends AdapterInputDef> = T extends {
+  type: "string";
+  values: readonly (infer V)[];
+}
+  ? V
+  : T extends {
+        type: "prompt";
+        structure: infer S extends PromptStructure;
+      }
+    ? PromptStructureValue<S>
+    : T extends {
+          type: "string" | "prompt" | "negativePrompt" | "spokenText";
+        }
+      ? string
+      : T extends {
+            type: "number" | "width" | "height" | "fps" | "frames" | "seconds";
+          }
+        ? number
+        : T extends {
+              type: "boolean";
+            }
+          ? boolean
+          : T extends {
+                type: "seed";
+              }
+            ? number | string
+            : T extends {
+                  type: "image";
+                }
+              ? MediaAsset<"image">
+              : T extends {
+                    type: "video";
+                  }
+                ? MediaAsset<"video">
+                : T extends {
+                      type: "audio";
+                    }
+                  ? MediaAsset<"audio">
+                  : never;
+export type ComfyRequiredKeys<T extends Record<string, AdapterInputDef>> = {
+  [K in keyof T]: T[K] extends {
+    required: true;
+  }
+    ? K
+    : never;
+}[keyof T];
+export type ComfyOptionalKeys<T extends Record<string, AdapterInputDef>> = Exclude<
+  keyof T,
+  ComfyRequiredKeys<T>
+>;
+export type ComfyCallOptions<
+  TInputs extends Record<string, AdapterInputDef>,
+  TDerivedKey extends PropertyKey = never,
+> = {
+  [K in Exclude<ComfyRequiredKeys<TInputs>, TDerivedKey>]: InputTSType<TInputs[K]>;
+} & {
+  [K in Exclude<ComfyOptionalKeys<TInputs>, TDerivedKey>]?: InputTSType<TInputs[K]>;
+};
+export type PrimaryOutputKind<
+  TOutputs extends Record<string, AdapterOutputDef>,
+  TPrimary extends (keyof TOutputs & string) | undefined,
+> = TPrimary extends string
+  ? TOutputs[TPrimary]["type"]
+  : TOutputs[keyof TOutputs & string]["type"];
+export declare function defineComfyAsset<
+  const TInputs extends Record<string, AdapterInputDef>,
+  const TOutputs extends Record<string, AdapterOutputDef>,
+  TPrimary extends (keyof TOutputs & string) | undefined = undefined,
+  TDerived extends ComfyScalarKey<TInputs> = never,
+>(
+  config: ComfyAssetConfig<TInputs, TOutputs> & {
+    primary?: TPrimary;
+    derive?: ComfyDerive<TInputs, TDerived>;
+  },
+): AssetAdapter<ComfyCallOptions<TInputs, TDerived>, PrimaryOutputKind<TOutputs, TPrimary>>;
+/**
+ * `"prompt"` and `"negativePrompt"` are the two halves of the conditioning the prompt check reads,
+ * each on its own polarity; see AdapterInputType.
+ */
+export type FalInputType =
+  | "string"
+  | "prompt"
+  | "negativePrompt"
+  | "spokenText"
+  | "number"
+  | "boolean"
+  | "seed"
+  | "seconds"
+  | "image"
+  | "video"
+  | "audio";
+export type FalInputDef = FalInputDefBase &
+  (
+    | {
+        type: Exclude<FalInputType, "prompt">;
+        structure?: never;
+      }
+    | {
+        type: "prompt";
+        structure?: PromptStructure;
+      }
+  );
+export interface FalInputDefBase {
+  field: string;
+  fixed?: true;
+  default?: string | number | boolean;
+  pin?: "start" | "end";
+  stem?: true;
+  turbo?: true;
+  values?: readonly string[];
+  min?: number;
+  max?: number;
+  required?: boolean;
+  array?: boolean;
+  description?: string;
+}
+export interface FalAssetConfig<
+  TInputs extends Record<string, FalInputDef>,
+  TMedia extends MediaKind = MediaKind,
+> {
+  endpointId: string;
+  endpoints?: Readonly<Record<string, readonly (keyof TInputs & string)[]>>;
+  description: string;
+  mediaType: TMedia;
+  inputs: TInputs;
+  deterministic?: boolean;
+  guide?: string | readonly string[];
+  validators?: AdapterValidator | readonly AdapterValidator[];
+  promptExemptions?: readonly RegExp[];
+  spokenTextPattern?: RegExp;
+  spokenCuePattern?: RegExp;
+  allowedIn: AllowedSites;
+  uses?: readonly AdapterUse[];
+  recommendedFor?: readonly AdapterUse[];
+}
+export type FalInputTSType<T extends FalInputDef> = T extends {
+  type: "string" | "seconds";
+  values: readonly (infer V)[];
+}
+  ? V
+  : T extends {
+        type: "prompt";
+        structure: infer S extends PromptStructure;
+      }
+    ? PromptStructureValue<S>
+    : T extends {
+          type: "string" | "prompt" | "negativePrompt" | "spokenText";
+        }
+      ? string
+      : T extends {
+            type: "number" | "seconds";
+          }
+        ? number
+        : T extends {
+              type: "boolean";
+            }
+          ? boolean
+          : T extends {
+                type: "seed";
+              }
+            ? number | string
+            : T extends {
+                  type: "image";
+                }
+              ? T extends {
+                  array: true;
+                }
+                ? MediaAsset<"image">[]
+                : MediaAsset<"image">
+              : T extends {
+                    type: "video";
+                  }
+                ? T extends {
+                    array: true;
+                  }
+                  ? MediaAsset<"video">[]
+                  : MediaAsset<"video">
+                : T extends {
+                      type: "audio";
+                    }
+                  ? T extends {
+                      array: true;
+                    }
+                    ? MediaAsset<"audio">[]
+                    : MediaAsset<"audio">
+                  : never;
+export type FalFixedKeys<T extends Record<string, FalInputDef>> = {
+  [K in keyof T]: T[K] extends {
+    fixed: true;
+  }
+    ? K
+    : never;
+}[keyof T];
+export type FalRequiredKeys<T extends Record<string, FalInputDef>> = {
+  [K in keyof T]: T[K] extends {
+    fixed: true;
+  }
+    ? never
+    : T[K] extends {
+          required: true;
+        }
+      ? K
+      : never;
+}[keyof T];
+export type FalOptionalKeys<T extends Record<string, FalInputDef>> = Exclude<
+  keyof T,
+  FalRequiredKeys<T> | FalFixedKeys<T>
+>;
+export type FalCallOptions<TInputs extends Record<string, FalInputDef>> = {
+  [K in FalRequiredKeys<TInputs>]: FalInputTSType<TInputs[K]>;
+} & {
+  [K in FalOptionalKeys<TInputs>]?: FalInputTSType<TInputs[K]>;
+};
+export declare function defineFalAsset<
+  const TInputs extends Record<string, FalInputDef>,
+  const TMedia extends MediaKind,
+>(config: FalAssetConfig<TInputs, TMedia>): AssetAdapter<FalCallOptions<TInputs>, TMedia>;
 /** An operation whose output konte keeps: one image, video or audio. */
 export type GGenAssetKind = {
   [K in GGenKind]: Extract<keyof GGenResult<K>, MediaKind> extends never ? never : K;

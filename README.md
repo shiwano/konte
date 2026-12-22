@@ -176,7 +176,7 @@ Your agent creates an adapter with typed inputs, dependencies, and a prompting g
 ### Music
 
 - **Beat detection.** Your agent can time cuts to beats detected by [Beat This!](https://github.com/CPJKU/beat_this).
-- **Lyric alignment.** konte isolates vocals with [BS-RoFormer](https://github.com/lucidrains/BS-RoFormer) and identifies when each line is sung.
+- **Lyric alignment.** konte isolates vocals with [HTDemucs](https://github.com/facebookresearch/demucs) and identifies when each line is sung.
 - **Song assembly.** Generate a song in sections and join them into a single track.
 
 ### Dialogue and subtitles
@@ -192,7 +192,7 @@ Your agent creates an adapter with typed inputs, dependencies, and a prompting g
 
 ### Image and video
 
-- **Camera angles.** konte uses depth estimates from [MoGe-2](https://github.com/microsoft/MoGe) to render a rough view of a location from a new angle, and your agent stands plain 3D blocks where the picture shows nothing. An image model uses that view as a reference.
+- **Camera angles.** konte uses depth estimates from [Depth Anything 3](https://github.com/ByteDance-Seed/Depth-Anything-3) to render a rough view of a location from a new angle, and your agent stands plain 3D blocks where the picture shows nothing. An image model uses that view as a reference.
 - **Long takes.** To extend a shot beyond the model's duration limit, your agent starts the next clip from the last frame.
 - **Upscaling.** At export, upscale individual video layers or the final frame to the delivery resolution.
 - **Local edits.** Crop, resize, and trim with ffmpeg. Your agent can also patch a single take without regenerating it.
