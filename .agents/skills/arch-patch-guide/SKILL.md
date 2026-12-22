@@ -1,6 +1,6 @@
 ---
 name: arch-patch-guide
-description: Read when touching patches — the chain a patch script declares and its address axis, the variant lineage and the leaf rule that decides what is reviewable, the two staleness axes of a patch variant, and the lifetime that ties a patch script to its source take.
+description: Read when touching patches — the chain a patch script declares and its address axis, the variant lineage and the leaf rule, the two staleness axes of a patch variant, and the lifetime of a patch script.
 user-invocable: false
 ---
 
@@ -15,8 +15,8 @@ How konte corrects a single generated take: the lineage a patch creates, and the
 
 ## The chain and its address axis
 
-A patch's callback declares steps with the same `asset()` a stage file uses and returns one. Every step, the returned one included, is an ordinary generated asset (jobs, variants, staleness) at `<stage>:patch.<sourceVariantId>.<name>`.
-
+- A patch's callback declares steps with the same `asset()` a stage file uses and returns one.
+- Every step, the returned one included, is an ordinary generated asset (jobs, variants, staleness) at `<stage>:patch.<sourceVariantId>.<name>`.
 - A step's address keys off its name — appending a step reuses the ones before it and their takes.
 - Keyed by the source variant — two variants at one address can each carry a patch, both naming a step `patched`.
 - The stage is the corrected take's — a step is cleaned, pruned and grouped alongside it.
@@ -36,8 +36,8 @@ A patch's callback declares steps with the same `asset()` a stage file uses and 
 
 ## The leaf rule
 
-A variant with a descendant is not a review candidate — it is the "before" of the one that replaced it. Staleness, `status`, `inspect` and the preview server all read it through `isReviewLeaf`.
-
+- A variant with a descendant is not a review candidate — it is the "before" of the one that replaced it.
+- Staleness, `status`, `inspect` and the preview server all read it through `isReviewLeaf`.
 - A correction is a rival take like any other.
 - `patchedAwaitingReview` is tracked apart from the newer-take signal for its wording ("did the fix land?" against "is this better?"). It clears when the correction is accepted, dismissed by an accept of the take beside it, or dropped by `konte patch remove` — the reject route `status` names in its "Needs review" detail.
 - Only a non-stale correction is review work (`StalenessView.isStale`, both axes) — an accept beside it cannot dismiss a stale take. A stale one is listed under "Pending patches"; when its script is gone it stays under "Needs review", routed to `clean`.
@@ -45,8 +45,7 @@ A variant with a descendant is not a review candidate — it is the "before" of 
 
 ## Staleness: two axes
 
-A patched variant inherits its source's `definitionHash` and input fingerprints, and carries its own `patchHash`.
-
+- A patched variant inherits its source's `definitionHash` and input fingerprints, and carries its own `patchHash`.
 - Inherited definition hash — an edit to the stage asset stales the whole lineage; hashing the patch's own would leave every patched take definition-stale from birth.
 - `patchHash` — editing a patch script ages out what it produced. It covers every step and hashes the parsed definitions — reformatting triggers no paid re-apply.
 - Self-address fingerprint dropped, source's merged in — the source is pinned at the patched take's own address, so recording it would make the take input-stale against itself. Applied at materialization, to the patched variant alone; a step's source is an ordinary upstream.
@@ -66,8 +65,8 @@ Accept and resolution:
 
 ## Lifetime
 
-A patch script names one take and dies with it; a lineage is deleted as a unit — a path that cuts one in the middle leaves a dangling `derivedFrom`.
-
+- A patch script names one take and dies with it.
+- A lineage is deleted as a unit — a path that cuts one in the middle leaves a dangling `derivedFrom`.
 - `clean` removes `patches/<variantId>.ts` with the variant, and keeps a variant whose descendants it is keeping. Protection travels up the lineage, deletion down.
 - An accepted descendant protects its ancestors — the source file is still its input.
 - A step's take is never undecided — `clean` keeps it while a kept take holds its file or was made from it, its chain has an active job, or the next apply reuses it; otherwise it goes. A script that does not load keeps its whole chain.
@@ -82,8 +81,7 @@ A patch script names one take and dies with it; a lineage is deleted as a unit �
 
 ## Applying
 
-The pipeline is generation's, plus the pin.
-
+- The pipeline is generation's, plus the pin.
 - A patch's `source` placeholder is the source variant's own address; the pin names the take instead of what that address resolves to now, carried by every step since any may be the consumer.
 - The pin bypasses resolution instead of overriding its result (`resolveJobDeps`) and waits only on its own producer — a pinned step goes input-stale the moment a later take lands at the source address, and stale-unaccepted resolves to nothing.
 - Everything else the patch references resolves normally, as a real upstream.

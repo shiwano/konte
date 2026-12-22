@@ -16,7 +16,6 @@ src/cli/templates/workspace/       ← konte workspace new
 ```
 
 - A video template's `import … from "konte/workspace/adapters/comfy/x.js"` resolves to the same file here as in a real workspace — `konte/workspace/` is the workspace root.
-- `embed-templates.ts` walks `workspace/` once — a key under `videos/<name>/` is that video's template, everything else is the workspace scaffold.
 
 ## Naming convention
 

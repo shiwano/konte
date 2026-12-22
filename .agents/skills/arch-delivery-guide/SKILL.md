@@ -28,14 +28,13 @@ How a video's optional `export.delivery` turns the working graph into a higher-r
 - With no delivery size, the export writes the cover's take as `thumbnail.jpg`; so does a patched cover, filled to the delivered frame. Otherwise it cuts the frame at `at` from the finished `video.mp4`, and with a compose renders the build again on the delivered canvas, as the timeline does at export, laid out like the shots (cover size, cropped), drawing that frame.
 - `cutFrame` draws the takes its job resolved at submit (`pinPlanFiles`), not what they resolve to when it runs.
 - An upscaled layer the thumbnail draws is drawn from its `#delivery` file, and a `video:thumbnail.*` `videoFrame` built on one is taken again from it inside the render (`exportThumbnail`, the local backend handed in by the export job); there is no `#delivery` address for it. A patched take, any other op (its geometry is in working pixels) and other images keep their working take, cover-scaled.
-- Not embedded in the MP4: `use_metadata_tags`, which konte's custom tags need, makes the mp4 muxer drop an `attached_pic`.
+- Not embedded in the MP4: `use_metadata_tags` makes the mp4 muxer drop an `attached_pic`.
 
 ## Manifest
 
-Each render writes `manifest.json` beside its `video.mp4` (`ExportManifestSchema`, `buildManifest` in `render-video.ts`): the variant every address resolved to — state forgets it once one is re-accepted or pruned.
-
+- Each render writes `manifest.json` beside its `video.mp4` (`ExportManifestSchema`, `buildManifest` in `render-video.ts`): the variant every address resolved to — state forgets it once one is re-accepted or pruned.
 - `variants` maps address → `{ variantId, accepted }`. What a variant was made from is read from the project's TypeScript and its `definition.json` sidecar; nothing recoverable from either is copied in, and no paths. The exception is `derivedFrom` on a patch variant, naming `patches/<derivedFrom>.ts` — that lineage lives only in state.
-- It covers every address the three definitions declare plus the `#delivery` derivatives the graph does not list — a resolution snapshot.
+- It covers every address the three definitions declare plus the `#delivery` derivatives the graph does not list.
 - `size` is the delivered frame and `canvas` the working canvas it was covered and cropped from; `probe export` prints the scale and crop between them. `deliveryUpscale` says whether an upscale model fed it.
 - `exportSignature` is the job's, stamped here too. `probe export` reports a manifest it cannot parse as absent.
 - The manifest's `id` (`mf-…`, fresh per render — a reclaimed job renders into its own directory) is burned into the MP4's container with `konte_version` and the signature by a final stream-copy pass (`tagDeliverable`).

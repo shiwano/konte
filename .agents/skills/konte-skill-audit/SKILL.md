@@ -1,6 +1,6 @@
 ---
 name: konte-skill-audit
-description: Audit and fix every skill at once — cut tokens, correct drift from the source, narrow overlapping triggers and scope, across parallel subagents, with journeys compared before and after. Use when asked to audit, review, trim or cut tokens from all skills, a whole root of them, one skill, or an AGENTS.md.
+description: Audit and fix every skill at once — cut tokens, correct drift from the source, narrow overlapping triggers and scope, across parallel subagents. Use when asked to audit, review, trim or cut tokens from all skills, a whole root of them, one skill, or an AGENTS.md.
 user-invocable: true
 argument-hint: "[skill root | skill name | AGENTS.md]"
 ---

@@ -5,7 +5,7 @@ user-invocable: true
 argument-hint: [what to report]
 ---
 
-Done = one post, approved by the human, handed over as paste-ready text with its tags; not fixing konte, not a session-wide list of every friction.
+Done = one post, approved by the human, handed over as paste-ready text; not fixing konte, not a session-wide list of every friction.
 
 ## 1. Decide whether it earns a post
 
@@ -23,7 +23,7 @@ Done = one post, approved by the human, handed over as paste-ready text with its
 
 ## 3. Collect the facts
 
-- Always: `konte --version`, `uname -sr`, the coding agent driving (Claude Code / Codex), the steps taken and what happened.
+- Always: `konte --version`, `uname -sr`, the coding agent driving (Claude Code / Codex / Muse), the steps taken and what happened.
 - CLI: the exact command, its full output and exit code.
 - Review UI: the exact actions and any visible error text.
 - A job: `konte job show <id>`, then `konte job logs <id>` — the last 40 lines, plus the first error line.
@@ -40,17 +40,12 @@ Done = one post, approved by the human, handed over as paste-ready text with its
 
 ## 5. Write it — in English, whatever the session's language
 
-Tags — pick one kind:
+Kind — pick one:
 
 - `bug` — konte did the wrong thing (section 1's list).
 - `feature` — konte worked, but the job took a workaround, extra steps, or something it lacks.
 - `docs` — a guide or skill said one thing and konte did another.
 - `help` — a question the guides did not answer.
-
-Add an area when useful:
-
-- `agent` — coding agent behavior around konte: a skill it did not load, a step it skipped, a command it mis-typed.
-- `comfyui` — ComfyUI provisioning, workflows, or the queue.
 
 Title — `<command>: <symptom>` for CLI or `review UI: <symptom>` for UI, under 70 characters, symptom not diagnosis (`generate animatic: exits 0 after a failed plate job`); a `help` post is the question in one line.
 
@@ -78,7 +73,7 @@ reproduces: yes | seen once; exit=<code if CLI>
 
 ## Environment
 
-- konte <version> · <OS> · <Claude Code | Codex>
+- konte <version> · <OS> · <Claude Code | Codex | Muse>
 - backend: <ggen | comfy | fal | local> · adapter: <name>
 
 ## Output
@@ -97,8 +92,8 @@ reproduces: yes | seen once; exit=<code if CLI>
 
 ## 6. Hand it over
 
-- Show the whole post with a summary in the human's language when that is not English, and name the tags.
-- After their yes, hand over the title, tags and body as shown, with the GitHub issue form `https://github.com/shiwano/konte/issues/new?template=support.yml` (the kind and area tags are the form's Kind and Area fields, the body its Details).
+- Show the whole post with a summary in the human's language when that is not English.
+- After their yes, hand over the title and body as shown, with `https://github.com/shiwano/konte/issues/new`.
 
 ## Don't
 

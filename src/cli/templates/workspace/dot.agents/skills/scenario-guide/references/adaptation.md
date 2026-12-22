@@ -4,8 +4,7 @@ The source settles the story; what you pitch and the human decides is the adapta
 
 ## Read it
 
-`konte-source-reader` subagents write the original's digest; you read it through `konte source show` and the chunk files it names, never the original through.
-
+- `konte-source-reader` subagents write the original's digest; you read it through `konte source show` and the chunk files it names, never the original through.
 - `konte source import text|comic <file>` — its Next steps spawns the reader, which finds the part the human named and answers its span.
 - A URL → download the whole work's file yourself (the text, EPUB, PDF or comic archive, not a page), even when only a part is wanted; a text that comes zipped → unpack it and import the one file that is the original.
 - None named → the reader reads the whole work; settle the span with the human off `konte source show`.
@@ -28,9 +27,8 @@ The source settles the story; what you pitch and the human decides is the adapta
 
 ## Write it back
 
-The treatment carries "how I read it" — who each person is (two names, one person; merged ones included), the span's plot, what pays off what, how the main scenes are read.
-
-In `direction.ts`, `brief.source` names the span and the adaptation map's summary:
+- The treatment carries "how I read it" — who each person is (two names, one person; merged ones included), the span's plot, what pays off what, how the main scenes are read.
+- In `direction.ts`, `brief.source` names the span and the adaptation map's summary:
 
 ```ts
 brief: { logline: "…", source: { span: "c3-c5", keep: ["…"], drop: ["…"] } },

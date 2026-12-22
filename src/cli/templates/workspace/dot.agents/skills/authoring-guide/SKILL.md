@@ -1,6 +1,6 @@
 ---
 name: authoring-guide
-description: How to author the definition files — defineReference/defineAnimatic/defineVideo, shot/asset/<Panel>, dependencies between assets, cross-stage (animatic → video) references, and `export.delivery` wiring. Read when adding, editing, or wiring shots and assets in a definition file.
+description: The definition files' DSL — defineReference/defineAnimatic/defineVideo, shot/asset/<Panel>, dependencies between assets, cross-stage (animatic → video) references, and `export.delivery` wiring. Read when adding, editing, or wiring shots and assets in a definition file.
 user-invocable: false
 ---
 

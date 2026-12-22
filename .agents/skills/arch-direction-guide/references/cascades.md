@@ -13,13 +13,13 @@ How an animatic/video/reference accept carries its sign-off sideways into the di
 - R1 — a part with no prior sign-off is stamped only once `acceptance.whole != null`. Before that, the reference stage (exempt from the direction gate) can accept a character image before anyone opens `konte preview direction`; after, a shot added mid-production is settled by the panel and the shot that realize it.
 - R1 keys on the address, so reusing a cut shot's id inherits that id's sign-off.
 - Unguarded: an arc claim hidden inside an unchanged sequence — a rewritten `role` or `lens`, which no frame shows — since those re-shape the findings the spend gate reads. An un-accept revokes no cascaded part.
-- A cascade write ends on `finalizeAcceptance` like the other writers, so one with an empty `restamped` can still be a change (an orphan swept): `cascadeDirection*Accepts` persists on record identity, never on `restamped.length`.
+- A cascade write with an empty `restamped` can still be a change (an orphan swept): `cascadeDirection*Accepts` persists on record identity, never on `restamped.length`.
 
 ## Reference cascade
 
 `applyDirectionReferenceCascade` is the same move for the rosters, whose media is a reference asset: accepting a `reference:<id>` restamps every part `directionReferenceCascadeTargets` maps it to.
 
-- At most one roster entry (the three identity rosters share the id namespace; `setups` is absent), but a list for a cast voice two members may share.
+- At most one roster entry, but a list for a cast voice two members may share.
 - A voice sample anchors its own part(s) (`characters.<id>.voice`, `narrator`), never the character's look.
 - Callers go through `cascadeDirectionReferenceAccepts` / `directionCascadeReferenceIds`; the wired sites are `konte accept` and the reference review submit, recorded on `cascadeAccepted` (`direction:props.paperBag (via reference:paperBag)`).
 - Both cascades share one restamp core, `restampDirectionParts`.

@@ -27,7 +27,7 @@ For concept or shot work, open the reference of the form `drafting-playbook` ste
 - Cull by five questions, one line each:
   - hook — the brief's `hook`; a pitch opening on calm has none.
   - nearest thing — the closest piece a viewer has seen, and the difference in the idea; no stateable difference is the obvious version.
-  - final image — the last frame you can picture (read-aloud test below).
+  - final image — the last frame you can picture (read-aloud test).
   - share line — what a viewer says handing it on; "it's cute" is a pleasure, not a line.
   - model's reach — whether the chosen adapter supports the payoff's demands; `konte adapter show <adapter>` and the guides it names.
 - Cut any pitch that hits a `drafting-playbook` step 3 ban, however good — a feeling the brief rules out, a surface it cannot play on (a feed with the sound off needs the picture to carry it).

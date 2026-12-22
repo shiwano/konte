@@ -11,7 +11,7 @@ Serve konte's review UI (`konte preview`, a React SPA) offline from a crafted fi
 
 The first argument picks the mode, an optional second the stage (`video` default). With no arguments, infer from the request — default `show video`.
 
-- `show` → serve a live preview for the human, hand over the URL, leave the server up. No driver.
+- `show` → serve a live preview for the human. No driver.
 - `drive` → agent path: headless Chrome screenshots / clicks via `drive.mjs`.
 
 `bun`, `google-chrome`, `ffmpeg` are on PATH. `bun install` if `node_modules` is absent.
@@ -51,19 +51,21 @@ It scaffolds a workspace (`/tmp/konte-run-fixture/ws`) and a video from `fixture
 - direction — the fixture video's `direction.ts`, left un-accepted, so the per-section acceptance gate is exercisable.
 - video — two dummy clips (navy `old.mp4` accepted, crimson `new.mp4` the reroll); `shot.01.motion` gets both, shots 02/03 a single accepted take so the render plan resolves. Each shot also gets a `bg` image layer + `narration`/`sfx` audio, un-accepted so the audio track needs review.
 - animatic — each shot's `first`/`last` panel gets one accepted flat-color PNG.
-- reference — `character.png` / `bgm.mp3` / `reference-clip.mp4` are `file` assets registered by file-sync, which the fixture runs. All media is ffmpeg-generated, overwriting the fixture video's media.
-- shot-01 feedback and a handoff per stage, so notes render inline in every UI.
+- reference — `character.png` / `bgm.mp3` / `reference-clip.mp4` are `file` assets registered by file-sync, which the fixture runs. All media is ffmpeg-generated.
+- `video:shot.01` feedback, and a handoff for video, animatic and direction, so notes render inline.
 
 ### 2. Start the preview servers (background)
 
 ```bash
 V=/tmp/konte-run-fixture/ws/videos/main
 bun run konte --cwd $V preview video      --no-auto-close --port 4655 &
+for i in $(seq 1 120); do curl -sf -m 2 http://127.0.0.1:4655/api/state -o /dev/null && break; sleep 1; done
 bun run konte --cwd $V preview animatic --no-auto-close --port 4656 &
 bun run konte --cwd $V preview reference  --no-auto-close --port 4657 &
 bun run konte --cwd $V preview direction  --no-auto-close --port 4658 &
-for i in $(seq 1 60); do curl -sf http://127.0.0.1:4655/api/state -o /dev/null && break; sleep 1; done
 ```
+
+The first preview on a fresh fixture provisions ffmpeg under the state lock — one started beside it dies with `LOCK_TIMEOUT`.
 
 **Stop a server by its port, never by a name pattern** — `pkill -f konte` is system-wide (kills another session's server) and matches your own shell's command line (a spurious `exit 144`, signal 16). Cleanup: `for p in 4655 4656 4657 4658; do lsof -ti:$p | xargs -r kill; done`.
 
@@ -72,8 +74,8 @@ Inspect server-side state — each stage has its own shape:
 ```bash
 # video: shots[].assets[] — the reroll-vs-accepted flow
 curl -s http://127.0.0.1:4655/api/state | jq '.shots[0].assets[] | select(.assetName=="motion") | {hasUndecidedBesideAccepted, variants:[.variants[]|{variantId,variantStatus,undecidedBesideAccepted,stale}]}'
-# animatic: shots[].panels[] — one entry per panel image
-curl -s http://127.0.0.1:4656/api/state | jq '.shots[].panels[] | {assetName, variantStatus, hasImage: (.imageUrl!=null)}'
+# animatic: shots[].assets[] — one entry per panel image
+curl -s http://127.0.0.1:4656/api/state | jq '.shots[].assets[] | {assetName, variantStatus, mediaKind}'
 # reference: flat assets[] — image/video/audio file pool
 curl -s http://127.0.0.1:4657/api/state | jq '.assets[] | {assetName, mediaKind, variantStatus}'
 # direction: the reviewable parts + their per-section acceptance gate
@@ -98,7 +100,12 @@ bun .agents/skills/konte-run/drive.mjs --url http://127.0.0.1:4658 --out /tmp/no
   --probe "!!document.querySelector('.dir-peek--open textarea')"
 ```
 
-`drive.mjs` launches headless Chrome, runs each `--click` step in turn — a click on the first `<button>` whose text contains it or the first match of an `@` selector, or `type:<text>` typed into the focused element one character at a time — evaluates `--probe`, and writes `--out`. A click is real mouse input, so an outside-click listener on `document` sees the DOM React left; `el.click()` in `--probe` does not. Open the PNG — a blank/error frame means it didn't render. Driver-free:
+- `drive.mjs` launches headless Chrome, runs each `--click` step in turn, evaluates `--probe`, and writes `--out`.
+- A step clicks the first `<button>` whose text contains it or the first match of an `@` selector; `type:<text>` types into the focused element one character at a time.
+- A click is real mouse input, so an outside-click listener on `document` sees the DOM React left; `el.click()` in `--probe` does not.
+- Open the PNG — a blank/error frame means it didn't render.
+
+Driver-free:
 
 ```bash
 google-chrome --headless=new --disable-gpu --no-sandbox --window-size=1400,900 \

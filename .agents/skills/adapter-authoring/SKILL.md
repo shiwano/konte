@@ -30,7 +30,7 @@ Capture:
 ## The adapter shape
 
 ```ts
-import { defineFalAsset } from "konte";
+import { defineFalAsset } from "../../fal-asset.js";
 
 export const falMyModel = defineFalAsset({
   endpointId: "fal-ai/my-model/v2",

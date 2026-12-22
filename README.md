@@ -246,7 +246,7 @@ The [kitchen-sink example](src/cli/templates/workspace/videos/kitchen-sink) is t
 - The review UI supports playback, take comparison, acceptance, and pinned comments.
 - We haven't tested full-scale film productions.
 
-Report issues on [GitHub](https://github.com/shiwano/konte/issues/new?template=support.yml). The `konte-feedback` skill can draft the report.
+Report issues on [GitHub](https://github.com/shiwano/konte/issues/new). The `konte-feedback` skill can draft the report.
 
 ## License
 

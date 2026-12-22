@@ -25,7 +25,7 @@ How konte turns `direction.ts` into two verdicts the spend gate acts on: a machi
 What a code clears by, holds and sets in with is the finding registry's (`findingTraits`, `finding.ts`); `directionFindings` hands the check's result to it, each finding with the file it is fixed in (`findingFixStage`) and, for one to fix, the part it sits on (`findingPart`), whose accept it holds — `konte accept direction` and the page's Accept alike.
 
 - Clears — `waive` only where following the rule can hurt a piece (the arc heuristics, `off-beat-cut`, …); a contradiction, an empty field or a declaration naming nothing (`lineup-vacuous`, `off-grid-duration`, the `unused-*`, …) is `fix`: `defineDirection` types a waiver key by the waivable codes (`WaivableCode`); a waiver of one that slips past (a widened key) is reported stale (`fixOnly`).
-- Onset — the roster wiring (`*-unreferenced`, the setups class bar `unused-setup` and `view-unanchored`) waits for the direction's acceptance (`reportableDirectionFindings`). The `unused-*` report always, bar a shotless direction.
+- Onset — the roster wiring (`*-unreferenced` bar the song's, `character-voice-missing` / `narrator-missing`, `view-unrealized`, the setups class bar `unused-setup` and `view-unanchored`) waits for the direction's acceptance (`reportableDirectionFindings`). The `unused-*` report always, bar a shotless direction.
 - Holds — a direction finding holds the two shot stages, never `reference`; one fixed in a stage file reaches from there (`spendStages`).
 - `pendingShot` — an address into one is minted unchecked; the graph records what is built on it (`pending-reference`, an `edge` hold).
 - Used — a setup a shot stands on, or a master a used setup is a window of (`usedSetupIds`); a character a frame holds, whatever the action names.
@@ -133,9 +133,10 @@ One rule — a developed shot reaches its setup's anchor, and the anchor reaches
 - `plate-unlaid`: `walkLayout` (board-analysis.ts) finds no `imageLayout` behind a generated plate or, on a plate-less setup, a generated keyframe, each read apart. A plate only a `within` child stands on is asked too. The walk stops at another returned plate and at a keyframe of another setup. Silent until the setup's view image exists; signed off by the accept of the plate, or of every such keyframe.
 - `view-unrealized` (`checkViewImages`, the `locations` class): a declared non-`front` view with no image, keyed `<locationId>.<view>`, reference-gated only. `view-unnamed` (`checkViewNamings`) reads each declared view's `holds` against its image's prompts.
 - The plate loop, board- and reference-gated: `plate-unviewed` (a plate — or, plate-less, a shot's keyframe chain — reaching the place through another view only; silent until its own view's image exists), `view-unanchored` (`listViewAnchorGaps`: a view image built from no master — another view of its location is none — a `file` exempt — reported off the reference pool alone, before the board and the acceptance). `placeRefOf` makes `setup-unconsumed` / `plate-unanchored` / `plate-recropped` name `reference.view.<locationId>.<view>` for a setup not facing `front`.
+- `plate-unowed` (`checkUnowedPlates`) — a generated plate under fewer than two generated shots, on no axial cut's chain; one under a single generated shot clears once the plate is accepted. Keyed by setup id.
 - `setup-atomized` reads the roster whole, on a direction-only pass, per location: `ATOMIZED_LOCATION_SHOTS` (8) shots, fewer than half on a shared frame.
 
-The board state is `checkDirection`'s `animaticSetups` (`AnimaticSetupState`: `plateIds` + `unconsumedBy` + the two gap lists), undefined meaning "no board yet":
+The board state is `checkDirection`'s `animaticSetups` (`AnimaticSetupState`), undefined meaning "no board yet":
 
 - Every reader must pass it (`directionCheckOf` over `loadCheckContext`) or the demand is dead.
 - Stale-waiver detection is per class, so the class enters `evaluatedClasses` only with it — otherwise a live `setup-unrealized` waiver reads stale.
@@ -154,12 +155,19 @@ The plate is neither acceptance-gated (`unacceptedUpstreamDeps` walks self-stage
 - `props` is the frame's unordered `props` ids, read by no order or seam check. Once the roster has a key, every narrative frame and cutin owes it — `ConstrainFrameProps` asks for the field, `props-missing` / `props-unknown-id` / `props-duplicate` catch a computed direction.
 - `lineupTo` is the frame at the shot's end, in full, declared wherever the frame changes inside the shot: whoever it leaves out has walked out.
 - Both reach the build as `ctx.lineup` / `ctx.lineupTo`; `inspect --prompts` prints a `lineup:` line above each prompt, the setup's `holds` as `set:` beneath it, a declared `join` as `join:` above it. konte never expands any into prompt text.
-- `lineup-vacuous` is a `lineupTo` equal to the `lineup`.
 - `lineup` is required on a narrative shot (`[]` for no one); one missing is `lineup-missing`, structural, reachable only by a computed direction.
 - `ConstrainIds` re-blames each element as `SubjectIdOf<D>`. A bad id maps to `LineupSubjectViolation<T>`, an object — a `never` element would collapse the tuple it is intersected with and blame every id in it.
-- `checkLineups` (`direction-check.ts`): one `Map` of pairs per location ("a is left of b" plus the shot that said so), walked in direction order. A shot's `lineup` is checked against it (`lineup-flipped`, then `lineup-gap`), then written in; a `lineupTo` first drops the pairs of whoever the opening frame held and it does not, then writes its own. A frame crossing the line — it reverses a held pair — moves no one, so its opening writes nothing and the frames back on the line's side agree; a `continuous` run on from it is the same crossing, reported once. `lineup-flipped` guards the line: a frame across it is the defect, each one reported, and nothing after a crossing is read in the far camera's terms — no side remembered per setup, no mirrored order. A `jump-back`/`jump-forward` join clears every place.
-- `offscreenFigures` walks the same accumulation (`opensJump`, `writeFrame`) and, at each frame's opening, places a subject the place holds, last seen in it, and the frame does not on the side all its pairs with held subjects agree on — the `offscreen:` line of `inspect --prompts` and `probe motion --verbose`. Nothing between two held subjects, nothing on a frame that flips a pair. Both lanes of a shot read before either writes.
-- `skippedBetween` reads the outermost pair, not each neighbouring one — someone whose place beside the middle was never declared is inside the span anyway. Dropping on `lineupTo` means no presence guard is needed: a subject with no pairs is never between anything. `findCycle` after each write is `lineup-inconsistent`; on a ring the place restarts from that shot's exit order, or every later shot repeats it.
+- `checkLineups` (`direction-check.ts`): one `Map` of pairs per location ("a is left of b" plus the shot that said so), walked in direction order.
+  - A shot's `lineup` is checked against it (`lineup-flipped`, then `lineup-gap`), then written in; a `lineupTo` first drops the pairs of whoever the opening frame held and it does not, then writes its own.
+  - A frame crossing the line — it reverses a held pair — moves no one, so its opening writes nothing and the frames back on the line's side agree; a `continuous` run on from it is the same crossing, reported once.
+  - `lineup-flipped` guards the line: a frame across it is the defect, each one reported, and nothing after a crossing is read in the far camera's terms.
+  - A `jump-back`/`jump-forward` join clears every place.
+- `offscreenFigures` walks the same accumulation (`opensJump`, `writeFrame`) and, at each frame's opening, places a subject the place holds, last seen in it, and the frame does not on the side all its pairs with held subjects agree on — the `offscreen:` line of `inspect --prompts` and `probe motion --verbose`.
+  - Nothing between two held subjects, nothing on a frame that flips a pair.
+  - Both lanes of a shot read before either writes.
+- `skippedBetween` reads the outermost pair, not each neighbouring one — someone whose place beside the middle was never declared is inside the span anyway.
+- Dropping on `lineupTo` means no presence guard is needed: a subject with no pairs is never between anything.
+- `findCycle` after each write is `lineup-inconsistent`; on a ring the place restarts from that shot's exit order, or every later shot repeats it.
 - `checkRoutes` walks the same frames per character: one held in a place they left, with no jump since, is `location-backtrack`, keyed `<frame>.<characterId>`. A frame not holding them moves nothing, so a cutaway is no detour.
 
 `checkStaging` (`direction.ts`) projects the direction into `LineupShot[]` — each location resolved through its setup (undefined files it under no place), carrying `join` for `join-lineup-mismatch` and `checkJoinPins` (Join). The board half is `stagingStage` (`loadCheckContext`) on `animaticSetups`' contract, three readings of the same panels in panel order:
@@ -172,6 +180,7 @@ The plate is neither acceptance-gated (`unacceptedUpstreamDeps` walks self-stage
 Prompt naming beyond characters:
 
 - `prop-unnamed` (`checkPropNaming`) — a prop in a frame's `props`; any one generative keyframe chain of that frame's lane must carry its `promptDepiction`. A prop whose `reference:<propId>` reaches the shot's `pictureRefs` through deterministic steps only (`listShownReferences` — a `jsxImage` screen, a resize) is on screen as its own picture and owes none. Keyed `<frame>.<propId>`.
+- `passer-unconsumed` / `passer-unnamed` (`checkPassers`, over `videoPassers`) — each generative video take of a frame reaches a `passing` character's `reference:<id>` and carries their `promptDepiction`; keyed `<frame>.<characterId>`.
 - `plate-unnamed` — `plateTexts` (`listPlateTexts`), the positive prompts on a returned plate's own chain, stopping at another returned plate, must carry the `promptDepiction` of every landmark in its setup's `holds`; keyed `<setupId>.<landmarkId>`. A chain reading no prompt (a crop of the master, a file) has an empty entry and is not read.
 - `landmark-unnamed` (`checkLandmarkNaming`) — the same of the keyframes on a setup with no returned plate (the key `plateTexts` lacks), over the `panelPrompts` chain of each panel that reads a prompt; a frame on a plate owes nothing. Keyed `<frame>.<landmarkId>`.
 - `landmark-flipped` (`checkLandmarkOrder`, no board) — accumulates pairs per location as `checkLineups` does, where two frames of one place disagree about an axis nothing on it can move. Setups are read sorted by id (record order moves no hash and must not decide which frame a waiver key names), and the first frame to state a pair fixes it — overwriting would make one waived reverse angle report every frame after it.
@@ -181,10 +190,21 @@ Prompt naming beyond characters:
 
 On a narrative shot, an omitted `join` is an ordinary cut with story time running on; `"jump-back"` / `"jump-forward"` are cuts that move story time; `"continuous"` is no cut — this shot and the one before are one unbroken take. The four are exclusive, so a jump inside a long take is not expressible.
 
-- A long take is possible only where the shot before on the clock (asides included) is a narrative shot on the same setup — a hold that moves is two panels in one shot. Elsewhere `"continuous"` is `join-impossible` (a literal is refused by the type first); where possible, omission is `join-undeclared`. Both structural. Validated over `collectShots`, not `collectArcShots` — the boundary an aside sits at is a cut, invisible to the narrative-only walk. `join` rides `projectShotShape`, so an edit ages out the shot's part and the root `sequence` part.
-- The seam is one frame: the opening keyframe of the shot owning the boundary. The shot before authors no closing keyframe — its last panel moves into that keyframe (`DirectionIndex.continuedById`, a clock walk over `runOn`, stored as `ShotDefinition.continuedBy` per lane, is what `defineAnimatic` reads to lift the landing-frame rule — `assertPanelMoves`, `collectPanelMovement`). Its `lineupTo` is read against no panel of its own: `LineupShot.continuedBy` makes `character-unconsumed` / `slot-order-mismatch` / `subject-unnamed` skip the last-panel reading, and `join-lineup-mismatch` (the previous shot's `lineupTo ?? lineup` is this shot's `lineup`) reads it at the next shot's first panel.
-- `join-unpinned` — the take before the seam does not pin its `end` to that frame (`checkJoinPins`, over `videoPins` and `shotPanels.firstPanel`), judged where that take is developed and the board holds the frame, before the take after exists; nothing is demanded of the take after. `VideoShotPins.pins` carries what each pin reaches (the source and its chain through the video's own declarations, so a resize still pins) beside `slots`, what its model could take (`recordPinInputs` records an empty slot too): a model with no `end` slot is silent. `loadCheckContext` reads video.tsx whenever the board loads; its `videoPins` feed this and `checkKeyPins`.
-- Return — a frame cut back to a setup across a cutaway returns to the latest frame of its lane on that setup, when that is not the frame just before (`frameReturns`); a graphic shot between is crossed. None across a jump in any lane or an aside, a cutaway of its lane in another place, a frame of any lane showing one of the frame's subjects (`lineup`, `lineupTo`, `passing`; a frame declaring no one shows no one), from a coverage shot, or between frames sharing no subject. `probe motion` and `inspect --prompts` print it.
+- A long take is possible only where the shot before on the clock (asides included) is a narrative shot on the same setup — a hold that moves is two panels in one shot.
+  - Elsewhere `"continuous"` is `join-impossible` (a literal is refused by the type first); where possible, omission is `join-undeclared`. Both structural.
+  - Validated over `collectShots`, not `collectArcShots` — the boundary an aside sits at is a cut, invisible to the narrative-only walk.
+  - `join` rides `projectShotShape`, so an edit ages out the shot's part and the root `sequence` part.
+- The seam is one frame: the opening keyframe of the shot owning the boundary.
+  - The shot before authors no closing keyframe — its last panel moves into that keyframe (`DirectionIndex.continuedById`, a clock walk over `runOn`, stored as `ShotDefinition.continuedBy` per lane, is what `defineAnimatic` reads to lift the landing-frame rule — `assertPanelMoves`, `collectPanelMovement`).
+  - Its `lineupTo` is read against no panel of its own: `LineupShot.continuedBy` makes `character-unconsumed` / `slot-order-mismatch` / `subject-unnamed` skip the last-panel reading, and `join-lineup-mismatch` (the previous shot's `lineupTo ?? lineup` is this shot's `lineup`) reads it at the next shot's first panel.
+- `join-unpinned` — the take before the seam does not pin its `end` to that frame (`checkJoinPins`, over `videoPins` and `shotPanels.firstPanel`), judged where that take is developed and the board holds the frame, before the take after exists; nothing is demanded of the take after.
+  - `VideoShotPins.pins` carries what each pin reaches (the source and its chain through the video's own declarations, so a resize still pins) beside `slots`, what its model could take (`recordPinInputs` records an empty slot too): a model with no `end` slot is silent.
+  - `loadCheckContext` reads video.tsx whenever the board loads; its `videoPins` feed this and `checkKeyPins`.
+- `join-unshown` (`checkSeamWindows`) — a pinned seam the composition plays off that frame: the take before does not close the shot on its landing frame, or the take after does not open the shot on its first (`mediaStart`, `duration`).
+- `opening-key` (`checkKeyPins`) — a frame boarded on one keyframe, not `continuous`, whose key a take pins as `start` on a model that also takes an unpinned image.
+- Return — a frame cut back to a setup across a cutaway returns to the latest frame of its lane on that setup, when that is not the frame just before (`frameReturns`); a graphic shot between is crossed.
+  - None across a jump in any lane or an aside, a cutaway of its lane in another place, a frame of any lane showing one of the frame's subjects (`lineup`, `lineupTo`, `passing`; a frame declaring no one shows no one), from a coverage shot, or between frames sharing no subject.
+  - `probe motion` and `inspect --prompts` print it.
 - `axis-unrealized` — a `wide`↔`medium` pair of one axis owes a plate at each end and up to the frame they share, so `plate-unnested` holds them to one master.
 
 ## Coverage shots
@@ -226,7 +246,7 @@ The `song` class reads the take the piece is cut against (`resolveSongVariant`: 
 
 - `song-unreferenced` — `policy.song` names no exposed `reference:<id>`; fixed in the reference stage (`findingFixStage`).
 - `lyric-unplaced` — a line nobody places, keyed `<section>.<line>`; its take refuses accept (`SONG_LINES_UNPLACED`).
-- `song-overrun` (`stage`) — the timeline outlasts the take.
+- `song-overrun` — the timeline outlasts the take.
 
 A `song-analysis` job reads a take into `song.json` beside it, hashed in the variant's `song`, once per bytes and `policy.lang`:
 

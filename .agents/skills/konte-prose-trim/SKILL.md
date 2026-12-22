@@ -38,7 +38,7 @@ Delete the explanation an agent adds by reflex, in any doc, comment or output st
 ## Procedure
 
 1. List the changed files in scope.
-2. Read each file in full, then judge only the changed lines against Cut.
+2. Read each file in full, then judge its in-scope lines against Cut.
 3. Apply deletions with Edit, folding the remainder into the surrounding line; never leave a stub.
 4. Re-read each edited passage cold. If a cut took a fact with it, restore that fact alone.
 5. `bun run check`.

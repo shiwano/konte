@@ -5,7 +5,7 @@ user-invocable: true
 argument-hint: <path-to-workflow.json>
 ---
 
-Import a ComfyUI workflow and clean up the auto-generated adapter. Done = `adapters/comfy/<name>.ts` reviewed (no `// @generated` marker), type-checked, its schema and guide verified, and backend readiness reported; wiring it into shots stays with `authoring-guide`.
+Done = `adapters/comfy/<name>.ts` reviewed (no `// @generated` marker), type-checked, its schema and guide verified, and backend readiness reported; wiring it into shots stays with `authoring-guide`.
 
 - Every `adapters/comfy/…` path below is workspace-relative — work from the workspace root.
 

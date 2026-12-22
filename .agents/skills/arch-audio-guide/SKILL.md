@@ -45,8 +45,8 @@ How konte's audio subsystem builds the final mixed track. Not general compositio
 
 ## Stems
 
-Audio's review/accept identity lives in stems — a per-shot `shot.<id>#stem` (the shot's `<Audio>`/`<Video hasAudio>` cues) and one `timeline#stem` (the `soundtrack()` beds). Accept and cascade rules → `arch-review-system-guide`; the board's stem → `arch-animatic-guide`.
-
+- Audio's review/accept identity lives in stems — a per-shot `shot.<id>#stem` (the shot's `<Audio>`/`<Video hasAudio>` cues) and one `timeline#stem` (the `soundtrack()` beds).
+- Accept and cascade rules → `arch-review-system-guide`; the board's stem → `arch-animatic-guide`.
 - At discovery each shot's refs are partitioned (`partitionShotRefs`) into `pictureRefs` (feed the composition) and `stemRefs` (feed the stem); a `<Video hasAudio>` source is in both.
 - A stem's definition hash is the resolution-independent audio structure; its input fingerprints track the resolved audio sources — it goes stale (and its accept re-opens) when an audio source changes, independent of the picture.
 - `timeline#stem` covers the beds alone (`timelineStemRefs`); a duck envelope is signed off on the lines' shot stems.

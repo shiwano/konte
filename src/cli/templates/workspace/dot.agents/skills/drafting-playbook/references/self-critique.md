@@ -1,6 +1,6 @@
 # Critique with no subagent
 
-The pass you run yourself when the human sends you on without a subagent. Done = every finding below fixed, or kept on purpose in `brief.tolerances` with its reason; an _(advisory)_ one taken or said why not.
+Done = every finding below fixed, or kept on purpose in `brief.tolerances` with its reason; an _(advisory)_ one taken or said why not.
 
 ## Out of reach
 

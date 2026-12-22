@@ -20,8 +20,8 @@ Bring `konte.config.json`, `konte.config.local.json` and the credentials to what
 
 - Edit the files directly. `konte.config.json` is shared through the repo; `konte.config.local.json` is this machine's, gitignored, merged onto it key by key — `null` there unsets a key.
 - This machine only → local: `ggen.modelDir`, `ggen.backend`, `ggen.device`, `local.*`, `preview.host`, a ComfyUI on this machine.
-- The next konte command validates the merged result, naming both files when the local one is in play — a `null` in local can break a key the shared one still relies on; `konte doctor --backends` checks the result.
-- **Never read or edit `konte.credentials.json`**, and never ask for a key's value in chat.
+- The next konte command validates the merged result, naming both files when the local one is in play — a `null` in local can break a key the shared one still relies on.
+- **Never ask for a key's value in chat.**
 
 ## Confirm before
 

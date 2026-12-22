@@ -1,7 +1,5 @@
 # The shape of `direction.ts`
 
-The common fields, on a four-shot piece.
-
 ```ts
 import { defineDirection } from "konte";
 

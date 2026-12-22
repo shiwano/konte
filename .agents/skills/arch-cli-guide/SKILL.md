@@ -10,15 +10,15 @@ Write every CLI output for an agent to act on.
 
 - A workspace file (AGENTS.md's list, plus `konte.version`, `node_modules/`, `.konte/transpiler-cache`) → `workspaceRoot`.
 - A video file (AGENTS.md's list, plus `.konte/frame-src`) → `videoRoot`.
-- Only backend resolution and the ComfyUI backend take both (`VideoRoots`); the other backends take a bare `videoRoot`.
+- Only backend resolution and the comfyui, comfy-api and ggen backends take both (`VideoRoots`); fal and local take a bare `videoRoot`.
 - With neither a cwd video nor a current video, a video-scope command fails — it never auto-selects the only video.
 - `konte video current` is the session opener: the current video, its logline, runtime, last review scope and last completed export. It never fails — no videos / none selected / current gone each print as a state — and omits the shot list, feedback and Next steps.
 - `workspace new` creates in cwd; `workspace setup` resolves the enclosing workspace and repairs it without loading credentials or type-checking. Both generate agent settings before runtime prefetch.
 
 ## Scope and startup
 
-- Commands declare their scope: `none` (`workspace new`, `workspace setup`, `licenses`), `workspace` (`video *`, `adapter *`, `credentials`, `doctor`, `job worker`), or `video` — the default, so a new command opts out explicitly.
-- The entry re-execs once to move Bun's transpiler cache into the workspace. The child resolves the roots, loads the workspace credentials into the environment, sets the tool-cache root, then runs the managed-file check (`arch-template-system-guide`; never `job worker`) and type-check.
+- Commands declare their scope: `none` (`workspace new`, `workspace setup`, `licenses`), `workspace` (`video *`, `adapter *`, `comfy *`, `credentials`, `doctor`, `status`, `clean`, `job worker`), or `video` — the default, so a new command opts out explicitly.
+- The entry re-execs once to move Bun's transpiler cache into the workspace. The child resolves the roots, loads the workspace credentials into the environment, sets the tool-cache root, then runs the managed-file check (`arch-template-system-guide`; never `job worker`) and type-check (`skipTypeCheck`: `doctor`, `adapter list|show|assign`, `comfy import`, `video current|list`, `job worker`).
 - The type-check covers the whole workspace, but only the current video's, the adapters' and the workspace's own diagnostics are fatal — a broken sibling video is reported and stepped over.
 - `generate` / `preview` / `export` are top-level commands — no per-stage command group. `status` is always whole-project; a filter command like `clean` takes an `[address-scope]` to narrow to one stage.
 
@@ -43,7 +43,10 @@ Write every CLI output for an agent to act on.
 
 ## Settings
 
-- An environment is workspace files: `konte.config.json` (non-secret), `konte.config.local.json` (this machine's, gitignored, merged onto it as a JSON Merge Patch; read the config through `loadKonteConfig`, never the file) and `konte.credentials.json` (API keys, gitignored). A credentials file the CLI cannot read is an error.
+- An environment is workspace files:
+  - `konte.config.json` — non-secret.
+  - `konte.config.local.json` — this machine's, gitignored, merged onto it as a JSON Merge Patch; read the config through `loadKonteConfig`, never the file.
+  - `konte.credentials.json` — API keys, gitignored; one the CLI cannot read is an error.
 - The key set is open — a custom adapter may name any variable — over the keys konte ships with a label and a source.
 - The config files are edited as files, by the agent. `konte credentials` edits the credentials in the browser, reporting whether a key is set, never its value.
 

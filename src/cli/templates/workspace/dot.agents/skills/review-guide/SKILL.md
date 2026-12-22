@@ -14,10 +14,13 @@ Every human review runs the same two steps — preview with a handoff, read the 
 - Never delete or overwrite a file under `review/<stage>/handoffs/`.
 - Default → no flag — preview opens its browser on this machine.
 - The human says they review on another device → `--tunnel` — a public https URL on the startup line, with a 4-digit PIN they must enter. Hand them both; it dies with the command.
-- `konte preview <scope>` runs until the human submits or closes it — run it without extra confirmation, and wait for it to exit. Background it if your harness notifies you when a background command exits; otherwise never close a turn while it has not exited. Never open a browser yourself or start a second one while it's up.
+- `konte preview <scope>` runs until the human submits or closes it — run it without extra confirmation, and wait for it to exit.
+- Background it if your harness notifies you when a background command exits; otherwise never close a turn while it has not exited.
+- Never open a browser yourself or start a second one while it's up.
 - Lost a running preview's output → `konte review record list` — a record newer than the preview is its submit.
 - An idle, unanswered preview is normal — don't kill it.
-- What the human sees — per part for `direction`; a flat pool grouped by media kind for `reference`; per shot for `animatic`/`video` (accept toggle + pin/text comments; a pin (`x`/`y` 0-1 of the frame) captures the frame as `[image: <path>]`). The soundtrack is its own target: comments land on `timeline#stem`, timed, never pinned.
+- What the human sees — per part for `direction`; a flat pool grouped by media kind for `reference`; per shot for `animatic`/`video` (accept toggle + pin/text comments; a pin (`x`/`y` 0-1 of the frame) captures the frame as `[image: <path>]`).
+- The soundtrack is its own target — comments land on `timeline#stem`, timed, never pinned.
 - The `overlay` is signed off by the shot accepts — only one changed after every shot was accepted shows on its own, on the reel page as `<stage>:timeline#overlay`.
 - A video shot badged `Animatic: …` (`not made yet`, `out of date`, `generating`) is standing in with the board — no picture to sign off, so its toggle is closed. Comments stay on the shot and survive into the finished take.
 
@@ -32,7 +35,7 @@ Every human review runs the same two steps — preview with a handoff, read the 
 ## What a submitted review means
 
 - It may be partial — targets the human didn't touch are unchanged, not implicitly accepted; reconcile with `konte status`.
-- A stage accept signs off the direction — accepting a shot accepts the `direction:` parts describing it (its own, and the acts bracketing it), shown under Accepted as `direction:… (via <stage>:shot.<id>)`.
+- A stage accept signs off the direction — accepting a shot accepts the `direction:` parts describing it (its own, and the acts bracketing it).
 - There is no "reject" — a target needing work is one they left feedback on and did not accept.
 - Accepted with a comment on it — read the comment, not the toggle — a comment asking for a change is the instruction, accept or no; one that only reacts leaves the accept as the verdict; `feedback list` keeps it until the next review.
 - An `Overall:` comment is feedback on the bare stage (`video`) — an instruction like any other, standing until the stage's next review.

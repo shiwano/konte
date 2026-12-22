@@ -26,7 +26,7 @@ ls -laS "$D"/*.jsonl   # newest/largest = the session; T=<pick one>
 - `.thinking` is empty, but `usage.output_tokens_details.thinking_tokens` counts it. An assistant message spans several lines sharing one `message.id`, each repeating `usage` — count one per id.
 - Images are stored twice — in `message.content[]` and `toolUseResult`. Count only `tool_result` blocks.
 - Byte size ≠ token size — a 20MB transcript is mostly image base64; an image costs ~1.6k tokens regardless of bytes.
-- Final context = last assistant's `usage.cache_read_input_tokens + cache_creation_input_tokens` — match it against `/context` to confirm the session.
+- Final context = last assistant's `usage.input_tokens + cache_read_input_tokens + cache_creation_input_tokens` — match it against `/context` to confirm the session.
 - `tool_use` lives in `assistant.message.content[]`, `tool_result` in `user.message.content[]`, joined on `id` ↔ `tool_use_id`.
 
 ## 3. Measure tool cost

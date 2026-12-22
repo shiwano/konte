@@ -9,8 +9,6 @@ Done = every konte friction from this session reported in the chat, specific eno
 
 ## 1. Gather the friction
 
-Collect every point in this session where konte got in the way:
-
 - Missing command/flag — one you expected but didn't exist.
 - Misleading output — CLI output, a "Next steps" block, or terminology that misled you or needed a second read.
 - Weak error — didn't explain cause or fix; you had to open logs, inspect state, or guess.

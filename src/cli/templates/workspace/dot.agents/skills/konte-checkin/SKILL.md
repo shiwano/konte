@@ -12,13 +12,17 @@ Read the state of one video and check in, in plain language, on where it stands 
 - Always name the piece in the check-in.
 - `Video: none — … has no videos`, `Runtime: no shots yet`, or they asked for a new piece ("let's make X", "start the next one") → skip section 2; section 3's "Nothing authored yet".
 - `Video: none selected` / `none — … no longer exists` → `konte video list`, then ask which; never guess.
-- They asked nothing and `Last export:` isn't `never` → read the brief, skip section 2: report from the digest and let section 5 ask, revise it, branch a version from it, or start the next one? Revise → the playbook `konte status` names, before asking more; branch → `konte video copy <src> <dest> --through <stage>`, then section 6.
+- They asked nothing and `Last export:` isn't `never` → read the brief, skip section 2: report from the digest and let section 5 ask, revise it, branch a version from it, or start the next one?
+  - Revise → the playbook `konte status` names, before asking more.
+  - Branch → `konte video copy <src> <dest> --through <stage>`, then section 6.
 - Otherwise — a piece still in production → read the brief, then section 2.
-- The brief — `konte inspect direction:brief`: `look` (its medium binds every prompt), `outOfScope`, and `tolerances` — flaws the human accepts, never to be fixed. Read this, not `direction.ts` — the shots are not yours to re-narrate.
+- The brief — `konte inspect direction:brief`: `look` (its medium binds every prompt), `outOfScope`, and `tolerances` — flaws the human accepts, never to be fixed.
+- Read this, not `direction.ts` — the shots are not yours to re-narrate.
 
 ## 2. Read the piece — only once it's settled they mean this one
 
-- `konte status` — review status, staleness, jobs in flight — then the reads its Next steps name: `konte review feedback list` for the comments that still stand, a review's overall comment among them; `konte job show <id>` for a job that is not progressing. Running, failed or stuck jobs outrank everything else you'd raise.
+- `konte status` — review status, staleness, jobs in flight — then the reads its Next steps name: `konte review feedback list` for the comments that still stand, a review's overall comment among them; `konte job show <id>` for a job that is not progressing.
+- Running, failed or stuck jobs outrank everything else you'd raise.
 - Translate, don't re-derive — never reason your way to a different conclusion about what is stale, accepted, or needed.
 
 ## 3. Decide what to raise (priority order)

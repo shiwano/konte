@@ -13,8 +13,8 @@ Choose each shot's production method; done = its required anchors and duration a
    - The stem rides in one of two ways — as the take's own track (the given recording, exact timing; the input takes one file, the shot's `animatic.stem`) or as a voice reference (re-spoken by the model in that timbre, on its own timing). A line a mouth has to match takes the first; a stem of lines no one in the frame speaks takes neither, and `<Audio>` places it.
 3. Does it carry material or continuity? A recurring character, a look matching an already-accepted visual → anchor on generated material, never text alone. A general style or world tone alone can be text.
 4. Which anchors does the shot need — the ones it needs, not the ones already drawn.
-   - One panel, passed as a reference — the default (below).
-   - Two panels, pinned at both ends → only where the viewer must see that exact picture (below).
+   - One panel, passed as a reference — the default.
+   - Two panels, pinned at both ends → only where the viewer must see that exact picture.
    - Carried subjects, a recorded move or a voice — several recurring figures in one frame, an identity holding across sheets, a look no panel drew → references.
    - The stem as the take's own track — from step 2.
    - A `coverage: true` shot → one panel, its opening frame, passed as a reference; only an adapter whose guide writes cuts inside one take.
@@ -39,7 +39,7 @@ Choose each shot's production method; done = its required anchors and duration a
 Pin the last frame only where no plausible landing will do:
 
 - a match cut into the next shot
-- the seam of a declared long take (below)
+- the seam of a declared long take
 - a reveal whose final framing is held
 - a transform's finished state
 - a set arrangement of several elements, or an expression the prompt keeps failing to reach — only after a reroll actually misses it

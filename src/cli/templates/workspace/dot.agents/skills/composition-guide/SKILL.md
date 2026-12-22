@@ -22,21 +22,6 @@ Compose layers, captions, animation and sound in `animatic.tsx` or `video.tsx`; 
 
 ## Components
 
-```tsx
-import {
-  Composition,
-  Video,
-  Audio,
-  Image,
-  Subtitle,
-  Animate,
-  Cutin,
-  Screen,
-  soundtrack,
-  asset,
-} from "konte";
-```
-
 - `<Composition>` — root, one per shot. Injects GSAP 3.15 with SplitText and DrawSVG, Tailwind v4, `#stage`.
 - `<Video src={asset} />` — a video clip on the timeline, a full-stage cover-fit layer; Tailwind classes in `className` override that (`left-0 top-0 w-1/3 h-1/3` for an inset). Defaults to `muted` + `playsInline`. Props: `src` (MediaAsset), `start`, `duration`, `mediaStart`, `playbackRate` (source s per timeline s; a `hasAudio` track follows it, pitch kept), `hasAudio`, `volume`, + any `<video>` attr (`id`, `className`, `style`)
 - `<Video src={asset} chromaKey />` — a take shot on a flat green backdrop (`chromaKey="#ff00ff"` for another colour), keyed out onto a transparent layer over what is under it; `id`, `className` and `style` land on that layer (`<Animate>` reaches it by `id`, `drop-shadow-*` grounds it). Its subject wears neither the backdrop's colour nor the hues beside it (yellow and cyan beside green)
@@ -46,8 +31,7 @@ import {
 - `<Cutin at size inset>` — the shot's declared `cutin`, over the whole shot: `at` a corner (default `bottom-right`), `size` a fraction of canvas width, `inset` the edge gap. Holds that frame's `<Panel>`s on the animatic, its `<Video>` on the video.
 - `<Screen corners>` — a surface seen at an angle: its children warped onto four `corners` (canvas fractions, TL TR BR BL).
 - `<Animate script={...} />` — GSAP animation for the shot. Props: `script: ({ timeline, split, data }) => void` — `split(selector, { type, mask? })` returns `{ chars, words }`, each a tween target; inferred inline; `import type { GsapTimeline }` only for a callback lifted out of the JSX. `data` — JSON (an imported `.json`, a computed series) the script reads, typed
-
-Plus any HTML element, inline SVG, Tailwind v4 class, inline `style` or CSS `filter` — overlays, titles, frames, vignettes.
+- Any HTML element, inline SVG, Tailwind class, inline `style` or CSS `filter` — overlays, titles, frames, vignettes.
 
 Gotchas:
 
