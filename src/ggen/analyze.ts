@@ -13,7 +13,7 @@ import { forgetGGenSession, ggenFailure, ggenSession, workspaceGGenConfig } from
 
 const TRANSCRIBE = "qwen3_asr/audio.transcribe";
 const SEPARATE = "bs_roformer/audio.separate";
-const BEATS = "beat_this/audio.analyze";
+const BEATS = "beat_this/audio.beats";
 
 // Runs `run` in the session `kind`'s model routes to, for the workspace `within` lies in. A session
 // that exited under it is replaced once.
@@ -62,7 +62,7 @@ export function transcribe(
     within,
     TRANSCRIBE,
     async (ggen) => {
-      const { transcript } = await ggen.generate(TRANSCRIBE, {
+      const { transcript } = await ggen.run(TRANSCRIBE, {
         inputs: { audios: [file] },
         params: { language },
       });
@@ -83,7 +83,7 @@ export function separateVoice(
     within,
     SEPARATE,
     async (ggen) => {
-      const { vocals, instrumental } = await ggen.generate(SEPARATE, {
+      const { vocals, instrumental } = await ggen.run(SEPARATE, {
         inputs: { audios: [file] },
       });
       await Promise.all([vocals.save(out.vocalsWav), instrumental.save(out.instrumentalWav)]);
@@ -102,7 +102,7 @@ export function analyzeBeats(
     within,
     BEATS,
     async (ggen) => {
-      const { beats } = await ggen.generate(BEATS, { inputs: { audios: [file] } });
+      const { beats } = await ggen.run(BEATS, { inputs: { audios: [file] } });
       return beats.read();
     },
     onLog,

@@ -147,7 +147,7 @@ export class GGenBackend implements GenerationBackend {
       for (;;) {
         ggen = await ggenSession(config, target, options?.onLog);
         if (stop.signal.aborted) return { kind: "timedOut" };
-        const run = ggen.generate.bind(ggen) as (
+        const run = ggen.run.bind(ggen) as (
           kind: string,
           options: StoredRun,
         ) => Promise<Record<string, unknown>>;

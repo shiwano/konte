@@ -15,10 +15,10 @@ import { freeLocalComfyUI } from "../free-comfyui.js";
 import { ggenSession } from "../session.js";
 
 const execFileAsync = promisify(execFile);
-const generate = vi.fn();
+const runMock = vi.fn();
 vi.mock("../session.js", async (original) => ({
   ...(await original<typeof import("../session.js")>()),
-  ggenSession: vi.fn(async () => ({ generate, backend: "cpu" })),
+  ggenSession: vi.fn(async () => ({ run: runMock, backend: "cpu" })),
 }));
 
 vi.mock("../free-comfyui.js", () => ({ freeLocalComfyUI: vi.fn(async () => {}) }));
@@ -28,7 +28,7 @@ const roots = (): { workspace: string; video: string } => ({ workspace: root, vi
 
 beforeEach(async () => {
   root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "konte-ggen-")));
-  generate.mockReset();
+  runMock.mockReset();
   vi.mocked(freeLocalComfyUI).mockClear();
 });
 
@@ -82,7 +82,7 @@ describe("GGenBackend.submit", () => {
         },
       },
     });
-    expect(generate).not.toHaveBeenCalled();
+    expect(runMock).not.toHaveBeenCalled();
   });
 });
 
@@ -202,13 +202,13 @@ describe("GGenBackend.waitForCompletion", () => {
 
   it("sends the recorded request under the job id and saves the output", async () => {
     const save = vi.fn(async () => {});
-    generate.mockResolvedValue({ image: { save }, request: { params: { seed: 42 } } });
+    runMock.mockResolvedValue({ image: { save }, request: { params: { seed: 42 } } });
     const backend = new GGenBackend(roots(), jobWith({ ggenRequest: stored }));
     const outputDir = path.join(root, "out");
 
     const result = await backend.waitForCompletion("v-1", outputDir);
 
-    expect(generate).toHaveBeenCalledWith(
+    expect(runMock).toHaveBeenCalledWith(
       "krea2/image.generate",
       expect.objectContaining({ id: "v-1", inputs: stored.inputs, params: stored.params }),
     );
@@ -223,7 +223,7 @@ describe("GGenBackend.waitForCompletion", () => {
   });
 
   it("opens the session on one Runpod Pod per workspace when the config names none", async () => {
-    generate.mockResolvedValue({ image: { save: vi.fn() }, request: { params: { seed: 42 } } });
+    runMock.mockResolvedValue({ image: { save: vi.fn() }, request: { params: { seed: 42 } } });
     const ask = async (workspace: string, runpod: Record<string, unknown>): Promise<unknown> => {
       await fs.mkdir(workspace, { recursive: true });
       await fs.writeFile(
@@ -247,7 +247,7 @@ describe("GGenBackend.waitForCompletion", () => {
   });
 
   it("opens the session ggen.adapters routes the job's model to", async () => {
-    generate.mockResolvedValue({ image: { save: vi.fn() }, request: { params: { seed: 42 } } });
+    runMock.mockResolvedValue({ image: { save: vi.fn() }, request: { params: { seed: 42 } } });
     const routed = async (adapters: Record<string, string>): Promise<unknown> => {
       await fs.writeFile(
         path.join(root, "konte.config.json"),
@@ -270,7 +270,7 @@ describe("GGenBackend.waitForCompletion", () => {
   });
 
   it("frees the local ComfyUI before a job runs on this machine's GPU alone", async () => {
-    generate.mockResolvedValue({ image: { save: vi.fn() }, request: { params: { seed: 42 } } });
+    runMock.mockResolvedValue({ image: { save: vi.fn() }, request: { params: { seed: 42 } } });
     const run = (request: Record<string, unknown>): Promise<unknown> =>
       new GGenBackend(roots(), jobWith({ ggenRequest: request })).waitForCompletion(
         "v-1",
@@ -297,12 +297,12 @@ describe("GGenBackend.waitForCompletion", () => {
     expect(
       await backend.waitForCompletion("v-1", path.join(root, "out"), { signal: lease.signal }),
     ).toEqual({ kind: "timedOut" });
-    expect(generate).not.toHaveBeenCalled();
+    expect(runMock).not.toHaveBeenCalled();
   });
 
   it("sends the recorded formats and reports each phase, with a download's and a run's fraction", async () => {
     const save = vi.fn(async () => {});
-    generate.mockImplementation(
+    runMock.mockImplementation(
       async (
         _kind: string,
         options: { onProgress: (p: { status: string; fraction: number | null }) => void },
@@ -332,7 +332,7 @@ describe("GGenBackend.waitForCompletion", () => {
       onExecutionStarted,
     });
     expect(result.kind).toBe("done");
-    expect(generate).toHaveBeenCalledWith(
+    expect(runMock).toHaveBeenCalledWith(
       "minimax_h3:ref2va/video.generate",
       expect.objectContaining({ formats: { image: "png", frame: 17 } }),
     );
@@ -346,7 +346,7 @@ describe("GGenBackend.waitForCompletion", () => {
   });
 
   it("stops with timedOut when its waiter loses the lease", async () => {
-    generate.mockImplementation(
+    runMock.mockImplementation(
       (_kind: string, options: { signal: AbortSignal }) =>
         new Promise((_, reject) => {
           options.signal.addEventListener("abort", () => reject(options.signal.reason));
@@ -357,13 +357,13 @@ describe("GGenBackend.waitForCompletion", () => {
     const waiting = backend.waitForCompletion("v-1", path.join(root, "out"), {
       signal: lease.signal,
     });
-    await vi.waitFor(() => expect(generate).toHaveBeenCalled());
+    await vi.waitFor(() => expect(runMock).toHaveBeenCalled());
     lease.abort();
     expect(await waiting).toEqual({ kind: "timedOut" });
   });
 
   it("fails the job on a ggen error, naming its code", async () => {
-    generate.mockRejectedValue(
+    runMock.mockRejectedValue(
       new GGenError("INPUT_INVALID", "width: too small", { field: "width" }),
     );
     const backend = new GGenBackend(roots(), jobWith({ ggenRequest: stored }));
@@ -376,7 +376,7 @@ describe("GGenBackend.waitForCompletion", () => {
   it("points a clip too long for RelayVSR at SeedVR2", async () => {
     const relay = { kind: "relay_vsr/video.upscale", mediaType: "video", inputs: {}, params: {} };
     const failure = async (field: string): Promise<string> => {
-      generate.mockRejectedValue(new GGenError("INPUT_INVALID", "too large", { field }));
+      runMock.mockRejectedValue(new GGenError("INPUT_INVALID", "too large", { field }));
       const backend = new GGenBackend(roots(), jobWith({ ggenRequest: relay }));
       const error = await backend.waitForCompletion("v-1", path.join(root, "out")).catch((e) => e);
       return (error as KonteError).message;
@@ -387,7 +387,7 @@ describe("GGenBackend.waitForCompletion", () => {
   });
 
   it("points a job out of GPU memory at a larger GPU where it ran", async () => {
-    generate.mockRejectedValue(new GGenError("OUT_OF_MEMORY", "CUDA out of memory"));
+    runMock.mockRejectedValue(new GGenError("OUT_OF_MEMORY", "CUDA out of memory"));
     const failure = async (): Promise<string> => {
       const backend = new GGenBackend(roots(), jobWith({ ggenRequest: stored }));
       const error = await backend.waitForCompletion("v-1", path.join(root, "out")).catch((e) => e);
@@ -406,17 +406,17 @@ describe("GGenBackend.waitForCompletion", () => {
 
   it("sends a job once more when the session exited before running it", async () => {
     const save = vi.fn(async () => {});
-    generate
+    runMock
       .mockRejectedValueOnce(new GGenError("PROCESS_EXITED", "ggen exited with SIGKILL"))
       .mockResolvedValue({ image: { save }, request: { params: { seed: 42 } } });
     const backend = new GGenBackend(roots(), jobWith({ ggenRequest: stored }));
     const result = await backend.waitForCompletion("v-1", path.join(root, "out"));
     expect(result.kind).toBe("done");
-    expect(generate).toHaveBeenCalledTimes(2);
+    expect(runMock).toHaveBeenCalledTimes(2);
   });
 
   it("fails the job the session exited under", async () => {
-    generate.mockImplementation(
+    runMock.mockImplementation(
       async (_kind: string, options: { onProgress: (p: { status: string }) => void }) => {
         options.onProgress({ status: "running" });
         throw new GGenError("PROCESS_EXITED", "ggen exited with SIGKILL");
@@ -426,18 +426,18 @@ describe("GGenBackend.waitForCompletion", () => {
     await expect(backend.waitForCompletion("v-1", path.join(root, "out"))).rejects.toThrow(
       /PROCESS_EXITED/,
     );
-    expect(generate).toHaveBeenCalledTimes(1);
+    expect(runMock).toHaveBeenCalledTimes(1);
   });
 
   it("waits out the run a lost lease ended before sending the job again", async () => {
     const save = vi.fn(async () => {});
-    generate
+    runMock
       .mockRejectedValueOnce(new GGenError("JOB_CONFLICT", "job v-1 is already running"))
       .mockResolvedValue({ image: { save }, request: { params: { seed: 42 } } });
     const backend = new GGenBackend(roots(), jobWith({ ggenRequest: stored }));
     const result = await backend.waitForCompletion("v-1", path.join(root, "out"));
     expect(result.kind).toBe("done");
-    expect(generate).toHaveBeenCalledTimes(2);
+    expect(runMock).toHaveBeenCalledTimes(2);
   });
 
   it("refuses a job that records no request", async () => {

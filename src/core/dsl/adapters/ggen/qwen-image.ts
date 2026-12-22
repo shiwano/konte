@@ -2,7 +2,7 @@ import { defineGGenAsset } from "../../ggen-asset.js";
 import { inertInputs } from "../../validators/index.js";
 
 export const ggenQwenImageEdit = defineGGenAsset({
-  operation: "qwen_image_2_1/image.edit",
+  operation: "qwen_image2_1/image.edit",
   description:
     "Qwen Image 2.1 — edits from up to three images, keeping what the prompt does not change; never a new viewpoint or composition.",
   guide: "konte/guides/qwen-image-edit-2-1.md",

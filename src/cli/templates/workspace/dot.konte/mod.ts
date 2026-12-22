@@ -15076,7 +15076,7 @@ export interface components {
        */
       type: "audio";
     };
-    BeatThisAudioAnalyzeRequest: {
+    BeatThisAudioBeatsRequest: {
       components?: {
         /**
          * @default {
@@ -15103,7 +15103,7 @@ export interface components {
        * @description discriminator enum property added by openapi-typescript
        * @enum {string}
        */
-      kind: "beat_this/audio.analyze";
+      kind: "beat_this/audio.beats";
       params: Record<string, unknown>;
     };
     Beats: {
@@ -15126,6 +15126,122 @@ export interface components {
        * @enum {string}
        */
       type: "beats";
+    };
+    Ben2ImageMatteRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/shiwano/ben2-gguf/ben2-base-f16.gguf",
+         *       "sha256": "61e7940d4a3ac9d1b8759c01ca41ce2f603de19a506ce88386b123be5e007308",
+         *       "url": "https://huggingface.co/shiwano/ben2-gguf/resolve/main/ben2-base-f16.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default png
+         * @enum {string}
+         */
+        image?: "png";
+      };
+      inputs: {
+        images: components["schemas"]["MediaRef"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "ben2/image.matte";
+      params: {
+        /**
+         * @description The edge of the square the image is resized to for the model.
+         * @default 1024
+         */
+        inputSize?: number;
+        /**
+         * @description Recomputes the foreground colors of `image`.
+         * @default false
+         */
+        refineForeground?: boolean;
+      };
+    };
+    BirefnetImageMatteRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/shiwano/birefnet-gguf/birefnet-f16.gguf",
+         *       "sha256": "d5ee19528deae7f228cdf9af77be8f9bd61c1ed14598a72872e3ee5218e79d10",
+         *       "url": "https://huggingface.co/shiwano/birefnet-gguf/resolve/main/birefnet-f16.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default png
+         * @enum {string}
+         */
+        image?: "png";
+      };
+      inputs: {
+        images: components["schemas"]["MediaRef"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "birefnet/image.matte";
+      params: {
+        /**
+         * @description The edge of the square the image is resized to for the model.
+         * @default 1024
+         */
+        inputSize?: number;
+      };
+    };
+    BirefnetMattingImageMatteRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/shiwano/birefnet-gguf/birefnet-matting-f16.gguf",
+         *       "sha256": "f81e723bff2135335fd9ef61083c5c68c1b2f70f2a5ea9b856dba16d80c0817b",
+         *       "url": "https://huggingface.co/shiwano/birefnet-gguf/resolve/main/birefnet-matting-f16.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default png
+         * @enum {string}
+         */
+        image?: "png";
+      };
+      inputs: {
+        images: components["schemas"]["MediaRef"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "birefnet:matting/image.matte";
+      params: {
+        /**
+         * @description The edge of the square the image is resized to for the model.
+         * @default 1024
+         */
+        inputSize?: number;
+      };
+    };
+    Box: {
+      x0: number;
+      x1: number;
+      y0: number;
+      y1: number;
     };
     BsRoformerAudioSeparateRequest: {
       components?: {
@@ -15248,6 +15364,60 @@ export interface components {
        */
       url?: string;
     };
+    DepthAnything3ImageGeometryRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/shiwano/depth-anything-gguf/depth-anything-3-small-f16.gguf",
+         *       "sha256": "5a0237f36fd35275d6bbd53da168a5bef0d2874ddde58ef40984b832da2d1296",
+         *       "url": "https://huggingface.co/shiwano/depth-anything-gguf/resolve/main/depth-anything-3-small-f16.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default f32
+         * @enum {string}
+         */
+        raster?: "f32";
+      };
+      inputs: {
+        images: components["schemas"]["MediaRef"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "depth_anything3/image.geometry";
+      params: {
+        /**
+         * @description The long side the image is resized to for the model.
+         * @default 504
+         */
+        inputSize?: number;
+      };
+    };
+    Embedding: {
+      /** @description Unit length: the dot product of two vectors is their cosine similarity. */
+      vector: number[];
+    };
+    /** @description `Embedding` as JSON. */
+    EmbeddingOutput: {
+      /** @enum {string} */
+      mediaType: "application/json";
+      name: string;
+      path: string;
+      sha256: string;
+      /** Format: int64 */
+      size: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "embedding";
+    };
     Error: {
       error: components["schemas"]["ErrorDetail"];
     };
@@ -15299,35 +15469,50 @@ export interface components {
       kind:
         | "ace_step/audio.generate"
         | "anima/image.generate"
-        | "beat_this/audio.analyze"
+        | "beat_this/audio.beats"
+        | "ben2/image.matte"
+        | "birefnet/image.matte"
+        | "birefnet:matting/image.matte"
         | "bs_roformer/audio.separate"
         | "cohere_asr2/audio.transcribe"
+        | "depth_anything3/image.geometry"
         | "fibo2/image.edit"
         | "fibo2/image.generate"
         | "fish_drama3/audio.speech"
         | "flux3/image.edit"
         | "flux3/image.generate"
+        | "htdemucs/audio.separate"
         | "ideogram4/image.generate"
         | "irodori_tts/audio.speech"
         | "kandinsky_imagesr/image.upscale"
         | "krea2/image.generate"
+        | "lama/image.inpaint"
         | "ltx2/video.generate"
         | "minimax_h3/video.generate"
         | "minimax_h3:ref2va/video.generate"
         | "minimax_h3_image/image.edit"
         | "minimax_music3/audio.generate"
+        | "moge2/image.geometry"
+        | "moge3/image.geometry"
         | "moss_image/image.generate"
         | "moss_soundeffect/audio.generate"
         | "moss_transcribe_diarize/audio.transcribe"
         | "qwen3_asr/audio.transcribe"
         | "qwen3_tts/audio.speech"
         | "qwen3_tts:voicedesign/audio.speech"
-        | "qwen_image_2_1/image.edit"
-        | "qwen_image_2_1/image.generate"
+        | "qwen_image2_1/image.edit"
+        | "qwen_image2_1/image.generate"
+        | "realesrgan/image.upscale"
+        | "realesrgan:animevideov3/image.upscale"
         | "relay_vsr/video.upscale"
+        | "sam/image.segment"
+        | "sam2_1/image.segment"
         | "seedvr2/video.upscale"
         | "sidon/audio.enhance"
+        | "siglip2/image.embed"
+        | "siglip2/text.embed"
         | "stable_audio/audio.generate"
+        | "vitmatte/image.matte"
         | "voice_isolator/audio.enhance"
         | "voxcpm2/audio.speech"
         | "yue2/audio.generate"
@@ -15335,7 +15520,7 @@ export interface components {
         | "zonos2/audio.speech"
         | "zonos3/audio.speech";
     };
-    /** @description Downloads the components a kind loads, the defaults with any given in `model` in their place, without generating. */
+    /** @description Downloads the components a kind loads, the defaults with any given in `model` in their place, without running the model. */
     FetchRequest: {
       /**
        * @description discriminator enum property added by openapi-typescript
@@ -15701,6 +15886,36 @@ export interface components {
       memoryTotal: number;
       name: string;
     };
+    HtdemucsAudioSeparateRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/audio-cpp/audio.cpp-gguf/HTDemucs-GGUF/htdemucs-q8_0.gguf",
+         *       "sha256": "b0f532ac6e5f373aeb11fa0df73253251e133832d9c8b9942dc58f50bc5b4388",
+         *       "url": "https://huggingface.co/audio-cpp/audio.cpp-gguf/resolve/main/HTDemucs-GGUF/htdemucs-q8_0.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default wav
+         * @enum {string}
+         */
+        audio?: "wav" | "ogg";
+      };
+      inputs: {
+        /** @description Resampled to 44.1 kHz. */
+        audios: components["schemas"]["MediaRef"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "htdemucs/audio.separate";
+      params: Record<string, unknown>;
+    };
     Ideogram4ImageGenerateRequest: {
       components?: {
         /**
@@ -15814,6 +16029,25 @@ export interface components {
       /** @description Shared by all items. */
       width: number;
     };
+    Intrinsics: {
+      /** @description The 3×3 camera matrix in pixels, row by row, with the center of the top-left pixel at (0.5, 0.5). */
+      matrix: number[][];
+    };
+    /** @description `Intrinsics` as JSON. */
+    IntrinsicsOutput: {
+      /** @enum {string} */
+      mediaType: "application/json";
+      name: string;
+      path: string;
+      sha256: string;
+      /** Format: int64 */
+      size: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "intrinsics";
+    };
     IrodoriTtsAudioSpeechRequest: {
       components?: {
         /**
@@ -15906,7 +16140,10 @@ export interface components {
       | components["schemas"]["ImagesOutput"]
       | components["schemas"]["VideoOutput"]
       | components["schemas"]["TranscriptOutput"]
-      | components["schemas"]["BeatsOutput"];
+      | components["schemas"]["BeatsOutput"]
+      | components["schemas"]["RasterOutput"]
+      | components["schemas"]["IntrinsicsOutput"]
+      | components["schemas"]["EmbeddingOutput"];
     JobRequest:
       | components["schemas"]["Krea2ImageGenerateRequest"]
       | components["schemas"]["MinimaxH3VideoGenerateRequest"]
@@ -15926,6 +16163,20 @@ export interface components {
       | components["schemas"]["Seedvr2VideoUpscaleRequest"]
       | components["schemas"]["RelayVsrVideoUpscaleRequest"]
       | components["schemas"]["KandinskyImagesrImageUpscaleRequest"]
+      | components["schemas"]["Moge3ImageGeometryRequest"]
+      | components["schemas"]["Moge2ImageGeometryRequest"]
+      | components["schemas"]["DepthAnything3ImageGeometryRequest"]
+      | components["schemas"]["Ben2ImageMatteRequest"]
+      | components["schemas"]["BirefnetImageMatteRequest"]
+      | components["schemas"]["BirefnetMattingImageMatteRequest"]
+      | components["schemas"]["VitmatteImageMatteRequest"]
+      | components["schemas"]["Sam21ImageSegmentRequest"]
+      | components["schemas"]["SamImageSegmentRequest"]
+      | components["schemas"]["LamaImageInpaintRequest"]
+      | components["schemas"]["RealesrganImageUpscaleRequest"]
+      | components["schemas"]["RealesrganAnimevideov3ImageUpscaleRequest"]
+      | components["schemas"]["Siglip2ImageEmbedRequest"]
+      | components["schemas"]["Siglip2TextEmbedRequest"]
       | components["schemas"]["StableAudioAudioGenerateRequest"]
       | components["schemas"]["Zonos2AudioSpeechRequest"]
       | components["schemas"]["FishDrama3AudioSpeechRequest"]
@@ -15942,9 +16193,10 @@ export interface components {
       | components["schemas"]["CohereAsr2AudioTranscribeRequest"]
       | components["schemas"]["MossTranscribeDiarizeAudioTranscribeRequest"]
       | components["schemas"]["BsRoformerAudioSeparateRequest"]
+      | components["schemas"]["HtdemucsAudioSeparateRequest"]
       | components["schemas"]["VoiceIsolatorAudioEnhanceRequest"]
       | components["schemas"]["SidonAudioEnhanceRequest"]
-      | components["schemas"]["BeatThisAudioAnalyzeRequest"]
+      | components["schemas"]["BeatThisAudioBeatsRequest"]
       | components["schemas"]["FetchRequest"];
     /** @enum {string} */
     JobStatus:
@@ -16067,6 +16319,37 @@ export interface components {
         /** @default 8 */
         steps?: number;
       };
+    };
+    LamaImageInpaintRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/shiwano/lama-gguf/big-lama-f16.gguf",
+         *       "sha256": "52fbc1201446541f205635121d3355232e4a54cf5aabeb23d8fe388bc8f9f2a1",
+         *       "url": "https://huggingface.co/shiwano/lama-gguf/resolve/main/big-lama-f16.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default png
+         * @enum {string}
+         */
+        image?: "png";
+      };
+      inputs: {
+        images: components["schemas"]["MediaRef"][];
+        /** @description The pixels to fill, nonzero in any color channel, at the size of `images`. */
+        masks: components["schemas"]["MediaRef"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "lama/image.inpaint";
+      params: Record<string, unknown>;
     };
     LoadedSession: {
       configId: string;
@@ -16640,6 +16923,76 @@ export interface components {
         steps?: number;
       };
     };
+    Moge2ImageGeometryRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/shiwano/moge-gguf/moge-2-vitl-normal-f16.gguf",
+         *       "sha256": "905e6e800245a27f89da81065efb7533a418c3950b9fadc0833fdd13015d52f9",
+         *       "url": "https://huggingface.co/shiwano/moge-gguf/resolve/main/moge-2-vitl-normal-f16.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default f32
+         * @enum {string}
+         */
+        raster?: "f32";
+      };
+      inputs: {
+        images: components["schemas"]["MediaRef"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "moge2/image.geometry";
+      params: {
+        /**
+         * @description The ViT tokens the image is resized to, keeping its aspect ratio.
+         * @default 1200
+         */
+        tokens?: number;
+      };
+    };
+    Moge3ImageGeometryRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/shiwano/moge-gguf/moge-3-vitl-f16.gguf",
+         *       "sha256": "3797b1a11fd9c925f824a1c08d9e15945595711d067bef5e92d6ecfbecc94b09",
+         *       "url": "https://huggingface.co/shiwano/moge-gguf/resolve/main/moge-3-vitl-f16.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default f32
+         * @enum {string}
+         */
+        raster?: "f32";
+      };
+      inputs: {
+        images: components["schemas"]["MediaRef"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "moge3/image.geometry";
+      params: {
+        /**
+         * @description The ViT tokens the image is resized to, keeping its aspect ratio.
+         * @default 1200
+         */
+        tokens?: number;
+      };
+    };
     MossImageImageGenerateRequest: {
       components?: {
         /**
@@ -16804,8 +17157,21 @@ export interface components {
       };
       /** @description Name of the request schema in this document. */
       requestSchema: string;
+      /** @description For each group, field names of which a request gives at least one. */
+      requireOneOf?: {
+        [key: string]: string[];
+      };
       /** @description The incompatible version of the operation within its family; absent for the default. */
       variant?: string;
+    };
+    Point: {
+      /**
+       * @description Whether the pixel belongs to the subject.
+       * @default true
+       */
+      foreground?: boolean;
+      x: number;
+      y: number;
     };
     Qwen3AsrAudioTranscribeRequest: {
       components?: {
@@ -17023,7 +17389,7 @@ export interface components {
        * @description discriminator enum property added by openapi-typescript
        * @enum {string}
        */
-      kind: "qwen_image_2_1/image.edit";
+      kind: "qwen_image2_1/image.edit";
       params: {
         /**
          * @description Gives an RGBA image with the model's alpha channel.
@@ -17095,7 +17461,7 @@ export interface components {
        * @description discriminator enum property added by openapi-typescript
        * @enum {string}
        */
-      kind: "qwen_image_2_1/image.generate";
+      kind: "qwen_image2_1/image.generate";
       params: {
         /**
          * @description Gives an RGBA image with the model's alpha channel.
@@ -17119,6 +17485,90 @@ export interface components {
         /** @default 40 */
         steps?: number;
       };
+    };
+    /** @description Float32 values without a header, `channels` per pixel, row by row from the top left. */
+    RasterOutput: {
+      /** @enum {string} */
+      byteOrder: "little";
+      channels: number;
+      /** @enum {string} */
+      dtype: "float32";
+      height: number;
+      /** @enum {string} */
+      layout: "hwc";
+      /** @enum {string} */
+      mediaType: "application/octet-stream";
+      name: string;
+      path: string;
+      sha256: string;
+      /** Format: int64 */
+      size: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "raster";
+      width: number;
+    };
+    RealesrganAnimevideov3ImageUpscaleRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/shiwano/realesrgan-gguf/realesr-animevideov3-f16.gguf",
+         *       "sha256": "f863c10418afe6323f4288856b7d9a6e2986d1765ebd3d0320cfe3d22fe61a4b",
+         *       "url": "https://huggingface.co/shiwano/realesrgan-gguf/resolve/main/realesr-animevideov3-f16.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default png
+         * @enum {string}
+         */
+        image?: "png";
+      };
+      inputs: {
+        /** @description Upscaled 4×. */
+        images: components["schemas"]["MediaRef"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "realesrgan:animevideov3/image.upscale";
+      params: Record<string, unknown>;
+    };
+    RealesrganImageUpscaleRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/shiwano/realesrgan-gguf/realesr-general-x4v3-f16.gguf",
+         *       "sha256": "e069324a60a32b82d8534a0337afc8e6f523b9a2c1a4f682eb630600a1057c9f",
+         *       "url": "https://huggingface.co/shiwano/realesrgan-gguf/resolve/main/realesr-general-x4v3-f16.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default png
+         * @enum {string}
+         */
+        image?: "png";
+      };
+      inputs: {
+        /** @description Upscaled 4×. */
+        images: components["schemas"]["MediaRef"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "realesrgan/image.upscale";
+      params: Record<string, unknown>;
     };
     Reference: {
       audio: components["schemas"]["MediaRef"];
@@ -17195,6 +17645,80 @@ export interface components {
         /** @default 16 */
         windowSize?: number;
       };
+    };
+    Sam21ImageSegmentRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/shiwano/sam-gguf/sam2.1-hiera-tiny-f16.gguf",
+         *       "sha256": "ea2f85bbe2a869a4af26cbdc09b2e689b688e685f3662487a51bfb9f5bd5bb61",
+         *       "url": "https://huggingface.co/shiwano/sam-gguf/resolve/main/sam2.1-hiera-tiny-f16.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default png
+         * @enum {string}
+         */
+        image?: "png";
+      };
+      inputs: {
+        images: components["schemas"]["MediaRef"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "sam2_1/image.segment";
+      params:
+        | {
+            /** @description The region [x0, x1) × [y0, y1) in the image. Omitted, `points` alone select the subject. */
+            box?: components["schemas"]["Box"];
+            /** @description Pixels in the image. Omitted, `box` alone selects the subject. */
+            points?: components["schemas"]["Point"][];
+          }
+        | unknown
+        | unknown;
+    };
+    SamImageSegmentRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/shiwano/sam-gguf/sam-vit-base-f16.gguf",
+         *       "sha256": "1ed5b999751021f4b582e9fb6e7804659d9813a3993c983194453626b008dd89",
+         *       "url": "https://huggingface.co/shiwano/sam-gguf/resolve/main/sam-vit-base-f16.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default png
+         * @enum {string}
+         */
+        image?: "png";
+      };
+      inputs: {
+        images: components["schemas"]["MediaRef"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "sam/image.segment";
+      params:
+        | {
+            /** @description The region [x0, x1) × [y0, y1) in the image. Omitted, `points` alone select the subject. */
+            box?: components["schemas"]["Box"];
+            /** @description Pixels in the image. Omitted, `box` alone selects the subject. */
+            points?: components["schemas"]["Point"][];
+          }
+        | unknown
+        | unknown;
     };
     Seedvr2VideoUpscaleRequest: {
       components?: {
@@ -17324,6 +17848,22 @@ export interface components {
       | components["schemas"]["SessionSubmit"]
       | components["schemas"]["SessionCancel"]
       | components["schemas"]["SessionHealthRequest"];
+    /** @description `Embedding` as JSON. */
+    SessionEmbeddingOutput: {
+      /** @description Absolute path of the output file. */
+      file: string;
+      /** @enum {string} */
+      mediaType: "application/json";
+      name: string;
+      sha256: string;
+      /** Format: int64 */
+      size: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "embedding";
+    };
     /** @description A line was not accepted, or startup failed. */
     SessionError: {
       error: components["schemas"]["ErrorDetail"];
@@ -17420,6 +17960,22 @@ export interface components {
       /** @description Shared by all items. */
       width: number;
     };
+    /** @description `Intrinsics` as JSON. */
+    SessionIntrinsicsOutput: {
+      /** @description Absolute path of the output file. */
+      file: string;
+      /** @enum {string} */
+      mediaType: "application/json";
+      name: string;
+      sha256: string;
+      /** Format: int64 */
+      size: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "intrinsics";
+    };
     /** @description A line was added to the job log. */
     SessionLog: {
       /** @description Job ID. */
@@ -17434,8 +17990,11 @@ export interface components {
     SessionOutput:
       | components["schemas"]["SessionAudioOutput"]
       | components["schemas"]["SessionBeatsOutput"]
+      | components["schemas"]["SessionEmbeddingOutput"]
       | components["schemas"]["SessionImageOutput"]
       | components["schemas"]["SessionImagesOutput"]
+      | components["schemas"]["SessionIntrinsicsOutput"]
+      | components["schemas"]["SessionRasterOutput"]
       | components["schemas"]["SessionTranscriptOutput"]
       | components["schemas"]["SessionVideoOutput"];
     /** @description Before `ready`, while the instance of `--runpod-gpu` starts. */
@@ -17454,6 +18013,31 @@ export interface components {
        * @enum {string}
        */
       type: "provision";
+    };
+    /** @description Float32 values without a header, `channels` per pixel, row by row from the top left. */
+    SessionRasterOutput: {
+      /** @enum {string} */
+      byteOrder: "little";
+      channels: number;
+      /** @enum {string} */
+      dtype: "float32";
+      /** @description Absolute path of the output file. */
+      file: string;
+      height: number;
+      /** @enum {string} */
+      layout: "hwc";
+      /** @enum {string} */
+      mediaType: "application/octet-stream";
+      name: string;
+      sha256: string;
+      /** Format: int64 */
+      size: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "raster";
+      width: number;
     };
     /** @description First line after startup. */
     SessionReady: {
@@ -17570,6 +18154,65 @@ export interface components {
        * @enum {string}
        */
       kind: "sidon/audio.enhance";
+      params: Record<string, unknown>;
+    };
+    Siglip2ImageEmbedRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/shiwano/siglip-gguf/siglip2-base-patch16-256-f16.gguf",
+         *       "sha256": "de4be959cdd188bf5955c27c5a18c9a3fc62a8c8e8dd71029d4d7a228c1bd457",
+         *       "url": "https://huggingface.co/shiwano/siglip-gguf/resolve/main/siglip2-base-patch16-256-f16.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default json
+         * @enum {string}
+         */
+        embedding?: "json";
+      };
+      inputs: {
+        images: components["schemas"]["MediaRef"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "siglip2/image.embed";
+      params: Record<string, unknown>;
+    };
+    Siglip2TextEmbedRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/shiwano/siglip-gguf/siglip2-base-patch16-256-f16.gguf",
+         *       "sha256": "de4be959cdd188bf5955c27c5a18c9a3fc62a8c8e8dd71029d4d7a228c1bd457",
+         *       "url": "https://huggingface.co/shiwano/siglip-gguf/resolve/main/siglip2-base-patch16-256-f16.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default json
+         * @enum {string}
+         */
+        embedding?: "json";
+      };
+      inputs: {
+        /** @description Lowercased; tokens past the 63rd are ignored. */
+        prompt: string;
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "siglip2/text.embed";
       params: Record<string, unknown>;
     };
     StableAudioAudioGenerateRequest: {
@@ -17690,6 +18333,45 @@ export interface components {
        */
       type: "video";
       width: number;
+    };
+    VitmatteImageMatteRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/shiwano/vitmatte-gguf/vitmatte-small-composition-1k-f16.gguf",
+         *       "sha256": "957981ea2d4dfb8843c453473466b40f69eaebdd64d091e2fdb338db6bdf627c",
+         *       "url": "https://huggingface.co/shiwano/vitmatte-gguf/resolve/main/vitmatte-small-composition-1k-f16.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default png
+         * @enum {string}
+         */
+        image?: "png";
+      };
+      inputs: {
+        images: components["schemas"]["MediaRef"][];
+        /** @description A grayscale trimap at the size of `images`: 0 for background, 128 for unknown and 255 for foreground. Only unknown pixels receive predicted alpha. With `trimapRadius`, a binary mask of 0 and 255. */
+        masks: components["schemas"]["MediaRef"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "vitmatte/image.matte";
+      params: {
+        /**
+         * @description The edge of the square the image is resized to for the model.
+         * @default 1024
+         */
+        inputSize?: number;
+        /** @description Turns the binary mask into a trimap: a pixel whose square neighborhood of this radius is all 255 is foreground, all 0 is background, and mixed is unknown. Omitted, `masks` is the trimap. */
+        trimapRadius?: number;
+      };
     };
     VoiceIsolatorAudioEnhanceRequest: {
       components?: {
@@ -18156,6 +18838,25 @@ declare class GGenBeats extends GGenFile {
   constructor(output: S["SessionBeatsOutput"], moves?: Moves);
   read(): Promise<GGenBeatsContent>;
 }
+declare class GGenRaster extends GGenFile {
+  readonly width: number;
+  readonly height: number;
+  readonly channels: number;
+  readonly dtype: "float32";
+  readonly byteOrder: "little";
+  readonly layout: "hwc";
+  constructor(output: S["SessionRasterOutput"], moves?: Moves);
+}
+export type GGenIntrinsicsContent = S["Intrinsics"];
+declare class GGenIntrinsics extends GGenFile {
+  constructor(output: S["SessionIntrinsicsOutput"], moves?: Moves);
+  read(): Promise<GGenIntrinsicsContent>;
+}
+export type GGenEmbeddingContent = S["Embedding"];
+declare class GGenEmbedding extends GGenFile {
+  constructor(output: S["SessionEmbeddingOutput"], moves?: Moves);
+  read(): Promise<GGenEmbeddingContent>;
+}
 declare class GGenImages {
   readonly name: string;
   readonly mediaType: string;
@@ -18182,10 +18883,34 @@ export interface GGenKinds {
     };
     formatOutputs: {};
   };
-  "beat_this/audio.analyze": {
-    request: S$1["BeatThisAudioAnalyzeRequest"];
+  "beat_this/audio.beats": {
+    request: S$1["BeatThisAudioBeatsRequest"];
     outputs: {
       beats: GGenBeats;
+    };
+    formatOutputs: {};
+  };
+  "ben2/image.matte": {
+    request: S$1["Ben2ImageMatteRequest"];
+    outputs: {
+      image: GGenImage;
+      mask: GGenImage;
+    };
+    formatOutputs: {};
+  };
+  "birefnet/image.matte": {
+    request: S$1["BirefnetImageMatteRequest"];
+    outputs: {
+      image: GGenImage;
+      mask: GGenImage;
+    };
+    formatOutputs: {};
+  };
+  "birefnet:matting/image.matte": {
+    request: S$1["BirefnetMattingImageMatteRequest"];
+    outputs: {
+      image: GGenImage;
+      mask: GGenImage;
     };
     formatOutputs: {};
   };
@@ -18201,6 +18926,16 @@ export interface GGenKinds {
     request: S$1["CohereAsr2AudioTranscribeRequest"];
     outputs: {
       transcript: GGenTranscript;
+    };
+    formatOutputs: {};
+  };
+  "depth_anything3/image.geometry": {
+    request: S$1["DepthAnything3ImageGeometryRequest"];
+    outputs: {
+      confidence: GGenRaster;
+      depth: GGenRaster;
+      intrinsics: GGenIntrinsics;
+      points: GGenRaster;
     };
     formatOutputs: {};
   };
@@ -18239,6 +18974,16 @@ export interface GGenKinds {
     };
     formatOutputs: {};
   };
+  "htdemucs/audio.separate": {
+    request: S$1["HtdemucsAudioSeparateRequest"];
+    outputs: {
+      bass: GGenAudio;
+      drums: GGenAudio;
+      other: GGenAudio;
+      vocals: GGenAudio;
+    };
+    formatOutputs: {};
+  };
   "ideogram4/image.generate": {
     request: S$1["Ideogram4ImageGenerateRequest"];
     outputs: {
@@ -18262,6 +19007,13 @@ export interface GGenKinds {
   };
   "krea2/image.generate": {
     request: S$1["Krea2ImageGenerateRequest"];
+    outputs: {
+      image: GGenImage;
+    };
+    formatOutputs: {};
+  };
+  "lama/image.inpaint": {
+    request: S$1["LamaImageInpaintRequest"];
     outputs: {
       image: GGenImage;
     };
@@ -18332,6 +19084,28 @@ export interface GGenKinds {
     };
     formatOutputs: {};
   };
+  "moge2/image.geometry": {
+    request: S$1["Moge2ImageGeometryRequest"];
+    outputs: {
+      depth: GGenRaster;
+      intrinsics: GGenIntrinsics;
+      mask: GGenImage;
+      normal: GGenRaster;
+      points: GGenRaster;
+    };
+    formatOutputs: {};
+  };
+  "moge3/image.geometry": {
+    request: S$1["Moge3ImageGeometryRequest"];
+    outputs: {
+      depth: GGenRaster;
+      intrinsics: GGenIntrinsics;
+      mask: GGenImage;
+      normal: GGenRaster;
+      points: GGenRaster;
+    };
+    formatOutputs: {};
+  };
   "moss_image/image.generate": {
     request: S$1["MossImageImageGenerateRequest"];
     outputs: {
@@ -18374,15 +19148,29 @@ export interface GGenKinds {
     };
     formatOutputs: {};
   };
-  "qwen_image_2_1/image.edit": {
+  "qwen_image2_1/image.edit": {
     request: S$1["QwenImage21ImageEditRequest"];
     outputs: {
       image: GGenImage;
     };
     formatOutputs: {};
   };
-  "qwen_image_2_1/image.generate": {
+  "qwen_image2_1/image.generate": {
     request: S$1["QwenImage21ImageGenerateRequest"];
+    outputs: {
+      image: GGenImage;
+    };
+    formatOutputs: {};
+  };
+  "realesrgan/image.upscale": {
+    request: S$1["RealesrganImageUpscaleRequest"];
+    outputs: {
+      image: GGenImage;
+    };
+    formatOutputs: {};
+  };
+  "realesrgan:animevideov3/image.upscale": {
+    request: S$1["RealesrganAnimevideov3ImageUpscaleRequest"];
     outputs: {
       image: GGenImage;
     };
@@ -18404,6 +19192,20 @@ export interface GGenKinds {
         audio?: GGenAudio;
       };
     };
+  };
+  "sam/image.segment": {
+    request: S$1["SamImageSegmentRequest"];
+    outputs: {
+      mask: GGenImage;
+    };
+    formatOutputs: {};
+  };
+  "sam2_1/image.segment": {
+    request: S$1["Sam21ImageSegmentRequest"];
+    outputs: {
+      mask: GGenImage;
+    };
+    formatOutputs: {};
   };
   "seedvr2/video.upscale": {
     request: S$1["Seedvr2VideoUpscaleRequest"];
@@ -18429,10 +19231,32 @@ export interface GGenKinds {
     };
     formatOutputs: {};
   };
+  "siglip2/image.embed": {
+    request: S$1["Siglip2ImageEmbedRequest"];
+    outputs: {
+      embedding: GGenEmbedding;
+    };
+    formatOutputs: {};
+  };
+  "siglip2/text.embed": {
+    request: S$1["Siglip2TextEmbedRequest"];
+    outputs: {
+      embedding: GGenEmbedding;
+    };
+    formatOutputs: {};
+  };
   "stable_audio/audio.generate": {
     request: S$1["StableAudioAudioGenerateRequest"];
     outputs: {
       audio: GGenAudio;
+    };
+    formatOutputs: {};
+  };
+  "vitmatte/image.matte": {
+    request: S$1["VitmatteImageMatteRequest"];
+    outputs: {
+      image: GGenImage;
+      mask: GGenImage;
     };
     formatOutputs: {};
   };
