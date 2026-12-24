@@ -19,10 +19,18 @@ import {
   formatTimelineOverlayAddress,
   isCompositionAddress,
   isOverlayAddress,
+  matchesAddressScope,
   parseAddress,
   parseReelScope,
   type ShotStage,
 } from "../../../core/address.js";
+import { listCompositionAddresses } from "../../../core/definition-addresses.js";
+import { pictureRefsOf } from "../../../core/leaf-hash.js";
+import {
+  boardCompositionAwaitsVideo,
+  leafSettledAcross,
+  materializedLeafReviewStatus,
+} from "../../../core/leaf-review.js";
 import { shotSpans } from "../../../core/render-plan.js";
 import {
   loadMotionWaveform,
@@ -60,18 +68,49 @@ function fmtSegments(wf: MotionWaveform): string {
   return parts.join("   ");
 }
 
-function drawsVideo(
-  stages: { video: VideoDefinition; animatic: AnimaticDefinition | null },
-  manager: StateManager,
-  address: string,
-): boolean {
+type ShotStages = { video: VideoDefinition; animatic: AnimaticDefinition | null };
+
+// The video takes a composition places. Empty when another stage made one.
+function ownVideoTakes(stages: ShotStages, manager: StateManager, address: string): string[] {
   const parsed = parseAddress(address);
-  if (parsed.stage === "reference" || parsed.kind !== "shot") return false;
+  if (parsed.stage === "reference" || parsed.kind !== "shot") return [];
   const shot = shotById(compositionStage(stages, parsed.stage).shots, parsed.shotId);
-  return (shot?.pictureRefs ?? shot?.compositionRefs ?? []).some((ref) => {
+  const videos = (shot ? pictureRefsOf(shot) : []).filter((ref) => {
     const resolved = manager.resolveReference(ref, { includeStale: true });
     return resolved != null && variantMediaKind(manager, ref, resolved.variantId) === "video";
   });
+  return videos.every((ref) => parseAddress(ref).stage === parsed.stage) ? videos : [];
+}
+
+// The compositions the other shot stage's review covers.
+function settledCompositions(
+  stages: ShotStages,
+  manager: StateManager,
+  scope: string | undefined,
+): { address: string; reason: string }[] {
+  const { video, animatic } = stages;
+  if (!animatic) return [];
+  const unsigned = (stage: StageDefinition) =>
+    listCompositionAddresses(stage).filter(
+      (address) =>
+        (scope === undefined || matchesAddressScope(address, scope)) &&
+        materializedLeafReviewStatus(manager, address).needsReview,
+    );
+  return [
+    ...unsigned(animatic)
+      .filter(
+        (address) =>
+          leafSettledAcross(manager, animatic, video, address) ||
+          boardCompositionAwaitsVideo(manager, animatic, video, address),
+      )
+      .map((address) => ({ address, reason: "the video stage's review covers this shot" })),
+    ...unsigned(video)
+      .filter((address) => leafSettledAcross(manager, video, animatic, address))
+      .map((address) => ({
+        address,
+        reason: "the board holds this picture, signed off by the animatic accept",
+      })),
+  ];
 }
 
 function shotScope(target: string): { stage: ShotStage; shotId: string } | null {
@@ -141,7 +180,7 @@ export function registerProbeMotionCommand(program: Command): void {
     .description("Render a tiled filmstrip of a video variant's or a shot composition's motion")
     .option(
       "--needs-review",
-      "Probe only video takes, and compositions placing none, awaiting review; optionally one address-scope",
+      "Probe only video takes, and compositions placing none of their stage's, awaiting review; optionally one address-scope",
     )
     .option("--fps <fps>", "Override decode fps ('native' or a number; default min(nativeFps, 30))")
     .option(
@@ -197,12 +236,11 @@ shot's clock (stderr names the shot and its time). The window stops at the shot'
 on its own.
 
 --needs-review selects the outstanding video takes probe contact-sheet --needs-review tiles,
-including undecided alternatives beside an accepted take, and each composition awaiting review whose
-picture places no video take — a shot whose motion lives only in its composition. It takes at most
-one address-scope.
+including undecided alternatives beside an accepted take, and each composition awaiting review, bar
+one whose only videos are its own stage's takes. It takes at most one address-scope.
 
 Examples:
-  konte probe motion --needs-review video                     Every video take, and composition moving without one, awaiting review
+  konte probe motion --needs-review video                     Every video take, and composition placing none of the stage's, awaiting review
   konte probe motion v-iuQeCrR2                                 Full-clip filmstrip path to stdout (warnings only on stderr)
   konte probe motion video:shot.01.motion                       The take the address resolves to, and any undecided beside it
   konte probe motion video                                      Every motion clip in the video stage, one strip each
@@ -224,12 +262,18 @@ Examples:
         }
         const review = await loadNeedsReviewTargets(requireVideoRoot(), targets[0]);
         reviewManager = review.manager;
+        const scope = targets[0];
+        const leftOut: { address: string; reason: string }[] = [];
         targets = review.items.flatMap((item) => {
           if (!item.variantId) {
             if (!isCompositionAddress(item.address)) return [];
-            return drawsVideo(review.definitions, review.manager, item.address)
-              ? []
-              : [item.address];
+            const takes = ownVideoTakes(review.definitions, review.manager, item.address);
+            if (takes.length === 0) return [item.address];
+            leftOut.push({
+              address: item.address,
+              reason: `its motion is reviewed as the take it places: ${takes.join(", ")}`,
+            });
+            return [];
           }
           const file = review.manager.tryGetAssetState(item.address)?.variants?.[item.variantId]
             ?.file;
@@ -237,6 +281,11 @@ Examples:
         });
         if (targets.length === 0) {
           console.log("No video takes or compositions awaiting review under this scope.");
+          leftOut.push(...settledCompositions(review.definitions, review.manager, scope));
+          if (leftOut.length > 0) {
+            console.log(`Left out (${leftOut.length}):`);
+            for (const { address, reason } of leftOut) console.log(`  ${address}   ${reason}`);
+          }
           return;
         }
       } else if (targets.length === 0) {

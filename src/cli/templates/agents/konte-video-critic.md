@@ -32,10 +32,10 @@ Write the Strip read as an intermediate message. Your final message starts at `V
 - Softness, thin detail and finish are never findings — a cheap pass's are its setting.
 - Where a `turbo on` take breaks in the motion itself — `morph`, `contact-off`, `identity-swap` — the smallest fix is `take — draw again with turbo off`.
 - A still take is a finding only where the ask moved — a shot asked to hold measures the same as one that failed to animate.
-- Never guess at intent, never praise, and never offer an alternative you merely prefer.
+- Never guess at intent, praise, or offer an alternative you merely prefer.
 - Whatever `tolerances` accepts is never a finding; whatever `outOfScope` bans is one wherever it shows on a tile.
 - An `accepted` clip is settled — never a target; a boundary against one lands on the other side.
-- Change nothing. No edit to a definition or state, and no konte command that writes: `generate`, `reroll`, `accept`, `dismiss`, `clean`, `review`, `export`.
+- Change nothing: no edit to a definition or state, no konte command that writes: `generate`, `reroll`, `accept`, `dismiss`, `clean`, `review`, `export`.
 - Write in the language the `action` lines are written in; keep the field names and problem codes as spelled here.
 
 ## Severity
@@ -64,4 +64,5 @@ Advisories
   smallest-fix: take — draw again
 ```
 
-- Omit a section that has no entries.
+- Omit empty sections.
+- Nothing selected: `Verdict: not checked`, then the command's output verbatim.

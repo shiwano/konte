@@ -95,6 +95,77 @@ async function setup(): Promise<string> {
   return projectDir;
 }
 
+async function writeClip(projectDir: string): Promise<void> {
+  const clip = path.join(projectDir, "assets", "files", "clip.mp4");
+  await fs.mkdir(path.dirname(clip), { recursive: true });
+  await promisify(execFile)(await ffmpegBin(), [
+    "-y",
+    "-v",
+    "error",
+    "-f",
+    "lavfi",
+    "-i",
+    "color=c=blue:s=64x64:d=2:r=12",
+    "-pix_fmt",
+    "yuv420p",
+    clip,
+  ]);
+}
+
+async function setupGraphicPiece(shot02: string): Promise<string> {
+  const projectDir = await setup();
+  await writeClip(projectDir);
+  const files = {
+    "direction.ts": `import { defineDirection } from "konte";
+export default defineDirection({
+  brief: { logline: "test" },
+  characters: {},
+  locations: {},
+  setups: {},
+  policy: { format: { fps: 30, size: { megapixels: 0.589824, delivery: { width: 1024, height: 576 } } }, lang: "en" },
+  sequence: {
+    lens: "mini-drama",
+    pleasure: "cute",
+    shots: [
+      { kind: "graphic", id: "01", role: "ordinary", action: "the title card", duration: 2 },
+      { kind: "graphic", id: "02", role: "hero", action: "the tea pours", duration: 2 },
+    ],
+  },
+});
+`,
+    "reference.tsx": `import { adapters, asset, defineReference } from "konte";
+import direction from "./direction";
+export default defineReference(direction, {
+  references: () => ({ pour: asset("pour", adapters.videoFile, { path: "assets/files/clip.mp4" }) }),
+});
+`,
+    "animatic.tsx": `import { Composition, defineAnimatic } from "konte";
+import direction from "./direction";
+export default defineAnimatic(direction, {
+  timeline: ({ graphicShot }) => ({
+    shots: graphicShot("01", () => <Composition><div>card</div></Composition>)
+      .nextGraphicShot("02", () => <Composition><div>pour</div></Composition>),
+  }),
+});
+`,
+    "video.tsx": `import { adapters, asset, Composition, defineVideo, Video } from "konte";
+import direction from "./direction";
+import reference from "./reference";
+export default defineVideo(direction, {
+  timeline: ({ graphicShot }) => ({
+    shots: graphicShot("01", () => <Composition><div>card</div></Composition>)
+      .nextGraphicShot("02", () => ${shot02}),
+  }),
+});
+`,
+  };
+  for (const [name, source] of Object.entries(files)) {
+    await fs.writeFile(path.join(projectDir, name), source);
+  }
+  await acceptDirection(projectDir);
+  return projectDir;
+}
+
 describe("probe motion on a composition", () => {
   it("tiles the window on the shot's frame grid into the composition's frame cache", async () => {
     const projectDir = await setup();
@@ -136,20 +207,7 @@ describe("probe motion on a composition", () => {
 
   it("sweeps under --needs-review only a composition that places no video take", async () => {
     const projectDir = await setup();
-    const clip = path.join(projectDir, "assets", "files", "clip.mp4");
-    await fs.mkdir(path.dirname(clip), { recursive: true });
-    await promisify(execFile)(await ffmpegBin(), [
-      "-y",
-      "-v",
-      "error",
-      "-f",
-      "lavfi",
-      "-i",
-      "color=c=blue:s=64x64:d=2:r=12",
-      "-pix_fmt",
-      "yuv420p",
-      clip,
-    ]);
+    await writeClip(projectDir);
     await fs.writeFile(
       path.join(projectDir, "video.tsx"),
       TEST_VIDEO_CHAINED_SHOTS_TSX.replace(
@@ -178,6 +236,44 @@ describe("probe motion on a composition", () => {
     expect(stdout).not.toContain("# video:shot.01#composition");
     expect(stdout).toContain("# video:shot.02#composition");
     expect(stderr).toMatch(/video:shot\.02#composition .*\n {2}action {4}\S/);
+  });
+
+  it("sweeps under --needs-review a composition placing another stage's video", async () => {
+    const projectDir = await setupGraphicPiece(
+      `<Composition><Video src={reference.pour} /></Composition>`,
+    );
+    await run(["accept", "reference", "-y"], projectDir);
+    await run(["accept", "animatic", "-y"], projectDir);
+
+    const { stdout } = await run(["probe", "motion", "--needs-review", "video"], projectDir);
+
+    expect(stdout).toContain("# video:shot.02#composition");
+    expect(stdout).not.toContain("video:shot.01#composition");
+  });
+
+  it("lists what an empty --needs-review left out, with the reason", async () => {
+    const projectDir = await setupGraphicPiece(`<Composition><div>pour</div></Composition>`);
+    await run(["accept", "animatic", "-y"], projectDir);
+
+    const { stdout } = await run(["probe", "motion", "--needs-review", "video"], projectDir);
+    expect(stdout).toContain("No video takes or compositions awaiting review under this scope.");
+    expect(stdout).toContain("Left out (2):");
+    expect(stdout).toMatch(/video:shot\.01#composition {3}.*signed off by the animatic accept/);
+
+    const narrowed = await run(["probe", "motion", "--needs-review", "video:shot.02"], projectDir);
+    expect(narrowed.stdout).toContain("Left out (1):");
+    expect(narrowed.stdout).not.toContain("video:shot.01");
+  });
+
+  it("names the accepted take a left-out composition places", async () => {
+    const projectDir = await setupGraphicPiece(
+      `<Composition><Video src={asset("clip", adapters.videoFile, { path: "assets/files/clip.mp4" })} /></Composition>`,
+    );
+    await run(["accept", "animatic", "-y"], projectDir);
+    await run(["accept", "video:shot.02.clip", "-y"], projectDir);
+
+    const { stdout } = await run(["probe", "motion", "--needs-review", "video"], projectDir);
+    expect(stdout).toMatch(/video:shot\.02#composition {3}.*video:shot\.02\.clip/);
   });
 
   it("refuses a shot drawing a layer no take resolves and names the generate", async () => {
