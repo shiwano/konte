@@ -8,6 +8,7 @@ const cpu: GGenDevice = { backend: "cpu", index: 0, name: "CPU", memoryTotal: 64
 const vulkan: GGenDevice = { backend: "vulkan", index: 0, name: "RTX 4090", memoryTotal: 24 * GB };
 // A 24 GB card reports a little under 24 GiB.
 const cuda0: GGenDevice = { backend: "cuda", index: 0, name: "RTX 4090", memoryTotal: 23.65 * GB };
+const cuda16: GGenDevice = { backend: "cuda", index: 0, name: "RTX 5080", memoryTotal: 15.9 * GB };
 const cuda1: GGenDevice = { backend: "cuda", index: 1, name: "RTX 4060", memoryTotal: 8 * GB };
 
 const video = { operation: "minimax_h3:ref2va/video.generate", mediaType: "video" };
@@ -48,15 +49,15 @@ describe("runningDevice", () => {
 });
 
 describe("ggenLocalAdvice", () => {
-  it("passes a 24 GB card", async () => {
-    ggenHost.list = async () => [cpu, cuda0];
+  it("passes a 16 GB card", async () => {
+    ggenHost.list = async () => [cpu, cuda16];
     expect(await ggenLocalAdvice(undefined, [video, image])).toBeNull();
   });
 
   it("names a smaller card and the video models running on it by default", async () => {
     ggenHost.list = async () => [cpu, cuda0, cuda1];
     expect(await ggenLocalAdvice({ device: 1 }, [video, image])).toBe(
-      "ggen runs minimax_h3 on this machine's RTX 4060 (8 GB), short of the 24 GB video " +
+      "ggen runs minimax_h3 on this machine's RTX 4060 (8 GB), short of the 16 GB video " +
         'generation needs — route it to "runpod" or "url" in ggen.adapters of konte.config.json ' +
         "(config-guide)",
     );
@@ -65,7 +66,7 @@ describe("ggenLocalAdvice", () => {
   it("names a machine with no GPU", async () => {
     ggenHost.list = async () => [cpu];
     expect(await ggenLocalAdvice(undefined, [video])).toContain(
-      "ggen runs minimax_h3 on this machine, which has no GPU, video generation needs a GPU with 24 GB",
+      "ggen runs minimax_h3 on this machine, which has no GPU, video generation needs a GPU with 16 GB",
     );
   });
 

@@ -5,7 +5,7 @@ import { ggenModelOf, ggenRoute } from "./routing.js";
 import { REMOTE_GGEN_HINT, ggenBinaryOptions } from "./session.js";
 
 /** The VRAM ggen's video model wants at its default weights, in GB. */
-const VIDEO_VRAM_GB = 24;
+const VIDEO_VRAM_GB = 16;
 
 const AUTO_ORDER = ["cuda", "rocm", "vulkan", "cpu"] as const;
 

@@ -233,7 +233,7 @@ describe("doctor command (ggen targets)", () => {
     const short = await doctorChecks(projectDir, ["--backends"]);
     expect(short.find((check) => check.name === "ggen targets")).toMatchObject({
       status: "WARN",
-      message: expect.stringContaining("short of the 24 GB video generation needs"),
+      message: expect.stringContaining("short of the 16 GB video generation needs"),
     });
 
     ggenHost.list = async () => [

@@ -147,7 +147,7 @@ Each model can run somewhere different, such as images on your machine and video
 | [Runpod](https://www.runpod.io/) | Requires a Runpod API key. Tell the agent which GPUs to rent.                                |
 | Your own server                  | Run `ggen serve` there and set `ggen.url` to its URL, plus a key if the server requires one. |
 
-Plan on 24 GB of VRAM for local video generation. Apple silicon generates video much more slowly than a CUDA GPU.
+Plan on 16 GB of VRAM for local video generation. Apple silicon generates video much more slowly than a CUDA GPU.
 
 On Runpod, konte starts a Pod when a job needs one and releases it after the idle timeout. Runpod charges for the whole time the Pod runs.
 
