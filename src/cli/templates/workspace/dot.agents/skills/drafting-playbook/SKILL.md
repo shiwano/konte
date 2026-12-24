@@ -74,7 +74,7 @@ Nothing is written to disk until the human has said yes to the treatment, in so 
 A fresh `konte-direction-critic` subagent reads the cut and returns findings before the direction goes to review.
 
 - Two spawns in sequence — the second, fresh, reads the cut the first one's fixes rewrote.
-- Fix every blocking finding; take each advisory or say why not — or, keeping a blocking one on purpose, write it into `brief.tolerances` with its reason — the critic skips what the piece has agreed to carry.
+- Fix every blocking finding; take each advisory or say why not — or, keeping a blocking one on purpose, give its reason in a `--note` at the direction review.
 - A spawn that won't run is the human's call — ask, naming what the pass covers: unblock it, or go on without. Their go-ahead is what sends you to [self-critique.md](references/self-critique.md) — don't improvise that pass, and don't skip it.
 
 ## 9. Get it accepted

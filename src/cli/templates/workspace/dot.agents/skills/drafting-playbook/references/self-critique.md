@@ -1,6 +1,6 @@
 # Critique with no subagent
 
-Done = every finding below fixed, or kept on purpose in `brief.tolerances` with its reason; an _(advisory)_ one taken or said why not.
+Done = every finding below fixed, or kept on purpose with its reason in a `--note` at the direction review; an _(advisory)_ one taken or said why not.
 
 ## Out of reach
 
