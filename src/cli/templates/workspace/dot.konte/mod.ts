@@ -11629,6 +11629,11 @@ export interface components {
       inputs: {
         /** @default  */
         lyrics?: string;
+        /**
+         * @description Used while planning, with params.thinking and an lmCfgScale above 1.
+         * @default
+         */
+        negativePrompt?: string;
         prompt: string;
       };
       /**
@@ -11639,7 +11644,10 @@ export interface components {
       params: {
         /** @default 95 */
         bpm?: number;
-        /** @default 1 */
+        /**
+         * @description Turbo weights, such as the default, ignore it.
+         * @default 1
+         */
         cfgScale?: number;
         /**
          * @description Whole seconds; a fraction is dropped.
@@ -11650,10 +11658,35 @@ export interface components {
         keyscale?: string;
         /** @default en */
         language?: string;
+        /** @default 2 */
+        lmCfgScale?: number;
+        /** @default 1 */
+        lmRepetitionPenalty?: number;
+        /** @default 0.85 */
+        lmTemperature?: number;
+        /**
+         * @description 0 keeps every candidate.
+         * @default 0
+         */
+        lmTopK?: number;
+        /** @default 0.9 */
+        lmTopP?: number;
+        /**
+         * @default euler
+         * @enum {string}
+         */
+        sampler?: "euler" | "heun";
         /** Format: int64 */
         seed?: number;
+        /** @default 1 */
+        shift?: number;
         /** @default 8 */
         steps?: number;
+        /**
+         * @description Plans the song's audio codes with the language model before the diffusion.
+         * @default true
+         */
+        thinking?: boolean;
         /** @default 4 */
         timesignature?: string;
       };
@@ -11708,20 +11741,108 @@ export interface components {
       params: {
         /** @default 1 */
         cfgScale?: number;
+        /** @description How much noise the sampler adds at each step. Only ddim_trailing, dpm++2s_a, er_sde, euler_a, euler_ge, res_2s, res_multistep and tcd use it, and er_sde adds either none at 0 or all of it. Omitted uses 1 for dpm++2s_a, er_sde and euler_a, and 0 for the others. */
+        eta?: number;
         /**
          * @default euler
          * @enum {string}
          */
-        sampler?: "euler";
+        sampler?:
+          | "euler"
+          | "euler_a"
+          | "heun"
+          | "dpm2"
+          | "dpm++2s_a"
+          | "dpm++2m"
+          | "dpm++2mv2"
+          | "ipndm"
+          | "ipndm_v"
+          | "lcm"
+          | "ddim_trailing"
+          | "tcd"
+          | "res_multistep"
+          | "res_2s"
+          | "er_sde"
+          | "euler_cfg_pp"
+          | "euler_ge"
+          | "lms";
         /**
          * @default simple
          * @enum {string}
          */
-        scheduler?: "simple";
+        scheduler?:
+          | "discrete"
+          | "karras"
+          | "exponential"
+          | "sgm_uniform"
+          | "simple"
+          | "smoothstep"
+          | "kl_optimal"
+          | "lcm"
+          | "bong_tangent"
+          | "ltx2"
+          | "logit_normal"
+          | "flux2"
+          | "flux"
+          | "beta"
+          | "llada_image";
         /** Format: int64 */
         seed?: number;
+        /** @description Omitted uses the model's. The flux, flux2, llada_image, logit_normal and ltx2 schedulers ignore it. */
+        shift?: number;
         /** @default 10 */
         steps?: number;
+      };
+    };
+    AnylineImageLineartRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/shiwano/anyline-gguf/anyline-f32.gguf",
+         *       "sha256": "08f637e7d2cb84b6e3f22f08e12b103626c6e3b967ec3330948fcd445532c969",
+         *       "url": "https://huggingface.co/shiwano/anyline-gguf/resolve/main/anyline-f32.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default png
+         * @enum {string}
+         */
+        image?: "png";
+      };
+      inputs: {
+        /** @description The lines are returned in grayscale, white on black. */
+        images: components["schemas"]["MediaRef"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "anyline/image.lineart";
+      params: {
+        /**
+         * @description The shorter edge of the output. The image is resized to it, up or down, keeping its aspect ratio; the longer edge must not exceed 16384 pixels.
+         * @default 1280
+         */
+        inputSize?: number;
+        /**
+         * @description Fine lines fainter than this are removed. The bolder lines blended with them are not filtered.
+         * @default 0
+         */
+        lowerBound?: number;
+        /**
+         * @description Fine lines of fewer connected pixels are removed.
+         * @default 12
+         */
+        minSize?: number;
+        /**
+         * @description Fine lines stronger than this are removed.
+         * @default 255
+         */
+        upperBound?: number;
       };
     };
     AudioOutput: {
@@ -11985,6 +12106,11 @@ export interface components {
           | "vi"
           | "zh";
         /**
+         * @description Maximum tokens per audio chunk.
+         * @default 512
+         */
+        maxTokens?: number;
+        /**
          * @description 1 decodes greedily.
          * @default 1
          */
@@ -12032,9 +12158,9 @@ export interface components {
       components?: {
         /**
          * @default {
-         *       "file": "huggingface.co/shiwano/depth-anything-gguf/depth-anything-3-small-f16.gguf",
-         *       "sha256": "5a0237f36fd35275d6bbd53da168a5bef0d2874ddde58ef40984b832da2d1296",
-         *       "url": "https://huggingface.co/shiwano/depth-anything-gguf/resolve/main/depth-anything-3-small-f16.gguf"
+         *       "file": "huggingface.co/shiwano/depth-anything-gguf/depth-anything-3-base-f16.gguf",
+         *       "sha256": "6aaaa3e7c0f59f0cec61d6b6d7b2c15bf845bcb2d9dbedd744fde5a20b8d54fd",
+         *       "url": "https://huggingface.co/shiwano/depth-anything-gguf/resolve/main/depth-anything-3-base-f16.gguf"
          *     }
          */
         model?: components["schemas"]["Component"];
@@ -12062,6 +12188,62 @@ export interface components {
          */
         inputSize?: number;
       };
+    };
+    Detection: {
+      box: components["schemas"]["Box"];
+      /** @description The name of the object's class, or the prompt that names it. */
+      label: string;
+      /** @description From 0 to 1. */
+      score: number;
+    };
+    Detections: {
+      /** @description The objects found, by descending score. */
+      detections: components["schemas"]["Detection"][];
+    };
+    /** @description `Detections` as JSON. */
+    DetectionsOutput: {
+      /** @enum {string} */
+      mediaType: "application/json";
+      name: string;
+      path: string;
+      sha256: string;
+      /** Format: int64 */
+      size: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "detections";
+    };
+    Dinov2ImageEmbedRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/shiwano/dinov2-gguf/dinov2-small-f16.gguf",
+         *       "sha256": "a133f8f6c4cc0633e6b6ba27ef1fa7ef1ca76bbadb667ab00e188263e5006629",
+         *       "url": "https://huggingface.co/shiwano/dinov2-gguf/resolve/main/dinov2-small-f16.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default json
+         * @enum {string}
+         */
+        embedding?: "json";
+      };
+      inputs: {
+        /** @description Only the central square, 7/8 of the shorter edge on each side, is embedded. */
+        images: components["schemas"]["MediaRef"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "dinov2/image.embed";
+      params: Record<string, unknown>;
     };
     Embedding: {
       /** @description Unit length: the dot product of two vectors is their cosine similarity. */
@@ -12133,6 +12315,7 @@ export interface components {
       kind:
         | "ace_step/audio.generate"
         | "anima/image.generate"
+        | "anyline/image.lineart"
         | "beat_this/audio.beats"
         | "ben2/image.matte"
         | "birefnet/image.matte"
@@ -12140,6 +12323,7 @@ export interface components {
         | "bs_roformer/audio.separate"
         | "cohere_asr2/audio.transcribe"
         | "depth_anything3/image.geometry"
+        | "dinov2/image.embed"
         | "fibo2/image.edit"
         | "fibo2/image.generate"
         | "fish_drama3/audio.speech"
@@ -12161,21 +12345,33 @@ export interface components {
         | "moss_image/image.generate"
         | "moss_soundeffect/audio.generate"
         | "moss_transcribe_diarize/audio.transcribe"
+        | "nafnet/image.enhance"
+        | "nafnet:deblur/image.enhance"
         | "qwen3_asr/audio.transcribe"
         | "qwen3_tts/audio.speech"
         | "qwen3_tts:voicedesign/audio.speech"
         | "qwen_image2_1/image.edit"
         | "qwen_image2_1/image.generate"
+        | "real_cugan/image.upscale"
         | "realesrgan/image.upscale"
         | "realesrgan:animevideov3/image.upscale"
         | "relay_vsr/video.upscale"
+        | "rf_detr/image.detect"
+        | "rf_detr/video.track"
+        | "rife/video.interpolate"
         | "sam/image.segment"
         | "sam2_1/image.segment"
+        | "sam2_1/video.segment"
+        | "sam3/image.segment"
+        | "sam3_1/image.segment"
+        | "sam3_1/video.segment"
         | "seedvr2/video.upscale"
         | "sidon/audio.enhance"
         | "siglip2/image.embed"
         | "siglip2/text.embed"
         | "stable_audio/audio.generate"
+        | "transnet2/video.shots"
+        | "video_depth_anything/video.geometry"
         | "vitmatte/image.matte"
         | "voice_isolator/audio.enhance"
         | "voxcpm2/audio.speech"
@@ -12249,18 +12445,55 @@ export interface components {
       params: {
         /** @default 5 */
         cfgScale?: number;
+        /** @description How much noise the sampler adds at each step. Only ddim_trailing, dpm++2s_a, er_sde, euler_a, euler_ge, res_2s, res_multistep and tcd use it, and er_sde adds either none at 0 or all of it. Omitted uses 1 for dpm++2s_a, er_sde and euler_a, and 0 for the others. */
+        eta?: number;
         /**
          * @default euler
          * @enum {string}
          */
-        sampler?: "euler";
+        sampler?:
+          | "euler"
+          | "euler_a"
+          | "heun"
+          | "dpm2"
+          | "dpm++2s_a"
+          | "dpm++2m"
+          | "dpm++2mv2"
+          | "ipndm"
+          | "ipndm_v"
+          | "lcm"
+          | "ddim_trailing"
+          | "tcd"
+          | "res_multistep"
+          | "res_2s"
+          | "er_sde"
+          | "euler_cfg_pp"
+          | "euler_ge"
+          | "lms";
         /**
          * @default simple
          * @enum {string}
          */
-        scheduler?: "simple";
+        scheduler?:
+          | "discrete"
+          | "karras"
+          | "exponential"
+          | "sgm_uniform"
+          | "simple"
+          | "smoothstep"
+          | "kl_optimal"
+          | "lcm"
+          | "bong_tangent"
+          | "ltx2"
+          | "logit_normal"
+          | "flux2"
+          | "flux"
+          | "beta"
+          | "llada_image";
         /** Format: int64 */
         seed?: number;
+        /** @description Omitted uses the model's. The flux, flux2, llada_image, logit_normal and ltx2 schedulers ignore it. */
+        shift?: number;
         /** @default 50 */
         steps?: number;
       };
@@ -12315,18 +12548,55 @@ export interface components {
       params: {
         /** @default 5 */
         cfgScale?: number;
+        /** @description How much noise the sampler adds at each step. Only ddim_trailing, dpm++2s_a, er_sde, euler_a, euler_ge, res_2s, res_multistep and tcd use it, and er_sde adds either none at 0 or all of it. Omitted uses 1 for dpm++2s_a, er_sde and euler_a, and 0 for the others. */
+        eta?: number;
         /**
          * @default euler
          * @enum {string}
          */
-        sampler?: "euler";
+        sampler?:
+          | "euler"
+          | "euler_a"
+          | "heun"
+          | "dpm2"
+          | "dpm++2s_a"
+          | "dpm++2m"
+          | "dpm++2mv2"
+          | "ipndm"
+          | "ipndm_v"
+          | "lcm"
+          | "ddim_trailing"
+          | "tcd"
+          | "res_multistep"
+          | "res_2s"
+          | "er_sde"
+          | "euler_cfg_pp"
+          | "euler_ge"
+          | "lms";
         /**
          * @default simple
          * @enum {string}
          */
-        scheduler?: "simple";
+        scheduler?:
+          | "discrete"
+          | "karras"
+          | "exponential"
+          | "sgm_uniform"
+          | "simple"
+          | "smoothstep"
+          | "kl_optimal"
+          | "lcm"
+          | "bong_tangent"
+          | "ltx2"
+          | "logit_normal"
+          | "flux2"
+          | "flux"
+          | "beta"
+          | "llada_image";
         /** Format: int64 */
         seed?: number;
+        /** @description Omitted uses the model's. The flux, flux2, llada_image, logit_normal and ltx2 schedulers ignore it. */
+        shift?: number;
         /** @default 50 */
         steps?: number;
       };
@@ -12387,6 +12657,12 @@ export interface components {
         seed?: number;
         /** @default true */
         shortenLongPauses?: boolean;
+        /** @default 1 */
+        temperature?: number;
+        /** @default 4097 */
+        topK?: number;
+        /** @default 0.9 */
+        topP?: number;
       };
     };
     Flux3ImageEditRequest: {
@@ -12438,18 +12714,55 @@ export interface components {
       params: {
         /** @default 1 */
         cfgScale?: number;
+        /** @description How much noise the sampler adds at each step. Only ddim_trailing, dpm++2s_a, er_sde, euler_a, euler_ge, res_2s, res_multistep and tcd use it, and er_sde adds either none at 0 or all of it. Omitted uses 1 for dpm++2s_a, er_sde and euler_a, and 0 for the others. */
+        eta?: number;
         /**
          * @default euler
          * @enum {string}
          */
-        sampler?: "euler";
+        sampler?:
+          | "euler"
+          | "euler_a"
+          | "heun"
+          | "dpm2"
+          | "dpm++2s_a"
+          | "dpm++2m"
+          | "dpm++2mv2"
+          | "ipndm"
+          | "ipndm_v"
+          | "lcm"
+          | "ddim_trailing"
+          | "tcd"
+          | "res_multistep"
+          | "res_2s"
+          | "er_sde"
+          | "euler_cfg_pp"
+          | "euler_ge"
+          | "lms";
         /**
          * @default simple
          * @enum {string}
          */
-        scheduler?: "simple";
+        scheduler?:
+          | "discrete"
+          | "karras"
+          | "exponential"
+          | "sgm_uniform"
+          | "simple"
+          | "smoothstep"
+          | "kl_optimal"
+          | "lcm"
+          | "bong_tangent"
+          | "ltx2"
+          | "logit_normal"
+          | "flux2"
+          | "flux"
+          | "beta"
+          | "llada_image";
         /** Format: int64 */
         seed?: number;
+        /** @description Omitted uses the model's. The flux, flux2, llada_image, logit_normal and ltx2 schedulers ignore it. */
+        shift?: number;
         /** @default 16 */
         steps?: number;
       };
@@ -12502,18 +12815,55 @@ export interface components {
       params: {
         /** @default 1 */
         cfgScale?: number;
+        /** @description How much noise the sampler adds at each step. Only ddim_trailing, dpm++2s_a, er_sde, euler_a, euler_ge, res_2s, res_multistep and tcd use it, and er_sde adds either none at 0 or all of it. Omitted uses 1 for dpm++2s_a, er_sde and euler_a, and 0 for the others. */
+        eta?: number;
         /**
          * @default euler
          * @enum {string}
          */
-        sampler?: "euler";
+        sampler?:
+          | "euler"
+          | "euler_a"
+          | "heun"
+          | "dpm2"
+          | "dpm++2s_a"
+          | "dpm++2m"
+          | "dpm++2mv2"
+          | "ipndm"
+          | "ipndm_v"
+          | "lcm"
+          | "ddim_trailing"
+          | "tcd"
+          | "res_multistep"
+          | "res_2s"
+          | "er_sde"
+          | "euler_cfg_pp"
+          | "euler_ge"
+          | "lms";
         /**
          * @default simple
          * @enum {string}
          */
-        scheduler?: "simple";
+        scheduler?:
+          | "discrete"
+          | "karras"
+          | "exponential"
+          | "sgm_uniform"
+          | "simple"
+          | "smoothstep"
+          | "kl_optimal"
+          | "lcm"
+          | "bong_tangent"
+          | "ltx2"
+          | "logit_normal"
+          | "flux2"
+          | "flux"
+          | "beta"
+          | "llada_image";
         /** Format: int64 */
         seed?: number;
+        /** @description Omitted uses the model's. The flux, flux2, llada_image, logit_normal and ltx2 schedulers ignore it. */
+        shift?: number;
         /** @default 16 */
         steps?: number;
       };
@@ -12637,18 +12987,55 @@ export interface components {
       params: {
         /** @default 7 */
         cfgScale?: number;
+        /** @description How much noise the sampler adds at each step. Only ddim_trailing, dpm++2s_a, er_sde, euler_a, euler_ge, res_2s, res_multistep and tcd use it, and er_sde adds either none at 0 or all of it. Omitted uses 1 for dpm++2s_a, er_sde and euler_a, and 0 for the others. */
+        eta?: number;
         /**
          * @default euler
          * @enum {string}
          */
-        sampler?: "euler";
+        sampler?:
+          | "euler"
+          | "euler_a"
+          | "heun"
+          | "dpm2"
+          | "dpm++2s_a"
+          | "dpm++2m"
+          | "dpm++2mv2"
+          | "ipndm"
+          | "ipndm_v"
+          | "lcm"
+          | "ddim_trailing"
+          | "tcd"
+          | "res_multistep"
+          | "res_2s"
+          | "er_sde"
+          | "euler_cfg_pp"
+          | "euler_ge"
+          | "lms";
         /**
          * @default logit_normal
          * @enum {string}
          */
-        scheduler?: "logit_normal";
+        scheduler?:
+          | "discrete"
+          | "karras"
+          | "exponential"
+          | "sgm_uniform"
+          | "simple"
+          | "smoothstep"
+          | "kl_optimal"
+          | "lcm"
+          | "bong_tangent"
+          | "ltx2"
+          | "logit_normal"
+          | "flux2"
+          | "flux"
+          | "beta"
+          | "llada_image";
         /** Format: int64 */
         seed?: number;
+        /** @description Omitted uses the model's. The flux, flux2, llada_image, logit_normal and ltx2 schedulers ignore it. */
+        shift?: number;
         /** @default 20 */
         steps?: number;
       };
@@ -12743,10 +13130,50 @@ export interface components {
        */
       kind: "irodori_tts/audio.speech";
       params: {
+        /**
+         * @description Guidance of inputs.instruct.
+         * @default 3
+         */
+        captionCfgScale?: number;
+        /** @default 1 */
+        cfgMaxT?: number;
+        /**
+         * @description Guidance applies from this timestep up to cfgMaxT; sampling goes from 1 to 0. MeanFlow weights ignore it.
+         * @default 0.5
+         */
+        cfgMinT?: number;
+        /**
+         * @description joint guides by every condition at once, so the scales above 0 of the given conditions must be equal. MeanFlow weights ignore it.
+         * @default independent
+         * @enum {string}
+         */
+        cfgMode?: "independent" | "joint" | "alternating";
+        /** @description Seconds of speech per text chunk. Omitted predicts it from the text. */
+        duration?: number;
+        /**
+         * @description Multiplies the predicted duration.
+         * @default 1
+         */
+        durationScale?: number;
+        /**
+         * @description MeanFlow weights ignore it.
+         * @default linear
+         * @enum {string}
+         */
+        scheduler?: "linear" | "sway";
         /** Format: int64 */
         seed?: number;
+        /** @default 5 */
+        speakerCfgScale?: number;
         /** @description Omitted uses the checkpoint default. */
         steps?: number;
+        /**
+         * @description Used by the sway scheduler.
+         * @default -1
+         */
+        swayCoefficient?: number;
+        /** @default 3 */
+        textCfgScale?: number;
       };
     };
     Job: {
@@ -12807,7 +13234,10 @@ export interface components {
       | components["schemas"]["BeatsOutput"]
       | components["schemas"]["RasterOutput"]
       | components["schemas"]["IntrinsicsOutput"]
-      | components["schemas"]["EmbeddingOutput"];
+      | components["schemas"]["EmbeddingOutput"]
+      | components["schemas"]["DetectionsOutput"]
+      | components["schemas"]["ShotsOutput"]
+      | components["schemas"]["TracksOutput"];
     JobRequest:
       | components["schemas"]["Krea2ImageGenerateRequest"]
       | components["schemas"]["MinimaxH3VideoGenerateRequest"]
@@ -12826,6 +13256,9 @@ export interface components {
       | components["schemas"]["Ltx2VideoGenerateRequest"]
       | components["schemas"]["Seedvr2VideoUpscaleRequest"]
       | components["schemas"]["RelayVsrVideoUpscaleRequest"]
+      | components["schemas"]["RifeVideoInterpolateRequest"]
+      | components["schemas"]["VideoDepthAnythingVideoGeometryRequest"]
+      | components["schemas"]["Transnet2VideoShotsRequest"]
       | components["schemas"]["KandinskyImagesrImageUpscaleRequest"]
       | components["schemas"]["Moge3ImageGeometryRequest"]
       | components["schemas"]["Moge2ImageGeometryRequest"]
@@ -12835,12 +13268,23 @@ export interface components {
       | components["schemas"]["BirefnetMattingImageMatteRequest"]
       | components["schemas"]["VitmatteImageMatteRequest"]
       | components["schemas"]["Sam21ImageSegmentRequest"]
+      | components["schemas"]["Sam21VideoSegmentRequest"]
       | components["schemas"]["SamImageSegmentRequest"]
+      | components["schemas"]["Sam3ImageSegmentRequest"]
+      | components["schemas"]["Sam31ImageSegmentRequest"]
+      | components["schemas"]["Sam31VideoSegmentRequest"]
+      | components["schemas"]["RfDetrImageDetectRequest"]
+      | components["schemas"]["RfDetrVideoTrackRequest"]
+      | components["schemas"]["AnylineImageLineartRequest"]
       | components["schemas"]["LamaImageInpaintRequest"]
       | components["schemas"]["RealesrganImageUpscaleRequest"]
       | components["schemas"]["RealesrganAnimevideov3ImageUpscaleRequest"]
+      | components["schemas"]["RealCuganImageUpscaleRequest"]
+      | components["schemas"]["NafnetImageEnhanceRequest"]
+      | components["schemas"]["NafnetDeblurImageEnhanceRequest"]
       | components["schemas"]["Siglip2ImageEmbedRequest"]
       | components["schemas"]["Siglip2TextEmbedRequest"]
+      | components["schemas"]["Dinov2ImageEmbedRequest"]
       | components["schemas"]["StableAudioAudioGenerateRequest"]
       | components["schemas"]["Zonos2AudioSpeechRequest"]
       | components["schemas"]["FishDrama3AudioSpeechRequest"]
@@ -12968,18 +13412,55 @@ export interface components {
       params: {
         /** @default 1 */
         cfgScale?: number;
+        /** @description How much noise the sampler adds at each step. Only ddim_trailing, dpm++2s_a, er_sde, euler_a, euler_ge, res_2s, res_multistep and tcd use it, and er_sde adds either none at 0 or all of it. Omitted uses 1 for dpm++2s_a, er_sde and euler_a, and 0 for the others. */
+        eta?: number;
         /**
          * @default euler
          * @enum {string}
          */
-        sampler?: "euler";
+        sampler?:
+          | "euler"
+          | "euler_a"
+          | "heun"
+          | "dpm2"
+          | "dpm++2s_a"
+          | "dpm++2m"
+          | "dpm++2mv2"
+          | "ipndm"
+          | "ipndm_v"
+          | "lcm"
+          | "ddim_trailing"
+          | "tcd"
+          | "res_multistep"
+          | "res_2s"
+          | "er_sde"
+          | "euler_cfg_pp"
+          | "euler_ge"
+          | "lms";
         /**
          * @default simple
          * @enum {string}
          */
-        scheduler?: "simple";
+        scheduler?:
+          | "discrete"
+          | "karras"
+          | "exponential"
+          | "sgm_uniform"
+          | "simple"
+          | "smoothstep"
+          | "kl_optimal"
+          | "lcm"
+          | "bong_tangent"
+          | "ltx2"
+          | "logit_normal"
+          | "flux2"
+          | "flux"
+          | "beta"
+          | "llada_image";
         /** Format: int64 */
         seed?: number;
+        /** @description Omitted uses the model's. The flux, flux2, llada_image, logit_normal and ltx2 schedulers ignore it. */
+        shift?: number;
         /** @default 8 */
         steps?: number;
       };
@@ -13013,7 +13494,13 @@ export interface components {
        * @enum {string}
        */
       kind: "lama/image.inpaint";
-      params: Record<string, unknown>;
+      params: {
+        /**
+         * @description Processes only the bounding box of the masked pixels, extended by this many pixels on each side. 0 processes the whole image. The processed area is scaled down to at most 512 pixels on its longer edge.
+         * @default 0
+         */
+        cropPadding?: number;
+      };
     };
     LoadedSession: {
       configId: string;
@@ -13130,6 +13617,8 @@ export interface components {
       params: {
         /** @default 3 */
         cfgScale?: number;
+        /** @description How much noise the sampler adds at each step. Only ddim_trailing, dpm++2s_a, er_sde, euler_a, euler_ge, res_2s, res_multistep and tcd use it, and er_sde adds either none at 0 or all of it. Omitted uses 1 for dpm++2s_a, er_sde and euler_a, and 0 for the others. */
+        eta?: number;
         /** @default 24 */
         fps?: number;
         /**
@@ -13146,14 +13635,49 @@ export interface components {
          * @default euler
          * @enum {string}
          */
-        sampler?: "euler";
+        sampler?:
+          | "euler"
+          | "euler_a"
+          | "heun"
+          | "dpm2"
+          | "dpm++2s_a"
+          | "dpm++2m"
+          | "dpm++2mv2"
+          | "ipndm"
+          | "ipndm_v"
+          | "lcm"
+          | "ddim_trailing"
+          | "tcd"
+          | "res_multistep"
+          | "res_2s"
+          | "er_sde"
+          | "euler_cfg_pp"
+          | "euler_ge"
+          | "lms";
         /**
          * @default ltx2
          * @enum {string}
          */
-        scheduler?: "ltx2";
+        scheduler?:
+          | "discrete"
+          | "karras"
+          | "exponential"
+          | "sgm_uniform"
+          | "simple"
+          | "smoothstep"
+          | "kl_optimal"
+          | "lcm"
+          | "bong_tangent"
+          | "ltx2"
+          | "logit_normal"
+          | "flux2"
+          | "flux"
+          | "beta"
+          | "llada_image";
         /** Format: int64 */
         seed?: number;
+        /** @description Omitted uses the model's. The flux, flux2, llada_image, logit_normal and ltx2 schedulers ignore it. */
+        shift?: number;
         /** @default 20 */
         steps?: number;
       };
@@ -13321,6 +13845,8 @@ export interface components {
       params: {
         /** @default 1 */
         cfgScale?: number;
+        /** @description How much noise the sampler adds at each step. Only ddim_trailing, dpm++2s_a, er_sde, euler_a, euler_ge, res_2s, res_multistep and tcd use it, and er_sde adds either none at 0 or all of it. Omitted uses 1 for dpm++2s_a, er_sde and euler_a, and 0 for the others. */
+        eta?: number;
         /** @default 24 */
         fps?: number;
         /** @default 5 */
@@ -13334,12 +13860,45 @@ export interface components {
          * @default res_multistep
          * @enum {string}
          */
-        sampler?: "res_multistep" | "euler";
+        sampler?:
+          | "euler"
+          | "euler_a"
+          | "heun"
+          | "dpm2"
+          | "dpm++2s_a"
+          | "dpm++2m"
+          | "dpm++2mv2"
+          | "ipndm"
+          | "ipndm_v"
+          | "lcm"
+          | "ddim_trailing"
+          | "tcd"
+          | "res_multistep"
+          | "res_2s"
+          | "er_sde"
+          | "euler_cfg_pp"
+          | "euler_ge"
+          | "lms";
         /**
          * @default beta
          * @enum {string}
          */
-        scheduler?: "beta" | "simple";
+        scheduler?:
+          | "discrete"
+          | "karras"
+          | "exponential"
+          | "sgm_uniform"
+          | "simple"
+          | "smoothstep"
+          | "kl_optimal"
+          | "lcm"
+          | "bong_tangent"
+          | "ltx2"
+          | "logit_normal"
+          | "flux2"
+          | "flux"
+          | "beta"
+          | "llada_image";
         /** Format: int64 */
         seed?: number;
         /** @default 20 */
@@ -13431,6 +13990,8 @@ export interface components {
       params: {
         /** @default 1 */
         cfgScale?: number;
+        /** @description How much noise the sampler adds at each step. Only ddim_trailing, dpm++2s_a, er_sde, euler_a, euler_ge, res_2s, res_multistep and tcd use it, and er_sde adds either none at 0 or all of it. Omitted uses 1 for dpm++2s_a, er_sde and euler_a, and 0 for the others. */
+        eta?: number;
         /** @default 24 */
         fps?: number;
         /** @default 5 */
@@ -13439,12 +14000,45 @@ export interface components {
          * @default res_multistep
          * @enum {string}
          */
-        sampler?: "res_multistep" | "euler";
+        sampler?:
+          | "euler"
+          | "euler_a"
+          | "heun"
+          | "dpm2"
+          | "dpm++2s_a"
+          | "dpm++2m"
+          | "dpm++2mv2"
+          | "ipndm"
+          | "ipndm_v"
+          | "lcm"
+          | "ddim_trailing"
+          | "tcd"
+          | "res_multistep"
+          | "res_2s"
+          | "er_sde"
+          | "euler_cfg_pp"
+          | "euler_ge"
+          | "lms";
         /**
          * @default beta
          * @enum {string}
          */
-        scheduler?: "beta" | "simple";
+        scheduler?:
+          | "discrete"
+          | "karras"
+          | "exponential"
+          | "sgm_uniform"
+          | "simple"
+          | "smoothstep"
+          | "kl_optimal"
+          | "lcm"
+          | "bong_tangent"
+          | "ltx2"
+          | "logit_normal"
+          | "flux2"
+          | "flux"
+          | "beta"
+          | "llada_image";
         /** Format: int64 */
         seed?: number;
         /** @default 20 */
@@ -13577,6 +14171,13 @@ export interface components {
       kind: "minimax_music3/audio.generate";
       params: {
         /**
+         * @description Guidance of the autoregressive stage, before the flow stage that cfgScale guides.
+         * @default 1.5
+         */
+        arCfgScale?: number;
+        /** @default 1.7 */
+        cfgScale?: number;
+        /**
          * @description Generation budget in seconds; the song can end earlier.
          * @default 20
          */
@@ -13585,6 +14186,8 @@ export interface components {
         seed?: number;
         /** @default 30 */
         steps?: number;
+        /** @default 50 */
+        topK?: number;
       };
     };
     Moge2ImageGeometryRequest: {
@@ -13651,6 +14254,11 @@ export interface components {
       kind: "moge3/image.geometry";
       params: {
         /**
+         * @description Passes that refine the depth. 0 returns the base estimate.
+         * @default 3
+         */
+        refineSteps?: number;
+        /**
          * @description The ViT tokens the image is resized to, keeping its aspect ratio.
          * @default 1200
          */
@@ -13715,18 +14323,55 @@ export interface components {
       params: {
         /** @default 2.5 */
         cfgScale?: number;
+        /** @description How much noise the sampler adds at each step. Only ddim_trailing, dpm++2s_a, er_sde, euler_a, euler_ge, res_2s, res_multistep and tcd use it, and er_sde adds either none at 0 or all of it. Omitted uses 1 for dpm++2s_a, er_sde and euler_a, and 0 for the others. */
+        eta?: number;
         /**
          * @default er_sde
          * @enum {string}
          */
-        sampler?: "er_sde";
+        sampler?:
+          | "euler"
+          | "euler_a"
+          | "heun"
+          | "dpm2"
+          | "dpm++2s_a"
+          | "dpm++2m"
+          | "dpm++2mv2"
+          | "ipndm"
+          | "ipndm_v"
+          | "lcm"
+          | "ddim_trailing"
+          | "tcd"
+          | "res_multistep"
+          | "res_2s"
+          | "er_sde"
+          | "euler_cfg_pp"
+          | "euler_ge"
+          | "lms";
         /**
          * @default simple
          * @enum {string}
          */
-        scheduler?: "simple";
+        scheduler?:
+          | "discrete"
+          | "karras"
+          | "exponential"
+          | "sgm_uniform"
+          | "simple"
+          | "smoothstep"
+          | "kl_optimal"
+          | "lcm"
+          | "bong_tangent"
+          | "ltx2"
+          | "logit_normal"
+          | "flux2"
+          | "flux"
+          | "beta"
+          | "llada_image";
         /** Format: int64 */
         seed?: number;
+        /** @description Omitted uses the model's. The flux, flux2, llada_image, logit_normal and ltx2 schedulers ignore it. */
+        shift?: number;
         /** @default 25 */
         steps?: number;
       };
@@ -13767,6 +14412,8 @@ export interface components {
         duration?: number;
         /** Format: int64 */
         seed?: number;
+        /** @default 5 */
+        shift?: number;
         /** @default 100 */
         steps?: number;
       };
@@ -13798,12 +14445,85 @@ export interface components {
        * @enum {string}
        */
       kind: "moss_transcribe_diarize/audio.transcribe";
+      params: {
+        /** @description The job fails when the transcript needs more. Omitted uses the checkpoint's generation config. */
+        maxTokens?: number;
+      };
+    };
+    NafnetDeblurImageEnhanceRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/shiwano/nafnet-gguf/nafnet-gopro-width32-f16.gguf",
+         *       "sha256": "ba321e3d7669f7b4f3589c8f3694b28da305ac201c8cb421c461ef2ca682c254",
+         *       "url": "https://huggingface.co/shiwano/nafnet-gguf/resolve/main/nafnet-gopro-width32-f16.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default png
+         * @enum {string}
+         */
+        image?: "png";
+      };
+      inputs: {
+        /** @description Motion blur is removed. Noise in the image can corrupt the result. With each edge rounded up to a multiple of 16, the image has fewer than 33554432 pixels. */
+        images: components["schemas"]["MediaRef"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "nafnet:deblur/image.enhance";
       params: Record<string, unknown>;
+    };
+    NafnetImageEnhanceRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/shiwano/nafnet-gguf/nafnet-sidd-width32-f16.gguf",
+         *       "sha256": "9ca6c422abfc56796240616290cfb8a1b59a7054295be52dd5eeabf06a60f898",
+         *       "url": "https://huggingface.co/shiwano/nafnet-gguf/resolve/main/nafnet-sidd-width32-f16.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default png
+         * @enum {string}
+         */
+        image?: "png";
+      };
+      inputs: {
+        /** @description Camera noise is removed. With each edge rounded up to a multiple of 16, the image has fewer than 33554432 pixels. */
+        images: components["schemas"]["MediaRef"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "nafnet/image.enhance";
+      params: Record<string, unknown>;
+    };
+    /** @description An object followed through a video. */
+    ObjectTrack: {
+      /** @description Where the object is, by frame. */
+      boxes: components["schemas"]["TrackedBox"][];
+      id: number;
+      /** @description The name of the object's class, or the prompt that names it. */
+      label: string;
     };
     OperationDefinition: {
       components: {
         [key: string]: Record<string, unknown>;
       };
+      /** @description What the operation does and what it suits. */
+      description: string;
       family: string;
       /** @description Page of the model the default weights come from. */
       homepage: string;
@@ -13908,6 +14628,8 @@ export interface components {
           | "vi"
           | "yue"
           | "zh";
+        /** @description Maximum tokens per audio chunk. Omitted uses the checkpoint's generation config. */
+        maxTokens?: number;
         /**
          * @description Times the transcript's spans in de, en, es, fr, it, ja, ko, pt, ru, yue and zh; in another language, spans is empty.
          * @default true
@@ -13960,8 +14682,37 @@ export interface components {
         language?: "auto" | "zh" | "en" | "ja" | "ko" | "de" | "fr" | "ru" | "pt" | "es" | "it";
         /** @description Maximum codec frames per text chunk. Omitted uses the checkpoint's generation config. */
         maxTokens?: number;
+        /** @default 1.05 */
+        repetitionPenalty?: number;
         /** Format: int64 */
         seed?: number;
+        /**
+         * @description The subtalker samples every codebook but the first.
+         * @default 0.9
+         */
+        subtalkerTemperature?: number;
+        /**
+         * @description 0 keeps every candidate.
+         * @default 50
+         */
+        subtalkerTopK?: number;
+        /**
+         * @description 0 keeps every candidate.
+         * @default 1
+         */
+        subtalkerTopP?: number;
+        /** @default 0.9 */
+        temperature?: number;
+        /**
+         * @description 0 keeps every candidate.
+         * @default 50
+         */
+        topK?: number;
+        /**
+         * @description 0 keeps every candidate.
+         * @default 1
+         */
+        topP?: number;
       };
     };
     Qwen3TtsVoicedesignAudioSpeechRequest: {
@@ -14001,8 +14752,37 @@ export interface components {
         language?: "auto" | "zh" | "en" | "ja" | "ko" | "de" | "fr" | "ru" | "pt" | "es" | "it";
         /** @description Maximum codec frames per text chunk. Omitted uses the checkpoint's generation config. */
         maxTokens?: number;
+        /** @default 1.05 */
+        repetitionPenalty?: number;
         /** Format: int64 */
         seed?: number;
+        /**
+         * @description The subtalker samples every codebook but the first.
+         * @default 0.9
+         */
+        subtalkerTemperature?: number;
+        /**
+         * @description 0 keeps every candidate.
+         * @default 50
+         */
+        subtalkerTopK?: number;
+        /**
+         * @description 0 keeps every candidate.
+         * @default 1
+         */
+        subtalkerTopP?: number;
+        /** @default 0.9 */
+        temperature?: number;
+        /**
+         * @description 0 keeps every candidate.
+         * @default 50
+         */
+        topK?: number;
+        /**
+         * @description 0 keeps every candidate.
+         * @default 1
+         */
+        topP?: number;
       };
     };
     QwenImage21ImageEditRequest: {
@@ -14062,18 +14842,55 @@ export interface components {
         alpha?: boolean;
         /** @default 4 */
         cfgScale?: number;
+        /** @description How much noise the sampler adds at each step. Only ddim_trailing, dpm++2s_a, er_sde, euler_a, euler_ge, res_2s, res_multistep and tcd use it, and er_sde adds either none at 0 or all of it. Omitted uses 1 for dpm++2s_a, er_sde and euler_a, and 0 for the others. */
+        eta?: number;
         /**
          * @default euler
          * @enum {string}
          */
-        sampler?: "euler";
+        sampler?:
+          | "euler"
+          | "euler_a"
+          | "heun"
+          | "dpm2"
+          | "dpm++2s_a"
+          | "dpm++2m"
+          | "dpm++2mv2"
+          | "ipndm"
+          | "ipndm_v"
+          | "lcm"
+          | "ddim_trailing"
+          | "tcd"
+          | "res_multistep"
+          | "res_2s"
+          | "er_sde"
+          | "euler_cfg_pp"
+          | "euler_ge"
+          | "lms";
         /**
          * @default simple
          * @enum {string}
          */
-        scheduler?: "simple";
+        scheduler?:
+          | "discrete"
+          | "karras"
+          | "exponential"
+          | "sgm_uniform"
+          | "simple"
+          | "smoothstep"
+          | "kl_optimal"
+          | "lcm"
+          | "bong_tangent"
+          | "ltx2"
+          | "logit_normal"
+          | "flux2"
+          | "flux"
+          | "beta"
+          | "llada_image";
         /** Format: int64 */
         seed?: number;
+        /** @description Omitted uses the model's. The flux, flux2, llada_image, logit_normal and ltx2 schedulers ignore it. */
+        shift?: number;
         /** @default 40 */
         steps?: number;
       };
@@ -14134,29 +14951,70 @@ export interface components {
         alpha?: boolean;
         /** @default 4 */
         cfgScale?: number;
+        /** @description How much noise the sampler adds at each step. Only ddim_trailing, dpm++2s_a, er_sde, euler_a, euler_ge, res_2s, res_multistep and tcd use it, and er_sde adds either none at 0 or all of it. Omitted uses 1 for dpm++2s_a, er_sde and euler_a, and 0 for the others. */
+        eta?: number;
         /**
          * @default euler
          * @enum {string}
          */
-        sampler?: "euler";
+        sampler?:
+          | "euler"
+          | "euler_a"
+          | "heun"
+          | "dpm2"
+          | "dpm++2s_a"
+          | "dpm++2m"
+          | "dpm++2mv2"
+          | "ipndm"
+          | "ipndm_v"
+          | "lcm"
+          | "ddim_trailing"
+          | "tcd"
+          | "res_multistep"
+          | "res_2s"
+          | "er_sde"
+          | "euler_cfg_pp"
+          | "euler_ge"
+          | "lms";
         /**
          * @default simple
          * @enum {string}
          */
-        scheduler?: "simple";
+        scheduler?:
+          | "discrete"
+          | "karras"
+          | "exponential"
+          | "sgm_uniform"
+          | "simple"
+          | "smoothstep"
+          | "kl_optimal"
+          | "lcm"
+          | "bong_tangent"
+          | "ltx2"
+          | "logit_normal"
+          | "flux2"
+          | "flux"
+          | "beta"
+          | "llada_image";
         /** Format: int64 */
         seed?: number;
+        /** @description Omitted uses the model's. The flux, flux2, llada_image, logit_normal and ltx2 schedulers ignore it. */
+        shift?: number;
         /** @default 40 */
         steps?: number;
       };
     };
-    /** @description Float32 values without a header, `channels` per pixel, row by row from the top left. */
+    /** @description Float32 values without a header, `channels` per pixel, row by row from the top left; for video, frame after frame. */
     RasterOutput: {
       /** @enum {string} */
       byteOrder: "little";
       channels: number;
+      /** @description The number of frames. Present for video. */
+      count?: number;
       /** @enum {string} */
       dtype: "float32";
+      /** @description Present for video. */
+      fps?: number;
       height: number;
       /** @enum {string} */
       layout: "hwc";
@@ -14174,13 +15032,43 @@ export interface components {
       type: "raster";
       width: number;
     };
+    RealCuganImageUpscaleRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/shiwano/real-cugan-gguf/real-cugan-x2-conservative-f32.gguf",
+         *       "sha256": "3237521510789e95ea00daa227aa8ef3819fc880bee99aa833101031b64e39a6",
+         *       "url": "https://huggingface.co/shiwano/real-cugan-gguf/resolve/main/real-cugan-x2-conservative-f32.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default png
+         * @enum {string}
+         */
+        image?: "png";
+      };
+      inputs: {
+        /** @description An anime image of at most 4096 pixels per edge. Upscaled by the scale of `model`, 2× by default. */
+        images: components["schemas"]["MediaRef"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "real_cugan/image.upscale";
+      params: Record<string, unknown>;
+    };
     RealesrganAnimevideov3ImageUpscaleRequest: {
       components?: {
         /**
          * @default {
-         *       "file": "huggingface.co/shiwano/realesrgan-gguf/realesr-animevideov3-f16.gguf",
-         *       "sha256": "f863c10418afe6323f4288856b7d9a6e2986d1765ebd3d0320cfe3d22fe61a4b",
-         *       "url": "https://huggingface.co/shiwano/realesrgan-gguf/resolve/main/realesr-animevideov3-f16.gguf"
+         *       "file": "huggingface.co/shiwano/realesrgan-gguf/realesr-animevideov3-f32.gguf",
+         *       "sha256": "7790b39e32efb5eea77ab156b185bd81260fd8314dba6a9c39f29fb41c09eef1",
+         *       "url": "https://huggingface.co/shiwano/realesrgan-gguf/resolve/main/realesr-animevideov3-f32.gguf"
          *     }
          */
         model?: components["schemas"]["Component"];
@@ -14208,9 +15096,9 @@ export interface components {
       components?: {
         /**
          * @default {
-         *       "file": "huggingface.co/shiwano/realesrgan-gguf/realesr-general-x4v3-f16.gguf",
-         *       "sha256": "e069324a60a32b82d8534a0337afc8e6f523b9a2c1a4f682eb630600a1057c9f",
-         *       "url": "https://huggingface.co/shiwano/realesrgan-gguf/resolve/main/realesr-general-x4v3-f16.gguf"
+         *       "file": "huggingface.co/shiwano/realesrgan-gguf/realesr-general-x4v3-f32.gguf",
+         *       "sha256": "e5a8063dce29ba4e0b45e120ec1f61b493a24d9cc66e1117a590f267e6fe3888",
+         *       "url": "https://huggingface.co/shiwano/realesrgan-gguf/resolve/main/realesr-general-x4v3-f32.gguf"
          *     }
          */
         model?: components["schemas"]["Component"];
@@ -14310,13 +15198,155 @@ export interface components {
         windowSize?: number;
       };
     };
+    RfDetrImageDetectRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/shiwano/rf-detr-gguf/rf-detr-nano-f16.gguf",
+         *       "sha256": "e29218fed953b0d62110c829820797e1483eb781023d66c13b5d91c7895af481",
+         *       "url": "https://huggingface.co/shiwano/rf-detr-gguf/resolve/main/rf-detr-nano-f16.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default json
+         * @enum {string}
+         */
+        detections?: "json";
+      };
+      inputs: {
+        /** @description Objects of the 80 COCO classes are detected. */
+        images: components["schemas"]["MediaRef"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "rf_detr/image.detect";
+      params: {
+        /**
+         * @description Only detections with a higher score are returned.
+         * @default 0.5
+         */
+        scoreThreshold?: number;
+      };
+    };
+    RfDetrVideoTrackRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/shiwano/rf-detr-gguf/rf-detr-nano-f16.gguf",
+         *       "sha256": "e29218fed953b0d62110c829820797e1483eb781023d66c13b5d91c7895af481",
+         *       "url": "https://huggingface.co/shiwano/rf-detr-gguf/resolve/main/rf-detr-nano-f16.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default json
+         * @enum {string}
+         */
+        tracks?: "json";
+      };
+      inputs: {
+        /** @description Objects of the 80 COCO classes are followed. */
+        videos: components["schemas"]["VideoInput"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "rf_detr/video.track";
+      params: {
+        /**
+         * @description The 0-based frames that start a new shot. No object is followed across one.
+         * @default []
+         */
+        cuts?: number[];
+        /**
+         * @description An object not found for more frames than this gets a new `id` when it returns.
+         * @default 30
+         */
+        maxLostFrames?: number;
+        /**
+         * @description An object starts to be followed at a detection with a score at least 0.1 higher. In any but the first frame of a shot, it is returned from the next frame on, if found there again.
+         * @default 0.5
+         */
+        scoreThreshold?: number;
+      };
+    };
+    RifeVideoInterpolateRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/shiwano/rife-gguf/rife-f32.gguf",
+         *       "sha256": "95c586ee0ed442759df1060d5010298c88984b7cf583a34045f68c7c1a02ce76",
+         *       "url": "https://huggingface.co/shiwano/rife-gguf/resolve/main/rife-f32.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats: one key, the first by default. */
+      formats?:
+        | {
+            /**
+             * @default webm
+             * @enum {string}
+             */
+            video?: "webm";
+          }
+        | {
+            /**
+             * @default png
+             * @enum {string}
+             */
+            images: "png";
+          }
+        | {
+            /** @description The 0-based frame to return. */
+            frame: number;
+            /**
+             * @default png
+             * @enum {string}
+             */
+            image: "png";
+          }
+        | {
+            /**
+             * @default wav
+             * @enum {string}
+             */
+            audio: "wav" | "ogg";
+          };
+      inputs: {
+        /** @description The frame rate, at most 120, is doubled. */
+        videos: components["schemas"]["VideoInput"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "rife/video.interpolate";
+      params: {
+        /**
+         * @description The 0-based frames that start a new shot. The frame before one is repeated; at a cut not listed, one frame blends both shots.
+         * @default []
+         */
+        cuts?: number[];
+      };
+    };
     Sam21ImageSegmentRequest: {
       components?: {
         /**
          * @default {
-         *       "file": "huggingface.co/shiwano/sam-gguf/sam2.1-hiera-tiny-f16.gguf",
-         *       "sha256": "ea2f85bbe2a869a4af26cbdc09b2e689b688e685f3662487a51bfb9f5bd5bb61",
-         *       "url": "https://huggingface.co/shiwano/sam-gguf/resolve/main/sam2.1-hiera-tiny-f16.gguf"
+         *       "file": "huggingface.co/shiwano/sam2-gguf/sam2.1-hiera-tiny-video-f16.gguf",
+         *       "sha256": "7f620853b299db9be99139600044a11728389be63214840ecfba86374f3abda0",
+         *       "url": "https://huggingface.co/shiwano/sam2-gguf/resolve/main/sam2.1-hiera-tiny-video-f16.gguf"
          *     }
          */
         model?: components["schemas"]["Component"];
@@ -14346,6 +15376,200 @@ export interface components {
           }
         | unknown
         | unknown;
+    };
+    Sam21VideoSegmentRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/shiwano/sam2-gguf/sam2.1-hiera-tiny-video-f16.gguf",
+         *       "sha256": "7f620853b299db9be99139600044a11728389be63214840ecfba86374f3abda0",
+         *       "url": "https://huggingface.co/shiwano/sam2-gguf/resolve/main/sam2.1-hiera-tiny-video-f16.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats: one key, the first by default. */
+      formats?:
+        | {
+            /**
+             * @default webm
+             * @enum {string}
+             */
+            video?: "webm";
+          }
+        | {
+            /**
+             * @default png
+             * @enum {string}
+             */
+            images: "png";
+          }
+        | {
+            /** @description The 0-based frame to return. */
+            frame: number;
+            /**
+             * @default png
+             * @enum {string}
+             */
+            image: "png";
+          };
+      inputs: {
+        /** @description One subject is followed. Each output frame is its mask, white on black, and black where it is not visible. `images` keeps the two values exact; `video` is lossy. */
+        videos: components["schemas"]["VideoInput"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "sam2_1/video.segment";
+      params:
+        | {
+            /** @description The region [x0, x1) × [y0, y1) in the first frame. Omitted, `points` alone select the subject. */
+            box?: components["schemas"]["Box"];
+            /** @description Pixels in the first frame. Omitted, `box` alone selects the subject. */
+            points?: components["schemas"]["Point"][];
+          }
+        | unknown
+        | unknown;
+    };
+    Sam31ImageSegmentRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/shiwano/sam3-gguf/sam3.1-video-f16.gguf",
+         *       "sha256": "ff1fcd523ead29fce33480cbf019767c16256092664b1cd6510bfc283337b035",
+         *       "url": "https://huggingface.co/shiwano/sam3-gguf/resolve/main/sam3.1-video-f16.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default json
+         * @enum {string}
+         */
+        detections?: "json";
+      };
+      inputs: {
+        images: components["schemas"]["MediaRef"][];
+        /** @description The objects to find, as one English noun phrase of up to 30 CLIP tokens. */
+        prompt: string;
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "sam3_1/image.segment";
+      params: {
+        /**
+         * @description Only detections with a higher score are returned, up to 200, with their masks in the same order.
+         * @default 0.5
+         */
+        scoreThreshold?: number;
+      };
+    };
+    Sam31VideoSegmentRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/shiwano/sam3-gguf/sam3.1-video-f16.gguf",
+         *       "sha256": "ff1fcd523ead29fce33480cbf019767c16256092664b1cd6510bfc283337b035",
+         *       "url": "https://huggingface.co/shiwano/sam3-gguf/resolve/main/sam3.1-video-f16.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats: one key, the first by default. */
+      formats?:
+        | {
+            /**
+             * @default webm
+             * @enum {string}
+             */
+            video?: "webm";
+          }
+        | {
+            /**
+             * @default png
+             * @enum {string}
+             */
+            images: "png";
+          }
+        | {
+            /** @description The 0-based frame to return. */
+            frame: number;
+            /**
+             * @default png
+             * @enum {string}
+             */
+            image: "png";
+          };
+      inputs: {
+        /** @description The objects to follow, as one English noun phrase of up to 30 CLIP tokens. It is their `label`. */
+        prompt: string;
+        /** @description Up to 32 objects are followed at a time, in a video of up to 2147483648 pixels in all its frames: about 1035 at 1920x1080. Only an object found in three consecutive frames is returned, so none is in a shorter video. `images` and `image` hold the `id` of the object in `tracks` at every pixel, and 0 where there is none, for up to 255 objects in all; `video` is white where there is an object and black elsewhere. The `score` of an object is the same in every frame. */
+        videos: components["schemas"]["VideoInput"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "sam3_1/video.segment";
+      params: {
+        /**
+         * @description Recent frames whose masks guide the tracking, at most pointerHistory.
+         * @default 7
+         */
+        memoryHistory?: number;
+        /**
+         * @description Recent frames whose object features guide the tracking.
+         * @default 16
+         */
+        pointerHistory?: number;
+        /**
+         * @description Only detections with a higher score are followed. A new object also needs a score of at least 0.65.
+         * @default 0.4
+         */
+        scoreThreshold?: number;
+      };
+    };
+    Sam3ImageSegmentRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/shiwano/sam3-gguf/sam3-f16.gguf",
+         *       "sha256": "f963ece78fb5e150f62d8026708b05feae687d408f3bc1c269cd61d6f2ceeb1a",
+         *       "url": "https://huggingface.co/shiwano/sam3-gguf/resolve/main/sam3-f16.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default json
+         * @enum {string}
+         */
+        detections?: "json";
+      };
+      inputs: {
+        images: components["schemas"]["MediaRef"][];
+        /** @description The objects to find, as one English noun phrase of up to 30 CLIP tokens. */
+        prompt: string;
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "sam3/image.segment";
+      params: {
+        /**
+         * @description Only detections with a higher score are returned, up to 200, with their masks in the same order.
+         * @default 0.5
+         */
+        scoreThreshold?: number;
+      };
     };
     SamImageSegmentRequest: {
       components?: {
@@ -14512,6 +15736,22 @@ export interface components {
       | components["schemas"]["SessionSubmit"]
       | components["schemas"]["SessionCancel"]
       | components["schemas"]["SessionHealthRequest"];
+    /** @description `Detections` as JSON. */
+    SessionDetectionsOutput: {
+      /** @description Absolute path of the output file. */
+      file: string;
+      /** @enum {string} */
+      mediaType: "application/json";
+      name: string;
+      sha256: string;
+      /** Format: int64 */
+      size: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "detections";
+    };
     /** @description `Embedding` as JSON. */
     SessionEmbeddingOutput: {
       /** @description Absolute path of the output file. */
@@ -14654,11 +15894,14 @@ export interface components {
     SessionOutput:
       | components["schemas"]["SessionAudioOutput"]
       | components["schemas"]["SessionBeatsOutput"]
+      | components["schemas"]["SessionDetectionsOutput"]
       | components["schemas"]["SessionEmbeddingOutput"]
       | components["schemas"]["SessionImageOutput"]
       | components["schemas"]["SessionImagesOutput"]
       | components["schemas"]["SessionIntrinsicsOutput"]
       | components["schemas"]["SessionRasterOutput"]
+      | components["schemas"]["SessionShotsOutput"]
+      | components["schemas"]["SessionTracksOutput"]
       | components["schemas"]["SessionTranscriptOutput"]
       | components["schemas"]["SessionVideoOutput"];
     /** @description Before `ready`, while the instance of `--runpod-gpu` starts. */
@@ -14678,15 +15921,19 @@ export interface components {
        */
       type: "provision";
     };
-    /** @description Float32 values without a header, `channels` per pixel, row by row from the top left. */
+    /** @description Float32 values without a header, `channels` per pixel, row by row from the top left; for video, frame after frame. */
     SessionRasterOutput: {
       /** @enum {string} */
       byteOrder: "little";
       channels: number;
+      /** @description The number of frames. Present for video. */
+      count?: number;
       /** @enum {string} */
       dtype: "float32";
       /** @description Absolute path of the output file. */
       file: string;
+      /** @description Present for video. */
+      fps?: number;
       height: number;
       /** @enum {string} */
       layout: "hwc";
@@ -14711,6 +15958,22 @@ export interface components {
        * @enum {string}
        */
       type: "ready";
+    };
+    /** @description `Shots` as JSON. */
+    SessionShotsOutput: {
+      /** @description Absolute path of the output file. */
+      file: string;
+      /** @enum {string} */
+      mediaType: "application/json";
+      name: string;
+      sha256: string;
+      /** Format: int64 */
+      size: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "shots";
     };
     /** @description The status before completion, its queue position or its fraction changed. */
     SessionStatus: {
@@ -14749,6 +16012,22 @@ export interface components {
        * @enum {string}
        */
       type: "succeeded";
+    };
+    /** @description `Tracks` as JSON. */
+    SessionTracksOutput: {
+      /** @description Absolute path of the output file. */
+      file: string;
+      /** @enum {string} */
+      mediaType: "application/json";
+      name: string;
+      sha256: string;
+      /** Format: int64 */
+      size: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "tracks";
     };
     /** @description A `Transcript` as JSON. */
     SessionTranscriptOutput: {
@@ -14789,6 +16068,32 @@ export interface components {
        */
       type: "video";
       width: number;
+    };
+    /** @description The frames [start, end) of a video. */
+    Shot: {
+      end: number;
+      start: number;
+    };
+    Shots: {
+      /** @description The frame rate of the video. */
+      fps: number;
+      /** @description The shots, in order. */
+      shots: components["schemas"]["Shot"][];
+    };
+    /** @description `Shots` as JSON. */
+    ShotsOutput: {
+      /** @enum {string} */
+      mediaType: "application/json";
+      name: string;
+      path: string;
+      sha256: string;
+      /** Format: int64 */
+      size: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "shots";
     };
     SidonAudioEnhanceRequest: {
       components?: {
@@ -14913,10 +16218,20 @@ export interface components {
        */
       kind: "stable_audio/audio.generate";
       params: {
+        /**
+         * @description Has no effect at a cfgScale of 1.
+         * @default 1
+         */
+        apgScale?: number;
         /** @default 1 */
         cfgScale?: number;
         /** @default 150 */
         duration?: number;
+        /**
+         * @default pingpong
+         * @enum {string}
+         */
+        sampler?: "pingpong" | "euler";
         /** Format: int64 */
         seed?: number;
         /** @default 8 */
@@ -14926,6 +16241,35 @@ export interface components {
     Take: {
       audio: components["schemas"]["MediaRef"];
       text: string;
+    };
+    /** @description Where an object is in a frame of a video. */
+    TrackedBox: {
+      box: components["schemas"]["Box"];
+      /** @description 0-based. */
+      frame: number;
+      /** @description From 0 to 1. */
+      score: number;
+    };
+    Tracks: {
+      /** @description The frame rate of the video. */
+      fps: number;
+      /** @description The objects, by `id`. */
+      tracks: components["schemas"]["ObjectTrack"][];
+    };
+    /** @description `Tracks` as JSON. */
+    TracksOutput: {
+      /** @enum {string} */
+      mediaType: "application/json";
+      name: string;
+      path: string;
+      sha256: string;
+      /** Format: int64 */
+      size: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: "tracks";
     };
     Transcript: {
       /** @description The language's code, null when no speech was heard or the family did not identify it. */
@@ -14958,6 +16302,41 @@ export interface components {
       start: number;
       text: string;
     };
+    Transnet2VideoShotsRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/shiwano/transnetv2-gguf/transnetv2-f32.gguf",
+         *       "sha256": "c98467f82aa8fdf184034b1597f3d2c26d5e42f83b99e695fe2b07e44d16fd27",
+         *       "url": "https://huggingface.co/shiwano/transnetv2-gguf/resolve/main/transnetv2-f32.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats. */
+      formats?: {
+        /**
+         * @default json
+         * @enum {string}
+         */
+        shots?: "json";
+      };
+      inputs: {
+        videos: components["schemas"]["VideoInput"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "transnet2/video.shots";
+      params: {
+        /**
+         * @description A frame with a higher score is part of a transition between two shots.
+         * @default 0.5
+         */
+        scoreThreshold?: number;
+      };
+    };
     Upload: {
       /** Format: date-time */
       createdAt: string;
@@ -14968,6 +16347,66 @@ export interface components {
       upload: components["schemas"]["UploadId"];
     };
     UploadId: string;
+    VideoDepthAnythingVideoGeometryRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/shiwano/video-depth-anything-gguf/video-depth-anything-small-f32.gguf",
+         *       "sha256": "aa30812cf5e4ad003bd590c07199a8e8745a5051e075a65d61f4382b97915d1b",
+         *       "url": "https://huggingface.co/shiwano/video-depth-anything-gguf/resolve/main/video-depth-anything-small-f32.gguf"
+         *     }
+         */
+        model?: components["schemas"]["Component"];
+      };
+      /** @description Output formats: one key, the first by default. */
+      formats?:
+        | {
+            /**
+             * @default webm
+             * @enum {string}
+             */
+            video?: "webm";
+          }
+        | {
+            /**
+             * @default png
+             * @enum {string}
+             */
+            images: "png";
+          }
+        | {
+            /** @description The 0-based frame to return. */
+            frame: number;
+            /**
+             * @default png
+             * @enum {string}
+             */
+            image: "png";
+          }
+        | {
+            /**
+             * @default f32
+             * @enum {string}
+             */
+            raster: "f32";
+          };
+      inputs: {
+        /** @description One shot, of up to 1227133513 pixels in all its frames: about 590 at 1920x1080. `raster` holds the relative inverse depth of every frame, larger where nearer, on a scale of its own in every video. The other formats are gray, from black at the smallest value in the video to white at the largest. */
+        videos: components["schemas"]["VideoInput"][];
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "video_depth_anything/video.geometry";
+      params: {
+        /**
+         * @description The short side the frames are resized to for the model, reduced for a video wider or taller than 16:9.
+         * @default 518
+         */
+        inputSize?: number;
+      };
+    };
     VideoInput:
       | components["schemas"]["MediaRef"]
       | {
@@ -15179,8 +16618,20 @@ export interface components {
        */
       kind: "yue2/audio.generate";
       params: {
+        /** @description Omitted uses the value in components.generationConfig. */
+        abcRepetitionPenalty?: number;
+        /** @description Omitted uses the value in components.generationConfig. */
+        abcTemperature?: number;
+        /** @description Omitted uses the value in components.generationConfig. */
+        abcTopK?: number;
+        /** @description Omitted uses the value in components.generationConfig. */
+        abcTopP?: number;
         /** @default 120 */
         bpm?: number;
+        /** @default 1 */
+        cfgScale?: number;
+        /** @description Guidance of the lyrics apart from the style. Omitted uses cfgScale. */
+        lyricsCfgScale?: number;
         /** @default 360 */
         maxDuration?: number;
         /**
@@ -15190,6 +16641,16 @@ export interface components {
         mode?: "full" | "melody";
         /** Format: int64 */
         seed?: number;
+        /** @description Omitted uses the value in components.generationConfig. */
+        semanticRepetitionPenalty?: number;
+        /** @description Omitted uses the value in components.generationConfig. */
+        semanticTemperature?: number;
+        /** @description Omitted uses the value in components.generationConfig. */
+        semanticTopK?: number;
+        /** @description Omitted uses the value in components.generationConfig. */
+        semanticTopP?: number;
+        /** @default 8 */
+        steps?: number;
       };
     };
     ZImageImageGenerateRequest: {
@@ -15240,18 +16701,55 @@ export interface components {
       params: {
         /** @default 1 */
         cfgScale?: number;
+        /** @description How much noise the sampler adds at each step. Only ddim_trailing, dpm++2s_a, er_sde, euler_a, euler_ge, res_2s, res_multistep and tcd use it, and er_sde adds either none at 0 or all of it. Omitted uses 1 for dpm++2s_a, er_sde and euler_a, and 0 for the others. */
+        eta?: number;
         /**
          * @default res_multistep
          * @enum {string}
          */
-        sampler?: "res_multistep";
+        sampler?:
+          | "euler"
+          | "euler_a"
+          | "heun"
+          | "dpm2"
+          | "dpm++2s_a"
+          | "dpm++2m"
+          | "dpm++2mv2"
+          | "ipndm"
+          | "ipndm_v"
+          | "lcm"
+          | "ddim_trailing"
+          | "tcd"
+          | "res_multistep"
+          | "res_2s"
+          | "er_sde"
+          | "euler_cfg_pp"
+          | "euler_ge"
+          | "lms";
         /**
          * @default simple
          * @enum {string}
          */
-        scheduler?: "simple";
+        scheduler?:
+          | "discrete"
+          | "karras"
+          | "exponential"
+          | "sgm_uniform"
+          | "simple"
+          | "smoothstep"
+          | "kl_optimal"
+          | "lcm"
+          | "bong_tangent"
+          | "ltx2"
+          | "logit_normal"
+          | "flux2"
+          | "flux"
+          | "beta"
+          | "llada_image";
         /** Format: int64 */
         seed?: number;
+        /** @description Omitted uses the model's. The flux, flux2, llada_image, logit_normal and ltx2 schedulers ignore it. */
+        shift?: number;
         /** @default 8 */
         steps?: number;
       };
@@ -15307,10 +16805,36 @@ export interface components {
         cleanSpeakerBackground?: boolean;
         /** @default 1024 */
         maxTokens?: number;
+        /**
+         * @description Drops candidates less likely than this fraction of the most likely one.
+         * @default 0.18
+         */
+        minP?: number;
+        /**
+         * @description How many of the leading codebooks repetitionPenalty applies to.
+         * @default 8
+         */
+        repetitionCodebooks?: number;
         /** @default 1.2 */
         repetitionPenalty?: number;
+        /**
+         * @description Frames of history that repetitionPenalty looks at. 0 disables the penalty.
+         * @default 50
+         */
+        repetitionWindow?: number;
         /** Format: int64 */
         seed?: number;
+        /** @description Speaking rate, from the slowest to the fastest. Omitted leaves it to the model. */
+        speakingRateBucket?: number;
+        /** @default 1.15 */
+        temperature?: number;
+        /** @default 106 */
+        topK?: number;
+        /**
+         * @description 0 keeps every candidate.
+         * @default 0
+         */
+        topP?: number;
       };
     };
     Zonos3AudioSpeechRequest: {
@@ -15360,15 +16884,47 @@ export interface components {
       params: {
         /** @default 1 */
         cfgScale?: number;
+        /** @description Target bandwidth in Hz. Omitted leaves it to the model. */
+        fmax?: number;
         /**
          * @default en_us
          * @enum {string}
          */
         language?: "en_us" | "en_gb" | "fr_fr" | "de" | "es" | "it" | "pt_br" | "ja" | "cmn" | "ko";
+        /** @description Target loudness in LUFS. Omitted leaves it to the model. */
+        loudness?: number;
         /** @default 2000 */
         maxTokens?: number;
+        /**
+         * @description Drops candidates less likely than this fraction of the most likely one.
+         * @default 0
+         */
+        minP?: number;
+        /**
+         * @description How many of the leading codebooks repetitionPenalty applies to.
+         * @default 6
+         */
+        repetitionCodebooks?: number;
+        /** @default 2.4 */
+        repetitionPenalty?: number;
+        /**
+         * @description Frames of history that repetitionPenalty looks at.
+         * @default 96
+         */
+        repetitionWindow?: number;
         /** Format: int64 */
         seed?: number;
+        /** @description UTF-8 bytes of text per second. Omitted leaves it to the model. */
+        speakingRate?: number;
+        /** @default 0.75 */
+        temperature?: number;
+        /** @default 80 */
+        topK?: number;
+        /**
+         * @description 0 keeps every candidate.
+         * @default 0.69
+         */
+        topP?: number;
       };
     };
   };
@@ -15509,6 +17065,10 @@ declare class GGenRaster extends GGenFile {
   readonly dtype: "float32";
   readonly byteOrder: "little";
   readonly layout: "hwc";
+  /** The number of frames, for video. */
+  readonly count: number | undefined;
+  /** For video. */
+  readonly fps: number | undefined;
   constructor(output: S["SessionRasterOutput"], moves?: Moves);
 }
 export type GGenIntrinsicsContent = S["Intrinsics"];
@@ -15520,6 +17080,21 @@ export type GGenEmbeddingContent = S["Embedding"];
 declare class GGenEmbedding extends GGenFile {
   constructor(output: S["SessionEmbeddingOutput"], moves?: Moves);
   read(): Promise<GGenEmbeddingContent>;
+}
+export type GGenDetectionsContent = S["Detections"];
+declare class GGenDetections extends GGenFile {
+  constructor(output: S["SessionDetectionsOutput"], moves?: Moves);
+  read(): Promise<GGenDetectionsContent>;
+}
+export type GGenShotsContent = S["Shots"];
+declare class GGenShots extends GGenFile {
+  constructor(output: S["SessionShotsOutput"], moves?: Moves);
+  read(): Promise<GGenShotsContent>;
+}
+export type GGenTracksContent = S["Tracks"];
+declare class GGenTracks extends GGenFile {
+  constructor(output: S["SessionTracksOutput"], moves?: Moves);
+  read(): Promise<GGenTracksContent>;
 }
 declare class GGenImages {
   readonly name: string;
@@ -15542,6 +17117,13 @@ export interface GGenKinds {
   };
   "anima/image.generate": {
     request: S$1["AnimaImageGenerateRequest"];
+    outputs: {
+      image: GGenImage;
+    };
+    formatOutputs: {};
+  };
+  "anyline/image.lineart": {
+    request: S$1["AnylineImageLineartRequest"];
     outputs: {
       image: GGenImage;
     };
@@ -15600,6 +17182,13 @@ export interface GGenKinds {
       depth: GGenRaster;
       intrinsics: GGenIntrinsics;
       points: GGenRaster;
+    };
+    formatOutputs: {};
+  };
+  "dinov2/image.embed": {
+    request: S$1["Dinov2ImageEmbedRequest"];
+    outputs: {
+      embedding: GGenEmbedding;
     };
     formatOutputs: {};
   };
@@ -15791,6 +17380,20 @@ export interface GGenKinds {
     };
     formatOutputs: {};
   };
+  "nafnet/image.enhance": {
+    request: S$1["NafnetImageEnhanceRequest"];
+    outputs: {
+      image: GGenImage;
+    };
+    formatOutputs: {};
+  };
+  "nafnet:deblur/image.enhance": {
+    request: S$1["NafnetDeblurImageEnhanceRequest"];
+    outputs: {
+      image: GGenImage;
+    };
+    formatOutputs: {};
+  };
   "qwen3_asr/audio.transcribe": {
     request: S$1["Qwen3AsrAudioTranscribeRequest"];
     outputs: {
@@ -15821,6 +17424,13 @@ export interface GGenKinds {
   };
   "qwen_image2_1/image.generate": {
     request: S$1["QwenImage21ImageGenerateRequest"];
+    outputs: {
+      image: GGenImage;
+    };
+    formatOutputs: {};
+  };
+  "real_cugan/image.upscale": {
+    request: S$1["RealCuganImageUpscaleRequest"];
     outputs: {
       image: GGenImage;
     };
@@ -15857,6 +17467,37 @@ export interface GGenKinds {
       };
     };
   };
+  "rf_detr/image.detect": {
+    request: S$1["RfDetrImageDetectRequest"];
+    outputs: {
+      detections: GGenDetections;
+    };
+    formatOutputs: {};
+  };
+  "rf_detr/video.track": {
+    request: S$1["RfDetrVideoTrackRequest"];
+    outputs: {
+      tracks: GGenTracks;
+    };
+    formatOutputs: {};
+  };
+  "rife/video.interpolate": {
+    request: S$1["RifeVideoInterpolateRequest"];
+    outputs: {
+      video: GGenVideo;
+    };
+    formatOutputs: {
+      Frames: {
+        frames: GGenImages;
+      };
+      Frame: {
+        image: GGenImage;
+      };
+      Audio: {
+        audio?: GGenAudio;
+      };
+    };
+  };
   "sam/image.segment": {
     request: S$1["SamImageSegmentRequest"];
     outputs: {
@@ -15870,6 +17511,53 @@ export interface GGenKinds {
       mask: GGenImage;
     };
     formatOutputs: {};
+  };
+  "sam2_1/video.segment": {
+    request: S$1["Sam21VideoSegmentRequest"];
+    outputs: {
+      video: GGenVideo;
+    };
+    formatOutputs: {
+      Frames: {
+        frames: GGenImages;
+      };
+      Frame: {
+        image: GGenImage;
+      };
+    };
+  };
+  "sam3/image.segment": {
+    request: S$1["Sam3ImageSegmentRequest"];
+    outputs: {
+      detections: GGenDetections;
+      masks?: GGenImages;
+    };
+    formatOutputs: {};
+  };
+  "sam3_1/image.segment": {
+    request: S$1["Sam31ImageSegmentRequest"];
+    outputs: {
+      detections: GGenDetections;
+      masks?: GGenImages;
+    };
+    formatOutputs: {};
+  };
+  "sam3_1/video.segment": {
+    request: S$1["Sam31VideoSegmentRequest"];
+    outputs: {
+      tracks: GGenTracks;
+      video: GGenVideo;
+    };
+    formatOutputs: {
+      Frames: {
+        frames: GGenImages;
+        tracks: GGenTracks;
+      };
+      Frame: {
+        image: GGenImage;
+        tracks: GGenTracks;
+      };
+    };
   };
   "seedvr2/video.upscale": {
     request: S$1["Seedvr2VideoUpscaleRequest"];
@@ -15915,6 +17603,30 @@ export interface GGenKinds {
       audio: GGenAudio;
     };
     formatOutputs: {};
+  };
+  "transnet2/video.shots": {
+    request: S$1["Transnet2VideoShotsRequest"];
+    outputs: {
+      shots: GGenShots;
+    };
+    formatOutputs: {};
+  };
+  "video_depth_anything/video.geometry": {
+    request: S$1["VideoDepthAnythingVideoGeometryRequest"];
+    outputs: {
+      video: GGenVideo;
+    };
+    formatOutputs: {
+      Frames: {
+        frames: GGenImages;
+      };
+      Frame: {
+        image: GGenImage;
+      };
+      Raster: {
+        depth: GGenRaster;
+      };
+    };
   };
   "vitmatte/image.matte": {
     request: S$1["VitmatteImageMatteRequest"];
@@ -15989,7 +17701,11 @@ export type FormatResult<K extends GGenKind, F> = F extends {
           audio: string;
         }
       ? FormatOutputs<K, "Audio">
-      : GGenKinds[K]["outputs"];
+      : F extends {
+            raster: string;
+          }
+        ? FormatOutputs<K, "Raster">
+        : GGenKinds[K]["outputs"];
 export type GGenOutputs<K extends GGenKind, F> = F extends unknown ? FormatResult<K, F> : never;
 /** With `formats` that may take more than one shape, the union of their outputs. */
 export type GGenResult<K extends GGenKind, F = undefined> = GGenOutputs<K, F> & {
