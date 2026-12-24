@@ -64,12 +64,12 @@ Look at every generated asset, sampled by media kind — skip `file` assets and 
 
 ### Animatic: the board as a sequence
 
-- Before the shots' first human review, spawn `konte-animatic-critic` on `animatic.tsx` — after countable defects are cleared and before panels' movement is written.
+- Before the shots' first `konte preview` or `konte accept`, spawn `konte-animatic-critic` on `animatic.tsx` — after countable defects are cleared and before panels' movement is written. A graphic shot `video.tsx` places unchanged gets no other critic: the board's accept settles both.
 - Revising after the human's review, read the assembled cut yourself — per-shot checks pass on a flat, monotone cut: weigh each cut in Walter Murch's Rule of Six order (emotion, story, rhythm, spatial continuity last), and run `staging-guide`'s read-test on each changed shot.
 
 ### Video: each take
 
-- Before the shots' first human review, spawn `konte-video-critic` on `video.tsx` — instead of reading its strips. An advisory is a handoff note.
+- Before the shots' first `konte preview` or `konte accept`, spawn `konte-video-critic` on `video.tsx` — instead of reading its strips. An advisory is a handoff note.
 
 ### Fix
 
