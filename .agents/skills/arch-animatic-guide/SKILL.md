@@ -16,7 +16,7 @@ What may go inside differs:
 - A developed narrative shot with no `<Panel>` is `PANEL_REQUIRED`.
 - A graphic shot may hold none; one outside a `<Cutin>` there is `ANIMATIC_INVALID`.
 - A coverage shot holds exactly one, its opening frame; a second is `ANIMATIC_INVALID`.
-- `<Video>` is the video's — anywhere in an animatic it is `ANIMATIC_INVALID`, raw markup included.
+- `<Video>` is the video's; in an animatic it is `ANIMATIC_INVALID`, raw markup included. The exception is a graphic shot outside its `<Cutin>`: a clip no model generated (`dsl/ungenerated.ts`), without `hasAudio`.
 - A graphic shot's picture is the composition's own layers, finished on the board; the video places the same component.
 
 Across the stages:

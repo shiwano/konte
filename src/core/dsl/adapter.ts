@@ -36,6 +36,7 @@ import {
 import type { Identifier } from "./validate-identifier.js";
 import { validateAssetName } from "./validate-identifier.js";
 import { shiftSongSpan, songSpanOfInputs, withSongSpan } from "./song-window.js";
+import { declaresUngenerated, withUngenerated } from "./ungenerated.js";
 import type { PinOccurrence } from "../types/stage-build.js";
 import type { AdapterUse } from "../types/adapter-use.js";
 
@@ -456,7 +457,9 @@ export function asset<TName extends string, TAdapter extends AnyAssetAdapter>(
   );
   const registered = registerAsset(name, adapter, inputs);
   if (span && declarationSite() === "shot") getShotContext()?.songSpans.set(name, span);
-  return withSongSpan(registered, span);
+  const ungenerated = declaresUngenerated(adapter.meta, inputs);
+  if (ungenerated && declarationSite() === "shot") getShotContext()?.ungenerated.add(name);
+  return withUngenerated(withSongSpan(registered, span), ungenerated);
 }
 
 // What moving a refused declaration to each site entails.

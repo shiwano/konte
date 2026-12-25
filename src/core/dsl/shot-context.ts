@@ -41,6 +41,8 @@ interface ShotContext {
   assetKinds: Map<string, MediaKind>;
   // Each asset built on a stem holding the song, and where on the song that take starts.
   songSpans: Map<string, SongSpan>;
+  // Each video no model generated (see `withUngenerated`).
+  ungenerated: Set<string>;
   // On a video shot of a piece cut to its song, the board's `#songStem` an adapter's `stem` input
   // is filled with (see `withShotSongStem`).
   songStem?: MediaAsset<"audio">;
@@ -285,6 +287,7 @@ export interface DiscoveryResult {
   assets: Record<string, AssetDefinition>;
   assetKinds: Map<string, MediaKind>;
   songSpans: Map<string, SongSpan>;
+  ungenerated: Set<string>;
   element: React.ReactElement;
 }
 
@@ -373,6 +376,7 @@ export function runInDiscoveryMode(
     assets: new Map(),
     assetKinds: new Map(),
     songSpans: new Map(),
+    ungenerated: new Set(),
     songStem: shotSongStemOf(fn),
     resolvedFiles: new Map(),
     absolutePaths: new Map(),
@@ -396,7 +400,13 @@ export function runInDiscoveryMode(
     for (const [name, def] of ctx.assets) {
       assets[name] = def;
     }
-    return { assets, assetKinds: ctx.assetKinds, songSpans: ctx.songSpans, element };
+    return {
+      assets,
+      assetKinds: ctx.assetKinds,
+      songSpans: ctx.songSpans,
+      ungenerated: ctx.ungenerated,
+      element,
+    };
   } finally {
     currentContext = prev;
     currentTimelineContext = prevTimeline;
@@ -502,6 +512,7 @@ export function runInRenderMode(
     assets: new Map(),
     assetKinds: new Map(),
     songSpans: new Map(),
+    ungenerated: new Set(),
     songStem: shotSongStemOf(fn),
     resolvedFiles: new Map(Object.entries(resolvedFiles)),
     absolutePaths: new Map(Object.entries(absolutePaths ?? {})),

@@ -6,6 +6,7 @@ import {
   Image,
   Panel,
   Video,
+  adapters,
   asset,
   defineAnimatic,
   defineDirection,
@@ -107,6 +108,128 @@ const animatic = () =>
         .nextGraphicShot("03", bareBoard),
     }),
   });
+
+describe("a <Video> on a graphic shot's board", () => {
+  const clips = defineReference(direction, {
+    references: () => ({
+      file: asset("file", adapters.videoFile, { path: "assets/files/pour.webm" }),
+      generated: asset("generated", motionComfy, { prompt: "tea pours" }),
+    }),
+  });
+  const wipe = (picture: () => React.ReactElement, cutin?: React.ReactElement) =>
+    defineAnimatic(direction, {
+      timeline: ({ shot }) => ({
+        shots: shot("01", narrativeBoard)
+          .nextGraphicShot("02", () => (
+            <Composition>
+              {picture()}
+              <Cutin>
+                <Panel src={asset("presenter", imageComfy, { prompt: "a girl" })} />
+                {cutin}
+              </Cutin>
+            </Composition>
+          ))
+          .nextGraphicShot("03", bareBoard),
+      }),
+    });
+
+  it("plays a file, a trim of one and a JSX bake", () => {
+    const board = wipe(() => (
+      <>
+        <Video src={clips.file} />
+        <Video
+          src={asset("trimmed", adapters.videoTrim, { source: clips.file, start: 0, duration: 1 })}
+        />
+        <Video src={asset("baked", adapters.jsxVideo, { build: () => <div>toast</div> })} />
+      </>
+    ));
+    expect(board.shots[1]!.compositionRefs).toEqual(
+      expect.arrayContaining([
+        "reference:file",
+        "animatic:shot.02.trimmed",
+        "animatic:shot.02.baked",
+      ]),
+    );
+  });
+
+  it("plays a file an earlier shot declared", () => {
+    expect(() =>
+      defineAnimatic(direction, {
+        timeline: ({ shot }) => ({
+          shots: shot("01", narrativeBoard)
+            .nextGraphicShot("02", () => {
+              const clip = asset("clip", adapters.videoFile, { path: "assets/files/pour.webm" });
+              return (
+                <Composition>
+                  <Video src={clip} />
+                  <Cutin>
+                    <Panel src={asset("presenter", imageComfy, { prompt: "a girl" })} />
+                  </Cutin>
+                </Composition>
+              );
+            })
+            .nextGraphicShot("03", ({ shot }) => (
+              <Composition>
+                <Video src={shot("02").video("clip")} />
+              </Composition>
+            )),
+        }),
+      }),
+    ).not.toThrow();
+  });
+
+  it("refuses a generated clip, and a trim of one, naming <Image>", () => {
+    expect(() => wipe(() => <Video src={clips.generated} />)).toThrow(/generated clip.*<Image>/);
+    expect(() =>
+      wipe(() => (
+        <Video
+          src={asset("trimmed", adapters.videoTrim, {
+            source: clips.generated,
+            start: 0,
+            duration: 1,
+          })}
+        />
+      )),
+    ).toThrow(/generated clip/);
+  });
+
+  it("refuses any clip inside the <Cutin>, naming <Panel>", () => {
+    expect(() => wipe(() => <div />, <Video src={clips.file} />)).toThrow(
+      /inside its <Cutin>.*<Panel>/,
+    );
+  });
+
+  it("refuses hasAudio, and raw markup beside an allowed clip", () => {
+    expect(() => wipe(() => <Video src={clips.file} hasAudio />)).toThrow(/<Video hasAudio>/);
+    const raw = { "data-has-audio": true };
+    expect(() => wipe(() => <Video src={clips.file} {...raw} />)).toThrow(/<Video hasAudio>/);
+    expect(() =>
+      wipe(() => (
+        <>
+          <Video src={clips.file} />
+          <div dangerouslySetInnerHTML={{ __html: `<video src="x.mp4"></video>` }} />
+        </>
+      )),
+    ).toThrow(/emits a raw <video>/);
+  });
+
+  it("refuses a file on a narrative shot", () => {
+    expect(() =>
+      defineAnimatic(direction, {
+        timeline: ({ shot }) => ({
+          shots: shot("01", () => (
+            <Composition>
+              <Panel src={asset("first", imageComfy, { prompt: "a desk" })} />
+              <Video src={clips.file} />
+            </Composition>
+          ))
+            .nextGraphicShot("02", wipeBoard)
+            .nextGraphicShot("03", bareBoard),
+        }),
+      }),
+    ).toThrow(/renders a <video>.*<Panel>/);
+  });
+});
 
 describe("the graphic starters", () => {
   it("hands a graphic build its span, lines and cutin — and no frame of its own", () => {

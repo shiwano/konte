@@ -11,7 +11,7 @@ import {
   leafSettledAcross,
   leafSignedOff,
 } from "../../../../core/leaf-review.js";
-import { Audio, Composition, Image, Panel } from "../../../../core/dsl/composition/index.js";
+import { Audio, Composition, Image, Panel, Video } from "../../../../core/dsl/composition/index.js";
 import { defineComfyAsset } from "../../../../core/dsl/comfy-asset.js";
 import {
   adapters,
@@ -286,6 +286,25 @@ describe("a graphic shot's composition drawn on both stages", () => {
 
     expect((await needsReview(board(6), cut(6))).needsReview).toEqual([]);
     expect((await cutShot(board(6), cut(6))).needsVerdict).toBe(false);
+  });
+
+  it("is settled on the video by the board's accept when both play the same file clip", async () => {
+    const clipShot = () => (
+      <Composition>
+        <Video src={asset("clip", adapters.videoFile, { path: "assets/files/clip.mp4" })} />
+      </Composition>
+    );
+    const animatic = defineAnimatic(direction, {
+      timeline: ({ graphicShot }) => ({ shots: graphicShot("01", clipShot) }),
+    });
+    const video = defineVideo(direction, {
+      timeline: ({ graphicShot }) => ({ shots: graphicShot("01", clipShot) }),
+    });
+    acceptVariant("animatic:shot.01.clip", "clip.mp4", "clip-bytes");
+    acceptVariant("video:shot.01.clip", "clip.mp4", "clip-bytes");
+    await acceptComposition(animatic, BOARD);
+
+    expect(leafSettledAcross(manager, video, animatic, CUT)).toBe(true);
   });
 
   it("is settled on the video by the board's accept when the board's picture holds the video's", async () => {

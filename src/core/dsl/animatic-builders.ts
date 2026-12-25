@@ -486,6 +486,7 @@ export function defineAnimatic<
         shotId: input.id,
         element,
         context,
+        graphic: index.graphicIds.has(input.id),
         ...(continuedBy ? { continuedBy } : {}),
       });
       if (index.graphicIds.has(input.id)) {

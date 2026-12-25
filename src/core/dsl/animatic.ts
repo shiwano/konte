@@ -1,9 +1,10 @@
 import { harvestAudioStructure } from "../composition-builder.js";
 import { isConsumableAddress } from "../composition-refs.js";
 import { KonteError } from "../errors.js";
-import { type RenderContext, renderToHtml } from "../jsx-html.js";
+import { getRenderContext, type RenderContext, renderToHtml } from "../jsx-html.js";
 import type { PanelDefinition } from "../types/index.js";
 import { beginPanelCollection, endPanelCollection, type PanelOccurrence } from "./panel-collect.js";
+import { isUngenerated } from "./ungenerated.js";
 
 // What konte derives from one animatic shot's composition: the keyframes it declared. The shot's
 // mixed-down `#stem` — an audio-driven motion model's input — and its `#narrationStem` /
@@ -16,10 +17,10 @@ interface AnimaticShotDiscovery {
   cutinPanels: PanelDefinition[];
 }
 
-// What an animatic may render. `<Video>` is not allowed: an animatic with a surface to draw video on
-// is an animatic that can hold the motion generation itself, which is exactly how a shot would route
-// around the spend gate its accept opens. `<Panel>` / `<Image>` / `<Audio>` / `<Animate>` and plain
-// HTML are all fine.
+// What an animatic may render. A generated `<Video>` is not allowed: an animatic holding the motion
+// generation itself is exactly how a shot would route around the spend gate its accept opens. A
+// graphic shot outside its `<Cutin>` may play a clip no model generated. `<Panel>` / `<Image>` /
+// `<Audio>` / `<Animate>` and plain HTML are all fine.
 //
 // Checked on the RENDERED HTML, not only the host tags: `dangerouslySetInnerHTML` never reaches a
 // host visitor, and placeholders inside raw HTML are substituted at render like any other src — so a
@@ -37,7 +38,7 @@ const mediaTagCount = (html: string, tag: "video" | "audio"): number =>
   html.match(new RegExp(`<${tag}[\\s/>]`, "gi"))?.length ?? 0;
 
 /**
- * Render one animatic shot's composition once: banning `<Video>`, collecting its `<Panel>`s in
+ * Render one animatic shot's composition once: checking each `<Video>`, collecting its `<Panel>`s in
  * document order, and harvesting its audio cues. `element` is the shot's discovery-mode render
  * (every `src` still a placeholder), already checked to be a `<Composition>` by the caller.
  */
@@ -45,32 +46,29 @@ export function readAnimaticShot(opts: {
   shotId: string;
   element: React.ReactElement;
   context: RenderContext;
+  graphic: boolean;
   // Per lane, the shot that runs on from this one in one take (`DirectionIndex.continuedById`).
   // That lane's last panel is then no landing frame.
   continuedBy?: { main?: string; cutin?: string };
 }): AnimaticShotDiscovery {
-  const { shotId, element, context, continuedBy } = opts;
+  const { shotId, element, context, graphic, continuedBy } = opts;
+  let seenVideo = 0;
   let seenAudio = 0;
   beginPanelCollection();
   let occurrences: PanelOccurrence[];
   let html: string;
   try {
-    html = renderToHtml(element, context, (tag) => {
+    html = renderToHtml(element, context, (tag, props) => {
       if (tag === "audio") seenAudio++;
       if (tag !== "video") return;
-      throw new KonteError(
-        "ANIMATIC_INVALID",
-        `Animatic shot "${shotId}" renders a <video>. The animatic holds the keyframes and the ` +
-          `audio that drives the motion; the motion itself belongs in video.tsx, behind the accept ` +
-          `this board gates. Use <Panel> for a keyframe.`,
-      );
+      seenVideo++;
+      assertBoardVideo(shotId, props, graphic);
     });
   } finally {
     occurrences = endPanelCollection();
   }
-  // The visitor threw on any <video> it saw, so one still in the HTML came from raw markup.
   const rawTag =
-    mediaTagCount(html, "video") > 0
+    mediaTagCount(html, "video") > seenVideo
       ? "video"
       : mediaTagCount(html, "audio") > seenAudio
         ? "audio"
@@ -79,7 +77,7 @@ export function readAnimaticShot(opts: {
     throw new KonteError(
       "ANIMATIC_INVALID",
       `Animatic shot "${shotId}" emits a raw <${rawTag}> (via dangerouslySetInnerHTML). ` +
-        `Use <Panel> / <Audio>.`,
+        `Use ${rawTag === "audio" ? "<Audio>" : graphic ? "<Image>, or <Video> of a file" : "<Panel>"}.`,
     );
   }
   assertCuesMixable(shotId, harvestAudioStructure(element, context));
@@ -111,6 +109,32 @@ export function readAnimaticShot(opts: {
     }
   }
   return { panels, cutinPanels };
+}
+
+function assertBoardVideo(shotId: string, props: Record<string, unknown>, graphic: boolean): void {
+  if (!graphic || getRenderContext().lane === "cutin") {
+    throw new KonteError(
+      "ANIMATIC_INVALID",
+      `Animatic shot "${shotId}" renders a <video>${graphic ? " inside its <Cutin>" : ""}. The ` +
+        `animatic holds the keyframes and the audio that drives the motion; the motion itself ` +
+        `belongs in video.tsx, behind the accept this board gates. Use <Panel> for a keyframe.`,
+    );
+  }
+  if (!isUngenerated(props)) {
+    throw new KonteError(
+      "ANIMATIC_INVALID",
+      `Animatic shot "${shotId}" renders a <video> of a generated clip. A graphic shot's board ` +
+        `plays only a clip no model generated: adapters.videoFile, adapters.jsxVideo, or a ` +
+        `videoTrim of one. Place an <Image> here, and give the component the clip in video.tsx.`,
+    );
+  }
+  if (String(props["data-has-audio"]) === "true") {
+    throw new KonteError(
+      "ANIMATIC_INVALID",
+      `Animatic shot "${shotId}" plays a <Video hasAudio>, whose track the board's stem does not ` +
+        `mix. Drop hasAudio, and place the sound with <Audio>.`,
+    );
+  }
 }
 
 // A declared `start` PINS its keyframe; each run of undeclared panels shares the gap between the

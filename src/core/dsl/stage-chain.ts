@@ -50,6 +50,7 @@ import {
 import type { ShotScript } from "./shot-script.js";
 import { makeShotScript } from "./shot-script.js";
 import { withSongSpan } from "./song-window.js";
+import { withUngenerated } from "./ungenerated.js";
 import { validateShotId } from "./validate-identifier.js";
 
 // The `shot` injected into a stage's timeline ctx — one starter type for both, since both stages
@@ -141,7 +142,7 @@ const pendingShotHandle = (stage: ShotStage, shotId: string): ShotHandle => {
 // context) and memoize per shot input. Keyed by the input object rather than the id: the chain
 // re-wraps its list at every link but carries the same input objects through, so one run per shot
 // serves the whole chain however many later shots reach back to it.
-type ShotDeclarations = Pick<DiscoveryResult, "assetKinds" | "songSpans">;
+type ShotDeclarations = Pick<DiscoveryResult, "assetKinds" | "songSpans" | "ungenerated">;
 
 const declarationsByInput = new WeakMap<AnyShotInput, ShotDeclarations>();
 
@@ -159,13 +160,13 @@ const shotDeclarations = (
     );
   }
   const format = getActiveFormat();
-  const { assetKinds, songSpans } = runInDiscoveryMode(
+  const { assetKinds, songSpans, ungenerated } = runInDiscoveryMode(
     stage,
     input.id,
     input.fn,
     format && { ...format, duration: input.options.duration },
   );
-  const declarations = { assetKinds, songSpans };
+  const declarations = { assetKinds, songSpans, ungenerated };
   declarationsByInput.set(input, declarations);
   return declarations;
 };
@@ -191,7 +192,7 @@ const makeAssetNameHandle = (
   declarations: () => ShotDeclarations,
 ): ShotHandle => {
   const get = <T extends MediaKind>(assetName: string, want: T): MediaAsset<T> => {
-    const { assetKinds, songSpans } = declarations();
+    const { assetKinds, songSpans, ungenerated } = declarations();
     const found = assetKinds.get(assetName);
     if (found === undefined) {
       const names = [...assetKinds.keys()];
@@ -208,9 +209,12 @@ const makeAssetNameHandle = (
           `${found}, not ${want}. Use ${label}.${found}("${assetName}").`,
       );
     }
-    return withSongSpan(
-      makeMediaAsset<T>(makePlaceholder(stage, shotId, assetName)),
-      songSpans.get(assetName),
+    return withUngenerated(
+      withSongSpan(
+        makeMediaAsset<T>(makePlaceholder(stage, shotId, assetName)),
+        songSpans.get(assetName),
+      ),
+      ungenerated.has(assetName),
     );
   };
   return {

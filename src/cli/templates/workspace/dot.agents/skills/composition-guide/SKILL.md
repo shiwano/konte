@@ -46,6 +46,7 @@ Gotchas:
 ## Graphic shots
 
 - Finished on the board — animatic.tsx's `graphicShot` is the picture itself: components, `<Image>` layers, `<Animate>`; no `<Panel>` outside `<Cutin>`. video.tsx's `graphicShot` imports and places the same component.
+- A clip on that board is `adapters.videoFile`, `adapters.jsxVideo` or a `videoTrim` of one, without `hasAudio` — its sound is an `<Audio>`. A generated clip is an optional prop over an `<Image>`, passed in video.tsx alone.
 - An element on both sides of a boundary is one component, at one position and size.
 - A shot whose `action` picks up where the last one ends opens on its final frame — every element as it was left.
 

@@ -5,6 +5,7 @@ import { assertPlaybackRate } from "../../playback-rate.js";
 import { applyLevelGain } from "../../audio-level.js";
 import { KonteError } from "../../errors.js";
 import { songSpanOf, songWindowStart } from "../song-window.js";
+import { ungeneratedProps } from "../ungenerated.js";
 import { sha256Hex } from "../../content-hash.js";
 import { backdropColor, chromaKeyScript, DEFAULT_BACKDROP } from "./chroma-key.js";
 import type { ColorString } from "../adapters/local.js";
@@ -105,6 +106,7 @@ export function Video({
       muted={muted}
       playsInline={playsInline}
       {...media}
+      {...ungeneratedProps(src)}
       id={keyedId ? `${keyedId}-source` : id}
       style={keyedId ? { opacity: 0 } : style}
       className={keyedId ? "konte-clip" : layerClass}
