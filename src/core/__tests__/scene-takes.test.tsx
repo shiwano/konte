@@ -98,9 +98,15 @@ const SHOTS = [
       { character: "ane", text: "yes" },
       { character: "ane", text: "a6" },
       { character: "haha", text: "h5" },
+      { narration: "n3" },
     ],
   },
-  { id: "05", setup: "street", script: [{ character: "haha", text: "h3" }], join: "jump-forward" },
+  {
+    id: "05",
+    setup: "street",
+    script: [{ character: "haha", text: "h3" }, { narration: "n4" }],
+    join: "jump-forward",
+  },
   {
     id: "06",
     setup: "street",
@@ -235,7 +241,12 @@ describe("fillSceneTakes", () => {
     expect(takesOf("03", "n2")).toEqual(["02.von1"]);
   });
 
-  it("starts a scene where the location changes or story time jumps", () => {
+  it("carries narration on across a location change, and not across a jump in story time", () => {
+    expect(takesOf("04", "n3")).toEqual(["02.von1", "03.von2"]);
+    expect(takesOf("05", "n4")).toEqual([]);
+  });
+
+  it("starts a dialogue scene where the location changes or story time jumps", () => {
     expect(takesOf("04", "yes")).toEqual([]);
     expect(takesOf("05", "h3")).toEqual([]);
     expect(takesOf("06", "h6")).toEqual(["05.voh3"]);

@@ -34,6 +34,7 @@ The line as it is spoken, with its cues written into it where they land:
 ## Continuing a Scene
 
 - A line carries on the performance of the scene's last three lines before it — cue only a scene's first line and a line that turns it.
+- Narration carries on from narration alone, across a change of location too, until story time jumps.
 
 ## Length
 

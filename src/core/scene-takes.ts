@@ -10,9 +10,9 @@ const SCENE_TAKES = 3;
 
 /**
  * Fills each `sceneTakes` input with the takes of the last lines before the one its asset voices in
- * the same scene, oldest first. A scene runs while shots stay in one location with no jump in story
- * time; narration carries on only from narration, and a take only from takes of its own model. A
- * line voiced by no asset with such an input is passed over.
+ * the same scene, oldest first. A scene runs until story time jumps, and for dialogue only while
+ * shots stay in one location; narration carries on only from narration, and a take only from takes
+ * of its own model. A line voiced by no asset with such an input is passed over.
  */
 export function fillSceneTakes(
   definition: AnimaticDefinition,
@@ -32,10 +32,9 @@ export function fillSceneTakes(
   let location: string | undefined;
   for (const shotId of index.durationById.keys()) {
     const here = index.locationById.get(shotId);
-    if (here === undefined || here !== location || index.timeJumpIds.has(shotId)) {
-      scenes.dialogue = [];
-      scenes.narration = [];
-    }
+    const jumps = index.timeJumpIds.has(shotId);
+    if (jumps || here === undefined || here !== location) scenes.dialogue = [];
+    if (jumps) scenes.narration = [];
     location = here;
     const shot = shotById.get(shotId);
     if (!shot || shot.pending) continue;
