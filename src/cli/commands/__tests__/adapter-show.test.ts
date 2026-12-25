@@ -66,7 +66,7 @@ describe("adapter show command", () => {
     // The export name wins even if some other adapter's ref happens to look similar.
     const { stdout } = await runCapture(["adapter", "show", "ggenMinimaxH3R2v"], workspaceDir);
     expect(stdout).not.toContain("adapters match");
-    expect(stdout).toContain("ref     minimax_h3:ref2va/video.generate");
+    expect(stdout).toContain("ref     minimax_h3:ref2va_base/video.generate");
   });
 
   it("names the weights ggen.components lays over a ggen adapter's model", async () => {

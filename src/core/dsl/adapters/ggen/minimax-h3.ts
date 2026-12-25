@@ -43,7 +43,7 @@ const PICTURES = [
 ] as const;
 
 export const ggenMinimaxH3R2i = defineGGenAsset({
-  operation: "minimax_h3:ref2va/video.generate",
+  operation: "minimax_h3:ref2va_base/video.generate",
   formats: { image: "png" },
   description:
     "MiniMax H3 R2I — a still from a prompt plus up to nine reference images, keeping the scene of every reference passed, so never a sheet.",
@@ -125,15 +125,15 @@ export const ggenMinimaxH3R2i = defineGGenAsset({
 });
 
 const TURBO_LORA = {
-  file: "huggingface.co/lightx2v/Minimax-h3-Turbo/minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
-  url: "https://huggingface.co/lightx2v/Minimax-h3-Turbo/resolve/main/minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+  file: "huggingface.co/lightx2v/Minimax-h3-Turbo/minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors",
+  url: "https://huggingface.co/lightx2v/Minimax-h3-Turbo/resolve/main/minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors",
 };
 
 const soundtrackOf = (clip: string) =>
   `Takes \`${clip}\`'s own soundtrack in beside it as an \`<Audio N>\` — pass the same clip. Omitted, the clip goes in as picture alone and spends no ordinal.`;
 
 export const ggenMinimaxH3R2v = defineGGenAsset({
-  operation: "minimax_h3:ref2va/video.generate",
+  operation: "minimax_h3:ref2va_base/video.generate",
   description:
     "MiniMax H3 R2V — a ~≤15s shot from up to nine images, three clips, three audios; pins first/last frame to a panel, lip-syncs the stem.",
   allowedIn: ["reference", "timeline", "shot"],
@@ -263,11 +263,13 @@ export const ggenMinimaxH3R2v = defineGGenAsset({
     sampledSteps: { field: "params.steps", type: "number" },
     sampler: { field: "params.sampler", type: "string", values: ["res_multistep", "euler"] },
     scheduler: { field: "params.scheduler", type: "string", values: ["beta", "simple"] },
+    shift: { field: "params.shift", type: "number" },
   },
   derive: {
     sampledSteps: ({ useTurbo, steps }) => (useTurbo ? 8 : steps),
     sampler: ({ useTurbo }) => (useTurbo ? "euler" : undefined),
     scheduler: ({ useTurbo }) => (useTurbo ? "simple" : undefined),
+    shift: ({ useTurbo }) => (useTurbo ? 6 : undefined),
   },
   components: ({ useTurbo }) =>
     useTurbo ? { diffusionModel: { loras: [TURBO_LORA] } } : undefined,

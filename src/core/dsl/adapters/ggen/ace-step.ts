@@ -20,8 +20,9 @@ export const ggenAceStep = defineGGenAsset({
       field: "params.duration",
       type: "seconds",
       default: 120,
+      grid: { step: 1 },
       description:
-        "Clip length in seconds; follows the shot's duration where one is in scope, and the default stands in on the timeline.",
+        "Clip length in whole seconds, rounded up; follows the shot's duration where one is in scope, and the default stands in on the timeline.",
     },
     seed: { field: "params.seed", type: "seed" },
   },

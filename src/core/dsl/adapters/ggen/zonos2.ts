@@ -8,7 +8,13 @@ export const ggenZonos2 = defineGGenAsset({
   uses: ["audio.speech"],
   guide: "konte/guides/zonos2.md",
   inputs: {
-    referenceAudio: { field: "inputs.audios", type: "audio", list: true, required: true },
+    referenceAudio: {
+      field: "inputs.references",
+      type: "audio",
+      list: true,
+      itemKey: "audio",
+      required: true,
+    },
     script: { field: "inputs.prompt", type: "spokenText", required: true },
     cleanSpeakerBackground: {
       field: "params.cleanSpeakerBackground",

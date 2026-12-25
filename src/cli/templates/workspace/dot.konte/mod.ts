@@ -11650,7 +11650,8 @@ export interface components {
          */
         cfgScale?: number;
         /**
-         * @description Whole seconds; a fraction is dropped.
+         * Format: int64
+         * @description Whole seconds.
          * @default 30
          */
         duration?: number;
@@ -12144,7 +12145,7 @@ export interface components {
     ComponentWithLoras: {
       /** @description Path relative to a `--model-dir`. */
       file?: string;
-      /** @description LoRA adapters applied to this model in order. */
+      /** @description LoRA adapters applied to this model in order, in place of the default ones. Without it, `file` has none. */
       loras?: components["schemas"]["Lora"][];
       /** @description Checked when the file is downloaded from `url`, and against `<file>.ggen.json` beside a local file when that exists. */
       sha256?: string;
@@ -12336,8 +12337,11 @@ export interface components {
         | "krea2/image.generate"
         | "lama/image.inpaint"
         | "ltx2/video.generate"
+        | "ltx2:base/video.generate"
         | "minimax_h3/video.generate"
+        | "minimax_h3:base/video.generate"
         | "minimax_h3:ref2va/video.generate"
+        | "minimax_h3:ref2va_base/video.generate"
         | "minimax_h3_image/image.edit"
         | "minimax_music3/audio.generate"
         | "moge2/image.geometry"
@@ -12640,7 +12644,7 @@ export interface components {
          * @description Voice samples, `references[i]` the voice of speaker i. One without `text` is transcribed.
          * @default []
          */
-        references?: components["schemas"]["Reference"][];
+        references?: components["schemas"]["VoiceReference"][];
       };
       /**
        * @description discriminator enum property added by openapi-typescript
@@ -13119,10 +13123,14 @@ export interface components {
         audio?: "wav" | "ogg";
       };
       inputs: {
-        audios?: components["schemas"]["MediaRef"][];
         /** @description Natural-language description of the voice. */
         instruct?: string;
         prompt: string;
+        /**
+         * @description The voice, without `text`.
+         * @default []
+         */
+        references?: components["schemas"]["VoiceReference"][];
       };
       /**
        * @description discriminator enum property added by openapi-typescript
@@ -13241,7 +13249,9 @@ export interface components {
     JobRequest:
       | components["schemas"]["Krea2ImageGenerateRequest"]
       | components["schemas"]["MinimaxH3VideoGenerateRequest"]
+      | components["schemas"]["MinimaxH3BaseVideoGenerateRequest"]
       | components["schemas"]["MinimaxH3Ref2vaVideoGenerateRequest"]
+      | components["schemas"]["MinimaxH3Ref2vaBaseVideoGenerateRequest"]
       | components["schemas"]["MinimaxH3ImageImageEditRequest"]
       | components["schemas"]["QwenImage21ImageGenerateRequest"]
       | components["schemas"]["QwenImage21ImageEditRequest"]
@@ -13254,6 +13264,7 @@ export interface components {
       | components["schemas"]["Fibo2ImageEditRequest"]
       | components["schemas"]["AnimaImageGenerateRequest"]
       | components["schemas"]["Ltx2VideoGenerateRequest"]
+      | components["schemas"]["Ltx2BaseVideoGenerateRequest"]
       | components["schemas"]["Seedvr2VideoUpscaleRequest"]
       | components["schemas"]["RelayVsrVideoUpscaleRequest"]
       | components["schemas"]["RifeVideoInterpolateRequest"]
@@ -13529,7 +13540,7 @@ export interface components {
        */
       url?: string;
     };
-    Ltx2VideoGenerateRequest: {
+    Ltx2BaseVideoGenerateRequest: {
       components?: {
         /**
          * @default {
@@ -13613,10 +13624,12 @@ export interface components {
        * @description discriminator enum property added by openapi-typescript
        * @enum {string}
        */
-      kind: "ltx2/video.generate";
+      kind: "ltx2:base/video.generate";
       params: {
         /** @default 3 */
         cfgScale?: number;
+        /** @description Seconds; cannot be combined with length. Gives duration × fps frames, rounded to the nearest whole number, then up to 8n + 1. Omitted uses length. */
+        duration?: number;
         /** @description How much noise the sampler adds at each step. Only ddim_trailing, dpm++2s_a, er_sde, euler_a, euler_ge, res_2s, res_multistep and tcd use it, and er_sde adds either none at 0 or all of it. Omitted uses 1 for dpm++2s_a, er_sde and euler_a, and 0 for the others. */
         eta?: number;
         /** @default 24 */
@@ -13682,6 +13695,144 @@ export interface components {
         steps?: number;
       };
     };
+    Ltx2VideoGenerateRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/Lightricks/LTX-2.5/vae/ltx-2.5-audio-vae-bf16.safetensors",
+         *       "sha256": "c52733d37f6a7fb7949c3dc0fb468c6cb2169e4d836983a73babb9f0d54837a5",
+         *       "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-audio-vae-bf16.safetensors"
+         *     }
+         */
+        audioVae?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Lightricks/LTX-2.5/diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+         *       "sha256": "c4279eeff115cbeaca494bd2183e7d768c38fe85a184dc6afbb7159157c44334",
+         *       "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors"
+         *     }
+         */
+        diffusionModel?: components["schemas"]["ComponentWithLoras"];
+        embeddingsConnectors?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Lightricks/LTX-2.5/text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+         *       "sha256": "6ce688a0aa98a5fa36a9f1e6c3f42152a498cc2b53ee8c15674c64244f91487f",
+         *       "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors"
+         *     }
+         */
+        llm?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Lightricks/LTX-2.5/vae/ltx-2.5-video-vae-conv-bf16.safetensors",
+         *       "sha256": "685b06ee3d9b2039647698fc4ea33175112462fc374e2777312c907897dfce8d",
+         *       "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-video-vae-conv-bf16.safetensors"
+         *     }
+         */
+        vae?: components["schemas"]["Component"];
+      };
+      /** @description Output formats: one key, the first by default. */
+      formats?:
+        | {
+            /**
+             * @default webm
+             * @enum {string}
+             */
+            video?: "webm";
+          }
+        | {
+            /**
+             * @default png
+             * @enum {string}
+             */
+            images: "png";
+          }
+        | {
+            /** @description The 0-based frame to return. */
+            frame: number;
+            /**
+             * @default png
+             * @enum {string}
+             */
+            image: "png";
+          }
+        | {
+            /**
+             * @default wav
+             * @enum {string}
+             */
+            audio: "wav" | "ogg";
+          };
+      inputs: {
+        height: number;
+        /**
+         * @description The first frame, then optionally the last frame.
+         * @default []
+         */
+        images?: components["schemas"]["MediaRef"][];
+        /** @default  */
+        negativePrompt?: string;
+        prompt: string;
+        width: number;
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "ltx2/video.generate";
+      params: {
+        /** @default 1 */
+        cfgScale?: number;
+        /** @description Seconds; cannot be combined with length. Gives duration × fps frames, rounded to the nearest whole number, then up to 8n + 1. Omitted uses length. */
+        duration?: number;
+        /** @description How much noise the sampler adds at each step. Only ddim_trailing, dpm++2s_a, er_sde, euler_a, euler_ge, res_2s, res_multistep and tcd use it, and er_sde adds either none at 0 or all of it. Omitted uses 1 for dpm++2s_a, er_sde and euler_a, and 0 for the others. */
+        eta?: number;
+        /** @default 24 */
+        fps?: number;
+        /**
+         * @description How closely the output keeps the frames in inputs.images.
+         * @default 0.75
+         */
+        imageStrength?: number;
+        /**
+         * @description Frame count. Must be 8n + 1.
+         * @default 121
+         */
+        length?: number;
+        /**
+         * @default euler
+         * @enum {string}
+         */
+        sampler?:
+          | "euler"
+          | "euler_a"
+          | "heun"
+          | "dpm2"
+          | "dpm++2s_a"
+          | "dpm++2m"
+          | "dpm++2mv2"
+          | "ipndm"
+          | "ipndm_v"
+          | "lcm"
+          | "ddim_trailing"
+          | "tcd"
+          | "res_multistep"
+          | "res_2s"
+          | "er_sde"
+          | "euler_cfg_pp"
+          | "euler_ge"
+          | "lms";
+        /**
+         * @default ltx2
+         * @enum {string}
+         */
+        scheduler?: "ltx2";
+        /** Format: int64 */
+        seed?: number;
+        /** @default 8 */
+        steps?: number;
+      };
+    };
     MediaRef:
       | {
           upload: components["schemas"]["UploadId"];
@@ -13690,6 +13841,156 @@ export interface components {
           /** @description File read by `ggen session` at submission. Relative to the session's current directory. Rejected over HTTP. */
           path: string;
         };
+    MinimaxH3BaseVideoGenerateRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/MiniMax-H3/vae/minimax_h3_audio_vae_fp32.safetensors",
+         *       "sha256": "8e505d95dd1561d47abd43d4238fd40d9bb1ae9e147ed0a4cba778d76ae4db48",
+         *       "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors"
+         *     }
+         */
+        audioVae?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/MiniMax-H3/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+         *       "sha256": "e889202c41dafb67b10d67b97f0d8541508036a6090af23425a5c2615d03c47a",
+         *       "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors"
+         *     }
+         */
+        diffusionModel?: components["schemas"]["ComponentWithLoras"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/leejet/MiniMax-H3-GGUF/qwen3vl_32b_minimax_h3-Q4_K_M.gguf",
+         *       "sha256": "11e6efe70a57ce7f4838c47bdbd1a1c4b8ce10e2b7747f1b065990b70f4b05fc",
+         *       "url": "https://huggingface.co/leejet/MiniMax-H3-GGUF/resolve/main/qwen3vl_32b_minimax_h3-Q4_K_M.gguf"
+         *     }
+         */
+        llm?: components["schemas"]["ComponentWithLoras"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/MiniMax-H3/vae/minimax_h3_video_vae_int8_convrot.safetensors",
+         *       "sha256": "52a2c8c73583c86e4f41cdcce3a6ad0ea562987bc0bf3d60a0cef5f5c8e60c0e",
+         *       "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors"
+         *     }
+         */
+        vae?: components["schemas"]["Component"];
+      };
+      /** @description Output formats: one key, the first by default. */
+      formats?:
+        | {
+            /**
+             * @default webm
+             * @enum {string}
+             */
+            video?: "webm";
+          }
+        | {
+            /**
+             * @default png
+             * @enum {string}
+             */
+            images: "png";
+          }
+        | {
+            /** @description The 0-based frame to return. */
+            frame: number;
+            /**
+             * @default png
+             * @enum {string}
+             */
+            image: "png";
+          }
+        | {
+            /**
+             * @default wav
+             * @enum {string}
+             */
+            audio: "wav" | "ogg";
+          };
+      inputs: {
+        height: number;
+        /**
+         * @description The first frame, then optionally the last frame.
+         * @default []
+         */
+        images?: components["schemas"]["MediaRef"][];
+        prompt: string;
+        width: number;
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "minimax_h3:base/video.generate";
+      params: {
+        /** @default 1 */
+        cfgScale?: number;
+        /** @description Seconds; cannot be combined with length. Gives duration × fps frames, rounded to the nearest whole number, then up to 17n + 5. Omitted uses length. */
+        duration?: number;
+        /** @description How much noise the sampler adds at each step. Only ddim_trailing, dpm++2s_a, er_sde, euler_a, euler_ge, res_2s, res_multistep and tcd use it, and er_sde adds either none at 0 or all of it. Omitted uses 1 for dpm++2s_a, er_sde and euler_a, and 0 for the others. */
+        eta?: number;
+        /** @default 24 */
+        fps?: number;
+        /**
+         * @description Frame count. Must be 17n + 5.
+         * @default 124
+         */
+        length?: number;
+        /**
+         * @default res_multistep
+         * @enum {string}
+         */
+        sampler?:
+          | "euler"
+          | "euler_a"
+          | "heun"
+          | "dpm2"
+          | "dpm++2s_a"
+          | "dpm++2m"
+          | "dpm++2mv2"
+          | "ipndm"
+          | "ipndm_v"
+          | "lcm"
+          | "ddim_trailing"
+          | "tcd"
+          | "res_multistep"
+          | "res_2s"
+          | "er_sde"
+          | "euler_cfg_pp"
+          | "euler_ge"
+          | "lms";
+        /**
+         * @default beta
+         * @enum {string}
+         */
+        scheduler?:
+          | "discrete"
+          | "karras"
+          | "exponential"
+          | "sgm_uniform"
+          | "simple"
+          | "smoothstep"
+          | "kl_optimal"
+          | "lcm"
+          | "bong_tangent"
+          | "ltx2"
+          | "logit_normal"
+          | "flux2"
+          | "flux"
+          | "beta"
+          | "llada_image";
+        /** Format: int64 */
+        seed?: number;
+        /**
+         * @description The flux, flux2, llada_image, logit_normal and ltx2 schedulers ignore it.
+         * @default 12
+         */
+        shift?: number;
+        /** @default 20 */
+        steps?: number;
+      };
+    };
     MinimaxH3ImageImageEditRequest: {
       components?: {
         /**
@@ -13755,7 +14056,7 @@ export interface components {
         steps?: number;
       };
     };
-    MinimaxH3Ref2vaVideoGenerateRequest: {
+    MinimaxH3Ref2vaBaseVideoGenerateRequest: {
       components?: {
         /**
          * @default {
@@ -13841,15 +14142,20 @@ export interface components {
        * @description discriminator enum property added by openapi-typescript
        * @enum {string}
        */
-      kind: "minimax_h3:ref2va/video.generate";
+      kind: "minimax_h3:ref2va_base/video.generate";
       params: {
         /** @default 1 */
         cfgScale?: number;
+        /** @description Seconds; cannot be combined with length. Gives duration × fps frames, rounded to the nearest whole number, then up to 17n + 5. Omitted uses length. */
+        duration?: number;
         /** @description How much noise the sampler adds at each step. Only ddim_trailing, dpm++2s_a, er_sde, euler_a, euler_ge, res_2s, res_multistep and tcd use it, and er_sde adds either none at 0 or all of it. Omitted uses 1 for dpm++2s_a, er_sde and euler_a, and 0 for the others. */
         eta?: number;
         /** @default 24 */
         fps?: number;
-        /** @default 5 */
+        /**
+         * @description Frame count. Must be 17n + 5.
+         * @default 124
+         */
         length?: number;
         /**
          * @default match
@@ -13901,7 +14207,179 @@ export interface components {
           | "llada_image";
         /** Format: int64 */
         seed?: number;
+        /**
+         * @description The flux, flux2, llada_image, logit_normal and ltx2 schedulers ignore it.
+         * @default 12
+         */
+        shift?: number;
         /** @default 20 */
+        steps?: number;
+      };
+    };
+    MinimaxH3Ref2vaVideoGenerateRequest: {
+      components?: {
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/MiniMax-H3/vae/minimax_h3_audio_vae_fp32.safetensors",
+         *       "sha256": "8e505d95dd1561d47abd43d4238fd40d9bb1ae9e147ed0a4cba778d76ae4db48",
+         *       "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors"
+         *     }
+         */
+        audioVae?: components["schemas"]["Component"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/MiniMax-H3/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+         *       "loras": [
+         *         {
+         *           "file": "huggingface.co/lightx2v/Minimax-h3-Turbo/minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors",
+         *           "sha256": "e56863a7524e0300729cbb7b64cc8b548d90698c1abbf7d83898b0122fbe1e81",
+         *           "url": "https://huggingface.co/lightx2v/Minimax-h3-Turbo/resolve/main/minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors"
+         *         }
+         *       ],
+         *       "sha256": "9255f52b6677845ad238f20dfaafa94727053694127ab7f255c048f0f9365779",
+         *       "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors"
+         *     }
+         */
+        diffusionModel?: components["schemas"]["ComponentWithLoras"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/leejet/MiniMax-H3-GGUF/qwen3vl_32b_minimax_h3-Q4_K_M.gguf",
+         *       "sha256": "11e6efe70a57ce7f4838c47bdbd1a1c4b8ce10e2b7747f1b065990b70f4b05fc",
+         *       "url": "https://huggingface.co/leejet/MiniMax-H3-GGUF/resolve/main/qwen3vl_32b_minimax_h3-Q4_K_M.gguf"
+         *     }
+         */
+        llm?: components["schemas"]["ComponentWithLoras"];
+        /**
+         * @default {
+         *       "file": "huggingface.co/Comfy-Org/MiniMax-H3/vae/minimax_h3_video_vae_int8_convrot.safetensors",
+         *       "sha256": "52a2c8c73583c86e4f41cdcce3a6ad0ea562987bc0bf3d60a0cef5f5c8e60c0e",
+         *       "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors"
+         *     }
+         */
+        vae?: components["schemas"]["Component"];
+      };
+      /** @description Output formats: one key, the first by default. */
+      formats?:
+        | {
+            /**
+             * @default webm
+             * @enum {string}
+             */
+            video?: "webm";
+          }
+        | {
+            /**
+             * @default png
+             * @enum {string}
+             */
+            images: "png";
+          }
+        | {
+            /** @description The 0-based frame to return. */
+            frame: number;
+            /**
+             * @default png
+             * @enum {string}
+             */
+            image: "png";
+          }
+        | {
+            /**
+             * @default wav
+             * @enum {string}
+             */
+            audio: "wav" | "ogg";
+          };
+      inputs: {
+        /** @default [] */
+        audios?: components["schemas"]["MediaRef"][];
+        /** @default [] */
+        guideAudios?: components["schemas"]["GuideMedia"][];
+        /** @default [] */
+        guideImages?: components["schemas"]["GuideMedia"][];
+        height: number;
+        /** @default [] */
+        images?: components["schemas"]["MediaRef"][];
+        prompt: string;
+        /** @default [] */
+        videos?: components["schemas"]["VideoInput"][];
+        width: number;
+      };
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "minimax_h3:ref2va/video.generate";
+      params: {
+        /** @default 1 */
+        cfgScale?: number;
+        /** @description Seconds; cannot be combined with length. Gives duration × fps frames, rounded to the nearest whole number, then up to 17n + 5. Omitted uses length. */
+        duration?: number;
+        /** @description How much noise the sampler adds at each step. Only ddim_trailing, dpm++2s_a, er_sde, euler_a, euler_ge, res_2s, res_multistep and tcd use it, and er_sde adds either none at 0 or all of it. Omitted uses 1 for dpm++2s_a, er_sde and euler_a, and 0 for the others. */
+        eta?: number;
+        /** @default 24 */
+        fps?: number;
+        /**
+         * @description Frame count. Must be 17n + 5.
+         * @default 124
+         */
+        length?: number;
+        /**
+         * @default match
+         * @enum {string}
+         */
+        refImageSize?: "match" | "max";
+        /**
+         * @default euler
+         * @enum {string}
+         */
+        sampler?:
+          | "euler"
+          | "euler_a"
+          | "heun"
+          | "dpm2"
+          | "dpm++2s_a"
+          | "dpm++2m"
+          | "dpm++2mv2"
+          | "ipndm"
+          | "ipndm_v"
+          | "lcm"
+          | "ddim_trailing"
+          | "tcd"
+          | "res_multistep"
+          | "res_2s"
+          | "er_sde"
+          | "euler_cfg_pp"
+          | "euler_ge"
+          | "lms";
+        /**
+         * @default simple
+         * @enum {string}
+         */
+        scheduler?:
+          | "discrete"
+          | "karras"
+          | "exponential"
+          | "sgm_uniform"
+          | "simple"
+          | "smoothstep"
+          | "kl_optimal"
+          | "lcm"
+          | "bong_tangent"
+          | "ltx2"
+          | "logit_normal"
+          | "flux2"
+          | "flux"
+          | "beta"
+          | "llada_image";
+        /** Format: int64 */
+        seed?: number;
+        /**
+         * @description The flux, flux2, llada_image, logit_normal and ltx2 schedulers ignore it.
+         * @default 6
+         */
+        shift?: number;
+        /** @default 8 */
         steps?: number;
       };
     };
@@ -13918,6 +14396,13 @@ export interface components {
         /**
          * @default {
          *       "file": "huggingface.co/Comfy-Org/MiniMax-H3/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+         *       "loras": [
+         *         {
+         *           "file": "huggingface.co/lightx2v/Minimax-h3-Turbo/minimax_h3_fl2v_turbo_8step_v1.2_768p_comfyui_bf16.safetensors",
+         *           "sha256": "2d8e2235c2f24c44507ab762f7b48e6f80dcd6cca3d304b9eb80212be2d93fd2",
+         *           "url": "https://huggingface.co/lightx2v/Minimax-h3-Turbo/resolve/main/minimax_h3_fl2v_turbo_8step_v1.2_768p_comfyui_bf16.safetensors"
+         *         }
+         *       ],
          *       "sha256": "e889202c41dafb67b10d67b97f0d8541508036a6090af23425a5c2615d03c47a",
          *       "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors"
          *     }
@@ -13990,14 +14475,19 @@ export interface components {
       params: {
         /** @default 1 */
         cfgScale?: number;
+        /** @description Seconds; cannot be combined with length. Gives duration × fps frames, rounded to the nearest whole number, then up to 17n + 5. Omitted uses length. */
+        duration?: number;
         /** @description How much noise the sampler adds at each step. Only ddim_trailing, dpm++2s_a, er_sde, euler_a, euler_ge, res_2s, res_multistep and tcd use it, and er_sde adds either none at 0 or all of it. Omitted uses 1 for dpm++2s_a, er_sde and euler_a, and 0 for the others. */
         eta?: number;
         /** @default 24 */
         fps?: number;
-        /** @default 5 */
+        /**
+         * @description Frame count. Must be 17n + 5.
+         * @default 124
+         */
         length?: number;
         /**
-         * @default res_multistep
+         * @default euler
          * @enum {string}
          */
         sampler?:
@@ -14020,7 +14510,7 @@ export interface components {
           | "euler_ge"
           | "lms";
         /**
-         * @default beta
+         * @default simple
          * @enum {string}
          */
         scheduler?:
@@ -14041,7 +14531,12 @@ export interface components {
           | "llada_image";
         /** Format: int64 */
         seed?: number;
-        /** @default 20 */
+        /**
+         * @description The flux, flux2, llada_image, logit_normal and ltx2 schedulers ignore it.
+         * @default 6
+         */
+        shift?: number;
+        /** @default 8 */
         steps?: number;
       };
     };
@@ -14178,10 +14673,10 @@ export interface components {
         /** @default 1.7 */
         cfgScale?: number;
         /**
-         * @description Generation budget in seconds; the song can end earlier.
+         * @description Seconds; the song can end earlier.
          * @default 20
          */
-        duration?: number;
+        maxDuration?: number;
         /** Format: int64 */
         seed?: number;
         /** @default 30 */
@@ -14665,9 +15160,9 @@ export interface components {
         audio?: "wav" | "ogg";
       };
       inputs: {
-        audios: components["schemas"]["MediaRef"][];
         prompt: string;
-        referenceText?: string;
+        /** @description The voice. Without `text`, it is transcribed. */
+        references: components["schemas"]["VoiceReference"][];
       };
       /**
        * @description discriminator enum property added by openapi-typescript
@@ -15121,11 +15616,6 @@ export interface components {
        */
       kind: "realesrgan/image.upscale";
       params: Record<string, unknown>;
-    };
-    Reference: {
-      audio: components["schemas"]["MediaRef"];
-      /** @description What `audio` says, without speaker tags. */
-      text?: string;
     };
     RelayVsrVideoUpscaleRequest: {
       components?: {
@@ -16506,6 +16996,11 @@ export interface components {
       kind: "voice_isolator/audio.enhance";
       params: Record<string, unknown>;
     };
+    VoiceReference: {
+      audio: components["schemas"]["MediaRef"];
+      /** @description What `audio` says, without speaker tags. */
+      text?: string;
+    };
     Voxcpm2AudioSpeechRequest: {
       components?: {
         /**
@@ -16526,12 +17021,14 @@ export interface components {
         audio?: "wav" | "ogg";
       };
       inputs: {
-        audios?: components["schemas"]["MediaRef"][];
         /** @description Natural-language description of the voice. */
         instruct?: string;
         prompt: string;
-        /** @description Transcript of inputs.audios. */
-        referenceText?: string;
+        /**
+         * @description The voice. With `text`, the speech continues the recording.
+         * @default []
+         */
+        references?: components["schemas"]["VoiceReference"][];
       };
       /**
        * @description discriminator enum property added by openapi-typescript
@@ -16632,7 +17129,10 @@ export interface components {
         cfgScale?: number;
         /** @description Guidance of the lyrics apart from the style. Omitted uses cfgScale. */
         lyricsCfgScale?: number;
-        /** @default 360 */
+        /**
+         * @description Seconds. A longer song is cut after it is generated, so a lower value does not shorten the job.
+         * @default 360
+         */
         maxDuration?: number;
         /**
          * @default full
@@ -16790,8 +17290,9 @@ export interface components {
         audio?: "wav" | "ogg";
       };
       inputs: {
-        audios: components["schemas"]["MediaRef"][];
         prompt: string;
+        /** @description The voice, without `text`. */
+        references: components["schemas"]["VoiceReference"][];
       };
       /**
        * @description discriminator enum property added by openapi-typescript
@@ -16873,8 +17374,12 @@ export interface components {
         audio?: "wav" | "ogg";
       };
       inputs: {
-        audios?: components["schemas"]["MediaRef"][];
         prompt: string;
+        /**
+         * @description The voice, without `text`.
+         * @default []
+         */
+        references?: components["schemas"]["VoiceReference"][];
       };
       /**
        * @description discriminator enum property added by openapi-typescript
@@ -17289,6 +17794,23 @@ export interface GGenKinds {
       };
     };
   };
+  "ltx2:base/video.generate": {
+    request: S$1["Ltx2BaseVideoGenerateRequest"];
+    outputs: {
+      video: GGenVideo;
+    };
+    formatOutputs: {
+      Frames: {
+        frames: GGenImages;
+      };
+      Frame: {
+        image: GGenImage;
+      };
+      Audio: {
+        audio: GGenAudio;
+      };
+    };
+  };
   "minimax_h3/video.generate": {
     request: S$1["MinimaxH3VideoGenerateRequest"];
     outputs: {
@@ -17306,8 +17828,42 @@ export interface GGenKinds {
       };
     };
   };
+  "minimax_h3:base/video.generate": {
+    request: S$1["MinimaxH3BaseVideoGenerateRequest"];
+    outputs: {
+      video: GGenVideo;
+    };
+    formatOutputs: {
+      Frames: {
+        frames: GGenImages;
+      };
+      Frame: {
+        image: GGenImage;
+      };
+      Audio: {
+        audio: GGenAudio;
+      };
+    };
+  };
   "minimax_h3:ref2va/video.generate": {
     request: S$1["MinimaxH3Ref2vaVideoGenerateRequest"];
+    outputs: {
+      video: GGenVideo;
+    };
+    formatOutputs: {
+      Frames: {
+        frames: GGenImages;
+      };
+      Frame: {
+        image: GGenImage;
+      };
+      Audio: {
+        audio: GGenAudio;
+      };
+    };
+  };
+  "minimax_h3:ref2va_base/video.generate": {
+    request: S$1["MinimaxH3Ref2vaBaseVideoGenerateRequest"];
     outputs: {
       video: GGenVideo;
     };
@@ -21610,7 +22166,10 @@ export declare const adapters: {
           readonly field: "params.duration";
           readonly type: "seconds";
           readonly default: 120;
-          readonly description: "Clip length in seconds; follows the shot's duration where one is in scope, and the default stands in on the timeline.";
+          readonly grid: {
+            readonly step: 1;
+          };
+          readonly description: "Clip length in whole seconds, rounded up; follows the shot's duration where one is in scope, and the default stands in on the timeline.";
         };
         readonly seed: {
           readonly field: "params.seed";
@@ -22218,8 +22777,12 @@ export declare const adapters: {
           readonly type: "string";
           readonly values: readonly ["beta", "simple"];
         };
+        readonly shift: {
+          readonly field: "params.shift";
+          readonly type: "number";
+        };
       },
-      "sampler" | "scheduler" | "sampledSteps"
+      "shift" | "sampler" | "scheduler" | "sampledSteps"
     >,
     "video"
   >;
@@ -22471,9 +23034,10 @@ export declare const adapters: {
     GGenCallOptions<
       {
         readonly referenceAudio: {
-          readonly field: "inputs.audios";
+          readonly field: "inputs.references";
           readonly type: "audio";
           readonly list: true;
+          readonly itemKey: "audio";
           readonly required: true;
         };
         readonly script: {
