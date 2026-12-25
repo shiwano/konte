@@ -113,12 +113,26 @@ function settledCompositions(
   ];
 }
 
+function isShotStage(target: string): target is ShotStage {
+  return target === "video" || target === "animatic";
+}
+
 function shotScope(target: string): { stage: ShotStage; shotId: string } | null {
   try {
     const scope = parseReelScope(target);
     return scope.shotId ? { stage: scope.stage, shotId: scope.shotId } : null;
   } catch {
     return null;
+  }
+}
+
+function sweepsNoVideo(manager: StateManager, target: string): boolean {
+  try {
+    resolveProbeTargets(manager, [target], { mediaKinds: ["video"] });
+    return false;
+  } catch (err) {
+    if (!(err instanceof KonteError) || err.code !== "VARIANT_NOT_FOUND") throw err;
+    return true;
   }
 }
 
@@ -129,16 +143,21 @@ export function shotScopeComposition(
   target: string,
 ): string | null {
   const scope = shotScope(target);
-  if (!scope) return null;
-  try {
-    resolveProbeTargets(manager, [target], { mediaKinds: ["video"] });
-    return null;
-  } catch (err) {
-    if (!(err instanceof KonteError) || err.code !== "VARIANT_NOT_FOUND") throw err;
-  }
+  if (!scope || !sweepsNoVideo(manager, target)) return null;
   const stage = stages[scope.stage];
   if (!stage || !shotById(stage.shots, scope.shotId)?.shotFn) return null;
   return formatCompositionAddress(scope.stage, scope.shotId);
+}
+
+function stageCompositionsError(stages: ShotStages, target: string): KonteError | null {
+  if (!isShotStage(target)) return null;
+  const compositions = listCompositionAddresses(compositionStage(stages, target));
+  if (compositions.length === 0) return null;
+  return new KonteError(
+    "VARIANT_NOT_FOUND",
+    `No video variant to probe under scope "${target}"; probe its shots' compositions`,
+    [`  konte probe motion ${compositions.join(" ")}`],
+  );
 }
 
 // The shot a timeline moment falls in, and the moment on that shot's own clock.
@@ -227,7 +246,8 @@ steps line: those shots side by side on one sheet is probe contact-sheet.
 
 A composition address (<stage>:shot.<id>#composition) draws that shot as its live definition
 renders it, clips included — the read for an <Animate> move's speed, easing and continuity. A scope never sweeps one in,
-bar a single shot's scope with no video take, which draws that shot's composition. A composition has no decoded profile: no
+bar a single shot's scope with no video take, which draws that shot's composition; a stage with no
+video take is refused with the command that probes its compositions. A composition has no decoded profile: no
 warnings, no motion peak (a window needs --at), and --fps is rejected.
 
 The overlay address (<stage>:timeline#overlay) takes --at in timeline seconds: it draws the
@@ -324,10 +344,19 @@ Examples:
         compositions.length > 0
           ? (opened ?? (await openCompositionStages(requireVideoRoot()))).stages
           : null;
-      const probed = await openProbeTargets(
-        targets.filter((t) => !drawn(t)),
-        { mediaKinds: ["video"], definitions: compositions.length > 0 },
-      );
+      const swept = targets.filter((t) => !drawn(t));
+      const openSwept = () =>
+        openProbeTargets(swept, { mediaKinds: ["video"], definitions: compositions.length > 0 });
+      const probed = await openSwept().catch(async (err: unknown) => {
+        if (!(err instanceof KonteError) || err.code !== "VARIANT_NOT_FOUND") throw err;
+        if (!swept.some(isShotStage)) throw err;
+        // Opening the stages syncs `file` takes, which can change which target fails.
+        const session = opened ?? (await openCompositionStages(requireVideoRoot()));
+        const failed = swept.find((t) => sweepsNoVideo(session.manager, t));
+        const guided = failed && stageCompositionsError(session.stages, failed);
+        if (guided) throw guided;
+        return openSwept();
+      });
       const { videoRoot } = probed;
       const manager = reviewManager ?? probed.manager;
       const multi = opts.needsReview || probed.multi || targets.length > 1;

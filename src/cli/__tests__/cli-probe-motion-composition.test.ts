@@ -276,6 +276,68 @@ describe("probe motion on a composition", () => {
     expect(stdout).toMatch(/video:shot\.02#composition {3}.*video:shot\.02\.clip/);
   });
 
+  it("names the compositions under a stage with no video take", async () => {
+    const projectDir = await setupGraphicPiece(`<Composition><div>pour</div></Composition>`);
+
+    const { stderr } = await runCapture(["probe", "motion", "video"], projectDir);
+
+    expect(stderr).toContain("VARIANT_NOT_FOUND");
+    expect(stderr).toContain(
+      "konte probe motion video:shot.01#composition video:shot.02#composition",
+    );
+    expect(captured).toEqual([]);
+  });
+
+  it("leaves an undeveloped shot out of the compositions it names", async () => {
+    const projectDir = await setupGraphicPiece(`<Composition><div>pour</div></Composition>`);
+    const file = path.join(projectDir, "video.tsx");
+    const source = await fs.readFile(file, "utf8");
+    await fs.writeFile(
+      file,
+      source.replace(/\.nextGraphicShot\("02".*\),\n/, '.nextPendingShot("02"),\n'),
+    );
+
+    const { stderr } = await runCapture(["probe", "motion", "video"], projectDir);
+
+    expect(stderr).toContain("konte probe motion video:shot.01#composition");
+    expect(stderr).not.toContain("video:shot.02");
+  });
+
+  it("sweeps a stage whose only video is a file take not yet synced", async () => {
+    const projectDir = await setupGraphicPiece(
+      `<Composition><Video src={asset("clip", adapters.videoFile, { path: "assets/files/clip.mp4" })} /></Composition>`,
+    );
+
+    const { stdout } = await run(["probe", "motion", "video"], projectDir);
+
+    expect(stdout).toContain("# video:shot.02.clip");
+  });
+
+  it("reports the address still unresolved once a file take syncs", async () => {
+    const projectDir = await setupGraphicPiece(
+      `<Composition><Video src={asset("clip", adapters.videoFile, { path: "assets/files/clip.mp4" })} /></Composition>`,
+    );
+
+    const { stderr } = await runCapture(
+      ["probe", "motion", "video", "video:shot.01.missing"],
+      projectDir,
+    );
+
+    expect(stderr).toContain('No ready variant for "video:shot.01.missing"');
+  });
+
+  it("reports the unresolved address ahead of a stage with no video take", async () => {
+    const projectDir = await setupGraphicPiece(`<Composition><div>pour</div></Composition>`);
+
+    const { stderr } = await runCapture(
+      ["probe", "motion", "video:shot.01.missing", "video"],
+      projectDir,
+    );
+
+    expect(stderr).toContain('No ready variant for "video:shot.01.missing"');
+    expect(stderr).not.toContain("#composition");
+  });
+
   it("refuses a shot drawing a layer no take resolves and names the generate", async () => {
     const projectDir = await setup();
     layers.check = true;
