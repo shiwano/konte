@@ -15,9 +15,9 @@ import type { CheckResult, DoctorVideo } from "./types.js";
 // reduced scope, so the thinner output never reads as a clean bill of health for a video.
 export function reducedScopeCheck(
   selection: VideoSelection | undefined,
-  allVideos: boolean | undefined,
+  hasVideos: boolean,
 ): CheckResult {
-  if (allVideos) {
+  if (!hasVideos) {
     return {
       name: "video scope",
       status: "WARN",

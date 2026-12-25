@@ -319,7 +319,8 @@ describe("doctor command (no video selected)", () => {
 
     const scope = byName("video scope");
     expect(scope?.status).toBe("WARN");
-    expect(scope?.message).toContain("no video selected");
+    expect(scope?.message).toContain('Run "konte video new <name>"');
+    expect(scope?.message).not.toContain("konte video use");
     // The survey ran: FAL is unreachable in the test env but downgraded to advisory WARN.
     expect(byName("FAL connection")?.status).toBe("WARN");
     // No video-scoped checks leaked in.
@@ -332,6 +333,19 @@ describe("doctor command (no video selected)", () => {
     expect(backends?.message).toContain("[ggen] configured");
     // Never gates the exit code.
     expect(checks.filter((check) => check.status === "FAIL")).toEqual([]);
+  });
+
+  it("points at `video use` when the workspace has a video to select", async () => {
+    const workspace = path.join(ctx.dir, "unselected-ws");
+    await fs.mkdir(workspace, { recursive: true });
+    await run(["workspace", "new"], workspace);
+    await run(["video", "new", "opening", "--template", "blank"], workspace);
+    await fs.rm(path.join(workspace, ".konte", "current-video"));
+
+    const scope = (await doctorChecks(workspace)).find((check) => check.name === "video scope");
+    expect(scope?.status).toBe("WARN");
+    expect(scope?.message).toContain("no video selected");
+    expect(scope?.message).toContain('Run "konte video use <name>"');
   });
 
   it("type-checks adapters/ when no video is selected", async () => {

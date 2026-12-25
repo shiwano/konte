@@ -123,7 +123,10 @@ Examples:
           ),
         );
       }
-      if (targets.length === 0) checks.push(reducedScopeCheck(selection, opts.allVideos));
+      if (targets.length === 0) {
+        const hasVideos = (await listVideos(workspaceRoot)).length > 0;
+        checks.push(reducedScopeCheck(selection, hasVideos));
+      }
 
       checks.push(...(await runBackendChecks(workspaceRoot, targets, usedKinds, false, defs)));
 
