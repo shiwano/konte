@@ -22174,7 +22174,7 @@ export declare const adapters: {
           readonly field: "params.length";
           readonly type: "frames";
           readonly clock: 24;
-          readonly default: 120;
+          readonly default: 124;
           readonly grid: {
             readonly step: 17;
             readonly offset: 5;

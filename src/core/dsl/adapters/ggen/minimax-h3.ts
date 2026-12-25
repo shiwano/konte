@@ -233,7 +233,7 @@ export const ggenMinimaxH3R2v = defineGGenAsset({
       field: "params.length",
       type: "frames",
       clock: 24,
-      default: 120,
+      default: 124,
       grid: { step: 17, offset: 5 },
       max: 362,
       description:
