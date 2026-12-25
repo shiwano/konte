@@ -3,6 +3,7 @@ import { falNanoBanana2, falNanoBanana2Edit } from "./fal/nano-banana-2.js";
 import { falSeedance25 } from "./fal/seedance-2-5.js";
 import { markBuiltInGGenAdapters } from "../ggen-asset.js";
 import { ggenAceStep } from "./ggen/ace-step.js";
+import { ggenBirefnetMatte } from "./ggen/birefnet.js";
 import { ggenDrama3 } from "./ggen/drama3.js";
 import { ggenKrea2 } from "./ggen/krea2.js";
 import { ggenMinimaxH3ImageEdit } from "./ggen/minimax-h3-image.js";
@@ -17,6 +18,7 @@ import { ggenZonos2 } from "./ggen/zonos2.js";
 
 export const modelAdapters = {
   ggenAceStep,
+  ggenBirefnetMatte,
   ggenDrama3,
   ggenKrea2,
   ggenMinimaxH3ImageEdit,

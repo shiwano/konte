@@ -22180,6 +22180,20 @@ export declare const adapters: {
     >,
     "audio"
   >;
+  ggenBirefnetMatte: AssetAdapter<
+    GGenCallOptions<
+      {
+        readonly image: {
+          readonly field: "inputs.images";
+          readonly type: "image";
+          readonly list: true;
+          readonly required: true;
+        };
+      },
+      never
+    >,
+    "image"
+  >;
   ggenDrama3: AssetAdapter<
     GGenCallOptions<
       {

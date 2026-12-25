@@ -445,6 +445,7 @@ const DEV_JOURNEYS = [
 const ADAPTER_BUDGETS: Record<string, number> = {
   imageKrea2TurboT2i: 250,
   ggenAceStep: 450,
+  ggenBirefnetMatte: 350,
   ggenDrama3: 650,
   ggenKrea2: 250,
   ggenMinimaxH3ImageEdit: 2_800,
