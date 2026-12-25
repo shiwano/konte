@@ -34,6 +34,9 @@ import { adapterGuides, GUIDE_SPECIFIER_PREFIX } from "../src/core/dsl/adapter.j
 // LANGUAGE — one journey per `policy.lang` with a notation reference: the file
 // a piece in that language reads on top of whichever form's chain it follows.
 //
+// CONFIG — config-guide, read on top of whichever form's chain it follows, by a workspace whose
+// backends need setting up. ggen on a local GPU large enough never opens it.
+//
 // DEV — what an agent working *on* konte loads, charged this repo's own
 // `AGENTS.md`. One journey per kind of maintenance task, so the guides a task
 // really opens together are budgeted together. Every dev skill must belong to
@@ -48,6 +51,7 @@ import { adapterGuides, GUIDE_SPECIFIER_PREFIX } from "../src/core/dsl/adapter.j
 // passed. A cut is logged the same way and drops that journey's older entries.
 //
 // Budget log:
+// - config (new, 2,400): setting up the backends a piece needs.
 // - adaptation 36,700 → 36,750, persuasion 35,950 → 36,000: `panel-unposed` — a character no figure
 //   stands in for, declared `figure: false`.
 // - adaptation 36,450 → 36,700, persuasion 35,700 → 35,950: a keyframe drawn over a layout with its
@@ -485,9 +489,23 @@ const LANGUAGE_JOURNEYS = [
   },
 ];
 
+const CONFIG_JOURNEYS = [
+  {
+    name: "config",
+    budget: 2_400,
+    files: [`${SKILLS}/config-guide/SKILL.md`],
+  },
+];
+
 // Shipped last on purpose: it is the family that reaches users, so it is the
 // block still on screen when the check finishes.
-const JOURNEYS = [...DEV_JOURNEYS, ...ADAPTER_JOURNEYS, ...LANGUAGE_JOURNEYS, ...SHIPPED_JOURNEYS];
+const JOURNEYS = [
+  ...DEV_JOURNEYS,
+  ...ADAPTER_JOURNEYS,
+  ...LANGUAGE_JOURNEYS,
+  ...CONFIG_JOURNEYS,
+  ...SHIPPED_JOURNEYS,
+];
 
 const out = execFileSync(
   "waza",
