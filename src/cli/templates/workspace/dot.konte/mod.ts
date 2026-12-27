@@ -13062,7 +13062,7 @@ export interface components {
     };
     ImagesOutput: {
       count: number;
-      /** @description Present for video. */
+      /** @description Present for all frames of a video. */
       fps?: number;
       /** @description Shared by all items. */
       height: number;
@@ -13576,9 +13576,11 @@ export interface components {
          */
         vae?: components["schemas"]["Component"];
       };
-      /** @description Output formats: one key, the first by default. */
+      /** @description Output formats: the key of one output, the first by default. */
       formats?:
         | {
+            /** @description The 0-based frames to also return, as PNG and in this order. A negative one counts from the end: -1 is the last. */
+            frames?: number[];
             /**
              * @default webm
              * @enum {string}
@@ -13593,7 +13595,7 @@ export interface components {
             images: "png";
           }
         | {
-            /** @description The 0-based frame to return. */
+            /** @description The 0-based frame to return. A negative one counts from the end: -1 is the last. */
             frame: number;
             /**
              * @default png
@@ -13731,9 +13733,11 @@ export interface components {
          */
         vae?: components["schemas"]["Component"];
       };
-      /** @description Output formats: one key, the first by default. */
+      /** @description Output formats: the key of one output, the first by default. */
       formats?:
         | {
+            /** @description The 0-based frames to also return, as PNG and in this order. A negative one counts from the end: -1 is the last. */
+            frames?: number[];
             /**
              * @default webm
              * @enum {string}
@@ -13748,7 +13752,7 @@ export interface components {
             images: "png";
           }
         | {
-            /** @description The 0-based frame to return. */
+            /** @description The 0-based frame to return. A negative one counts from the end: -1 is the last. */
             frame: number;
             /**
              * @default png
@@ -13876,9 +13880,11 @@ export interface components {
          */
         vae?: components["schemas"]["Component"];
       };
-      /** @description Output formats: one key, the first by default. */
+      /** @description Output formats: the key of one output, the first by default. */
       formats?:
         | {
+            /** @description The 0-based frames to also return, as PNG and in this order. A negative one counts from the end: -1 is the last. */
+            frames?: number[];
             /**
              * @default webm
              * @enum {string}
@@ -13893,7 +13899,7 @@ export interface components {
             images: "png";
           }
         | {
-            /** @description The 0-based frame to return. */
+            /** @description The 0-based frame to return. A negative one counts from the end: -1 is the last. */
             frame: number;
             /**
              * @default png
@@ -14091,9 +14097,11 @@ export interface components {
          */
         vae?: components["schemas"]["Component"];
       };
-      /** @description Output formats: one key, the first by default. */
+      /** @description Output formats: the key of one output, the first by default. */
       formats?:
         | {
+            /** @description The 0-based frames to also return, as PNG and in this order. A negative one counts from the end: -1 is the last. */
+            frames?: number[];
             /**
              * @default webm
              * @enum {string}
@@ -14108,7 +14116,7 @@ export interface components {
             images: "png";
           }
         | {
-            /** @description The 0-based frame to return. */
+            /** @description The 0-based frame to return. A negative one counts from the end: -1 is the last. */
             frame: number;
             /**
              * @default png
@@ -14258,9 +14266,11 @@ export interface components {
          */
         vae?: components["schemas"]["Component"];
       };
-      /** @description Output formats: one key, the first by default. */
+      /** @description Output formats: the key of one output, the first by default. */
       formats?:
         | {
+            /** @description The 0-based frames to also return, as PNG and in this order. A negative one counts from the end: -1 is the last. */
+            frames?: number[];
             /**
              * @default webm
              * @enum {string}
@@ -14275,7 +14285,7 @@ export interface components {
             images: "png";
           }
         | {
-            /** @description The 0-based frame to return. */
+            /** @description The 0-based frame to return. A negative one counts from the end: -1 is the last. */
             frame: number;
             /**
              * @default png
@@ -14425,9 +14435,11 @@ export interface components {
          */
         vae?: components["schemas"]["Component"];
       };
-      /** @description Output formats: one key, the first by default. */
+      /** @description Output formats: the key of one output, the first by default. */
       formats?:
         | {
+            /** @description The 0-based frames to also return, as PNG and in this order. A negative one counts from the end: -1 is the last. */
+            frames?: number[];
             /**
              * @default webm
              * @enum {string}
@@ -14442,7 +14454,7 @@ export interface components {
             images: "png";
           }
         | {
-            /** @description The 0-based frame to return. */
+            /** @description The 0-based frame to return. A negative one counts from the end: -1 is the last. */
             frame: number;
             /**
              * @default png
@@ -15636,9 +15648,11 @@ export interface components {
          */
         vae?: components["schemas"]["Component"];
       };
-      /** @description Output formats: one key, the first by default. */
+      /** @description Output formats: the key of one output, the first by default. */
       formats?:
         | {
+            /** @description The 0-based frames to also return, as PNG and in this order. A negative one counts from the end: -1 is the last. */
+            frames?: number[];
             /**
              * @default webm
              * @enum {string}
@@ -15653,7 +15667,7 @@ export interface components {
             images: "png";
           }
         | {
-            /** @description The 0-based frame to return. */
+            /** @description The 0-based frame to return. A negative one counts from the end: -1 is the last. */
             frame: number;
             /**
              * @default png
@@ -15781,9 +15795,11 @@ export interface components {
          */
         model?: components["schemas"]["Component"];
       };
-      /** @description Output formats: one key, the first by default. */
+      /** @description Output formats: the key of one output, the first by default. */
       formats?:
         | {
+            /** @description The 0-based frames to also return, as PNG and in this order. A negative one counts from the end: -1 is the last. */
+            frames?: number[];
             /**
              * @default webm
              * @enum {string}
@@ -15798,7 +15814,7 @@ export interface components {
             images: "png";
           }
         | {
-            /** @description The 0-based frame to return. */
+            /** @description The 0-based frame to return. A negative one counts from the end: -1 is the last. */
             frame: number;
             /**
              * @default png
@@ -15878,9 +15894,11 @@ export interface components {
          */
         model?: components["schemas"]["Component"];
       };
-      /** @description Output formats: one key, the first by default. */
+      /** @description Output formats: the key of one output, the first by default. */
       formats?:
         | {
+            /** @description The 0-based frames to also return, as PNG and in this order. A negative one counts from the end: -1 is the last. */
+            frames?: number[];
             /**
              * @default webm
              * @enum {string}
@@ -15895,7 +15913,7 @@ export interface components {
             images: "png";
           }
         | {
-            /** @description The 0-based frame to return. */
+            /** @description The 0-based frame to return. A negative one counts from the end: -1 is the last. */
             frame: number;
             /**
              * @default png
@@ -15970,9 +15988,11 @@ export interface components {
          */
         model?: components["schemas"]["Component"];
       };
-      /** @description Output formats: one key, the first by default. */
+      /** @description Output formats: the key of one output, the first by default. */
       formats?:
         | {
+            /** @description The 0-based frames to also return, as PNG and in this order. A negative one counts from the end: -1 is the last. */
+            frames?: number[];
             /**
              * @default webm
              * @enum {string}
@@ -15987,7 +16007,7 @@ export interface components {
             images: "png";
           }
         | {
-            /** @description The 0-based frame to return. */
+            /** @description The 0-based frame to return. A negative one counts from the end: -1 is the last. */
             frame: number;
             /**
              * @default png
@@ -16117,9 +16137,11 @@ export interface components {
          */
         vae?: components["schemas"]["Component"];
       };
-      /** @description Output formats: one key, the first by default. */
+      /** @description Output formats: the key of one output, the first by default. */
       formats?:
         | {
+            /** @description The 0-based frames to also return, as PNG and in this order. A negative one counts from the end: -1 is the last. */
+            frames?: number[];
             /**
              * @default webm
              * @enum {string}
@@ -16134,7 +16156,7 @@ export interface components {
             images: "png";
           }
         | {
-            /** @description The 0-based frame to return. */
+            /** @description The 0-based frame to return. A negative one counts from the end: -1 is the last. */
             frame: number;
             /**
              * @default png
@@ -16332,7 +16354,7 @@ export interface components {
     };
     SessionImagesOutput: {
       count: number;
-      /** @description Present for video. */
+      /** @description Present for all frames of a video. */
       fps?: number;
       /** @description Shared by all items. */
       height: number;
@@ -16848,9 +16870,11 @@ export interface components {
          */
         model?: components["schemas"]["Component"];
       };
-      /** @description Output formats: one key, the first by default. */
+      /** @description Output formats: the key of one output, the first by default. */
       formats?:
         | {
+            /** @description The 0-based frames to also return, as PNG and in this order. A negative one counts from the end: -1 is the last. */
+            frames?: number[];
             /**
              * @default webm
              * @enum {string}
@@ -16865,7 +16889,7 @@ export interface components {
             images: "png";
           }
         | {
-            /** @description The 0-based frame to return. */
+            /** @description The 0-based frame to return. A negative one counts from the end: -1 is the last. */
             frame: number;
             /**
              * @default png
@@ -17783,6 +17807,10 @@ export interface GGenKinds {
       video: GGenVideo;
     };
     formatOutputs: {
+      VideoFrames: {
+        frames: GGenImages;
+        video: GGenVideo;
+      };
       Frames: {
         frames: GGenImages;
       };
@@ -17800,6 +17828,10 @@ export interface GGenKinds {
       video: GGenVideo;
     };
     formatOutputs: {
+      VideoFrames: {
+        frames: GGenImages;
+        video: GGenVideo;
+      };
       Frames: {
         frames: GGenImages;
       };
@@ -17817,6 +17849,10 @@ export interface GGenKinds {
       video: GGenVideo;
     };
     formatOutputs: {
+      VideoFrames: {
+        frames: GGenImages;
+        video: GGenVideo;
+      };
       Frames: {
         frames: GGenImages;
       };
@@ -17834,6 +17870,10 @@ export interface GGenKinds {
       video: GGenVideo;
     };
     formatOutputs: {
+      VideoFrames: {
+        frames: GGenImages;
+        video: GGenVideo;
+      };
       Frames: {
         frames: GGenImages;
       };
@@ -17851,6 +17891,10 @@ export interface GGenKinds {
       video: GGenVideo;
     };
     formatOutputs: {
+      VideoFrames: {
+        frames: GGenImages;
+        video: GGenVideo;
+      };
       Frames: {
         frames: GGenImages;
       };
@@ -17868,6 +17912,10 @@ export interface GGenKinds {
       video: GGenVideo;
     };
     formatOutputs: {
+      VideoFrames: {
+        frames: GGenImages;
+        video: GGenVideo;
+      };
       Frames: {
         frames: GGenImages;
       };
@@ -18012,6 +18060,10 @@ export interface GGenKinds {
       video: GGenVideo;
     };
     formatOutputs: {
+      VideoFrames: {
+        frames: GGenImages;
+        video: GGenVideo;
+      };
       Frames: {
         frames: GGenImages;
       };
@@ -18043,6 +18095,10 @@ export interface GGenKinds {
       video: GGenVideo;
     };
     formatOutputs: {
+      VideoFrames: {
+        frames: GGenImages;
+        video: GGenVideo;
+      };
       Frames: {
         frames: GGenImages;
       };
@@ -18074,6 +18130,10 @@ export interface GGenKinds {
       video: GGenVideo;
     };
     formatOutputs: {
+      VideoFrames: {
+        frames: GGenImages;
+        video: GGenVideo;
+      };
       Frames: {
         frames: GGenImages;
       };
@@ -18105,6 +18165,11 @@ export interface GGenKinds {
       video: GGenVideo;
     };
     formatOutputs: {
+      VideoFrames: {
+        frames: GGenImages;
+        tracks: GGenTracks;
+        video: GGenVideo;
+      };
       Frames: {
         frames: GGenImages;
         tracks: GGenTracks;
@@ -18121,6 +18186,10 @@ export interface GGenKinds {
       video: GGenVideo;
     };
     formatOutputs: {
+      VideoFrames: {
+        frames: GGenImages;
+        video: GGenVideo;
+      };
       Frames: {
         frames: GGenImages;
       };
@@ -18173,6 +18242,10 @@ export interface GGenKinds {
       video: GGenVideo;
     };
     formatOutputs: {
+      VideoFrames: {
+        frames: GGenImages;
+        video: GGenVideo;
+      };
       Frames: {
         frames: GGenImages;
       };
@@ -18237,14 +18310,27 @@ export interface GGenKinds {
 }
 export type GGenKind = keyof GGenKinds;
 export type GGenRequest<K extends GGenKind> = GGenKinds[K]["request"];
+export type ReadonlyFrames<F> = F extends unknown
+  ? {
+      [P in keyof F]: F[P] extends number[] | undefined ? readonly number[] : F[P];
+    }
+  : never;
 export type GGenFormats<K extends GGenKind> =
   GGenRequest<K> extends {
     formats?: infer F;
   }
-    ? F
+    ? ReadonlyFrames<F>
     : undefined;
 export type FormatOutputs<K extends GGenKind, Name extends string> =
   GGenKinds[K]["formatOutputs"] extends Record<Name, infer O> ? O : GGenKinds[K]["outputs"];
+/** Optional `frames` give either shape. */
+export type VideoResult<K extends GGenKind, F> = F extends {
+  frames: readonly number[];
+}
+  ? FormatOutputs<K, "VideoFrames">
+  : "frames" extends keyof F
+    ? FormatOutputs<K, "VideoFrames"> | GGenKinds[K]["outputs"]
+    : GGenKinds[K]["outputs"];
 export type FormatResult<K extends GGenKind, F> = F extends {
   images: string;
 }
@@ -18261,7 +18347,7 @@ export type FormatResult<K extends GGenKind, F> = F extends {
             raster: string;
           }
         ? FormatOutputs<K, "Raster">
-        : GGenKinds[K]["outputs"];
+        : VideoResult<K, F>;
 export type GGenOutputs<K extends GGenKind, F> = F extends unknown ? FormatResult<K, F> : never;
 /** With `formats` that may take more than one shape, the union of their outputs. */
 export type GGenResult<K extends GGenKind, F = undefined> = GGenOutputs<K, F> & {
