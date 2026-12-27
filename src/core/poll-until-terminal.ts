@@ -129,12 +129,13 @@ export async function pollUntilTerminal<T>(
       if (!(err instanceof TransientPollError)) throw err;
       // Transient: the job is still running. Keep polling.
       transientStreak++;
-      if (err.refused) lastNotSilentAt = Date.now();
+      const now = Date.now();
+      if (err.refused) lastNotSilentAt = now;
       const msg = err.message;
       if (transientStreak === 1) {
         onLog?.(`Status check failed transiently (${msg}); still polling.`);
       }
-      const unobservableForMs = Date.now() - lastOkPollAt;
+      const unobservableForMs = now - lastOkPollAt;
       if (!unconfirmed && unobservableForMs >= unconfirmedThresholdMs) {
         unconfirmed = true;
         onLog?.(
@@ -145,7 +146,7 @@ export async function pollUntilTerminal<T>(
       }
       // The one transient case that IS terminal — see `unreachableTimeout`. Thrown, not returned,
       // so it travels the same path as any other real failure and commits as one.
-      const silentForMs = Date.now() - lastNotSilentAt;
+      const silentForMs = now - lastNotSilentAt;
       if (unreachableTimeout && silentForMs >= unreachableTimeout.afterMs) {
         throw unreachableTimeout.toError({ sinceMs: silentForMs, lastError: msg });
       }
