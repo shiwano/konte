@@ -104,12 +104,10 @@ const direction = defineDirection({
     },
   },
   sequence: {
-    lens: "mini-drama",
     pleasure: "cute",
     shots: [
       {
         id: "01",
-        role: "ordinary",
         action: "the sisters ask for a sweet",
         setup: "front",
         duration: 3,
@@ -392,12 +390,10 @@ describe("a line respelled for the model saying it", () => {
         },
       },
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
             id: "01",
-            role: "ordinary",
             action: "she answers",
             setup: "front",
             duration: 3,
@@ -406,7 +402,6 @@ describe("a line respelled for the model saying it", () => {
           },
           {
             id: "02",
-            role: "hero",
             action: "she answers again",
             setup: "front",
             duration: 3,

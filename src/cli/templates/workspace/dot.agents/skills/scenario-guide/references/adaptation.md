@@ -13,7 +13,7 @@ The source settles the story; what you pitch and the human decides is the adapta
 ## Adapt
 
 - Select — the default is the span at the original's pace: every scene kept, every line as written, near the length `konte source show` heads the span with — less where a character recounts events the piece shows instead. A shorter runtime is a compression the human picks; each runtime option names the scenes it keeps out of the span's and the ones it drops.
-- Compress — merge characters and events; cut only what leaves the therefore/but chain intact (story.md's deletion test).
+- Compress — merge characters and events; cut only what nothing later depends on.
 - Externalize — a scene carried by interior monologue (`interior: true`) becomes a visible action, a prop, or narration (`narrator`); relying on narration is the human's call.
 - Dramatize — a summary in the prose ("three years passed") becomes one picture a shot can show.
 - Lines — kept as written unless the human picked a compression; the original off the scene's chunk file (a comic's off `konte source show --at <page>`); every changed line goes in the adaptation map.

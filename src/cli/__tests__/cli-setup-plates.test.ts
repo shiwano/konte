@@ -22,7 +22,7 @@ useTempWorkspace();
 // after the roster id, and both are only visible through `generate`.
 
 describe("setup plates", () => {
-  const DIRECTION_TS = `import { defineDirection, defineLens } from "konte";
+  const DIRECTION_TS = `import { defineDirection } from "konte";
 
 export default defineDirection({
   brief: { logline: "test" },
@@ -32,14 +32,12 @@ export default defineDirection({
     front: { name: "the front angle", description: "straight on, eye level", location: "studio", framing: "medium", view: "front", holds: ["studioWindow"] },
   },
   policy: { format: { fps: 30, size: { megapixels: 0.004096, delivery: { width: 64, height: 64 } } }, lang: "en" },
-  lenses: [defineLens({ name: "two-beat", payoff: "beat", roles: [{ role: "beat" }, { role: "beat" }] })],
   waivers: { "location-unreferenced_studio": "fixture has no reference stage exposing it" },
   sequence: {
-    lens: "two-beat",
     pleasure: "cute",
     shots: [
-      { id: "01", role: "beat", action: "test shot", setup: "front", duration: 5 , lineup: [] },
-      { id: "02", role: "beat", action: "later shot", setup: "front", duration: 5 , lineup: [], join: "jump-forward" },
+      { id: "01", action: "test shot", setup: "front", duration: 5 , lineup: [] },
+      { id: "02", action: "later shot", setup: "front", duration: 5 , lineup: [], join: "jump-forward" },
     ],
   },
 });
@@ -271,7 +269,7 @@ export default`,
 });
 
 // `front` carries two developed shots, `side` two still-pending ones; both owe a plate.
-const TWO_SETUP_DIRECTION_TS = `import { defineDirection, defineLens } from "konte";
+const TWO_SETUP_DIRECTION_TS = `import { defineDirection } from "konte";
 
 export default defineDirection({
   brief: { logline: "test" },
@@ -282,18 +280,16 @@ export default defineDirection({
     side: { name: "s", description: "from the side", location: "studio", framing: "wide", view: "front", holds: ["studioDoor"] },
   },
   policy: { format: { fps: 30, size: { megapixels: 0.004096, delivery: { width: 64, height: 64 } } }, lang: "en" },
-  lenses: [defineLens({ name: "four", payoff: "beat", roles: [{ role: "beat" }, { role: "beat" }, { role: "beat" }, { role: "beat" }] })],
   waivers: {
     "location-unreferenced_studio": "fixture has no reference stage exposing it",
   },
   sequence: {
-    lens: "four",
     pleasure: "cute",
     shots: [
-      { id: "01", role: "beat", action: "a", setup: "front", duration: 3 , lineup: [] },
-      { id: "02", role: "beat", action: "b", setup: "front", duration: 5 , lineup: [], join: "jump-forward" },
-      { id: "03", role: "beat", action: "c", setup: "side", duration: 4 , lineup: [] },
-      { id: "04", role: "beat", action: "d", setup: "side", duration: 6 , lineup: [], join: "jump-forward" },
+      { id: "01", action: "a", setup: "front", duration: 3 , lineup: [] },
+      { id: "02", action: "b", setup: "front", duration: 5 , lineup: [], join: "jump-forward" },
+      { id: "03", action: "c", setup: "side", duration: 4 , lineup: [] },
+      { id: "04", action: "d", setup: "side", duration: 6 , lineup: [], join: "jump-forward" },
     ],
   },
 });

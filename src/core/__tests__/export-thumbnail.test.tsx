@@ -62,9 +62,8 @@ const direction = () =>
   defineDirection({
     ...directionDefaults,
     sequence: {
-      lens: "mini-drama",
       pleasure: "cute",
-      shots: [{ id: "01", role: "ordinary", action: "a", setup: "front", duration: 2, lineup: [] }],
+      shots: [{ id: "01", action: "a", setup: "front", duration: 2, lineup: [] }],
     },
   });
 

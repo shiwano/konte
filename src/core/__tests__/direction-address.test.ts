@@ -41,9 +41,11 @@ describe("direction addressing", () => {
 
   // Its `<code>_<subject>` key is one segment, like every other key in the direction.
   it("formats a waiver under the direction's one waivers record", () => {
-    expect(formatDirectionWaiverAddress("no-payoff")).toBe("direction:waivers.no-payoff");
-    expect(formatDirectionWaiverAddress("missing-role_s1.before")).toBe(
-      "direction:waivers.missing-role_s1.before",
+    expect(formatDirectionWaiverAddress("fonts-undeclared")).toBe(
+      "direction:waivers.fonts-undeclared",
+    );
+    expect(formatDirectionWaiverAddress("subject-unnamed_02.cutin.alice")).toBe(
+      "direction:waivers.subject-unnamed_02.cutin.alice",
     );
   });
 
@@ -67,11 +69,13 @@ describe("direction addressing", () => {
     expect(() => assertValidAddressScope("direction:sequence.shots.01")).not.toThrow();
     expect(() => assertValidAddressScope("direction:sequence.sequences.s1")).not.toThrow();
     expect(() => assertValidAddressScope("direction:sequence.sequences.s1.shots.01")).not.toThrow();
-    expect(() => assertValidAddressScope("direction:waivers.missing-role_before")).not.toThrow();
     expect(() =>
-      assertValidAddressScope("direction:waivers.missing-role_act1.disruption"),
+      assertValidAddressScope("direction:waivers.multi-sentence-action_01"),
     ).not.toThrow();
-    expect(() => assertValidAddressScope("direction:sequence.waivers.no-payoff")).toThrow(
+    expect(() =>
+      assertValidAddressScope("direction:waivers.subject-unnamed_02.cutin.alice"),
+    ).not.toThrow();
+    expect(() => assertValidAddressScope("direction:sequence.waivers.fonts-undeclared")).toThrow(
       KonteError,
     );
     expect(() => assertValidAddressScope("direction:characters.alice")).not.toThrow();
@@ -121,6 +125,6 @@ describe("direction addressing", () => {
     expect(directionSectionOf(formatDirectionLocationAddress("studio"))).toBe("locations");
     expect(directionSectionOf(formatDirectionShotAddress(DIRECTION_ROOT_PATH, "01"))).toBe("shots");
     expect(directionSectionOf(formatDirectionSequenceAddress(DIRECTION_ROOT_PATH))).toBe("shots");
-    expect(directionSectionOf(formatDirectionWaiverAddress("no-payoff"))).toBe("waivers");
+    expect(directionSectionOf(formatDirectionWaiverAddress("fonts-undeclared"))).toBe("waivers");
   });
 });

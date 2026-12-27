@@ -931,12 +931,10 @@ describe("shotFactsIndex", () => {
       lang: "en",
     },
     sequence: {
-      lens: "mini-drama",
       pleasure: "cute",
       shots: [
         {
           id: "01",
-          role: "ordinary",
           action: "she opens the window",
           setup: "front",
           duration: 5,

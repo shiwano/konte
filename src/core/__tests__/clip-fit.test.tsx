@@ -76,12 +76,10 @@ function directionOf(duration: number, line = LINE) {
       },
     },
     sequence: {
-      lens: "mini-drama",
       pleasure: "cute",
       shots: [
         {
           id: "01",
-          role: "ordinary",
           action: "the sister asks for a sweet",
           setup: "front",
           duration,

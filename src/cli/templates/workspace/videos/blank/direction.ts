@@ -28,7 +28,6 @@ export default defineDirection({
     lang: "en",
   },
   sequence: {
-    lens: "mini-drama",
     pleasure: "cute",
     shots: [],
   },

@@ -1,3 +1,4 @@
+import { lensEraSubjectHashes } from "../../../core/lens-era-acceptance.js";
 import { DIRECTION_SECTIONS, directionSectionOf } from "../../../core/address.js";
 import { errorResponse, jsonResponse } from "../../page-host/http.js";
 import { directionHash, directionPartHashes } from "../../../core/direction-hash.js";
@@ -57,6 +58,8 @@ export async function handleGetDirectionState(
     check.waiverCoverage,
   );
   const subjectHashes = directionPartHashes(direction);
+  // SUNSET(0.7.0): comments written against a lens or role
+  const lensEraHashes = lensEraSubjectHashes(direction);
 
   return jsonResponse(
     (await directionPreviewState({
@@ -74,7 +77,10 @@ export async function handleGetDirectionState(
       partView: (address) => ({
         address,
         status: acceptanceView.parts.get(address) ?? "unsigned",
-        feedback: buildAddressFeedback(feedbackMgr, state, address, { subjectHashes }),
+        feedback: buildAddressFeedback(feedbackMgr, state, address, {
+          subjectHashes,
+          lensEraHashes,
+        }),
         handoffNote: handoffNotesAt(handoff, address)[0],
       }),
     })) satisfies DirectionPreviewState,
@@ -148,6 +154,8 @@ export async function handleDirectionSubmit(
   // against a comment on a part that doesn't exist (a stale or forged address, which would land in
   // the stream as an un-renderable orphan) and the subject snapshot each new comment carries.
   const subjectHashes = directionPartHashes(direction);
+  // SUNSET(0.7.0): comments written against a lens or role
+  const lensEraHashes = lensEraSubjectHashes(direction);
   for (const fb of body.addedFeedback) {
     if (!subjectHashes.has(fb.address)) {
       return errorResponse(
@@ -230,6 +238,7 @@ export async function handleDirectionSubmit(
       const staleBefore = staleFlagsBeforeDecisions(fbMgr, mgr.getState(), {
         view: mgr.stalenessView(),
         subjectHashes,
+        lensEraHashes,
       });
       // A revoke of a box holding no sign-off changes nothing, so it is no outcome to record.
       const signedOff = new Set(

@@ -356,11 +356,6 @@ function ActLink({
         <span className="dir-peek-act-head">
           <span className="dir-peek-link-name">{sequence.id}</span>
           <PartMarkTag address={sequence.address} />
-          {sequence.roleFunctionLabel && (
-            <span className={`dir-peek-link-meta direction-fn--${sequence.beatFunction}`}>
-              {sequence.roleFunctionLabel}
-            </span>
-          )}
         </span>
         <span className="dir-peek-act-text">{sequence.synopsis}</span>
       </button>

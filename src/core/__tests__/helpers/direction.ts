@@ -62,7 +62,7 @@ export function testDirection(
   return defineDirection({
     ...directionDefaults,
     policy: { ...directionDefaults.policy, format, lang, ...(fonts ? { fonts } : {}) },
-    sequence: { lens: "mini-drama", pleasure: "cute", shots: [] },
+    sequence: { pleasure: "cute", shots: [] },
   });
 }
 

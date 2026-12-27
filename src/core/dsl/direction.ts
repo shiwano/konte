@@ -1,10 +1,9 @@
-import type { Pleasure } from "../lenses.js";
+import type { Pleasure } from "../pleasure.js";
 import type { CanvasBudget, CanvasSize, ReferenceShape } from "../canvas.js";
 import { CANVAS_GRID, deriveCanvasBase, idealSize } from "../canvas.js";
 import { ratioOf } from "../aspect.js";
 import type { ScriptLine } from "../types/script.js";
 import type { PanelLane, ShotJoin, Typography } from "../types/definition.js";
-import type { ArcItem, LensSpec } from "../direction-check.js";
 import type { DirectionIdTuple } from "./animatic-builders.js";
 import type {
   ConstrainIds,
@@ -26,17 +25,9 @@ import { songVariantAt } from "./song-context.js";
 import { continuedFrames } from "../direction-frames.js";
 import { parseSpan } from "../source-locator.js";
 
-// Re-export the arc layer so the DSL surface (index.ts / template-entry.ts) has one import point.
-export type { Pleasure } from "../lenses.js";
+export type { Pleasure } from "../pleasure.js";
 export type { ScriptLine } from "../types/script.js";
-export { defineLens } from "../lenses.js";
-export type {
-  ArcItem,
-  LensRole,
-  RoleFunction,
-  DirectionFinding,
-  LensSpec,
-} from "../direction-check.js";
+export type { DirectionFinding } from "../direction-check.js";
 export type { DirectionFindingCode } from "../direction-findings.js";
 
 // A cast member's voice. `id` is an exposed `reference:<id>` asset name holding the sample —
@@ -281,12 +272,11 @@ export type DirectionPolicy = {
 
 // Shot-scale leaf: its span is required (it is the rhythm source of truth that pacing checks read) —
 // `duration` in seconds, or `beats` on a direction with `policy.song`; exactly one of them.
-// `role` is a plain string validated against the node's lens (a foreign role is a waivable finding,
-// not a type error). `action` is the single on-screen action this clip lands — the leaf-scale twin
-// of a branch node's `synopsis` (the engine holds both as one generic `ArcItem` field). `script` is
-// the shot's spoken lines — the source of truth injected into both stages' builds so a video's
+// `action` is the single on-screen action this clip lands — the leaf-scale twin of a branch node's
+// `synopsis`. `script` is the shot's spoken lines — the source of truth injected into both stages' builds so a video's
 // subtitles derive from one place, never re-authored per stage; `telop` is its unspoken twin.
-export type NarrativeShot = Omit<ArcItem<string>, "synopsis" | "duration"> & {
+export type NarrativeShot = {
+  id: string;
   // The discriminant, defaulted rather than required: a shot is narrative unless it
   // says otherwise, so the ordinary case stays unannotated.
   kind?: "shot";
@@ -368,7 +358,7 @@ export type Cutin = {
 };
 
 // A shot of the arc with no camera — a UI screen, a motion graphic, a chart. It carries everything
-// the arc reads (`role`, `action`, `duration`, `script`, `telop`) and none of the four fields a
+// the arc reads (`action`, `duration`, `script`, `telop`) and none of the four fields a
 // camera view has (`setup`, `lineup`, `lineupTo`, `join`), so every spatial check passes over it.
 // Its picture is built whole in the animatic's composition and placed again by the video; a
 // character on screen is a `cutin` over it, never part of the graphic.
@@ -382,11 +372,9 @@ export type GraphicShot = Omit<
 
 // A shot that occupies the clock without being part of the arc — a title card, an eyecatch, a
 // sponsor card, an OP or ED dropped in whole. It holds a duration and nothing else the arc reads:
-// no `role` (it performs no dramatic function), no `setup` (it is not a camera view of a place),
-// no `action` (nothing acts in it).
+// no `setup` (it is not a camera view of a place), no `action` (nothing acts in it).
 //
-// The arc and pacing checks skip it, so a 90-second OP never dilutes the act ratios around it. The
-// animatic never boards it: `asideShot(id)` places it there with no build and konte fills the span
+// The animatic never boards it: `asideShot(id)` places it there with no build and konte fills the span
 // with a labelled slug, so the reel's clock still matches the video's. The video DOES author it
 // (`asideShot(id, …)`, usually a `file`): the stage chain covers it like any other shot.
 //
@@ -413,22 +401,17 @@ export type AsideShot = {
 // where a reader needs to know which it has.
 export type Shot = NarrativeShot | GraphicShot | AsideShot;
 
-// A node of the arc tree — the single recursive unit the whole direction is built from. Its `lens`
-// names the arc its body forms: a LEAF carries `shots` (a run of shots), a BRANCH carries
-// `sequences` (a run of child nodes), and a branch's lens governs the order/pacing/payoff of its
-// children just as a leaf's lens governs its shots. Nesting is arbitrary: a branch's children may
-// themselves be branches (an act of acts). Only a *child* node carries `id`/`role`/`synopsis` — it
-// is an item in its parent's arc and an addressable review target; the root node has no parent, so
-// it omits them. `pleasure` is the feeling this node aims for and the one thing a person with no
-// craft vocabulary can argue with on the review page ("that act should not be scary") — required on
-// every node, since a node that could stay silent would, and the reviewer would be left with nothing
-// to take a position on. Both `pleasure` and the shape are in the acceptance hash — retargeting or
-// restructuring a node re-blocks the spend gate.
+// A node of the arc tree — the single recursive unit the whole direction is built from: a LEAF
+// carries `shots` (a run of shots), a BRANCH carries `sequences` (a run of child nodes). Nesting is
+// arbitrary: a branch's children may themselves be branches (an act of acts). Only a *child* node
+// carries `id`/`synopsis` — it is an addressable review target; the root node omits them.
+// `pleasure` is the feeling this node aims for and the one thing a person with no craft vocabulary
+// can argue with on the review page ("that act should not be scary") — required on every node.
+// Both `pleasure` and the shape are in the acceptance hash — retargeting or restructuring a node
+// re-blocks the spend gate.
 export type DirectionNode = {
   id?: string;
-  role?: string;
   synopsis?: string;
-  lens: string;
   pleasure: Pleasure;
   shots?: Shot[];
   sequences?: DirectionNode[];
@@ -451,8 +434,7 @@ export type DirectionLyrics = readonly LyricSection[];
 
 // The always-declared direction policy: `brief`, `characters`, and `policy` (canvas + typesetting)
 // are required so every session opens on the full, explicit prior agreement rather than a set of
-// silent defaults. `lenses` is the one exception — it is an extension mechanism (custom lenses on top
-// of the built-ins), not an agreement, so it stays optional.
+// silent defaults.
 export type Direction = {
   brief: DirectionBrief;
   // The character roster, keyed by id (`id` -> character). A set, not a sequence: reordering never
@@ -477,8 +459,6 @@ export type Direction = {
   // narration line (`narrator-missing`), and reviewed as `direction:narrator`. Unlike a character it
   // has no look, so it is a bare `Voice` rather than a roster entry.
   narrator?: Voice;
-  // Custom lenses referenced by name from any node's `lens`, alongside the built-ins.
-  lenses?: LensSpec<string>[];
   // The machine-checked canvas + typesetting, each reviewed as its own feedback part.
   policy: DirectionPolicy;
   // The song's words, reviewed as one part (`direction:lyrics`).
@@ -486,8 +466,8 @@ export type Direction = {
   // Every waived finding, keyed `<code>` or `<code>_<subject>` (`directionWaiverKey`), whichever arc
   // node or roster it fired on.
   waivers?: Record<string, string>;
-  // The root of the arc tree. A leaf for a short piece (`{ lens, shots }`), a branch for a long one
-  // (`{ lens, sequences }`). Named `sequence` because every node is a sequence — an ordered run that
+  // The root of the arc tree. A leaf for a short piece (`{ pleasure, shots }`), a branch for a long one
+  // (`{ pleasure, sequences }`). Named `sequence` because every node is a sequence — an ordered run that
   // forms an arc — whether it runs over shots or over sub-sequences.
   sequence: DirectionNode;
 };
@@ -540,7 +520,7 @@ export interface DirectionIndex {
   hingeById: Map<string, ReturnType<typeof deriveShotHinges>>;
   setupById: Map<string, string>;
   // Resolved through the shot's setup rather than declared per shot, and kept as their own maps so
-  // every reader (the shot contexts, the arc checker's items) reads one already-resolved value.
+  // every reader (the shot contexts) reads one already-resolved value.
   framingById: Map<string, Framing>;
   locationById: Map<string, string>;
   scriptById: Map<string, readonly ScriptLine[]>;

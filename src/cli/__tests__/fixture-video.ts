@@ -73,8 +73,6 @@ export default defineDirection({
     },
   },
   waivers: {
-    "missing-role_before": "The piece opens at planning, with no prior state to show.",
-    "too-few-consecutive_rhythm": "A compressed three-shot showcase.",
     // The board is anchored on a blank latent, not on the studio reference. Wiring it instead would
     // put a studio asset in the reference stage of every suite that swaps this one out — and those
     // stages are each cut to exactly what their own plan / reroll / cascade assertions count.
@@ -90,12 +88,10 @@ export default defineDirection({
     "axis-unrealized_deskMedium.deskWide": "fixture board declares no plates",
   },
   sequence: {
-    lens: "satisfying-process",
     pleasure: "satisfying",
     shots: [
       {
         id: "01",
-        role: "method",
         action: "Plan the story — the creator sketches each shot in the animatic.",
         setup: "deskWide",
         lineup: [],
@@ -104,7 +100,6 @@ export default defineDirection({
       },
       {
         id: "02",
-        role: "rhythm",
         action: "Review and accept — the work settles into a confident rhythm.",
         setup: "deskMedium",
         lineup: ["character"],
@@ -113,7 +108,6 @@ export default defineDirection({
       },
       {
         id: "03",
-        role: "completion",
         action: "The idea comes alive as motion — the still sketches become the finished cut.",
         setup: "deskClose",
         lineup: [],

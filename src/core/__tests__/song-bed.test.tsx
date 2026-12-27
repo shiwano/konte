@@ -88,13 +88,11 @@ function clockedDirection(opts: { script?: boolean; clock?: false } = {}) {
       ...(opts.clock === false ? {} : { song: "song" }),
     },
     sequence: {
-      lens: "mini-drama",
       pleasure: "cute",
       shots: [
-        { id: "01", role: "ordinary", action: "a", setup: "front", beats: 4, lineup: [] },
+        { id: "01", action: "a", setup: "front", beats: 4, lineup: [] },
         {
           id: "02",
-          role: "hero",
           action: "the cat speaks",
           setup: "front",
           beats: 4,
@@ -229,11 +227,10 @@ describe("a board shot's song stem", () => {
         { label: "bridge", singer: "dog", lines: ["wo wo"] },
       ],
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
-          { id: "01", role: "ordinary", action: "a", setup: "front", beats: 4, lineup: [] },
-          { id: "02", role: "hero", action: "b", setup: "front", beats: 4, lineup: ["cat"] },
+          { id: "01", action: "a", setup: "front", beats: 4, lineup: [] },
+          { id: "02", action: "b", setup: "front", beats: 4, lineup: ["cat"] },
         ],
       },
     });

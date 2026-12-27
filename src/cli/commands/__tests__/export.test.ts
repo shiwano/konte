@@ -7,7 +7,7 @@ import { StateManager } from "../../../core/state/manager.js";
 import { acceptDirection, initWorkspace, run } from "../../__tests__/harness.js";
 import { EMPTY_REFERENCE_TSX } from "../../__tests__/fixture-video.js";
 
-const DIRECTION_TS = `import { defineDirection, defineLens } from "konte";
+const DIRECTION_TS = `import { defineDirection } from "konte";
 
 export default defineDirection({
   brief: { logline: "test" },
@@ -17,17 +17,13 @@ export default defineDirection({
     front: { name: "the front angle", description: "straight on, eye level", location: "studio", framing: "medium", view: "front", holds: ["studioMark"] },
   },
   policy: { format: { fps: 30, size: { megapixels: 0.589824, delivery: { width: 1024, height: 576 } } }, lang: "en" },
-  // A fixture direction is one shot with no arc to check: no built-in lens declares a function-less
-  // beat, so it brings its own container lens rather than staging a whole mini-drama.
-  lenses: [defineLens({ name: "one-beat", payoff: "beat", roles: [{ role: "beat" }] })],
   // No reference stage in this fixture, so the sole location has no reference:studio to anchor on.
   waivers: {
     "location-unreferenced_studio": "fixture has no reference stage",
   },
   sequence: {
-    lens: "one-beat",
     pleasure: "cute",
-    shots: [{ id: "01", role: "beat", action: "test shot", setup: "front", duration: 5 , lineup: [] }],
+    shots: [{ id: "01", action: "test shot", setup: "front", duration: 5 , lineup: [] }],
   },
 });
 `;
@@ -40,10 +36,10 @@ const DIRECTION_WITH_PENDING_TS = DIRECTION_TS.replace(
     detail: { name: "the detail", description: "in close on the hands", location: "studio", framing: "close", view: "front", holds: ["studioMark"], within: null },
   },`,
 ).replace(
-  `shots: [{ id: "01", role: "beat", action: "test shot", setup: "front", duration: 5 , lineup: [] }],`,
+  `shots: [{ id: "01", action: "test shot", setup: "front", duration: 5 , lineup: [] }],`,
   `shots: [
-      { id: "01", role: "beat", action: "test shot", setup: "front", duration: 5 , lineup: [] },
-      { id: "02", role: "beat", action: "later shot", setup: "detail", duration: 4 , lineup: [] },
+      { id: "01", action: "test shot", setup: "front", duration: 5 , lineup: [] },
+      { id: "02", action: "later shot", setup: "detail", duration: 4 , lineup: [] },
     ],`,
 );
 

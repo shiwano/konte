@@ -91,7 +91,7 @@ describe("defineAnimatic plates", () => {
           holds: ["studioMark"],
         },
       },
-      sequence: { lens: "mini-drama", pleasure: "cute", shots: [] },
+      sequence: { pleasure: "cute", shots: [] },
     });
     expect(() =>
       defineAnimatic(twoSetups, {
@@ -612,12 +612,10 @@ describe("panel movement position rule", () => {
     const longTake = defineDirection({
       ...directionDefaults,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
             id: "01",
-            role: "ordinary",
             action: "she waits",
             setup: "front",
             duration: 5,
@@ -625,7 +623,6 @@ describe("panel movement position rule", () => {
           },
           {
             id: "02",
-            role: "disruption",
             action: "she turns",
             setup: "front",
             join: "continuous",

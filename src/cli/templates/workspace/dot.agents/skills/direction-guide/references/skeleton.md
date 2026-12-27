@@ -98,17 +98,11 @@ export default defineDirection({
       holds: ["counter"],
     },
   },
-  waivers: {
-    "missing-role_ordinary":
-      "A cold open — the piece starts on the paw already moving, with no calm to establish first.",
-  },
   sequence: {
-    lens: "mini-drama",
     pleasure: "funny",
     shots: [
       {
         id: "01",
-        role: "disruption",
         action:
           "Beside the owner, the tabby slides the striped mug from the counter's middle to its edge.",
         setup: "counterWide",
@@ -118,7 +112,6 @@ export default defineDirection({
       },
       {
         id: "02",
-        role: "pressure",
         action: "The striped mug teeters at the lip as the tabby's paw draws back.",
         setup: "mugInsert",
         duration: 2,
@@ -127,7 +120,6 @@ export default defineDirection({
       },
       {
         id: "03",
-        role: "pressure",
         action: "The tabby bolts past the owner and out of frame.",
         setup: "standoffMedium",
         duration: 1.5,
@@ -139,7 +131,6 @@ export default defineDirection({
       },
       {
         id: "04",
-        role: "hero",
         action: "The owner catches the falling striped mug an inch above the counter.",
         setup: "ownerClose",
         duration: 2,

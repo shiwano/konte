@@ -25,37 +25,10 @@ type DirectionFindingDoc = {
 };
 
 const DIRECTION_FINDING_DOCS: Record<DirectionFindingCode, DirectionFindingDoc> = {
-  "missing-role": { flags: "A role its lens requires has no item.", subject: "role" },
-  "no-payoff": { flags: "No item takes the lens's payoff role.", subject: null },
-  "role-out-of-order": {
-    flags: "A role appears before one its lens places earlier.",
-    subject: "role that arrived early",
-  },
-  "lens-role-mismatch": {
-    flags: "An item's role is not one its node's lens declares.",
-    subject: "item id",
-    typeLevel: true,
-  },
-  "too-few-consecutive": {
-    flags: "A role's longest run is shorter than its `minConsecutive`.",
-    subject: "role",
-  },
   "empty-synopsis": {
     flags: "A shot's `action` or a child node's `synopsis` is empty.",
     subject: "item id",
     typeLevel: true,
-  },
-  "unearned-payoff": {
-    flags: "The payoff lands before any item grounds, turns or builds toward it.",
-    subject: "payoff role",
-  },
-  "role-overweight": {
-    flags: "A role holds more of the runtime than its `maxShare`.",
-    subject: "role",
-  },
-  "role-underweight": {
-    flags: "A role holds less of the runtime than its `minShare`.",
-    subject: "role",
   },
   "song-unreferenced": {
     flags: "`policy.song` names no `reference:<id>` asset.",
@@ -291,11 +264,6 @@ const DIRECTION_ERROR_DOCS: Record<DirectionErrorCode, string> = {
   "direction-missing": "The video has no `direction.ts`.",
   "empty-direction": "The direction declares no shot.",
   "duplicate-id": "An id is declared more than once.",
-  "unknown-lens": "A node names a lens that is neither built in nor declared.",
-  "payoff-not-in-roles": "A lens's payoff is not one of its roles.",
-  "payoff-function-mismatch": "A lens's payoff role is not a payoff-function role.",
-  "empty-roles": "A lens declares no roles.",
-  "invalid-share": "A role's `minShare` / `maxShare` is not a fraction in [0, 1].",
   "character-invalid-id": "A character id is not a valid asset name.",
   "character-empty-name": "A character has an empty `name`.",
   "character-empty-description": "A character has an empty `description`.",
@@ -553,7 +521,7 @@ function renderFindingsMarkdown(): string {
     "",
     `## ${FINDING_SECTIONS[0].heading}`,
     "",
-    "Reported by the direction check over `direction.ts` and the stages built on it. A waiver is keyed `<code>` or `<code>_<subject>`; on a child sequence's own arc, a role subject (or none) is prefixed with the sequence id: `missing-role_<sequenceId>.<role>`, `no-payoff_<sequenceId>`. **Type-level**: a literal value is also a type error, so it stops at the startup type-check; a computed value reaches the finding instead.",
+    "Reported by the direction check over `direction.ts` and the stages built on it. A waiver is keyed `<code>` or `<code>_<subject>`. **Type-level**: a literal value is also a type error, so it stops at the startup type-check; a computed value reaches the finding instead.",
     "",
     ...table(
       ["Code", "Flags", "Waiver subject", "Fix in", "Reads", "Clears", "Holds", "Onset"],

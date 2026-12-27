@@ -248,9 +248,6 @@ function Act({
         >
           <span className="dir-rail-name">{sequence.id}</span>
           <PartMarkTag address={sequence.address} />
-          {sequence.roleFunctionLabel && (
-            <span className="dir-rail-meta">{sequence.roleFunctionLabel}</span>
-          )}
           <Hint kind="jump" />
         </button>
       </div>
@@ -262,7 +259,7 @@ function Act({
   );
 }
 
-// A run of shots as cells in its roles' colors, each jumping to its shot in the script.
+// A run of shots as cells, each jumping to its shot in the script.
 function ShotIndex({
   shots,
   nested,
@@ -278,9 +275,9 @@ function ShotIndex({
         <button
           key={s.id}
           type="button"
-          className={`dir-rail-shot${s.beatFunction ? ` direction-fn--${s.beatFunction}` : ""}`}
+          className="dir-rail-shot"
           aria-current={ctx.focusedShotId === s.id}
-          title={s.roleFunctionLabel ? `${s.id} · ${s.roleFunctionLabel}` : s.id}
+          title={s.id}
           onClick={() => ctx.onJumpShot(s.id)}
         >
           {s.id}

@@ -70,7 +70,7 @@ export type DirectionTimeline = {
 
 // What a shot's own span counts in: beats on the song, seconds without it. A span the author did not
 // write (a computed direction, `shot-span-mismatch`) counts as nothing.
-export function shotSpan(shot: Shot, song: string | null | undefined): number {
+function shotSpan(shot: Shot, song: string | null | undefined): number {
   return (song ? shot.beats : shot.duration) ?? 0;
 }
 

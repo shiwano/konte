@@ -1603,12 +1603,10 @@ describe("out-of-shot refs in a composition", () => {
         format: { fps: 30, size: { megapixels: 0.589824, delivery: { width: 1024, height: 576 } } },
       },
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
             id: "01",
-            role: "ordinary",
             action: "calm open",
             setup: "front",
             duration: 5,
@@ -1616,7 +1614,6 @@ describe("out-of-shot refs in a composition", () => {
           },
           {
             id: "02",
-            role: "hero",
             action: "the payoff",
             setup: "front",
             duration: 3,

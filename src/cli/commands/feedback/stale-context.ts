@@ -18,7 +18,7 @@ export async function loadFeedbackStaleContext(
   return {
     state,
     ctx: {
-      subjectHashes: await directionSubjectHashes(videoRoot),
+      ...(await directionSubjectHashes(videoRoot)),
       definitionHashes: await liveDefinitionHashes(videoRoot),
       view: manager.stalenessView(),
       reviewTimes: await reviewTimes(videoRoot),

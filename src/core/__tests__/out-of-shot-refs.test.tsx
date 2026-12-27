@@ -88,12 +88,10 @@ describe("buildShotRenderInputs — out-of-shot refs", () => {
   const crossShotDirection = defineDirection({
     ...directionDefaults,
     sequence: {
-      lens: "mini-drama",
       pleasure: "cute",
       shots: [
         {
           id: "01",
-          role: "ordinary",
           action: "calm open",
           setup: "front",
           duration: 5,
@@ -101,7 +99,6 @@ describe("buildShotRenderInputs — out-of-shot refs", () => {
         },
         {
           id: "02",
-          role: "hero",
           action: "the payoff",
           setup: "front",
           duration: 3,
@@ -281,12 +278,10 @@ describe("buildShotRenderInputs — out-of-shot refs", () => {
     const direction = defineDirection({
       ...directionDefaults,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
             id: "01",
-            role: "ordinary",
             action: "calm open",
             setup: "front",
             duration: 5,
@@ -294,7 +289,6 @@ describe("buildShotRenderInputs — out-of-shot refs", () => {
           },
           {
             id: "02",
-            role: "hero",
             action: "the payoff",
             setup: "front",
             duration: 3,
@@ -340,12 +334,10 @@ describe("buildShotRenderInputs — out-of-shot refs", () => {
     const direction = defineDirection({
       ...directionDefaults,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
             id: "01",
-            role: "ordinary",
             action: "calm open",
             setup: "front",
             duration: 5,
@@ -353,7 +345,6 @@ describe("buildShotRenderInputs — out-of-shot refs", () => {
           },
           {
             id: "02",
-            role: "hero",
             action: "the payoff",
             setup: "front",
             duration: 3,
@@ -401,12 +392,10 @@ describe("buildShotRenderInputs — out-of-shot refs", () => {
     const direction = defineDirection({
       ...directionDefaults,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
             id: "01",
-            role: "ordinary",
             action: "calm open",
             setup: "front",
             duration: 5,
@@ -414,7 +403,6 @@ describe("buildShotRenderInputs — out-of-shot refs", () => {
           },
           {
             id: "02",
-            role: "hero",
             action: "the payoff",
             setup: "front",
             duration: 3,
@@ -575,13 +563,11 @@ describe("buildShotRenderInputs — timeline assets", () => {
     defineDirection({
       ...directionDefaults,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
-          { id: "01", role: "ordinary", action: "a", setup: "front", duration: 2, lineup: [] },
+          { id: "01", action: "a", setup: "front", duration: 2, lineup: [] },
           {
             id: "02",
-            role: "hero",
             action: "b",
             setup: "front",
             duration: 2,

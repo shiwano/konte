@@ -1,30 +1,28 @@
 ---
 name: arch-direction-guide
-description: Read when touching the direction — the arc checker and finding classes, roster anchoring, setups and plates, lineup, join and returns, per-part hashing, direction acceptance, and the machine-check + human-acceptance spend gates.
+description: Read when touching the direction — finding classes, roster anchoring, setups and plates, lineup, join and returns, per-part hashing, direction acceptance, and the machine-check + human-acceptance spend gates.
 user-invocable: false
 ---
 
-How konte turns `direction.ts` into two verdicts the spend gate acts on: a machine check over the arc and rosters, and a human acceptance recorded per reviewable part. `direction-check.ts` is the DSL-free engine, `direction.ts` the doctor + gate on top, `direction-hash.ts` / `direction-acceptance.ts` the per-part hashing and the human verdict.
+How konte turns `direction.ts` into two verdicts the spend gate acts on: a machine check over the shots and rosters, and a human acceptance recorded per reviewable part. `direction-check.ts` holds the DSL-free checkers, `direction.ts` the doctor + gate on top, `direction-hash.ts` / `direction-acceptance.ts` the per-part hashing and the human verdict.
 
-## The arc engine and finding classes
+## Finding classes
 
-- `checkArc` (`direction-check.ts`) is the one engine at every scale of the arc tree (a run of shots, of sequences, of runs), generic over the role string.
-- It reads each item's `fn` off the matched lens role and reports `DirectionFinding`s — it never throws and never decides severity.
-- `walkArcTree` (`direction.ts`) runs it once per node with a resolvable lens (a leaf's shots, a branch's meta-arc over children); every finding then folds against `direction.waivers`.
+- Every checker reports `DirectionFinding`s — it never throws and never decides severity; `checkDirection` folds them against `direction.waivers`.
+- `sequence` is a tree: a leaf node holds `shots`, a branch holds child `sequences` (acts), to any depth; each node names a `pleasure`, a child an `id` and a `synopsis`.
 
-`ConstrainIds` (`dsl/direction-constraints.ts`) settles five in the type, each blamed in the field written:
+`ConstrainIds` (`dsl/direction-constraints.ts`) settles four in the type, each blamed in the field written:
 
 - `off-grid-duration` — asides outside it, as in `checkDurations`
 - `empty-synopsis` — `action` / `synopsis`
 - `lineup-vacuous`
 - `join-impossible` — `ConstrainJoin` / `ConstrainCutinJoin` read the shot before on the clock off `DirectionShotTuple`
-- `lens-role-mismatch` — `LensRolesOf` reads the node's own `lens`; a child node's `role` answers to its parent's; `defineLens` widens so a custom lens passes through
 - Write the `DirectionViolation<M>` inline — behind an alias the compiler prints the alias name, not the advice. A widened value passes through to the finding.
 - Only a direction-local demand that fires on a value written belongs in the type — the startup type-check aborts every command (`arch-cli-guide`), so a demand naming another stage's file, or one an unfinished direction fails, stops `preview direction` itself.
 
 What a code clears by, holds and sets in with is the finding registry's (`findingTraits`, `finding.ts`); `directionFindings` hands the check's result to it, each finding with the file it is fixed in (`findingFixStage`) and, for one to fix, the part it sits on (`findingPart`), whose accept it holds — `konte accept direction` and the page's Accept alike.
 
-- Clears — `waive` only where following the rule can hurt a piece (the arc heuristics, `off-beat-cut`, …); a contradiction, an empty field or a declaration naming nothing (`lineup-vacuous`, `off-grid-duration`, the `unused-*`, …) is `fix`: `defineDirection` types a waiver key by the waivable codes (`WaivableCode`); a waiver of one that slips past (a widened key) is reported stale (`fixOnly`).
+- Clears — `waive` only where following the rule can hurt a piece (`multi-sentence-action`, `off-beat-cut`, …); a contradiction, an empty field or a declaration naming nothing (`lineup-vacuous`, `off-grid-duration`, the `unused-*`, …) is `fix`: `defineDirection` types a waiver key by the waivable codes (`WaivableCode`); a waiver of one that slips past (a widened key) is reported stale (`fixOnly`).
 - Onset — the roster wiring (`*-unreferenced` bar the song's, `character-voice-missing` / `narrator-missing`, `view-unrealized`, the setups class bar `unused-setup` and `view-unanchored`) waits for the direction's acceptance (`reportableDirectionFindings`). The `unused-*` report always, bar a shotless direction.
 - Holds — a direction finding holds the two shot stages, never `reference`; one fixed in a stage file reaches from there (`spendStages`).
 - `pendingShot` — an address into one is minted unchecked; the graph records what is built on it (`pending-reference`, an `edge` hold).
@@ -35,20 +33,18 @@ A structural error (`validateDirectionStructure`, `DirectionErrorCode`) is a fix
 - `DirectionFindingClass` is what a pass must have read to evaluate a code; stale-waiver detection covers only the classes a pass evaluated.
 - A waiver is keyed `<code>` or `<code>_<subject>` (`directionWaiverKey`) and splits back on its first `_` — no code contains one.
 - A finding whose key can come to cover more carries `covers` (`setup-unconsumed`: the shots, `lineup-flipped`: the pairs); `checkDirection` returns them as `waiverCoverage`, an accept records them on the waiver part, and the part is stale once the live set outgrows the record (`standing`, `direction-acceptance.ts`). Every writer and reader of the acceptance passes the coverage (`waiverCoverageOf`).
-- Below the root a `NODE_SCOPED_CODES` subject is prefixed with the node id (`missing-role_act1.disruption`) — every node shares the top-level `direction.waivers`.
 
 ## Asides
 
-`NarrativeShot` is the default (`role`/`action`/`setup`, `kind` omitted); `AsideShot` (`kind: "aside"` — a title card, an eyecatch, an OP) carries `{ id, label, duration, telop? }` only.
+`NarrativeShot` is the default (`action`/`setup`, `kind` omitted); `AsideShot` (`kind: "aside"` — a title card, an eyecatch, an OP) carries `{ id, label, duration, telop? }` only.
 
-- `buildArcNode`'s `items` holds the arc shots only, so every role, `fn` and share check skips an aside, and `nodeDuration` sums `items` — an aside's span is outside the share denominator at every scale.
 - Readers: `collectArcShots` (narrative + graphic; the default), `collectCameraShots` (narrative; for `setup` / `lineup` / `join`), `collectShots` (every shot; the clock, the id namespace, the stage's coverage).
 - Structural: `aside-empty-label`.
 - A reviewable part: `projectShotShape` hashes `kind` and `duration`, `projectShot` adds its label, `directionParts` emits a `kind: "aside"` content with the arc's columns absent. `directionShotCascadeTargets` gives it only its own part (no setup, no act chain).
 
 ## Graphic shots and cutins
 
-A `GraphicShot` (`kind: "graphic"`) is an arc shot with no camera: it stays in `items` for role and share checks. The main lane's `axisCuts` and seams break on it as on an aside.
+A `GraphicShot` (`kind: "graphic"`) is an arc shot with no camera: `collectArcShots` keeps it. The main lane's `axisCuts` and seams break on it as on an aside.
 
 A `cutin` (`cutin: { setup, lineup, lineupTo?, join? }` on a narrative or graphic shot) makes the camera readers take frames:
 
@@ -82,7 +78,7 @@ Across the rosters:
 ## The fourth roster: setups
 
 - `setups` (required, non-empty) is `Record<id, { name, description, location, framing, holds, within?, view? }>`; every shot names one in its required `setup` and carries neither `framing` nor `location`.
-- `DirectionIndex` resolves both, so every reader (the shot contexts, `buildArcNode`'s items) sees a resolved value; an unresolvable one throws in `stageShotContext`, since a stage's builds run before the gate.
+- `DirectionIndex` resolves both, so every reader (the shot contexts) sees a resolved value; an unresolvable one throws in `stageShotContext`, since a stage's builds run before the gate.
 - A landmark is `{ name, promptDepiction, description }` under a location's `landmarks`: what only that place has, anchored by its setup's plate.
 - A setup's id joins no arm of `reference-id-conflict` and no `directionReferenceCascadeTargets` / `referenceRosterEntries` loop; `checkSetups` takes `shotsPerSetup` plus the board's state.
 

@@ -44,7 +44,7 @@ A command acts on the video `--video <name>` names, else the one cwd sits inside
 - **address-scope**: a prefix filtering many addresses — a stage, a shot, `animatic:plate`, one asset (`inspect`, `clean`, `probe`). **stage-scope**: exactly one `<stage>` (`generate`, `preview`, `export`). Bare forms only.
 - **`#`**: the reserved namespace, not a legal identifier character. A **reserved name** fills the name slot (`video:shot.01#composition`, `animatic:shot.01#stem`, `video:timeline#stem`, `video:thumbnail#frame`, `video:thumbnail#still`); the **delivery derivative** `#delivery` appends to a shot or timeline address and is always last.
 - **variant** (UI: take): one at an address, id `v-…`, globally unique and shared by its generation job (`.konte/jobs.db`, `.konte/logs/<id>.log`). `accept` takes a `<variantId>`; a materialized leaf (composition, stem, overlay) takes its address.
-- **role**: a lens role, spanning the shots naming it; **beat** is only the song's.
+- **act**: a child node of the direction's `sequence`; **beat** is only the song's.
 
 ### Stages
 

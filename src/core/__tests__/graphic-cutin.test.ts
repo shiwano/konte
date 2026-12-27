@@ -58,7 +58,6 @@ const setups: Record<string, Setup> = {
 
 const narrative = (id: string, extra: Partial<NarrativeShot> = {}): NarrativeShot => ({
   id,
-  role: "ordinary",
   action: `shot ${id}`,
   setup: "desk",
   duration: 3,
@@ -69,7 +68,6 @@ const narrative = (id: string, extra: Partial<NarrativeShot> = {}): NarrativeSho
 const graphic = (id: string, extra: Partial<GraphicShot> = {}): GraphicShot => ({
   kind: "graphic",
   id,
-  role: "ordinary",
   action: `screen ${id}`,
   duration: 4,
   ...extra,
@@ -104,7 +102,7 @@ function direction(shots: Shot[], extra: Partial<Direction> = {}): Direction {
       format: { fps: 24, size: { megapixels: 0.52224, delivery: { width: 960, height: 544 } } },
       lang: "en",
     },
-    sequence: { lens: "mini-drama", pleasure: "cute", shots },
+    sequence: { pleasure: "cute", shots },
     ...extra,
   };
 }
@@ -503,7 +501,6 @@ describe("cutin and graphic hashes", () => {
     expect(directionPartContents(direction(base)).get(shotPart)).toEqual({
       kind: "graphic",
       id: "02",
-      role: "ordinary",
       duration: 4,
       beats: null,
       action: "screen 02",

@@ -1,3 +1,4 @@
+import { lensEraSubjectHashes } from "../../core/lens-era-acceptance.js";
 import {
   DIRECTION_SECTIONS,
   type DirectionSection,
@@ -82,6 +83,8 @@ export async function inspectDirection(videoRoot: string, scope: string | null):
   const contents = directionPartContents(direction);
   const state = manager.getState();
   const subjectHashes = directionPartHashes(direction);
+  // SUNSET(0.7.0): comments written against a lens or role
+  const lensEraHashes = lensEraSubjectHashes(direction);
   const feedbackMgr = await FeedbackManager.load(videoRoot, "direction");
   const reviewTimes = await readReviewTimes(videoRoot);
 
@@ -90,7 +93,11 @@ export async function inspectDirection(videoRoot: string, scope: string | null):
       id: entry.id,
       text: entry.text,
       createdAt: entry.createdAt,
-      staleness: feedbackStaleness(entry, address, state, { subjectHashes, reviewTimes }),
+      staleness: feedbackStaleness(entry, address, state, {
+        subjectHashes,
+        lensEraHashes,
+        reviewTimes,
+      }),
     }));
 
   const entryOf = (address: string, status: PartEntry["status"]): PartEntry => ({
@@ -323,16 +330,13 @@ function printContent(
       return;
     case "sequence":
       heading(`Sequence: ${content.id ?? "(root)"}`);
-      if (content.role) console.log(`  Role:     ${content.role}`);
       if (content.synopsis) console.log(`  Synopsis: ${content.synopsis}`);
-      console.log(`  Lens:     ${content.lens}`);
       console.log(`  Pleasure: ${content.pleasure}`);
       console.log(`  Children: ${content.children.join(", ") || "none"}`);
       return;
     case "shot":
     case "graphic": {
       heading(`${content.kind === "graphic" ? "Graphic shot" : "Shot"}: ${content.id}`);
-      console.log(`  Role:     ${content.role}`);
       if (content.kind === "shot") {
         const setup = direction.setups?.[content.setup];
         console.log(

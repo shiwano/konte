@@ -47,11 +47,10 @@ export default defineDirection({
   },
   policy: { format: { fps: 30, size: { megapixels: 0.004096, delivery: { width: 64, height: 64 } } }, lang: "en" },
   sequence: {
-    lens: "mini-drama",
     pleasure: "cute",
     shots: [
-      { id: "01", role: "hero", action: "she opens the door", setup: "front", lineup: [], duration: 2 },
-      { id: "02", role: "pressure", action: "she steps through", setup: "front", lineup: [], join: "continuous", duration: 2 },
+      { id: "01", action: "she opens the door", setup: "front", lineup: [], duration: 2 },
+      { id: "02", action: "she steps through", setup: "front", lineup: [], join: "continuous", duration: 2 },
     ],
   },
 });

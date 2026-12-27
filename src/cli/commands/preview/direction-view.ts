@@ -18,10 +18,9 @@ import {
   formatDirectionWaiverAddress,
   isDirectionBriefListField,
 } from "../../../core/address.js";
-import { resolveLens } from "../../../core/direction-structure.js";
 import { setupView } from "../../../core/direction-frames.js";
 import { directionWaiverKey } from "../../../core/direction-findings.js";
-import { ROLE_FUNCTION_LABEL, PLEASURE_GLOSS } from "../../../core/lenses.js";
+import { PLEASURE_GLOSS } from "../../../core/pleasure.js";
 import type { DirectionSectionStatus } from "../../../core/direction-acceptance.js";
 import type {
   Direction,
@@ -37,7 +36,7 @@ import {
 } from "../../../core/dsl/direction.js";
 import { isAsideShot, isGraphicShot } from "../../../core/dsl/shot-kind.js";
 import { lyricText, singersOf } from "../../../core/dsl/direction-timeline.js";
-import type { DirectionFinding, RoleFunction } from "../../../core/direction-check.js";
+import type { DirectionFinding } from "../../../core/direction-check.js";
 import type {
   BriefSourceInfo,
   DirectionBriefFieldInfo,
@@ -82,14 +81,6 @@ interface DirectionViewContext {
   frameOf: ReturnType<typeof shotFrameResolver>;
 }
 
-// The shot's `role` never crosses the wire: `method` is a word the reviewer cannot argue with, and
-// naming it invites them to think they should. Its dramatic function does cross — as the label
-// ("rising", "payoff"), a claim about the piece they can dispute on instinct alone. That function is
-// read off the node's lens (a role the lens does not declare has none → null).
-function roleFunctionOf(direction: Direction, lensName: string, role: string): RoleFunction | null {
-  return resolveLens(lensName, direction.lenses)?.roles.find((b) => b.role === role)?.fn ?? null;
-}
-
 // The page shows names rather than ids. An id the character roster does not hold is a structural
 // error, so it prints as itself.
 function subjectNames(vc: DirectionViewContext, ids: readonly string[] | undefined): string[] {
@@ -125,7 +116,6 @@ function distinct(ids: readonly (string | undefined)[]): string[] {
 function shotView(
   vc: DirectionViewContext,
   s: Shot,
-  lensName: string,
   nodePath: readonly string[],
 ): DirectionShotInfo {
   const { direction, frameOf } = vc;
@@ -136,8 +126,6 @@ function shotView(
       id: s.id,
       aside: true,
       graphic: false,
-      beatFunction: null,
-      roleFunctionLabel: null,
       action: s.label,
       setup: null,
       framing: null,
@@ -156,7 +144,6 @@ function shotView(
       ...vc.partView(formatDirectionShotAddress(nodePath, s.id)),
     };
   }
-  const fn = roleFunctionOf(direction, lensName, s.role);
   const own = isGraphicShot(s) ? null : s;
   const frames = [...(own ? [own] : []), ...(s.cutin ? [s.cutin] : [])];
   const cutin = s.cutin
@@ -175,9 +162,6 @@ function shotView(
     id: s.id,
     aside: false,
     graphic: own === null,
-    // Drives the direction map's colors and the arc line's height.
-    beatFunction: fn,
-    roleFunctionLabel: fn ? ROLE_FUNCTION_LABEL[fn] : null,
     action: s.action,
     // The shot table's frame and space columns are read through the shot's setup — the reviewer
     // reads the size cadence down one and the space cadence down the other, and neither is declared
@@ -220,28 +204,23 @@ function pleasureView(name: Pleasure) {
   return { name, gloss: PLEASURE_GLOSS[name] };
 }
 
-// A child node's view: its own role function (read off its PARENT's lens, which orders it),
-// pleasure, and body — its shots (checked against this node's lens) or its child sequences
+// A child node's view: its pleasure and its body — its shots or its child sequences
 // (recursively). Exactly one body is present, mirroring the DirectionNode it comes from.
 function childNodeView(
   vc: DirectionViewContext,
   node: DirectionNode,
-  parentLens: string,
   parentPath: readonly string[],
 ): DirectionSequenceInfo {
-  const fn = node.role ? roleFunctionOf(vc.direction, parentLens, node.role) : null;
   const nodePath = directionChildNodePath(parentPath, node.id ?? "");
   return {
     id: node.id ?? "",
-    beatFunction: fn,
-    roleFunctionLabel: fn ? ROLE_FUNCTION_LABEL[fn] : null,
     synopsis: node.synopsis ?? "",
     pleasure: pleasureView(node.pleasure),
     ...vc.partView(formatDirectionSequenceAddress(nodePath)),
     ...(Array.isArray(node.shots)
-      ? { shots: node.shots.map((s) => shotView(vc, s, node.lens, nodePath)) }
+      ? { shots: node.shots.map((s) => shotView(vc, s, nodePath)) }
       : {
-          sequences: (node.sequences ?? []).map((c) => childNodeView(vc, c, node.lens, nodePath)),
+          sequences: (node.sequences ?? []).map((c) => childNodeView(vc, c, nodePath)),
         }),
   };
 }
@@ -408,8 +387,8 @@ function setupViews(vc: DirectionViewContext): DirectionSetupInfo[] {
   });
 }
 
-// The direction as a media-less review view: the arc (lens/pleasure), every shot and (long-form)
-// sequence with its role/synopsis/duration, the characters, the waived findings, and how much of it
+// The direction as a media-less review view: the arc, every shot and (long-form)
+// sequence with its synopsis/duration, the characters, the waived findings, and how much of it
 // a human has signed off.
 export async function directionPreviewState(args: {
   direction: Direction;
@@ -440,8 +419,7 @@ export async function directionPreviewState(args: {
   const base = {
     mode: "direction-preview" as const,
     // The feeling the piece aims for — the one controlled term a reviewer can take a position on.
-    // It is the root node's pleasure; the lens never crosses: choosing the shape is the agent's job,
-    // and a reviewer says "this stretch drags", not "use kishotenketsu".
+    // It is the root node's pleasure.
     pleasure: pleasureView(root.pleasure),
     directionHash: args.directionHash,
     // The verdict per box, which is the unit the page offers an Accept for. The header's own badge
@@ -485,14 +463,12 @@ export async function directionPreviewState(args: {
     return {
       ...base,
       kind: "sequenced",
-      sequences: root.sequences.map((child) =>
-        childNodeView(vc, child, root.lens, DIRECTION_ROOT_PATH),
-      ),
+      sequences: root.sequences.map((child) => childNodeView(vc, child, DIRECTION_ROOT_PATH)),
     };
   }
   return {
     ...base,
     kind: "flat",
-    shots: (root.shots ?? []).map((s) => shotView(vc, s, root.lens, DIRECTION_ROOT_PATH)),
+    shots: (root.shots ?? []).map((s) => shotView(vc, s, DIRECTION_ROOT_PATH)),
   };
 }

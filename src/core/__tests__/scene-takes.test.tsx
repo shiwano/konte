@@ -120,7 +120,6 @@ const SHOTS = [
 
 const toShot = <S extends Shot>(s: S) => ({
   id: s.id,
-  role: "ordinary",
   action: "they talk",
   setup: s.setup,
   duration: 3,
@@ -169,7 +168,6 @@ const direction = defineDirection({
     },
   },
   sequence: {
-    lens: "mini-drama",
     pleasure: "cute",
     shots: [
       toShot(SHOTS[0]),

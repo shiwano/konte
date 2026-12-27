@@ -46,9 +46,8 @@ export default defineDirection({
   },
   policy: { format: { fps: 30, size: { megapixels: 0.589824, delivery: { width: 1024, height: 576 } } }, lang: "ja" },
   sequence: {
-    lens: "mini-drama",
     pleasure: "cute",
-    shots: [{ id: "01", role: "hero", action: "test shot", setup: "front", lineup: ["mio"], duration: 5 }],
+    shots: [{ id: "01", action: "test shot", setup: "front", lineup: ["mio"], duration: 5 }],
   },
 });
 `;

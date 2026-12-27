@@ -250,7 +250,7 @@ export default definePatch<"image">(({ source }) =>
         .replace('lang: "en",', 'lang: "en",\n    song: "song",')
         .replace(
           "shots: [],",
-          'shots: [{ id: "01", role: "ordinary", action: "a", setup: "front", beats: 4, lineup: [] }],',
+          'shots: [{ id: "01", action: "a", setup: "front", beats: 4, lineup: [] }],',
         ),
     );
     await fs.writeFile(
@@ -360,7 +360,7 @@ export default defineReference(direction, { references: () => {
     await fs.writeFile(statePath, JSON.stringify(accepted, null, 2));
     await run(["generate", "animatic"], projectDir);
 
-    parts["direction:waivers.missing-role_before"]!.partHash = "stale22222222";
+    parts["direction:waivers.axis-unrealized_deskMedium.deskWide"]!.partHash = "stale22222222";
     parts["direction:policy.format"]!.partHash = "stale11111111";
     await fs.writeFile(statePath, JSON.stringify(accepted, null, 2));
     const held: { stderr: string } = await run(["generate", "animatic"], projectDir).then(
@@ -368,7 +368,7 @@ export default defineReference(direction, { references: () => {
       (e) => e,
     );
     expect(held.stderr).toContain("SPEND_HELD");
-    expect(held.stderr).toContain("direction:waivers.missing-role_before");
+    expect(held.stderr).toContain("direction:waivers.axis-unrealized_deskMedium.deskWide");
     expect(held.stderr).toContain("direction:policy.format");
     expect(held.stderr).not.toContain(shotPart);
   });

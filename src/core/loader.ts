@@ -528,7 +528,7 @@ export async function loadAnimatic(
   return loadAnimaticDefinition(filePath, opts);
 }
 
-// direction.ts defines the direction (a `sequence` root node — a lens over shots, or over sub-sequences).
+// direction.ts defines the direction (a `sequence` root node — over shots, or over sub-sequences).
 // It has no Zod schema — the types are enforced at type-check time (which gates every spend command)
 // and its structural validity is checked by `validateDirectionStructure`/the gate — so loading only
 // confirms the default export is shaped like a Direction before handing it on.
@@ -542,7 +542,6 @@ function parseDirectionModule(mod: Record<string, unknown>, filePath: string): D
   if (
     !root ||
     typeof root !== "object" ||
-    typeof root.lens !== "string" ||
     (!Array.isArray(root.shots) && !Array.isArray(root.sequences))
   ) {
     throw new KonteError(

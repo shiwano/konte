@@ -19,12 +19,10 @@ const direction = defineDirection({
   ...directionDefaults,
   characters: { holmes: character("holmes"), john: character("john") },
   sequence: {
-    lens: "mini-drama",
     pleasure: "cute",
     shots: [
       {
         id: "01",
-        role: "ordinary",
         action: "x",
         setup: "front",
         duration: 2,
@@ -33,7 +31,6 @@ const direction = defineDirection({
       },
       {
         id: "02",
-        role: "ordinary",
         action: "x",
         setup: "front",
         duration: 2,
@@ -45,7 +42,6 @@ const direction = defineDirection({
       },
       {
         id: "03",
-        role: "ordinary",
         action: "x",
         setup: "front",
         duration: 2,
@@ -55,7 +51,6 @@ const direction = defineDirection({
       },
       {
         id: "04",
-        role: "ordinary",
         action: "x",
         setup: "front",
         duration: 2,
@@ -65,7 +60,6 @@ const direction = defineDirection({
       },
       {
         id: "05",
-        role: "ordinary",
         action: "x",
         setup: "front",
         duration: 2,
@@ -74,7 +68,6 @@ const direction = defineDirection({
       },
       {
         id: "06",
-        role: "ordinary",
         action: "x",
         setup: "front",
         duration: 2,
@@ -191,12 +184,10 @@ describe("stem inputs collected from video.tsx", () => {
     ...directionDefaults,
     characters: { holmes: character("holmes"), john: character("john") },
     sequence: {
-      lens: "mini-drama",
       pleasure: "cute",
       shots: [
         {
           id: "01",
-          role: "ordinary",
           action: "x",
           setup: "front",
           duration: 2,

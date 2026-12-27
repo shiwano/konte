@@ -61,7 +61,7 @@ Stage each shot's frame, cut and motion from its `action`; done = the read-test 
 - Change two of size / angle / subject on every cut — unless a match cut is the point; a cut that changes only one reads as a jump, and cutting back to one setup without a shot between flattens the sequence.
 - The edit base chooses the camera — a keyframe edited from a neighbouring shot's populated frame inherits its composition whatever the prompt says. Chain off a neighbour only for a match cut; otherwise start from the setup's plate, else `reference:<location>`. At a `join: "continuous"` seam, keep the camera of the panel before it.
 - A long take has one frame at its seam, and it is the next shot's first panel — `join: "continuous"`: the shot before authors no closing keyframe; its last panel carries `blocking` / `camera` like any other. Nothing is passed on the board.
-- Save the strongest staging for the payoff — the lens's payoff role gets the most distinct frame in the piece; spending it on a setup role upstages the climax.
+- Save the strongest staging for the payoff — it gets the most distinct frame in the piece; spending it earlier upstages the climax.
 - Name light source and time of day per shot — anchors within a scene, an arc across the piece; unnamed light drifts per generation.
 
 ## Stage the motion

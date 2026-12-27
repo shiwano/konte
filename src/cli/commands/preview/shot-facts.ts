@@ -1,18 +1,13 @@
-import { resolveLens } from "../../../core/direction-structure.js";
-import { ROLE_FUNCTION_LABEL } from "../../../core/lenses.js";
 import type { Direction, DirectionNode, Framing } from "../../../core/dsl/direction.js";
 import { isAsideShot, isGraphicShot } from "../../../core/dsl/shot-kind.js";
 import type { ShotInfo } from "../../../core/types/review-state.js";
 import { scriptLinesToView, type ScriptLineView } from "../../../core/types/script.js";
 
-// The direction facts the animatic's shot band prints beside each shot's action: its dramatic
-// function, framing, and the NAME of its location. The raw `role` is deliberately left behind —
-// see direction-view.ts roleFunctionOf for why the reviewer is shown the function instead. `script` is the
-// shot's lines, which an undeveloped shot's tile prints in place of the panel-placed ones it has
+// The direction facts the animatic's shot band prints beside each shot's action: its
+// framing and the NAME of its location. `script` is the shot's lines, which an undeveloped shot's tile prints in place of the panel-placed ones it has
 // none of; `telop` is the unspoken text laid over the same shot. Empty when the video has no
 // direction.ts, which the band then simply omits.
 interface ShotFacts {
-  roleFunctionLabel: string | null;
   // Both read through the shot's setup, so both are null when it is not a declared one — and on an
   // aside, which is taken from no camera and set in no place, so are the rest.
   framing: Framing | null;
@@ -59,7 +54,6 @@ export function shotFactsIndex(direction: Direction | null): Map<string, ShotFac
     for (const shot of node.shots ?? []) {
       if (isAsideShot(shot)) {
         byId.set(shot.id, {
-          roleFunctionLabel: null,
           framing: null,
           location: null,
           script: [],
@@ -70,13 +64,9 @@ export function shotFactsIndex(direction: Direction | null): Map<string, ShotFac
         });
         continue;
       }
-      const fn = resolveLens(node.lens, direction.lenses)?.roles.find(
-        (b) => b.role === shot.role,
-      )?.fn;
       const own = isGraphicShot(shot) ? null : shot;
       const frame = own ? frameOf(own.setup) : null;
       byId.set(shot.id, {
-        roleFunctionLabel: fn ? ROLE_FUNCTION_LABEL[fn] : null,
         framing: frame?.framing ?? null,
         location: frame?.location ?? null,
         script: scriptLinesToView(shot.script, characterNameById),

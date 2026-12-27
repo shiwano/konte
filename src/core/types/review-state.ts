@@ -1,5 +1,4 @@
 import type { FindingText } from "../finding-text.js";
-import type { RoleFunction } from "../direction-check.js";
 import type { DirectionPartStatus, DirectionSectionStatus } from "../direction-acceptance.js";
 import type { PanelRole } from "../direction-frames.js";
 import type { Framing } from "../dsl/direction.js";
@@ -10,7 +9,7 @@ import type { ScriptLineView } from "./script.js";
 import type { View } from "../view.js";
 import type { DirectionSection } from "../address.js";
 
-export type { DirectionSection, PanelRole, RoleFunction, ScriptLineView };
+export type { DirectionSection, PanelRole, ScriptLineView };
 
 export type VariantStatus = "none" | "accepted";
 
@@ -526,20 +525,15 @@ interface DirectionPleasureInfo {
   gloss: string;
 }
 
-// No `role`: the shot's craft vocabulary (`method`, `peak`) stays server-side. `roleFunctionLabel`
-// is what the reviewer sees — "rising", "payoff" — a claim they can dispute without the vocabulary.
-// Both are null when the shot's role is not one its node's lens declares.
 export interface DirectionShotInfo extends DirectionPartInfo {
   id: string;
   // An aside — a shot that occupies the clock without being a shot of the arc (a title card, an
   // eyecatch, an OP). It is reviewed like any other shot (is it there, is it that long) but every
   // column the arc reads is null on one, so the row prints as its label and its span alone.
   aside: boolean;
-  // A shot of the arc with no camera — a UI screen, a motion graphic. It has a role, an action and
+  // A shot of the arc with no camera — a UI screen, a motion graphic. It has an action and
   // lines, and the frame columns (setup, framing, location, lineup, join) are null/empty on it.
   graphic: boolean;
-  beatFunction: RoleFunction | null;
-  roleFunctionLabel: string | null;
   // The shot's prose: a narrative shot's `action`, an aside's label.
   action: string;
   // The frame this shot is taken from — the declared setup's name, shown under the space chip so the
@@ -604,9 +598,6 @@ export interface DirectionShotRoster {
 // child `sequences` (recursively), so the tree nests to any depth. Exactly one of the two is present.
 export interface DirectionSequenceInfo extends DirectionPartInfo {
   id: string;
-  // Null for a container role with no dramatic function, or a role its lens does not declare.
-  beatFunction: RoleFunction | null;
-  roleFunctionLabel: string | null;
   synopsis: string;
   pleasure: DirectionPleasureInfo;
   shots?: DirectionShotInfo[];

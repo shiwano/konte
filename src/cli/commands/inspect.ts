@@ -593,9 +593,8 @@ function currentAssetDefinition(
 // inspection of the assets, which stand on their own.
 interface ShotView {
   address: string;
-  // Null on an aside, along with every other field the arc reads: it performs no dramatic function,
-  // is taken from no camera, and nothing acts or speaks in it. `action` then holds its label.
-  role: string | null;
+  // An aside is taken from no camera, and nothing acts or speaks in it: `action` holds its label.
+  aside: boolean;
   // The frame this shot is taken from; `framing`/`location` are read through it, and are null when
   // the setup is not a declared one (a structural error the direction gate reports on its own).
   setup: string | null;
@@ -630,7 +629,7 @@ async function loadShot(
     return {
       view: {
         address,
-        role: null,
+        aside: true,
         setup: null,
         framing: null,
         location: null,
@@ -646,7 +645,7 @@ async function loadShot(
   return {
     view: {
       address,
-      role: shot.role,
+      aside: false,
       setup,
       framing: setup === null ? null : (direction.setups?.[setup]?.framing ?? null),
       location: setup === null ? null : (direction.setups?.[setup]?.location ?? null),
@@ -664,11 +663,11 @@ async function loadShot(
 // `animatic:timeline.<id>` / `reference:<id>` assets this inspection sits next to.
 function printShot(view: ShotView, characterNameById: ReadonlyMap<string, string>): void {
   console.log("");
-  console.log(view.role ? `Role: ${view.role}` : "Aside");
+  console.log(view.aside ? "Aside" : "Shot");
   if (view.setup) console.log(`  Setup:    ${view.setup}`);
   if (view.framing) console.log(`  Framing:  ${view.framing}`);
   if (view.location) console.log(`  Location: ${view.location}`);
-  console.log(view.role ? `  Action:   ${view.action}` : `  Label:    ${view.action}`);
+  console.log(view.aside ? `  Label:    ${view.action}` : `  Action:   ${view.action}`);
   console.log(`  Span:     ${view.span}`);
   const lines = scriptLinesToView(view.script, characterNameById);
   if (lines.length > 0) {
@@ -875,7 +874,7 @@ export function registerInspectCommand(program: Command): void {
       `
 One target in depth. An asset address reports its
 variants, staleness and feedback; a shot scope reports its place on the timeline, the direction shot
-it realizes (role, framing, location, action, script) and every target under it — its assets plus the
+it realizes (framing, location, action, script) and every target under it — its assets plus the
 no-job leaves (composition, stem); a stage scope reports all of them. A video with no direction.ts,
 or a shot the direction does not declare, carries no direction shot.
 

@@ -30,24 +30,8 @@ const takeNames = (variants: readonly string[]): string =>
 
 export const en = {
   findingMessages: {
-    missingRole: (p: { lens: string; role: string; noun: string }) =>
-      `${p.lens} has no ${p.role} ${p.noun}`,
-    noPayoff: (p: { lens: string; payoff: string; noun: string }) =>
-      `${p.lens} marks no "${p.payoff}" ${p.noun}`,
-    lensRoleMismatch: (p: { noun: string; id: string; role: string; lens: string }) =>
-      `${p.noun}.${p.id} uses role "${p.role}", but lens is "${p.lens}"`,
-    roleOutOfOrder: (p: { early: string; late: string }) => `${p.early} appears before ${p.late}`,
-    tooFewConsecutive: (p: { role: string; min: number; run: number }) =>
-      `"${p.role}" needs a run of at least ${p.min} but the longest is ${p.run}`,
     emptySynopsis: (p: { noun: string; id: string; textLabel: string }) =>
       `${p.noun}.${p.id} has an empty ${p.textLabel}`,
-    unearnedPayoff: (p: { noun: string; id: string; payoff: string }) =>
-      `${p.noun}.${p.id} lands the "${p.payoff}" payoff with no ${p.noun} grounding or building toward it first`,
-    roleOverweight: (p: { role: string; share: number; budget: number }) =>
-      `"${p.role}" holds ${p.share}% of the runtime, over its ${p.budget}% budget`,
-    roleUnderweight: (p: { role: string; share: number; min: number }) =>
-      `"${p.role}" holds only ${p.share}% of the runtime, under its ${p.min}% minimum`,
-
     entityUnreferenced: (p: { kind: EntityKind; id: string }) =>
       `${p.kind} "${p.id}" has no reference asset`,
     entityUnused: (p: { kind: EntityKind; name: string }) =>
@@ -782,14 +766,6 @@ export const en = {
       map: {
         title: "Pacing",
         total: (count: number, time: string) => `${count} shot${count === 1 ? "" : "s"} · ${time}`,
-        functions: {
-          ground: "opening",
-          build: "rising",
-          turn: "turning point",
-          payoff: "payoff",
-          settle: "closing",
-        },
-        arc: "Arc",
         acts: "Acts",
         shots: "Shots",
         beats: (count: number) => `${count} beats`,

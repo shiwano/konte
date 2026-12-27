@@ -514,15 +514,13 @@ describe("collectChangedReferenceAddresses", () => {
 function makeDirection(overrides?: { shot02Action?: string; shot02Duration?: number }): Direction {
   return {
     characters: { cat: { name: "the cat", description: "a brown tabby", promptDepiction: "cat" } },
-    waivers: { "role-overweight": "deliberate slow open" },
+    waivers: { "fonts-undeclared": "deliberate slow open" },
     sequence: {
-      lens: "comedy",
       pleasure: "cute",
       shots: [
-        { id: "01", role: "setup", action: "The cat greets a customer.", duration: 3 },
+        { id: "01", action: "The cat greets a customer.", duration: 3 },
         {
           id: "02",
-          role: "button",
           action: overrides?.shot02Action ?? "The cat naps in a box.",
           duration: overrides?.shot02Duration ?? 2,
         },
@@ -551,7 +549,7 @@ describe("collectAllDirectionAddresses", () => {
       "direction:policy.format",
       "direction:policy.lang",
       "direction:policy.fonts",
-      "direction:waivers.role-overweight",
+      "direction:waivers.fonts-undeclared",
       "direction:sequence.shots.01",
       "direction:sequence.shots.02",
       "direction:characters.cat",

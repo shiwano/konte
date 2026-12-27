@@ -60,12 +60,10 @@ function flat(): Direction {
       lang: "en",
     },
     sequence: {
-      lens: "mini-drama",
       pleasure: "cute",
       shots: [
         {
           id: "01",
-          role: "hero",
           action: "she wakes",
           setup: "bedroom-medium",
           duration: 4,
@@ -73,7 +71,6 @@ function flat(): Direction {
         },
         {
           id: "02",
-          role: "hero",
           action: "she leaves",
           setup: "bedroom-close",
           duration: 6,
@@ -110,19 +107,15 @@ function sequenced(): Direction {
       lang: "en",
     },
     sequence: {
-      lens: "three-act",
       pleasure: "emotional",
       sequences: [
         {
           id: "s1",
-          role: "setup-act",
           synopsis: "ordinary world",
-          lens: "kishotenketsu",
           pleasure: "emotional",
           shots: [
             {
               id: "01",
-              role: "hero",
               action: "intro",
               setup: "bedroom-medium",
               duration: 5,
@@ -193,50 +186,12 @@ describe("directionHash", () => {
       d.locations.bedroom!.views.back = undefined;
       expect(directionHash(d)).toBe(directionHash(flat()));
     });
-
-    it("ignores custom-lens reordering (a lens registry is a lookup, not a list)", () => {
-      const withLenses = () => {
-        const base = flat();
-        return {
-          ...base,
-          lenses: [
-            { name: "a", payoff: "hero", roles: [{ role: "ordinary" }, { role: "hero" }] },
-            { name: "b", payoff: "hero", roles: [{ role: "hero" }] },
-          ],
-          sequence: { ...base.sequence, lens: "a" },
-        } as Direction;
-      };
-      const d = withLenses();
-      (d as { lenses: unknown[] }).lenses.reverse();
-      expect(directionHash(d)).toBe(directionHash(withLenses()));
-    });
-  });
-
-  // The node still names lens "a", but "a" is a different arc now. The name is not the shape.
-  it("reacts to a custom lens's roles being rewritten under an unchanged name", () => {
-    const withLens = (roles: unknown[]) => {
-      const base = flat();
-      return {
-        ...base,
-        lenses: [{ name: "a", payoff: "hero", roles }],
-        sequence: { ...base.sequence, lens: "a" },
-      } as Direction;
-    };
-    const before = withLens([{ role: "ordinary" }, { role: "hero" }]);
-    const after = withLens([{ role: "ordinary" }, { role: "pressure" }, { role: "hero" }]);
-    expect(directionHash(after)).not.toBe(directionHash(before));
   });
 
   describe("structural edits move the hash", () => {
     it("reacts to a duration change", () => {
       const d = flat();
       (d as { sequence: { shots: { duration: number }[] } }).sequence.shots[0]!.duration = 5;
-      expect(directionHash(d)).not.toBe(directionHash(flat()));
-    });
-
-    it("reacts to a role change", () => {
-      const d = flat();
-      (d as { sequence: { shots: { role: string }[] } }).sequence.shots[1]!.role = "closer";
       expect(directionHash(d)).not.toBe(directionHash(flat()));
     });
 
@@ -271,11 +226,7 @@ describe("directionHash", () => {
       expect(directionHash(funny)).not.toBe(directionHash(scary));
     });
 
-    it("reacts to lens and pleasure changes", () => {
-      const lens = flat();
-      (lens as { sequence: { lens: string } }).sequence.lens = "kishotenketsu";
-      expect(directionHash(lens)).not.toBe(directionHash(flat()));
-
+    it("reacts to a pleasure change", () => {
       const pleasure = flat();
       (pleasure as { sequence: { pleasure: string } }).sequence.pleasure = "cool";
       expect(directionHash(pleasure)).not.toBe(directionHash(flat()));
@@ -319,13 +270,6 @@ describe("directionHash", () => {
   describe("branch-rooted direction", () => {
     it("is stable and differs from an equivalent leaf-rooted one", () => {
       expect(directionHash(sequenced())).toBe(directionHash(sequenced()));
-    });
-
-    it("reacts to a per-sequence lens change", () => {
-      const d = sequenced();
-      (d as { sequence: { sequences: { lens: string }[] } }).sequence.sequences[0]!.lens =
-        "three-act";
-      expect(directionHash(d)).not.toBe(directionHash(sequenced()));
     });
   });
 });
@@ -744,7 +688,6 @@ describe("directionPartHashes", () => {
     const d = sequenced();
     (d as { sequence: { sequences: { shots: unknown[] }[] } }).sequence.sequences[0]!.shots.push({
       id: "02",
-      role: "release",
       action: "she rests",
       duration: 2,
     });
@@ -859,10 +802,6 @@ function everyPart(): Direction {
         within: null,
       },
     },
-    lenses: [
-      { name: "zz-custom", roles: ["a", "b"] },
-      { name: "aa-custom", roles: ["c"] },
-    ],
     policy: {
       format: { fps: 24, size: { megapixels: 0.589824, delivery: { width: 1024, height: 576 } } },
       lang: "ja",
@@ -878,20 +817,16 @@ function everyPart(): Direction {
     ],
     waivers: { "empty-synopsis_s1": "deliberate", "multi-sentence-action_03": "quiet" },
     sequence: {
-      lens: "three-act",
       pleasure: "emotional",
       sequences: [
         {
           id: "s1",
-          role: "setup-act",
           synopsis: "ordinary world",
-          lens: "kishotenketsu",
           pleasure: "emotional",
           shots: [
             { id: "00", kind: "aside", label: "title", beats: 8, telop: ["第一話"] },
             {
               id: "01",
-              role: "hero",
               action: "she wakes",
               setup: "bedroom-medium",
               beats: 4,
@@ -916,22 +851,17 @@ function everyPart(): Direction {
         },
         {
           id: "s2",
-          role: "climax-act",
           synopsis: "the door",
-          lens: "mini-drama",
           pleasure: "cute",
           sequences: [
             {
               id: "s2a",
-              role: "hook",
               synopsis: "inner act",
-              lens: "mini-drama",
               pleasure: "cute",
               shots: [
                 {
                   id: "02",
                   kind: "graphic",
-                  role: "hero",
                   action: "a map",
                   beats: 2,
                   script: [{ narration: "far away" }],
@@ -939,7 +869,6 @@ function everyPart(): Direction {
                 },
                 {
                   id: "03",
-                  role: "hero",
                   action: "she leaves. the door shuts.",
                   setup: "bedroom-root",
                   duration: 3,
@@ -976,14 +905,14 @@ describe("direction hashes", () => {
       "direction:policy.lang": "4a86a3eca477",
       "direction:policy.song": "89b6baca4b55",
       "direction:props.key": "1a63a212d8eb",
-      "direction:sequence": "154706ae79ab",
-      "direction:sequence.sequences.s1": "7a10e4632cbb",
+      "direction:sequence": "ccb8e0f269df",
+      "direction:sequence.sequences.s1": "c88cec77cb80",
       "direction:sequence.sequences.s1.shots.00": "0ea18c459bfd",
-      "direction:sequence.sequences.s1.shots.01": "bd1d428d40f0",
-      "direction:sequence.sequences.s2": "86514ab42412",
-      "direction:sequence.sequences.s2.sequences.s2a": "9fbf7a327146",
-      "direction:sequence.sequences.s2.sequences.s2a.shots.02": "4f27de7a7cd7",
-      "direction:sequence.sequences.s2.sequences.s2a.shots.03": "4f00c977f9e0",
+      "direction:sequence.sequences.s1.shots.01": "3ea3d177ef76",
+      "direction:sequence.sequences.s2": "e6b9d776c3d1",
+      "direction:sequence.sequences.s2.sequences.s2a": "a63c265fd2cb",
+      "direction:sequence.sequences.s2.sequences.s2a.shots.02": "b52b2cf1651b",
+      "direction:sequence.sequences.s2.sequences.s2a.shots.03": "fd7a39d3141e",
       "direction:setups.bedroom-close": "1c85183c06c5",
       "direction:setups.bedroom-medium": "3a9421ae9921",
       "direction:setups.bedroom-root": "5edd4a739bce",

@@ -129,9 +129,8 @@ export default defineDirection({
   policy: { format: { fps: 30, size: { megapixels: 0.589824, delivery: { width: 1024, height: 576 } } }, lang: "en" },
   waivers: { "location-unreferenced_studio": "fixture has no reference stage exposing it" },
   sequence: {
-    lens: "mini-drama",
     pleasure: "cute",
-    shots: [{ id: "01", role: "hero", action: "test shot", setup: "front", duration: 5 , lineup: [] }],
+    shots: [{ id: "01", action: "test shot", setup: "front", duration: 5 , lineup: [] }],
   },
 });
 `;
@@ -368,7 +367,7 @@ describe("doctor command (--all-videos)", () => {
 // `internalTestImage` for every keyframe and plate: the shipped `local` adapters are deterministic,
 // and a picture with one outcome is exempt from the anchor demands entirely.
 describe("doctor command (setup plates)", () => {
-  const DIRECTION_TS = `import { defineDirection, defineLens } from "konte";
+  const DIRECTION_TS = `import { defineDirection } from "konte";
 
 export default defineDirection({
   brief: { logline: "test" },
@@ -378,14 +377,12 @@ export default defineDirection({
     front: { name: "the front angle", description: "straight on, eye level", location: "studio", framing: "medium", view: "front", holds: ["studioMark"] },
   },
   policy: { format: { fps: 30, size: { megapixels: 0.589824, delivery: { width: 1024, height: 576 } } }, lang: "en" },
-  lenses: [defineLens({ name: "two-beat", payoff: "beat", roles: [{ role: "beat" }, { role: "beat" }] })],
   sequence: {
-    lens: "two-beat",
     pleasure: "cute",
     // Both shots on one frame — the shape that owes a plate.
     shots: [
-      { id: "01", role: "beat", action: "test shot", setup: "front", duration: 5 , lineup: [] },
-      { id: "02", role: "beat", action: "later shot", setup: "front", duration: 5 , lineup: [], join: "jump-forward" },
+      { id: "01", action: "test shot", setup: "front", duration: 5 , lineup: [] },
+      { id: "02", action: "later shot", setup: "front", duration: 5 , lineup: [], join: "jump-forward" },
     ],
   },
 });
@@ -507,7 +504,7 @@ export default defineAnimatic(direction, {
 // A setup only one shot names owes no plate, so what its keyframe stands on is the location's own
 // reference — the same demand read where there is no plate to read it against.
 describe("doctor command (unplated setups)", () => {
-  const DIRECTION_TS = `import { defineDirection, defineLens } from "konte";
+  const DIRECTION_TS = `import { defineDirection } from "konte";
 
 export default defineDirection({
   brief: { logline: "test" },
@@ -518,14 +515,12 @@ export default defineDirection({
     side: { name: "the side angle", description: "in from the side", location: "studio", framing: "close", view: "front", holds: ["studioMark"], within: null },
   },
   policy: { format: { fps: 30, size: { megapixels: 0.004096, delivery: { width: 64, height: 64 } } }, lang: "en" },
-  lenses: [defineLens({ name: "two-beat", payoff: "beat", roles: [{ role: "beat" }, { role: "beat" }] })],
   sequence: {
-    lens: "two-beat",
     pleasure: "cute",
     // One shot each: neither setup owes a plate.
     shots: [
-      { id: "01", role: "beat", action: "test shot", setup: "front", duration: 5 , lineup: [] },
-      { id: "02", role: "beat", action: "later shot", setup: "side", duration: 5 , lineup: [] },
+      { id: "01", action: "test shot", setup: "front", duration: 5 , lineup: [] },
+      { id: "02", action: "later shot", setup: "side", duration: 5 , lineup: [] },
     ],
   },
 });

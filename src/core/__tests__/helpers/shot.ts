@@ -78,9 +78,8 @@ function inlineDirection(id: string, action: string, duration: number) {
   return defineDirection({
     ...directionDefaults,
     sequence: {
-      lens: "mini-drama",
       pleasure: "cute",
-      shots: [{ id, role: "hero", action, setup: "front", duration, lineup: [] }],
+      shots: [{ id, action, setup: "front", duration, lineup: [] }],
     },
   });
 }
@@ -89,7 +88,6 @@ function inlineAsideDirection(id: string, label: string, duration: number) {
   return defineDirection({
     ...directionDefaults,
     sequence: {
-      lens: "mini-drama",
       pleasure: "cute",
       shots: [{ kind: "aside", id, label, duration }],
     },

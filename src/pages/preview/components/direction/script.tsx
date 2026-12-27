@@ -222,9 +222,7 @@ function ScriptShot({
       <div
         data-shot-id={shot.id}
         data-part={shot.address}
-        className={`dir-sc-row dir-sc-shot${
-          shot.beatFunction ? ` direction-fn--${shot.beatFunction}` : ""
-        }${ctx.focusedShotId === shot.id ? " dir-sc-shot--focused" : ""}`}
+        className={`dir-sc-row dir-sc-shot${ctx.focusedShotId === shot.id ? " dir-sc-shot--focused" : ""}`}
       >
         <div className="dir-sc-gutter">
           <span className="dir-sc-id">{shot.id}</span>
@@ -320,10 +318,10 @@ function ShotStaging({
   const hasLineup = shot.lineup.length > 0 || shot.lineupTo.length > 0 || shot.passing.length > 0;
   return (
     <dl className="dir-sc-staging dir-sc-unquotable">
-      {(shot.roleFunctionLabel || shot.aside) && (
+      {shot.aside && (
         <>
           <dt>{m.does}</dt>
-          <dd>{shot.aside ? "aside" : shot.roleFunctionLabel}</dd>
+          <dd>aside</dd>
         </>
       )}
       <dt>{m.where}</dt>
@@ -488,11 +486,6 @@ function SequenceSummary({
   const shifts = sequence.pleasure.name !== parentPleasure;
   return (
     <span className="dir-seq-cell">
-      {sequence.roleFunctionLabel && (
-        <span className={`dir-role dir-role--seq direction-fn--${sequence.beatFunction}`}>
-          {sequence.roleFunctionLabel}
-        </span>
-      )}
       <span className="dir-col-syn">{sequence.synopsis}</span>
       {/* Trails the synopsis: what the act *is* reads before what it is chasing. */}
       <span className={`dir-seq-pleasure${shifts ? " dir-seq-pleasure--shift" : ""}`}>

@@ -21,11 +21,9 @@ const secondsDirection = (durations: number[], fps = 24): Direction =>
     ...directionDefaults,
     policy: { ...directionDefaults.policy, format: { ...directionDefaults.policy.format, fps } },
     sequence: {
-      lens: "mini-drama",
       pleasure: "cute",
       shots: durations.map((duration, i) => ({
         id: `s${i}`,
-        role: "ordinary",
         action: "a",
         setup: "front",
         duration,
@@ -45,11 +43,9 @@ const beatsDirection = (beats: number[], fps = 24): Direction =>
     ...directionDefaults,
     policy: songPolicy(fps),
     sequence: {
-      lens: "mini-drama",
       pleasure: "cute",
       shots: beats.map((b, i) => ({
         id: `s${i}`,
-        role: "ordinary",
         action: "a",
         setup: "front",
         beats: b,
@@ -161,11 +157,10 @@ describe("ctx.beat", () => {
         song: "song",
       },
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
-          { id: "01", role: "ordinary", action: "a", setup: "front", beats: 3, lineup: [] },
-          { id: "02", role: "hero", action: "b", setup: "front", beats: 4, lineup: [] },
+          { id: "01", action: "a", setup: "front", beats: 3, lineup: [] },
+          { id: "02", action: "b", setup: "front", beats: 4, lineup: [] },
         ],
       },
     });
@@ -215,11 +210,8 @@ describe("ctx.beat", () => {
         lang: "en",
       },
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
-        shots: [
-          { id: "01", role: "ordinary", action: "a", setup: "front", duration: 2, lineup: [] },
-        ],
+        shots: [{ id: "01", action: "a", setup: "front", duration: 2, lineup: [] }],
       },
     });
     defineAnimatic(direction, {
@@ -246,12 +238,10 @@ describe("the span a shot owes", () => {
       ...directionDefaults,
       policy: clocked,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
             id: "01",
-            role: "ordinary",
             action: "a",
             setup: "front",
             // @ts-expect-error -- the song counts in beats, so a shot owes `beats`
@@ -268,12 +258,10 @@ describe("the span a shot owes", () => {
       ...directionDefaults,
       policy: clocked,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
             id: "01",
-            role: "ordinary",
             action: "a",
             setup: "front",
             beats: 1.5,
@@ -292,12 +280,10 @@ describe("the span a shot owes", () => {
         lang: "en",
       },
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
             id: "01",
-            role: "ordinary",
             action: "a",
             setup: "front",
             // @ts-expect-error -- `beats` counts on a song the direction does not declare
@@ -363,11 +349,10 @@ describe("ctx.lyrics", () => {
             },
           ],
           sequence: {
-            lens: "mini-drama",
             pleasure: "cute",
             shots: [
-              { id: "01", role: "ordinary", action: "a", setup: "front", beats: 4, lineup: [] },
-              { id: "02", role: "hero", action: "b", setup: "front", beats: 4, lineup: [] },
+              { id: "01", action: "a", setup: "front", beats: 4, lineup: [] },
+              { id: "02", action: "b", setup: "front", beats: 4, lineup: [] },
             ],
           },
         });
@@ -408,11 +393,10 @@ describe("a build that reads ctx.lyrics", () => {
         },
         lyrics: [{ label: "chorus", singer: "konte", lines: ["Hit the light, watch me move"] }],
         sequence: {
-          lens: "mini-drama",
           pleasure: "cute",
           shots: [
-            { id: "01", role: "ordinary", action: "a", setup: "front", beats: 4, lineup: [] },
-            { id: "02", role: "hero", action: "b", setup: "front", beats: 8, lineup: [] },
+            { id: "01", action: "a", setup: "front", beats: 4, lineup: [] },
+            { id: "02", action: "b", setup: "front", beats: 8, lineup: [] },
           ],
         },
       });
@@ -484,7 +468,7 @@ describe("the singers the lyrics name", () => {
         { label: "verse", singer: "konte", lines: ["a", { text: "b", singer: "mika" }] },
         { label: "chorus", singer: ["konte", "mika"], lines: ["c"] },
       ],
-      sequence: { lens: "mini-drama", pleasure: "cute", shots: [] },
+      sequence: { pleasure: "cute", shots: [] },
     });
     defineDirection({
       ...directionDefaults,
@@ -492,7 +476,7 @@ describe("the singers the lyrics name", () => {
       policy,
       // @ts-expect-error -- "nobody" is not a declared character
       lyrics: [{ label: "verse", singer: "konte", lines: [{ text: "a", singer: "nobody" }] }],
-      sequence: { lens: "mini-drama", pleasure: "cute", shots: [] },
+      sequence: { pleasure: "cute", shots: [] },
     });
   });
 });

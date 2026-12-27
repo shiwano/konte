@@ -58,12 +58,10 @@ function flat(): Direction {
       lang: "en",
     },
     sequence: {
-      lens: "mini-drama",
       pleasure: "cute",
       shots: [
         {
           id: "01",
-          role: "hero",
           action: "she wakes",
           setup: "bedroom-medium",
           duration: 4,
@@ -102,7 +100,6 @@ describe("directionPartContents", () => {
     });
     expect(parts.get("direction:sequence.shots.01")).toMatchObject({
       kind: "shot",
-      role: "hero",
       duration: 4,
     });
     expect(parts.get("direction:waivers.multi-sentence-action_01")).toMatchObject({

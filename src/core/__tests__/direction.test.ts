@@ -7,8 +7,7 @@ import {
   checkProps,
   type AnimaticSetupState,
 } from "../direction-check.js";
-import type { Pleasure } from "../lenses.js";
-import { defineLens } from "../lenses.js";
+import type { Pleasure } from "../pleasure.js";
 import { checkDirection, directionFindings } from "../direction.js";
 import { continuousFrameKeys, panelRole } from "../direction-frames.js";
 import { validateDirectionStructure } from "../direction-structure.js";
@@ -53,7 +52,6 @@ function spendHeldBy(
 const FRAMING_CYCLE: Framing[] = ["wide", "medium", "close", "insert"];
 function shot(
   id: string,
-  role: string,
   duration = 3,
   action = "shot",
   framing?: Framing,
@@ -63,7 +61,7 @@ function shot(
   const cycled = FRAMING_CYCLE[(Number.isFinite(n) ? n : 0) % FRAMING_CYCLE.length]!;
   // A shot names a frame, and the frame carries the size and the place — so the terse fixtures encode
   // both in the setup id and `setupsFor` below reads them back out. Nothing here declares a roster.
-  return { id, role, action, setup: `${location}-${framing ?? cycled}`, duration, lineup: [] };
+  return { id, action, setup: `${location}-${framing ?? cycled}`, duration, lineup: [] };
 }
 
 // The setups the terse fixtures need, derived from the ids `shot()` minted so no fixture restates a
@@ -90,8 +88,8 @@ function setupsFor(shots: readonly NarrativeShot[]): Record<string, Setup> {
   return out;
 }
 
-// Build a leaf-root direction (one arc over shots). Piece-wide fields (characters/lenses, waivers)
-// stay at the top; the arc (lens/pleasure/shots) lives in the
+// Build a leaf-root direction (one arc over shots). Piece-wide fields (characters, waivers)
+// stay at the top; the arc (pleasure/shots) lives in the
 // `sequence` root node.
 // The default location roster the terse fixtures satisfy: `shot()` points every shot at a frame set
 // in `here`, so a leaf/branch that does not override `locations` carries exactly this one entry —
@@ -112,7 +110,6 @@ const defaultLocations: Record<string, Location> = {
 };
 
 function leaf(opts: {
-  lens?: string;
   pleasure?: Pleasure;
   shots: NarrativeShot[];
   waivers?: Record<string, string>;
@@ -120,10 +117,8 @@ function leaf(opts: {
   locations?: Record<string, Location>;
   setups?: Record<string, Setup>;
   narrator?: { id: string; description: string };
-  lenses?: unknown[];
 }): Direction {
   const node: DirectionNode = {
-    lens: opts.lens ?? "mini-drama",
     pleasure: opts.pleasure ?? "cute",
     shots: opts.shots,
   };
@@ -133,29 +128,20 @@ function leaf(opts: {
     locations: opts.locations ?? defaultLocations,
     setups: opts.setups ?? setupsFor(opts.shots),
     ...(opts.narrator ? { narrator: opts.narrator } : {}),
-    ...(opts.lenses ? { lenses: opts.lenses } : {}),
     sequence: node,
   } as Direction;
 }
 
-// A one-act container lens. No built-in declares a function-less beat — opting out of the arc
-// engine is a project's own `defineLens` call — so a test that wants a branch root wrapping a single
-// act brings its own.
-const ONE_ACT = defineLens({ name: "one-act", payoff: "whole", roles: [{ role: "whole" }] });
-
-// Build a branch-root direction (a meta lens over child act nodes).
+// Build a branch-root direction (child act nodes).
 function branch(opts: {
-  lens: string;
   pleasure?: Pleasure;
   sequences: DirectionNode[];
   waivers?: Record<string, string>;
   characters?: Record<string, Character>;
   locations?: Record<string, Location>;
   setups?: Record<string, Setup>;
-  lenses?: unknown[];
 }): Direction {
   const node: DirectionNode = {
-    lens: opts.lens,
     pleasure: opts.pleasure ?? "cool",
     sequences: opts.sequences,
   };
@@ -164,7 +150,6 @@ function branch(opts: {
     ...(opts.characters ? { characters: opts.characters } : {}),
     locations: opts.locations ?? defaultLocations,
     setups: opts.setups ?? setupsFor(collectLeafShots(opts.sequences)),
-    ...(opts.lenses ? { lenses: opts.lenses } : {}),
     sequence: node,
   } as Direction;
 }
@@ -195,10 +180,10 @@ const cat: Character = { name: "the cat", promptDepiction: "cat", description: "
 const withCat: Direction = leaf({
   characters: { cat },
   shots: [
-    { ...shot("01", "ordinary", 3, "the cat wakes on the sill"), lineup: ["cat"] },
-    shot("02", "disruption", 2),
-    shot("03", "pressure"),
-    shot("04", "hero", 4),
+    { ...shot("01", 3, "the cat wakes on the sill"), lineup: ["cat"] },
+    shot("02", 2),
+    shot("03"),
+    shot("04", 4),
   ],
 });
 
@@ -208,10 +193,10 @@ const patty = { name: "the patty", promptDepiction: "patty", description: "a gol
 const withPatty: Direction = {
   ...leaf({
     shots: [
-      { ...shot("01", "ordinary", 3, "the patty rests on a tray"), props: ["patty"] },
-      { ...shot("02", "disruption", 2), props: [] },
-      { ...shot("03", "pressure"), props: [] },
-      { ...shot("04", "hero", 4), props: [] },
+      { ...shot("01", 3, "the patty rests on a tray"), props: ["patty"] },
+      { ...shot("02", 2), props: [] },
+      { ...shot("03"), props: [] },
+      { ...shot("04", 4), props: [] },
     ],
   }),
   props: { patty },
@@ -219,12 +204,7 @@ const withPatty: Direction = {
 
 // A complete mini-drama direction (release is optional).
 const completeMiniDrama: Direction = leaf({
-  shots: [
-    shot("01", "ordinary"),
-    shot("02", "disruption", 2),
-    shot("03", "pressure"),
-    shot("04", "hero", 4),
-  ],
+  shots: [shot("01"), shot("02", 2), shot("03"), shot("04", 4)],
 });
 
 describe("panelRole", () => {
@@ -242,12 +222,7 @@ describe("panelRole", () => {
 describe("continuousFrameKeys", () => {
   it("keys each frame a continuous seam runs into, and none without a direction", () => {
     const direction = leaf({
-      shots: [
-        shot("01", "ordinary"),
-        { ...shot("02", "disruption", 2), join: "continuous" },
-        shot("03", "pressure"),
-        shot("04", "hero", 4),
-      ],
+      shots: [shot("01"), { ...shot("02", 2), join: "continuous" }, shot("03"), shot("04", 4)],
     });
     expect([...continuousFrameKeys(direction)]).toEqual(["02/main"]);
     expect(continuousFrameKeys(null).size).toBe(0);
@@ -265,37 +240,9 @@ describe("validateDirectionStructure", () => {
   });
 
   it("flags a duplicate shot id", () => {
-    const dir = leaf({ shots: [shot("01", "ordinary"), shot("01", "hero")] });
+    const dir = leaf({ shots: [shot("01"), shot("01")] });
     const err = validateDirectionStructure(dir).find((e) => e.code === "duplicate-id");
     expect(err?.subject).toBe("01");
-  });
-
-  it("flags an unknown lens", () => {
-    const dir = leaf({ lens: "nope", shots: [shot("01", "hero")] });
-    expect(validateDirectionStructure(dir).map((e) => e.code)).toContain("unknown-lens");
-  });
-
-  it("flags a custom lens whose payoff is not among its beats", () => {
-    const dir = leaf({
-      lens: "broken",
-      shots: [shot("01", "hero")],
-      lenses: [{ name: "broken", payoff: "release", roles: [{ role: "hero" }] }],
-    });
-    expect(validateDirectionStructure(dir).map((e) => e.code)).toContain("payoff-not-in-roles");
-  });
-
-  it("flags a custom lens whose declared payoff is not a payoff-function role", () => {
-    // The payoff beat declares a grounding `fn`, so the checker knows the declared climax is a
-    // grounding role — a definition bug.
-    const dir = leaf({
-      lens: "vibes",
-      shots: [shot("01", "atmosphere")],
-      lenses: [
-        { name: "vibes", payoff: "atmosphere", roles: [{ role: "atmosphere", fn: "ground" }] },
-      ],
-    });
-    const err = validateDirectionStructure(dir).find((e) => e.code === "payoff-function-mismatch");
-    expect(err?.subject).toBe("vibes");
   });
 
   it("flags a character id that is not a valid asset name", () => {
@@ -379,7 +326,7 @@ describe("validateDirectionStructure", () => {
 
   it("asks every frame for its props once the roster declares one", () => {
     const dir: Direction = {
-      ...leaf({ shots: [{ ...shot("01", "ordinary"), props: ["patty"] }, shot("02", "hero")] }),
+      ...leaf({ shots: [{ ...shot("01"), props: ["patty"] }, shot("02")] }),
       props: { patty },
     };
     expect(validateDirectionStructure(dir)).toEqual([
@@ -395,7 +342,7 @@ describe("validateDirectionStructure", () => {
 
   it("flags a frame's props naming an undeclared prop, or one prop twice", () => {
     const dir: Direction = {
-      ...leaf({ shots: [{ ...shot("01", "ordinary"), props: ["patty", "patty", "bun"] }] }),
+      ...leaf({ shots: [{ ...shot("01"), props: ["patty", "patty", "bun"] }] }),
       props: { patty },
     };
     expect(validateDirectionStructure(dir).map((e) => [e.code, e.subject])).toEqual([
@@ -422,7 +369,7 @@ describe("validateDirectionStructure", () => {
           views: { front: { holds: ["roomMark"] } },
         },
       },
-      shots: [shot("01", "hero", 3, "shot", undefined, "nowhere")],
+      shots: [shot("01", 3, "shot", undefined, "nowhere")],
     });
     const codes = validateDirectionStructure(dir).map((e) => e.code);
     expect(codes).toContain("setup-unknown-location");
@@ -430,7 +377,7 @@ describe("validateDirectionStructure", () => {
 
   it("flags a shot whose setup is not in the roster", () => {
     const dir = leaf({
-      shots: [shot("01", "hero")],
+      shots: [shot("01")],
       setups: {
         elsewhere: {
           name: "elsewhere",
@@ -447,13 +394,13 @@ describe("validateDirectionStructure", () => {
   });
 
   it("flags an empty setup roster while shots exist", () => {
-    const dir = leaf({ shots: [shot("01", "hero")], setups: {} });
+    const dir = leaf({ shots: [shot("01")], setups: {} });
     expect(validateDirectionStructure(dir).map((e) => e.code)).toContain("setup-empty");
   });
 
   it("flags an invalid setup id, an empty name, and an empty description", () => {
     const dir = leaf({
-      shots: [shot("01", "hero")],
+      shots: [shot("01")],
       setups: {
         "bad:id": {
           name: "ok",
@@ -484,7 +431,7 @@ describe("validateDirectionStructure", () => {
   it("allows a setup id equal to a character id", () => {
     const dir = leaf({
       characters: { cat: { name: "the cat", description: "a black cat", promptDepiction: "cat" } },
-      shots: [shot("01", "hero", 3, "the cat sits")],
+      shots: [shot("01", 3, "the cat sits")],
       setups: {
         cat: {
           name: "on the cat",
@@ -499,7 +446,7 @@ describe("validateDirectionStructure", () => {
     expect(
       validateDirectionStructure({
         ...dir,
-        sequence: { ...dir.sequence, shots: [{ ...shot("01", "hero"), setup: "cat" }] },
+        sequence: { ...dir.sequence, shots: [{ ...shot("01"), setup: "cat" }] },
       }).map((e) => e.code),
     ).not.toContain("reference-id-conflict");
   });
@@ -520,13 +467,13 @@ describe("validateDirectionStructure", () => {
           views: { front: { holds: ["gardenMark"] } },
         },
       },
-      shots: [shot("01", "hero", 3, "shot", undefined, "garden")],
+      shots: [shot("01", 3, "shot", undefined, "garden")],
     });
     expect(validateDirectionStructure(dir)).toEqual([]);
   });
 
   it("flags an empty location roster while shots exist", () => {
-    const dir = leaf({ locations: {}, shots: [shot("01", "hero")] });
+    const dir = leaf({ locations: {}, shots: [shot("01")] });
     expect(validateDirectionStructure(dir).map((e) => e.code)).toContain("location-empty");
   });
 
@@ -558,7 +505,7 @@ describe("validateDirectionStructure", () => {
           views: { front: { holds: ["emptyMark"] } },
         },
       },
-      shots: [shot("01", "hero", 3, "shot", undefined, "empty")],
+      shots: [shot("01", 3, "shot", undefined, "empty")],
     });
     const codes = validateDirectionStructure(dir).map((e) => e.code);
     expect(codes).toContain("location-invalid-id");
@@ -583,7 +530,7 @@ describe("validateDirectionStructure", () => {
           views: { front: { holds: ["catMark"] } },
         },
       },
-      shots: [shot("01", "hero", 3, "the cat sits", undefined, "cat")],
+      shots: [shot("01", 3, "the cat sits", undefined, "cat")],
     });
     expect(validateDirectionStructure(withChar).map((e) => e.code)).toContain(
       "reference-id-conflict",
@@ -605,7 +552,7 @@ describe("validateDirectionStructure", () => {
             views: { front: { holds: ["pattyMark"] } },
           },
         },
-        shots: [shot("01", "hero", 3, "shot", undefined, "patty")],
+        shots: [shot("01", 3, "shot", undefined, "patty")],
       }),
       props: {
         patty: { name: "the patty", promptDepiction: "patty", description: "a fish patty" },
@@ -632,7 +579,7 @@ describe("validateDirectionStructure", () => {
           views: { front: { holds: ["gardenMark"] } },
         },
       },
-      shots: [shot("01", "hero", 3, "shot", undefined, "garden")],
+      shots: [shot("01", 3, "shot", undefined, "garden")],
     });
     expect(validateDirectionStructure(dir)).toEqual([]);
   });
@@ -640,12 +587,12 @@ describe("validateDirectionStructure", () => {
   it("flags a script line spoken by an undeclared character", () => {
     const dir = withShots(withCat, [
       {
-        ...shot("01", "ordinary", 3, "the cat wakes"),
+        ...shot("01", 3, "the cat wakes"),
         script: [{ character: "dog", text: "woof" }],
       },
-      shot("02", "disruption", 2),
-      shot("03", "pressure"),
-      shot("04", "hero", 4),
+      shot("02", 2),
+      shot("03"),
+      shot("04", 4),
     ]);
     expect(validateDirectionStructure(dir).map((e) => e.code)).toContain(
       "script-unknown-character",
@@ -655,22 +602,22 @@ describe("validateDirectionStructure", () => {
   it("flags a script line with empty text", () => {
     const dir = withShots(withCat, [
       {
-        ...shot("01", "ordinary", 3, "the cat wakes"),
+        ...shot("01", 3, "the cat wakes"),
         script: [{ character: "cat", text: "  " }],
       },
-      shot("02", "disruption", 2),
-      shot("03", "pressure"),
-      shot("04", "hero", 4),
+      shot("02", 2),
+      shot("03"),
+      shot("04", 4),
     ]);
     expect(validateDirectionStructure(dir).map((e) => e.code)).toContain("script-empty-text");
   });
 
   it("flags a telop entry with empty text", () => {
     const dir = withShots(withCat, [
-      { ...shot("01", "ordinary", 3, "the cat wakes"), telop: ["  "] },
-      shot("02", "disruption", 2),
-      shot("03", "pressure"),
-      shot("04", "hero", 4),
+      { ...shot("01", 3, "the cat wakes"), telop: ["  "] },
+      shot("02", 2),
+      shot("03"),
+      shot("04", 4),
     ]);
     expect(validateDirectionStructure(dir).map((e) => e.code)).toContain("telop-empty-text");
   });
@@ -680,10 +627,10 @@ describe("validateDirectionStructure", () => {
     const dir = leaf({
       characters: { cat },
       shots: [
-        { ...shot("01", "ordinary", 3, "the cat wakes"), telop: ["第一話"] },
-        shot("02", "disruption", 2),
-        shot("03", "pressure"),
-        shot("04", "hero", 4),
+        { ...shot("01", 3, "the cat wakes"), telop: ["第一話"] },
+        shot("02", 2),
+        shot("03"),
+        shot("04", 4),
       ],
     });
     expect(validateDirectionStructure(dir)).toEqual([]);
@@ -692,151 +639,59 @@ describe("validateDirectionStructure", () => {
   it("passes a script line by a declared character, and a bare narration line", () => {
     const dir = withShots(withCat, [
       {
-        ...shot("01", "ordinary", 3, "the cat wakes"),
+        ...shot("01", 3, "the cat wakes"),
         script: [{ character: "cat", text: "meow" }, { narration: "morning breaks" }],
       },
-      shot("02", "disruption", 2),
-      shot("03", "pressure"),
-      shot("04", "hero", 4),
+      shot("02", 2),
+      shot("03"),
+      shot("04", 4),
     ]);
     expect(validateDirectionStructure(dir)).toEqual([]);
   });
 });
 
+const twoSentences = leaf({ shots: [shot("01", 3, "Mia sits. The cat leaves.")] });
+
 describe("checkDirection waivers", () => {
   it("moves a waived finding out of active and into waived", () => {
-    const dir = leaf({
-      shots: [shot("01", "ordinary"), shot("03", "pressure"), shot("04", "hero")],
-      waivers: { "missing-role_disruption": "intentional unbroken loop" },
-    });
+    const dir = withWaivers(twoSentences, { "multi-sentence-action_01": "one breath" });
     const { active, waived } = checkDirection(dir);
-    expect(active.map((f) => f.code)).not.toContain("missing-role");
-    expect(waived.map(directionWaiverKey)).toContain("missing-role_disruption");
+    expect(active.map((f) => f.code)).not.toContain("multi-sentence-action");
+    expect(waived.map(directionWaiverKey)).toContain("multi-sentence-action_01");
   });
 
   it("flags a waiver whose finding is gone as stale", () => {
     const dir = withWaivers(completeMiniDrama, {
-      "missing-role_disruption": "stale — disruption now exists",
+      "multi-sentence-action_01": "stale — the action is one sentence now",
     });
-    expect(checkDirection(dir).staleWaivers.map((w) => w.key)).toContain("missing-role_disruption");
+    expect(checkDirection(dir).staleWaivers.map((w) => w.key)).toContain(
+      "multi-sentence-action_01",
+    );
     expect([...checkDirection(dir).waiverCoverage.stale]).toEqual([
-      "direction:waivers.missing-role_disruption",
+      "direction:waivers.multi-sentence-action_01",
     ]);
   });
 
   it("flags a waiver key naming no finding code stale, never a structural error", () => {
     const dir = withWaivers(completeMiniDrama, {
-      role_overweight_problem: "deliberate overrun",
+      multi_sentence_action: "deliberate overrun",
       "duplicate-id_01": "no",
     });
     const { structureErrors, staleWaivers } = checkDirection(dir);
     expect(structureErrors).toEqual([]);
-    expect(staleWaivers.map((w) => w.key)).toEqual(["role_overweight_problem", "duplicate-id_01"]);
-  });
-});
-
-describe("defineLens (custom lenses)", () => {
-  it("registers a custom shot lens that resolves and passes the arc checks", () => {
-    const tutorial = defineLens({
-      name: "tutorial",
-      payoff: "completion",
-      roles: [
-        { role: "before", fn: "ground" },
-        { role: "method", fn: "build" },
-        { role: "completion", fn: "payoff" },
-      ],
-    });
-    const dir = leaf({
-      lens: "tutorial",
-      pleasure: "satisfying",
-      shots: [shot("01", "before", 3), shot("02", "method", 2), shot("03", "completion", 4)],
-      lenses: [tutorial],
-    });
-    expect(validateDirectionStructure(dir)).toEqual([]);
-    expect(checkDirection(dir).active).toEqual([]);
-  });
-
-  it("runs a custom lens through the same findings — a missing required beat is flagged", () => {
-    const tutorial = defineLens({
-      name: "tutorial",
-      payoff: "completion",
-      roles: [
-        { role: "before", fn: "ground" },
-        { role: "method", fn: "build" },
-        { role: "completion", fn: "payoff" },
-      ],
-    });
-    const dir = leaf({
-      lens: "tutorial",
-      pleasure: "satisfying",
-      shots: [shot("01", "before", 3), shot("03", "completion", 4)],
-      lenses: [tutorial],
-    });
-    expect(checkDirection(dir).active.map((f) => f.code)).toContain("missing-role");
-  });
-
-  it("registers a custom lens resolved at the meta (sequence) scale", () => {
-    const twoAct = defineLens({
-      name: "two-act",
-      payoff: "climax-act",
-      roles: [
-        { role: "setup-act", fn: "ground" },
-        { role: "climax-act", fn: "payoff" },
-      ],
-    });
-    const dir = branch({
-      lens: "two-act",
-      sequences: [
-        {
-          id: "s1",
-          role: "setup-act",
-          synopsis: "open",
-          lens: "comedy",
-          pleasure: "funny",
-          shots: [shot("01", "setup")],
-        },
-      ],
-      lenses: [twoAct],
-    });
-    expect(validateDirectionStructure(dir).map((e) => e.code)).not.toContain("unknown-lens");
-  });
-
-  it("rejects a lens beat whose share is out of [0, 1]", () => {
-    const bad = defineLens({
-      name: "bad",
-      payoff: "hero",
-      roles: [{ role: "hero", maxShare: 1.5 }],
-    });
-    const dir = leaf({ lens: "bad", shots: [shot("01", "hero")], lenses: [bad] });
-    expect(validateDirectionStructure(dir).map((e) => e.code)).toContain("invalid-share");
-  });
-
-  it("rejects a lens beat whose minShare exceeds its maxShare", () => {
-    const bad = defineLens({
-      name: "bad",
-      payoff: "hero",
-      roles: [{ role: "hero", minShare: 0.8, maxShare: 0.2 }],
-    });
-    const dir = leaf({ lens: "bad", shots: [shot("01", "hero")], lenses: [bad] });
-    expect(validateDirectionStructure(dir).map((e) => e.code)).toContain("invalid-share");
+    expect(staleWaivers.map((w) => w.key)).toEqual(["multi_sentence_action", "duplicate-id_01"]);
   });
 });
 
 describe("the direction findings holding a spend", () => {
-  it("aborts on an unwaived arc hole", () => {
-    const dir = leaf({
-      shots: [shot("01", "ordinary", 3), shot("03", "pressure", 2), shot("04", "hero", 4)],
-    });
+  it("aborts on an unwaived arc finding", () => {
     expect(
-      spendHeldBy(dir, { command: "generate", stage: "video", directionAccepted: true }),
-    ).toMatch(/missing-role_disruption/);
+      spendHeldBy(twoSentences, { command: "generate", stage: "video", directionAccepted: true }),
+    ).toMatch(/multi-sentence-action_01/);
   });
 
-  it("passes once the arc hole is waived", () => {
-    const dir = leaf({
-      shots: [shot("01", "ordinary", 3), shot("03", "pressure", 2), shot("04", "hero", 4)],
-      waivers: { "missing-role_disruption": "ok" },
-    });
+  it("passes once the arc finding is waived", () => {
+    const dir = withWaivers(twoSentences, { "multi-sentence-action_01": "ok" });
     expect(spendHeldBy(dir, { command: "generate", stage: "video", directionAccepted: true })).toBe(
       "",
     );
@@ -854,168 +709,19 @@ describe("the direction findings holding a spend", () => {
   });
 });
 
-describe("checkDirection meta arc (sequenced)", () => {
-  // A complete mini-drama whose hero shot carries `heroDur`, so the sequence's derived duration
-  // (and thus its act-ratio share) is tunable.
-  function seq(id: string, role: string, prefix: string, heroDur: number): DirectionNode {
-    return {
-      id,
-      role,
-      synopsis: "act",
-      lens: "mini-drama",
-      pleasure: "cute",
-      shots: [
-        shot(`${prefix}1`, "ordinary", 2),
-        shot(`${prefix}2`, "disruption", 1),
-        shot(`${prefix}3`, "pressure", 2),
-        shot(`${prefix}4`, "hero", heroDur),
-      ],
-    };
-  }
-
-  function threeActDirection(
-    sequences: DirectionNode[],
-    waivers?: Record<string, string>,
-  ): Direction {
-    return branch({ lens: "three-act", pleasure: "cool", sequences, waivers });
-  }
-
-  const balancedSequences = [
-    seq("act1", "setup-act", "a", 1),
-    seq("act2", "confrontation-act", "b", 5),
-    seq("act3", "climax-act", "c", 1),
-  ];
-
-  it("passes a balanced, complete three-act", () => {
-    expect(checkDirection(threeActDirection(balancedSequences)).active).toEqual([]);
-  });
-
-  it("flags a missing sequence beat, addressed to the meta (root) arc", () => {
-    const dir = threeActDirection([
-      seq("act1", "setup-act", "a", 1),
-      seq("act3", "climax-act", "c", 1),
-    ]);
-    const finding = checkDirection(dir).active.find(
-      (f) => f.code === "missing-role" && f.subject === "confrontation-act",
-    );
-    // The meta arc is the root node, so its findings carry the root's field path — a child node's
-    // would read ["sequence", "sequences", "act1"].
-    expect(finding?.path).toEqual(["sequence"]);
-  });
-
-  it("waives a meta-arc finding via the root waivers", () => {
-    const dir = threeActDirection(
-      [seq("act1", "setup-act", "a", 1), seq("act3", "climax-act", "c", 1)],
-      { "missing-role_confrontation-act": "folded into act1" },
-    );
-    const res = checkDirection(dir);
-    expect(res.active.map((f) => f.subject)).not.toContain("confrontation-act");
-    expect(res.waived.map(directionWaiverKey)).toContain("missing-role_confrontation-act");
-  });
-
-  it("flags a thin payoff act from derived durations (act-ratio)", () => {
-    const dir = threeActDirection([
-      seq("act1", "setup-act", "a", 1),
-      seq("act2", "confrontation-act", "b", 30),
-      seq("act3", "climax-act", "c", 1),
-    ]);
-    expect(
-      checkDirection(dir).active.some(
-        (f) => f.code === "role-underweight" && f.subject === "climax-act",
-      ),
-    ).toBe(true);
-  });
-
-  it("does not flag a valid meta-arc waiver stale on a direction-only pass", () => {
-    const dir = threeActDirection(balancedSequences, {
-      "missing-role_confrontation-act": "stale?",
-    });
-    // balanced HAS confrontation-act, so this waiver has no finding — it is genuinely stale, and a
-    // direction-only pass evaluates the arc class, so it must be reported (the guard is for classes NOT run).
-    expect(checkDirection(dir).staleWaivers.map((w) => w.key)).toContain(
-      "missing-role_confrontation-act",
-    );
-  });
-
-  // Two acts on one lens fire the same role finding, so below the root the key names the act.
-  it("qualifies an act's role finding with the act's id, so one waiver cancels one act", () => {
-    const noDisruption = (id: string, role: string, prefix: string): DirectionNode => ({
-      ...seq(id, role, prefix, 1),
-      shots: [
-        shot(`${prefix}1`, "ordinary", 2),
-        shot(`${prefix}3`, "pressure", 2),
-        shot(`${prefix}4`, "hero", 1),
-      ],
-    });
-    const dir = threeActDirection(
-      [
-        noDisruption("act1", "setup-act", "a"),
-        seq("act2", "confrontation-act", "b", 5),
-        noDisruption("act3", "climax-act", "c"),
-      ],
-      { "missing-role_act1.disruption": "the act opens mid-trouble" },
-    );
-    const res = checkDirection(dir);
-    expect(res.waived.map(directionWaiverKey)).toEqual(["missing-role_act1.disruption"]);
-    expect(res.active.filter((f) => f.code === "missing-role").map(directionWaiverKey)).toEqual([
-      "missing-role_act3.disruption",
-    ]);
-    expect(res.staleWaivers).toEqual([]);
-  });
-
-  it("reports an unknown-code node waiver as stale", () => {
-    const dir = threeActDirection(balancedSequences, { "missing-roles_x": "typo" });
-    const { structureErrors, staleWaivers } = checkDirection(dir, { referenceAssetNames: [] });
-    expect(structureErrors).toEqual([]);
-    expect(staleWaivers.map((w) => w.key)).toContain("missing-roles_x");
-  });
-});
-
-describe("checkDirection function checks", () => {
-  it("flags a one-beat custom lens as an unearned payoff, waivable as a cold open", () => {
-    const hollow = defineLens({
-      name: "hollow",
-      payoff: "peak",
-      roles: [{ role: "peak", fn: "payoff" }],
-    });
-    const dir = leaf({
-      lens: "hollow",
-      pleasure: "beautiful",
-      shots: [shot("01", "peak")],
-      lenses: [hollow],
-    });
-    const finding = checkDirection(dir).active.find((f) => f.code === "unearned-payoff");
-    expect(finding?.subject).toBe("peak");
-
-    const waived = withWaivers(dir, {
-      "unearned-payoff_peak": "a cold open — the piece is the peak",
-    });
-    expect(checkDirection(waived).active.map((f) => f.code)).not.toContain("unearned-payoff");
-  });
-
-  it("exempts a container act from every function check", () => {
+describe("checkDirection prose", () => {
+  it("flags an empty action and an empty synopsis at the node each sits in", () => {
     const dir = branch({
-      lens: "one-act",
-      lenses: [ONE_ACT],
-      pleasure: "cute",
       sequences: [
-        {
-          id: "act1",
-          role: "whole",
-          synopsis: "the whole piece",
-          lens: "mini-drama",
-          pleasure: "cute",
-          shots: [
-            shot("01", "ordinary", 2),
-            shot("02", "disruption", 1),
-            shot("03", "pressure", 2),
-            shot("04", "hero", 4),
-          ],
-        },
+        { id: "act1", synopsis: " ", pleasure: "cute", shots: [shot("01", 3, "")] },
+        { id: "act2", synopsis: "she runs", pleasure: "cute", shots: [shot("02")] },
       ],
     });
-    const codes = checkDirection(dir).active.map((f) => f.code);
-    expect(codes).not.toContain("unearned-payoff");
+    const empty = checkDirection(dir).active.filter((f) => f.code === "empty-synopsis");
+    expect(empty.map((f) => [f.subject, f.path])).toEqual([
+      ["act1", ["sequence"]],
+      ["01", ["sequence", "sequences", "act1"]],
+    ]);
   });
 });
 
@@ -1023,10 +729,10 @@ describe("checkDirection camera choices", () => {
   it("allows a wide-to-medium cut between separate camera axes", () => {
     const dir = leaf({
       shots: [
-        shot("01", "ordinary", 3, "shot", "wide"),
-        shot("02", "disruption", 2, "shot", "medium"),
-        shot("03", "pressure", 4, "shot", "close"),
-        shot("04", "hero", 5, "shot", "insert"),
+        shot("01", 3, "shot", "wide"),
+        shot("02", 2, "shot", "medium"),
+        shot("03", 4, "shot", "close"),
+        shot("04", 5, "shot", "insert"),
       ],
     });
     expect(checkDirection(dir).active).toEqual([]);
@@ -1035,14 +741,12 @@ describe("checkDirection camera choices", () => {
     ).toBe("");
   });
 
-  it("allows repeated wide shots within one role", () => {
+  it("allows repeated wide shots", () => {
     const dir = leaf({
-      lens: "one-act",
-      lenses: [ONE_ACT],
       shots: [
-        shot("01", "whole", 3, "the street is gray", "wide"),
-        shot("02", "whole", 2, "a shoe leaves a yellow line", "insert"),
-        shot("03", "whole", 4, "the street fills with color", "wide"),
+        shot("01", 3, "the street is gray", "wide"),
+        shot("02", 2, "a shoe leaves a yellow line", "insert"),
+        shot("03", 4, "the street fills with color", "wide"),
       ],
     });
     expect(checkDirection(dir).active).toEqual([]);
@@ -1191,10 +895,10 @@ describe("checkDirection setups", () => {
   // Two shots on one frame, one shot on another: exactly the split `setup-unrealized` draws.
   const shared = leaf({
     shots: [
-      { ...shot("01", "ordinary", 3), setup: "wall" },
-      { ...shot("02", "disruption", 2), setup: "wall" },
-      { ...shot("03", "pressure", 3), setup: "solo" },
-      { ...shot("04", "hero", 4), setup: "solo2" },
+      { ...shot("01", 3), setup: "wall" },
+      { ...shot("02", 2), setup: "wall" },
+      { ...shot("03", 3), setup: "solo" },
+      { ...shot("04", 4), setup: "solo2" },
     ],
     setups: {
       wall: {
@@ -1260,8 +964,8 @@ describe("checkDirection setups", () => {
     });
 
   const axial = axis([
-    { ...shot("01", "ordinary", 3), setup: "wide" },
-    { ...shot("02", "disruption", 2), setup: "medium" },
+    { ...shot("01", 3), setup: "wide" },
+    { ...shot("02", 2), setup: "medium" },
   ]);
   const found = (d: Direction, ids: readonly string[] = []) =>
     checkDirection(d, { referenceAssetNames: ["here"], animaticSetups: plates(ids) }).active.filter(
@@ -1278,8 +982,8 @@ describe("checkDirection setups", () => {
     const dir = axis([]);
     dir.sequence = {
       sequences: [
-        { ...dir.sequence, shots: [{ ...shot("01", "ordinary", 3), setup: "wide" }] },
-        { ...dir.sequence, shots: [{ ...shot("02", "disruption", 2), setup: "medium" }] },
+        { ...dir.sequence, shots: [{ ...shot("01", 3), setup: "wide" }] },
+        { ...dir.sequence, shots: [{ ...shot("02", 2), setup: "medium" }] },
       ],
     } as unknown as Direction["sequence"];
     expect(found(dir).map((f) => f.subject)).toEqual(["medium.wide"]);
@@ -1287,14 +991,14 @@ describe("checkDirection setups", () => {
 
   it.each(["jump-back", "jump-forward"] as const)("demands them across a %s", (join) => {
     const dir = axis([
-      { ...shot("01", "ordinary", 3), setup: "wide" },
-      { ...shot("02", "disruption", 2), setup: "medium", join },
+      { ...shot("01", 3), setup: "wide" },
+      { ...shot("02", 2), setup: "medium", join },
     ]);
     expect(found(dir).map((f) => f.subject)).toEqual(["medium.wide"]);
   });
 
   it("reports an aside that runs no time, off the song", () => {
-    const dir = axis([{ ...shot("01", "ordinary", 3), setup: "wide" }]);
+    const dir = axis([{ ...shot("01", 3), setup: "wide" }]);
     (dir.sequence.shots as unknown[]).push({
       id: "card",
       kind: "aside",
@@ -1316,9 +1020,9 @@ describe("checkDirection setups", () => {
   // both directions rather than the author writing two.
   it("reports one pair however often and whichever way round it is cut", () => {
     const dir = axis([
-      { ...shot("01", "ordinary", 3), setup: "wide" },
-      { ...shot("02", "disruption", 2), setup: "medium" },
-      { ...shot("03", "pressure", 3), setup: "wide" },
+      { ...shot("01", 3), setup: "wide" },
+      { ...shot("02", 2), setup: "medium" },
+      { ...shot("03", 3), setup: "wide" },
     ]);
     expect(found(dir).map((f) => f.subject)).toEqual(["medium.wide"]);
   });
@@ -1348,8 +1052,8 @@ describe("checkDirection setups", () => {
 
   it("says nothing of a cut between two cameras", () => {
     const dir = axis([
-      { ...shot("01", "ordinary", 3), setup: "wide" },
-      { ...shot("02", "disruption", 2), setup: "across" },
+      { ...shot("01", 3), setup: "wide" },
+      { ...shot("02", 2), setup: "across" },
     ]);
     expect(found(dir)).toEqual([]);
   });
@@ -1360,8 +1064,8 @@ describe("checkDirection setups", () => {
 
   it("is waived by the pair's key", () => {
     const waived = axis([
-      { ...shot("01", "ordinary", 3), setup: "wide" },
-      { ...shot("02", "disruption", 2), setup: "medium" },
+      { ...shot("01", 3), setup: "wide" },
+      { ...shot("02", 2), setup: "medium" },
     ]);
     waived.waivers = { "axis-unrealized_medium.wide": "cut as two separate frames" };
     expect(found(waived)).toEqual([]);
@@ -1459,17 +1163,17 @@ describe("checkDirection setups", () => {
 
     it("says nothing of the plates an axial cut nests, its ends and the frame between", () => {
       const dir = axis([
-        { ...shot("01", "ordinary", 3), setup: "wide" },
-        { ...shot("02", "disruption", 2), setup: "medium" },
+        { ...shot("01", 3), setup: "wide" },
+        { ...shot("02", 2), setup: "medium" },
       ]);
       expect(unowed(dir, plates(["wide", "medium"]))).toEqual([]);
     });
 
     it("flags the parent plate of a window no axial cut reaches", () => {
       const dir = axis([
-        { ...shot("01", "ordinary", 3), setup: "medium" },
-        { ...shot("02", "disruption", 2), setup: "across" },
-        { ...shot("03", "pressure", 3), setup: "medium" },
+        { ...shot("01", 3), setup: "medium" },
+        { ...shot("02", 2), setup: "across" },
+        { ...shot("03", 3), setup: "medium" },
       ]);
       expect(unowed(dir, plates(["wide", "medium"]))).toEqual(["wide"]);
     });
@@ -1482,7 +1186,7 @@ describe("checkDirection setups", () => {
 
   it("flags a roster setup no shot points at", () => {
     const withUnused = leaf({
-      shots: [shot("01", "hero", 3, "shot", "wide")],
+      shots: [shot("01", 3, "shot", "wide")],
       setups: {
         "here-wide": {
           name: "a",
@@ -1511,7 +1215,7 @@ describe("checkDirection setups", () => {
 
   it("counts a master as used when a setup a shot stands on is a window of it", () => {
     const masters = leaf({
-      shots: [shot("01", "hero", 3, "shot", "close")],
+      shots: [shot("01", 3, "shot", "close")],
       setups: {
         master: {
           name: "the room",
@@ -1538,7 +1242,7 @@ describe("checkDirection setups", () => {
   });
 
   it("says nothing unused before any shot is written", () => {
-    const shotless = leaf({ shots: [], setups: setupsFor([shot("01", "hero")]) });
+    const shotless = leaf({ shots: [], setups: setupsFor([shot("01")]) });
     const codes = checkDirection(shotless, { referenceAssetNames: [] }).active.map((f) => f.code);
     expect(codes.filter((c) => c.startsWith("unused-"))).toEqual([]);
   });
@@ -1546,8 +1250,8 @@ describe("checkDirection setups", () => {
   it("waives a setup finding via the root waivers", () => {
     const waived = leaf({
       shots: [
-        { ...shot("01", "ordinary", 3), setup: "wall" },
-        { ...shot("02", "hero", 3), setup: "wall" },
+        { ...shot("01", 3), setup: "wall" },
+        { ...shot("02", 3), setup: "wall" },
       ],
       setups: {
         wall: {
@@ -1583,10 +1287,10 @@ describe("checkDirection setups", () => {
   // with `solo` declared a window of `wall`, which is what gives the finding something to read.
   const nesting = leaf({
     shots: [
-      { ...shot("01", "ordinary", 3), setup: "wall" },
-      { ...shot("02", "disruption", 2), setup: "wall" },
-      { ...shot("03", "pressure", 3), setup: "solo" },
-      { ...shot("04", "hero", 4), setup: "solo" },
+      { ...shot("01", 3), setup: "wall" },
+      { ...shot("02", 2), setup: "wall" },
+      { ...shot("03", 3), setup: "solo" },
+      { ...shot("04", 4), setup: "solo" },
     ],
     setups: {
       wall: {
@@ -1682,10 +1386,10 @@ describe("checkDirection setups", () => {
   it("offers regenerating the location reference when one shot alone sees the place", () => {
     const lone = leaf({
       shots: [
-        { ...shot("01", "ordinary", 3), setup: "wall" },
-        { ...shot("02", "disruption", 2), setup: "wall" },
-        { ...shot("03", "pressure", 3), setup: "faraway" },
-        { ...shot("04", "hero", 4), setup: "wall" },
+        { ...shot("01", 3), setup: "wall" },
+        { ...shot("02", 2), setup: "wall" },
+        { ...shot("03", 3), setup: "faraway" },
+        { ...shot("04", 4), setup: "wall" },
       ],
       locations: {
         ...defaultLocations,
@@ -1782,8 +1486,8 @@ describe("checkDirection setups", () => {
   it("does not flag a plate waiver stale on a pass with no animatic pool", () => {
     const waived = leaf({
       shots: [
-        { ...shot("01", "ordinary", 3), setup: "wall" },
-        { ...shot("02", "hero", 3), setup: "wall" },
+        { ...shot("01", 3), setup: "wall" },
+        { ...shot("02", 3), setup: "wall" },
       ],
       setups: {
         wall: {
@@ -1831,10 +1535,10 @@ describe("checkDirection setups", () => {
   it("allows separate camera angles with the same place, framing and holds", () => {
     const dir = leaf({
       shots: [
-        { ...shot("01", "ordinary", 3), setup: "oblique" },
-        { ...shot("02", "disruption", 2), setup: "overhead" },
-        { ...shot("03", "pressure", 4), setup: "oblique" },
-        { ...shot("04", "hero", 5), setup: "overhead" },
+        { ...shot("01", 3), setup: "oblique" },
+        { ...shot("02", 2), setup: "overhead" },
+        { ...shot("03", 4), setup: "oblique" },
+        { ...shot("04", 5), setup: "overhead" },
       ],
       setups: {
         oblique: {
@@ -1853,7 +1557,6 @@ describe("checkDirection setups", () => {
   // One shot per frame across eight shots in one room: the place is lived in and no frame is ever
   // returned to, which is the gap `setup-unrealized` cannot see.
   const atomized = (shots: number, sharedPairs: number) => {
-    const roles = ["ordinary", "disruption", "pressure", "hero"];
     const setups: Record<string, Setup> = {};
     const list = [];
     for (let i = 0; i < shots; i += 1) {
@@ -1861,7 +1564,7 @@ describe("checkDirection setups", () => {
       const id = i < sharedPairs * 2 ? `pair${Math.floor(i / 2)}` : `solo${i}`;
       setups[id] = frame("here", "medium", ["hereMark"]);
       list.push({
-        ...shot(String(i + 1).padStart(2, "0"), roles[i % roles.length]!, 3),
+        ...shot(String(i + 1).padStart(2, "0"), 3),
         setup: id,
       });
     }
@@ -1925,10 +1628,10 @@ describe("checkDirection setups", () => {
         },
       },
       shots: [
-        { ...shot("01", "ordinary", 3), setup: "desk" },
-        { ...shot("02", "disruption", 2), setup: "top" },
-        { ...shot("03", "pressure", 3), setup: "top" },
-        { ...shot("04", "hero", 4), setup: "topClose" },
+        { ...shot("01", 3), setup: "desk" },
+        { ...shot("02", 2), setup: "top" },
+        { ...shot("03", 3), setup: "top" },
+        { ...shot("04", 4), setup: "topClose" },
       ],
       setups: {
         desk: {
@@ -1981,7 +1684,7 @@ describe("checkDirection setups", () => {
     it("reads no board and no setup", () => {
       const unfaced = leaf({
         locations: viewed.locations,
-        shots: [{ ...shot("01", "ordinary", 3), setup: "desk" }],
+        shots: [{ ...shot("01", 3), setup: "desk" }],
         setups: { desk: viewed.setups.desk! },
       });
       const findings = checkDirection(unfaced, { referenceAssetNames: ["here"] }).active;
@@ -2032,7 +1735,7 @@ describe("checkDirection setups", () => {
     });
 
     it("asks the plate only a closer setup stands on for one", () => {
-      const onlyMedium = axis([{ ...shot("01", "ordinary", 3), setup: "medium" }]);
+      const onlyMedium = axis([{ ...shot("01", 3), setup: "medium" }]);
       const state = plates(["wide", "medium"], { unlaid: ["wide", "medium"] });
       const findings = codes(onlyMedium, ["here"], state);
       expect(findings.map((f) => [f.code, f.subject])).toEqual([
@@ -2096,10 +1799,10 @@ describe("checkDirection locations", () => {
       },
     },
     shots: [
-      shot("01", "ordinary", 3, "shot", undefined, "garden"),
-      shot("02", "disruption", 2, "shot", undefined, "garden"),
-      shot("03", "pressure", 3, "shot", undefined, "garden"),
-      shot("04", "hero", 4, "shot", undefined, "garden"),
+      shot("01", 3, "shot", undefined, "garden"),
+      shot("02", 2, "shot", undefined, "garden"),
+      shot("03", 3, "shot", undefined, "garden"),
+      shot("04", 4, "shot", undefined, "garden"),
     ],
   });
 
@@ -2149,10 +1852,10 @@ describe("checkDirection locations", () => {
         },
       },
       shots: [
-        shot("01", "ordinary", 3, "shot", undefined, "garden"),
-        shot("02", "disruption", 2, "shot", undefined, "garden"),
-        shot("03", "pressure", 3, "shot", undefined, "garden"),
-        shot("04", "hero", 4, "shot", undefined, "garden"),
+        shot("01", 3, "shot", undefined, "garden"),
+        shot("02", 2, "shot", undefined, "garden"),
+        shot("03", 3, "shot", undefined, "garden"),
+        shot("04", 4, "shot", undefined, "garden"),
       ],
     });
     const { active } = checkDirection(withUnused, { referenceAssetNames: ["garden", "attic"] });
@@ -2228,7 +1931,7 @@ describe("checkDirection characters", () => {
   it("counts a character a frame holds as used, whatever the action names", () => {
     const framed = leaf({
       characters: { cat },
-      shots: [{ ...shot("01", "ordinary", 3, "the sill at dawn"), lineup: ["cat"] }],
+      shots: [{ ...shot("01", 3, "the sill at dawn"), lineup: ["cat"] }],
     });
     const { active } = checkDirection(framed, { referenceAssetNames: ["cat"] });
     expect(active.map((f) => f.code)).not.toContain("unused-character");
@@ -2237,7 +1940,7 @@ describe("checkDirection characters", () => {
   it("reports an unused character before the direction is accepted, on its part", () => {
     const unused = leaf({
       characters: { cat },
-      shots: [shot("01", "ordinary", 3, "the sill at dawn")],
+      shots: [shot("01", 3, "the sill at dawn")],
     });
     const check = checkDirection(unused, { referenceAssetNames: ["cat"] });
     const findings = directionFindings(check, unused).filter((f) => f.code === "unused-character");
@@ -2261,22 +1964,19 @@ describe("checkDirection characters", () => {
 
   it("folds a sequenced direction's characters against its root waivers", () => {
     const sequenced = branch({
-      lens: "three-act",
       pleasure: "cute",
       characters: { cat },
       waivers: { "character-unreferenced_cat": "later" },
       sequences: [
         {
           id: "act1",
-          role: "setup-act",
           synopsis: "open",
-          lens: "mini-drama",
           pleasure: "cute",
           shots: [
-            { ...shot("01", "ordinary", 3, "the cat wakes"), lineup: ["cat"] },
-            shot("02", "disruption", 2),
-            shot("03", "pressure"),
-            shot("04", "hero", 4),
+            { ...shot("01", 3, "the cat wakes"), lineup: ["cat"] },
+            shot("02", 2),
+            shot("03"),
+            shot("04", 4),
           ],
         },
       ],
@@ -2364,9 +2064,7 @@ describe("reportableDirectionFindings", () => {
 
 describe("a direction finding's class", () => {
   it("maps codes to their classes", () => {
-    expect(directionFindingSpec("missing-role").class).toBe("arc");
-    expect(directionFindingSpec("unearned-payoff").class).toBe("arc");
-    expect(directionFindingSpec("role-overweight").class).toBe("pacing");
+    expect(directionFindingSpec("empty-synopsis").class).toBe("arc");
     expect(directionFindingSpec("character-unreferenced").class).toBe("characters");
     expect(directionFindingSpec("unused-character").class).toBe("characters");
     expect(directionFindingSpec("prop-unreferenced").class).toBe("props");
@@ -2381,7 +2079,7 @@ describe("a direction finding's class", () => {
 describe("checkDirection typesetting", () => {
   // The check reads `policy` directly, so these build one rather than going through `leaf`.
   function withPolicy(lang: string, fonts?: readonly string[]): Direction {
-    const dir = leaf({ shots: [shot("01", "ordinary"), shot("02", "disruption")] });
+    const dir = leaf({ shots: [shot("01"), shot("02")] });
     return {
       ...dir,
       policy: { ...dir.policy, lang, ...(fonts ? { fonts } : {}) },
@@ -2439,15 +2137,12 @@ describe("checkDirection typesetting", () => {
   // unreported once the family was declared.
   it("reports a leftover waiver stale once a family is declared, on a sequenced direction", () => {
     const dir = branch({
-      lens: "three-act",
       sequences: [
         {
           id: "act1",
-          role: "setup-act",
           synopsis: "open",
-          lens: "mini-drama",
           pleasure: "cute",
-          shots: [shot("01", "ordinary"), shot("02", "disruption")],
+          shots: [shot("01"), shot("02")],
         },
       ],
       waivers: { "fonts-undeclared": "the piece carries no text" },
@@ -2476,12 +2171,7 @@ describe("checkDirection typesetting", () => {
 describe("checkDirection fused shots", () => {
   function withAction(action: string): Direction {
     return leaf({
-      shots: [
-        shot("01", "ordinary"),
-        shot("02", "disruption", 2, action),
-        shot("03", "pressure"),
-        shot("04", "hero", 4),
-      ],
+      shots: [shot("01"), shot("02", 2, action), shot("03"), shot("04", 4)],
     });
   }
 
@@ -2582,12 +2272,7 @@ describe("checkDirection fused shots", () => {
 describe("checkDirection off-grid durations", () => {
   function withDuration(duration: number): Direction {
     return leaf({
-      shots: [
-        shot("01", "ordinary"),
-        shot("02", "disruption", duration),
-        shot("03", "pressure"),
-        shot("04", "hero", 4),
-      ],
+      shots: [shot("01"), shot("02", duration), shot("03"), shot("04", 4)],
     });
   }
 
@@ -2716,12 +2401,7 @@ describe("checkDirection voices", () => {
   const spoken: ScriptLine[] = [{ character: "cat", text: "にゃあ" }];
   const speaks = leaf({
     characters: cat,
-    shots: [
-      { ...shot("01", "ordinary"), script: spoken },
-      shot("02", "disruption", 2),
-      shot("03", "pressure"),
-      shot("04", "hero", 4),
-    ],
+    shots: [{ ...shot("01"), script: spoken }, shot("02", 2), shot("03"), shot("04", 4)],
   });
 
   it("does not evaluate voices without referenceAssetNames", () => {
@@ -2786,10 +2466,10 @@ describe("checkDirection voices", () => {
   it("demands a narrator once a shot declares a narration line", () => {
     const narrated = leaf({
       shots: [
-        { ...shot("01", "ordinary"), script: [{ narration: "むかしむかし" }] as ScriptLine[] },
-        shot("02", "disruption", 2),
-        shot("03", "pressure"),
-        shot("04", "hero", 4),
+        { ...shot("01"), script: [{ narration: "むかしむかし" }] as ScriptLine[] },
+        shot("02", 2),
+        shot("03"),
+        shot("04", 4),
       ],
     });
     expect(
@@ -2809,7 +2489,7 @@ describe("validateDirectionStructure voices", () => {
       characters: {
         cat: { name: "黒猫", description: "a black cat", voice, promptDepiction: "cat" },
       },
-      shots: [shot("01", "ordinary"), shot("02", "disruption"), shot("03", "hero")],
+      shots: [shot("01"), shot("02"), shot("03")],
     });
 
   it("flags a voice id that is not a valid asset name", () => {
@@ -2829,7 +2509,7 @@ describe("validateDirectionStructure voices", () => {
   it("flags an empty narrator description", () => {
     const dir = leaf({
       narrator: { id: "narratorVoice", description: "" },
-      shots: [shot("01", "ordinary")],
+      shots: [shot("01")],
     });
     expect(codesOf(dir)).toContain("narrator-empty-description");
   });
@@ -2844,7 +2524,7 @@ describe("validateDirectionStructure voices", () => {
           promptDepiction: "cat",
         },
       },
-      shots: [shot("01", "ordinary")],
+      shots: [shot("01")],
     });
     const conflict = validateDirectionStructure(dir).find(
       (e) => e.code === "reference-id-conflict",
@@ -2870,7 +2550,7 @@ describe("validateDirectionStructure voices", () => {
           promptDepiction: "dog",
         },
       },
-      shots: [shot("01", "ordinary")],
+      shots: [shot("01")],
     });
     expect(codesOf(twoCharacters)).not.toContain("reference-id-conflict");
 
@@ -2884,7 +2564,7 @@ describe("validateDirectionStructure voices", () => {
         },
       },
       narrator: { id: "v", description: "低" },
-      shots: [shot("01", "ordinary")],
+      shots: [shot("01")],
     });
     expect(codesOf(characterAndNarrator)).not.toContain("reference-id-conflict");
   });

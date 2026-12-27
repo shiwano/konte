@@ -1,5 +1,4 @@
-import { findBuiltinLens } from "./lenses.js";
-import { frameSubject, type LensSpec } from "./direction-check.js";
+import { frameSubject } from "./direction-check.js";
 import {
   collectArcShots,
   collectCameraShots,
@@ -28,11 +27,6 @@ export type DirectionErrorCode =
   | "direction-missing"
   | "empty-direction"
   | "duplicate-id"
-  | "unknown-lens"
-  | "payoff-not-in-roles"
-  | "payoff-function-mismatch"
-  | "empty-roles"
-  | "invalid-share"
   | "character-invalid-id"
   | "character-empty-name"
   | "character-empty-description"
@@ -143,13 +137,6 @@ export type DirectionStructureError = {
   message: string;
 };
 
-export function resolveLens(
-  name: string,
-  customLenses: readonly LensSpec<string>[] | undefined,
-): LensSpec<string> | undefined {
-  return customLenses?.find((l) => l.name === name) ?? findBuiltinLens(name);
-}
-
 // Every node of the arc tree (root + every descendant), depth-first.
 function collectNodes(node: DirectionNode): DirectionNode[] {
   return [node, ...(node.sequences ?? []).flatMap(collectNodes)];
@@ -159,65 +146,6 @@ function collectNodes(node: DirectionNode): DirectionNode[] {
 // shots and the arc nodes, and a duplicate must be caught wherever it is declared.
 function collectShotIds(direction: Direction): string[] {
   return collectShots(direction).map((s) => s.id);
-}
-
-function lensSpecErrors(lens: LensSpec<string>): DirectionStructureError[] {
-  const errors: DirectionStructureError[] = [];
-  if (lens.roles.length === 0) {
-    errors.push({
-      code: "empty-roles",
-      subject: lens.name,
-      message: "declares no roles",
-    });
-    return errors;
-  }
-  if (!lens.roles.some((b) => b.role === lens.payoff)) {
-    errors.push({
-      code: "payoff-not-in-roles",
-      subject: lens.name,
-      message: `payoff "${lens.payoff}" is not one of its roles`,
-    });
-  }
-  // A role carries the dramatic function it performs, so a lens whose declared climax is a
-  // grounding or settling role is misusing the vocabulary — a definition bug, never a creative
-  // call. A container role with no `fn` is exempt — it claims no function to contradict.
-  const payoffFunction = lens.roles.find((b) => b.role === lens.payoff)?.fn;
-  if (payoffFunction !== undefined && payoffFunction !== "payoff") {
-    errors.push({
-      code: "payoff-function-mismatch",
-      subject: lens.name,
-      message: `payoff "${lens.payoff}" is a ${payoffFunction} role`,
-    });
-  }
-  // Share bounds are fractions of the total, so an out-of-[0,1] value or an inverted min/max is a
-  // lens-definition bug (never a creative call) — the act-ratio check would then be meaningless or
-  // dead. Hard-fail it here alongside the other LensSpec validity errors.
-  for (const decl of lens.roles) {
-    for (const [field, value] of [
-      ["minShare", decl.minShare],
-      ["maxShare", decl.maxShare],
-    ] as const) {
-      if (value !== undefined && (value < 0 || value > 1)) {
-        errors.push({
-          code: "invalid-share",
-          subject: `${lens.name}.${decl.role}`,
-          message: `${field} is ${value}`,
-        });
-      }
-    }
-    if (
-      decl.minShare !== undefined &&
-      decl.maxShare !== undefined &&
-      decl.minShare > decl.maxShare
-    ) {
-      errors.push({
-        code: "invalid-share",
-        subject: `${lens.name}.${decl.role}`,
-        message: `minShare ${decl.minShare} is greater than maxShare ${decl.maxShare}`,
-      });
-    }
-  }
-  return errors;
 }
 
 // How wide each framing is, for the `within` axis. `insert` is off the axis: it holds nothing, so it
@@ -1208,28 +1136,6 @@ function validateLines(direction: Direction): DirectionStructureError[] {
   return errors;
 }
 
-function validateLenses(direction: Direction): DirectionStructureError[] {
-  const errors: DirectionStructureError[] = [];
-
-  // Every node names a lens; resolve and validate each. A node's id (absent on the root) qualifies
-  // the "unknown lens" message so a reader knows which node it fired on.
-  for (const node of collectNodes(direction.sequence)) {
-    const lens = resolveLens(node.lens, direction.lenses);
-    if (!lens) {
-      errors.push({
-        code: "unknown-lens",
-        subject: node.lens,
-        message: node.id
-          ? `sequence "${node.id}" names an unknown lens`
-          : "the direction names an unknown lens",
-      });
-    } else {
-      errors.push(...lensSpecErrors(lens));
-    }
-  }
-  return errors;
-}
-
 export function validateDirectionStructure(direction: Direction): DirectionStructureError[] {
   return [
     ...validateShots(direction),
@@ -1241,6 +1147,5 @@ export function validateDirectionStructure(direction: Direction): DirectionStruc
     ...validateSetups(direction),
     ...validateFrames(direction),
     ...validateLines(direction),
-    ...validateLenses(direction),
   ];
 }

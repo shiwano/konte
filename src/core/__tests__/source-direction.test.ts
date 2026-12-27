@@ -87,9 +87,8 @@ function direction(span: string): Direction {
     ...directionDefaults,
     brief: { logline: "x", source: { span, keep: ["切符"] } },
     sequence: {
-      lens: "mini-drama",
       pleasure: "cute",
-      shots: [{ id: "01", role: "ordinary", action: "x", setup: "front", duration: 2, lineup: [] }],
+      shots: [{ id: "01", action: "x", setup: "front", duration: 2, lineup: [] }],
     },
   }) as unknown as Direction;
 }

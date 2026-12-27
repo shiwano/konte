@@ -11,9 +11,8 @@ import { steadySong } from "./helpers/song.js";
 import { directionDefaults } from "./helpers/direction.js";
 import { suggestForStatus } from "../suggested-actions.js";
 
-const beatShot = (id: string, role: string, beats: number): NarrativeShot => ({
+const beatShot = (id: string, beats: number): NarrativeShot => ({
   id,
-  role,
   action: "a",
   setup: "front",
   beats,
@@ -26,7 +25,6 @@ function clocked(shots: NarrativeShot[], waivers?: Record<string, string>): Dire
     policy: { ...directionDefaults.policy, song: "song" },
     ...(waivers ? { waivers } : {}),
     sequence: {
-      lens: "mini-drama",
       pleasure: "cute",
       shots,
     },
@@ -34,10 +32,10 @@ function clocked(shots: NarrativeShot[], waivers?: Record<string, string>): Dire
 }
 
 const arc = (disruptionBeats = 8) => [
-  beatShot("01", "ordinary", 8),
-  beatShot("02", "disruption", disruptionBeats),
-  beatShot("03", "pressure", 8),
-  beatShot("04", "hero", 8),
+  beatShot("01", 8),
+  beatShot("02", disruptionBeats),
+  beatShot("03", 8),
+  beatShot("04", 8),
 ];
 
 const codes = (direction: Direction, referenceAssetNames?: readonly string[]) =>
@@ -67,8 +65,8 @@ describe("the song", () => {
 
   it("refuses a shot whose span is not the one the policy counts in", () => {
     const withDuration = clocked([
-      beatShot("01", "ordinary", 8),
-      { ...beatShot("02", "hero", 8), beats: undefined, duration: 4 } as NarrativeShot,
+      beatShot("01", 8),
+      { ...beatShot("02", 8), beats: undefined, duration: 4 } as NarrativeShot,
     ]);
     expect(
       validateDirectionStructure(withDuration)
@@ -83,19 +81,6 @@ describe("the song", () => {
     expect(validateDirectionStructure(beatsWithoutClock).map((e) => e.code)).toContain(
       "shot-span-mismatch",
     );
-  });
-
-  it("weighs the arc in beats", () => {
-    const weighted = (ordinaryBeats: number) =>
-      clocked([
-        beatShot("01", "ordinary", ordinaryBeats),
-        beatShot("02", "disruption", 8),
-        beatShot("03", "pressure", 8),
-        beatShot("04", "hero", 8),
-      ]);
-    // The opening holds 64 of 88 beats — past the 40% a mini-drama gives it.
-    expect(codes(weighted(64))).toContain("role-overweight");
-    expect(codes(weighted(8))).not.toContain("role-overweight");
   });
 
   it("reports only the empty direction while the shots are unwritten", () => {

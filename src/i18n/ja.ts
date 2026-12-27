@@ -13,8 +13,6 @@ const leftOf = (pairs: readonly OrderedPair[]): string =>
 const takeOf = (f: FrameRef, shotAddress: string): string =>
   `${shotAddress} の${f.lane === "cutin" ? "カットインの" : ""}テイク`;
 
-const noun = (name: string): string => (name === "shot" ? "ショット" : name);
-
 const KIND: Record<EntityKind, string> = {
   character: "キャラクター",
   prop: "小道具",
@@ -34,21 +32,7 @@ const takeNames = (variants: readonly string[]): string =>
 
 export const ja: Messages = {
   findingMessages: {
-    missingRole: (p) => `${p.lens} に ${p.role} の${noun(p.noun)}がありません`,
-    noPayoff: (p) => `${p.lens} に "${p.payoff}" の${noun(p.noun)}がありません`,
-    lensRoleMismatch: (p) =>
-      `${p.noun}.${p.id} の役割は "${p.role}" ですが、レンズは "${p.lens}" です`,
-    roleOutOfOrder: (p) => `${p.early} が ${p.late} より前に出てきます`,
-    tooFewConsecutive: (p) =>
-      `"${p.role}" は ${p.min} 個以上続ける必要がありますが、最長でも ${p.run} 個です`,
     emptySynopsis: (p) => `${p.noun}.${p.id} の ${p.textLabel} が空です`,
-    unearnedPayoff: (p) =>
-      `${p.noun}.${p.id} は "${p.payoff}" の見せ場ですが、その前に土台を作ったり盛り上げたりする${noun(p.noun)}がありません`,
-    roleOverweight: (p) =>
-      `"${p.role}" が尺の ${p.share}% を占めていて、上限の ${p.budget}% を超えています`,
-    roleUnderweight: (p) =>
-      `"${p.role}" は尺の ${p.share}% しかなく、下限の ${p.min}% に届いていません`,
-
     entityUnreferenced: (p) => `${KIND[p.kind]} "${p.id}" のアセットが Reference にありません`,
     entityUnused: (p) => UNUSED[p.kind](p.name),
     voiceMissing: (p) => `キャラクター "${p.name}" にセリフがありますが、声が設定されていません`,
@@ -651,14 +635,6 @@ export const ja: Messages = {
       map: {
         title: "ペース",
         total: (count, time) => `${count} ショット · ${time}`,
-        functions: {
-          ground: "導入",
-          build: "盛り上げ",
-          turn: "転換",
-          payoff: "見せ場",
-          settle: "結び",
-        },
-        arc: "構成",
         acts: "幕",
         shots: "ショット",
         beats: (count) => `${count} 拍`,

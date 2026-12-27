@@ -16,7 +16,6 @@ import {
 } from "../direction-acceptance.js";
 import { directionHash, directionPartHashes } from "../direction-hash.js";
 import { type WaiverCoverage, directionShotWaivers } from "../direction.js";
-import type { RoleFunction } from "../direction-check.js";
 import type { Direction, NarrativeShot } from "../dsl/direction.js";
 import type { DirectionAcceptance } from "../types/index.js";
 
@@ -88,12 +87,10 @@ function makeDirection(): Direction {
       lang: "en",
     },
     sequence: {
-      lens: "mini-drama",
       pleasure: "cute",
       shots: [
         {
           id: "01",
-          role: "hero",
           action: "she wakes",
           setup: "bedroom-medium",
           duration: 4,
@@ -102,7 +99,6 @@ function makeDirection(): Direction {
         },
         {
           id: "02",
-          role: "hero",
           action: "she leaves",
           setup: "bedroom-wide",
           duration: 6,
@@ -297,10 +293,10 @@ describe("gateSatisfied", () => {
     const acceptance = acceptAll(makeDirection());
 
     const edited = makeDirection();
-    edited.waivers!["no-payoff"] = "an open ending";
+    edited.waivers!["fonts-undeclared"] = "an open ending";
     expect(gateSatisfied(edited, acceptance)).toBe(false);
     expect(directionAcceptanceView(edited, acceptance).gateBlocking).toEqual([
-      { address: "direction:waivers.no-payoff", status: "unaccepted" },
+      { address: "direction:waivers.fonts-undeclared", status: "unaccepted" },
     ]);
   });
 
@@ -372,23 +368,6 @@ describe("gateSatisfied", () => {
     // and there is no record of which parts a human read, so it cannot stand in for their verdict.
     const acceptance = { parts: {}, whole: { hash: directionHash(direction), acceptedAt: "t" } };
     expect(gateSatisfied(direction, acceptance)).toBe(false);
-  });
-
-  // `projectDirection` must subsume every part hash, or an edit it sees and the parts don't would
-  // leave the short-circuit reporting a sign-off nobody gave. A custom lens is the case that nearly
-  // escaped: rewriting its beats re-shapes the arc while every `node.lens` still names the same lens.
-  it("ages out the arc when a custom lens it is placed on is rewritten", () => {
-    const withLens = (fn: RoleFunction): Direction => ({
-      ...makeDirection(),
-      lenses: [{ name: "house-style", roles: [{ role: "hero", fn }], payoff: "hero" }],
-    });
-
-    const direction = withLens("build");
-    const acceptance = acceptAll(direction);
-    expect(directionAcceptanceView(direction, acceptance).complete).toBe(true);
-
-    const view = directionAcceptanceView(withLens("payoff"), acceptance);
-    expect(view.parts.get("direction:sequence")).toBe("stale");
   });
 });
 
@@ -809,19 +788,15 @@ function nestedDirection(): Direction {
   return {
     ...base,
     sequence: {
-      lens: "mini-drama",
       pleasure: "cute",
       sequences: [
         {
           id: "act1",
-          role: "hero",
           synopsis: "she wakes",
-          lens: "mini-drama",
           pleasure: "cute",
           shots: [
             {
               id: "01",
-              role: "hero",
               action: "she wakes",
               setup: "bedroom-medium",
               duration: 4,
@@ -829,7 +804,6 @@ function nestedDirection(): Direction {
             },
             {
               id: "02",
-              role: "hero",
               action: "she sits up",
               setup: "bedroom-close",
               duration: 3,
@@ -839,14 +813,11 @@ function nestedDirection(): Direction {
         },
         {
           id: "act2",
-          role: "hero",
           synopsis: "she leaves",
-          lens: "mini-drama",
           pleasure: "cute",
           shots: [
             {
               id: "03",
-              role: "hero",
               action: "she leaves",
               setup: "bedroom-wide",
               duration: 6,
@@ -879,7 +850,6 @@ function withThirdShot(): Direction {
   const grown = makeDirection();
   grown.sequence.shots!.push({
     id: "03",
-    role: "hero",
     action: "she pauses at the door",
     setup: "bedroom-close",
     duration: 2,
@@ -896,7 +866,7 @@ describe("directionShotWaivers", () => {
       "subject-unnamed_02.cutin.alice": "named by her coat",
       "multi-sentence-action_99": "a cut shot",
       "setup-unconsumed_bedroom-wide": "drawn by hand",
-      "no-payoff": "an open ending",
+      "fonts-undeclared": "an open ending",
     };
     expect(directionShotWaivers(direction).map((w) => [w.subject, w.shotIds])).toEqual([
       ["02", ["02"]],
@@ -979,9 +949,9 @@ describe("applyDirectionShotCascade", () => {
     const accepted = acceptAll(makeDirection());
 
     const waived = makeDirection();
-    waived.waivers!["no-payoff"] = "an open ending";
+    waived.waivers!["fonts-undeclared"] = "an open ending";
     const { restamped } = applyDirectionShotCascade(waived, accepted, ["01", "02"]);
-    expect(restamped).not.toContain("direction:waivers.no-payoff");
+    expect(restamped).not.toContain("direction:waivers.fonts-undeclared");
   });
 
   // Only the frame the accepted shot is actually taken from.

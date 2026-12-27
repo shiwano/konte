@@ -1,3 +1,4 @@
+import { carryLensEraHashes } from "../../../core/lens-era-acceptance.js";
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import type { StageDefinition } from "../../../core/types/index.js";
@@ -328,7 +329,8 @@ export function collectChangedDirectionAddresses(
   direction: Direction,
   record: ReviewRecord,
 ): string[] {
-  const baseline = record.context.directionParts ?? {};
+  // SUNSET(0.7.0): a baseline recorded with lenses and roles
+  const baseline = carryLensEraHashes(direction, record.context.directionParts ?? {});
   const ordered: string[] = [];
   for (const [address, hash] of directionPartHashes(direction)) {
     if (baseline[address] !== hash) ordered.push(address);

@@ -49,11 +49,10 @@ const direction = defineDirection({
     },
   waivers: { "location-unreferenced_studio": "reference stage exposes no studio plate" },
   sequence: {
-    lens: "mini-drama",
     pleasure: "cute",
     shots: [
-      { id: "01", role: "ordinary", action: "test shot", setup: "front", duration: 3 , lineup: [] },
-      { id: "02", role: "hero", action: "test shot", setup: "detail", duration: 4 , lineup: [] },
+      { id: "01", action: "test shot", setup: "front", duration: 3 , lineup: [] },
+      { id: "02", action: "test shot", setup: "detail", duration: 4 , lineup: [] },
     ],
   },
 });

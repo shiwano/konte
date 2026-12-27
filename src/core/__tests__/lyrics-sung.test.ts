@@ -24,7 +24,7 @@ const direction = defineDirection({
     song: "song",
   },
   lyrics: [{ label: "chorus", singer: "konte", lines: ["Hit the light", "Watch me move"] }],
-  sequence: { lens: "mini-drama", pleasure: "cute", shots: [] },
+  sequence: { pleasure: "cute", shots: [] },
 });
 
 describe("the song's words", () => {

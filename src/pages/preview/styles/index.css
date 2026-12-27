@@ -4727,17 +4727,17 @@ body:has(.reference-preview) {
   padding: 0 0.3rem;
   border: 1px solid transparent;
   border-radius: 4px;
-  background: var(--fn-soft, var(--bg-elevated));
+  background: var(--bg-elevated);
   font: inherit;
   font-size: 0.7rem;
   font-variant-numeric: tabular-nums;
-  color: var(--fn-color, var(--text-secondary));
+  color: var(--text-secondary);
   cursor: pointer;
 }
 
 .dir-rail-shot:hover,
 .dir-rail-shot[aria-current="true"] {
-  border-color: var(--fn-color, var(--border-strong));
+  border-color: var(--border-strong);
   color: var(--text-primary);
 }
 
@@ -5097,7 +5097,7 @@ body:has(.dir-peek--open:not(.dir-peek--wide)) .fab-submit-wrap {
 }
 
 .dir-peek-act .dir-peek-link-meta {
-  color: var(--fn-color, var(--text-muted));
+  color: var(--text-muted);
 }
 
 .dir-peek-act-text {
@@ -5616,7 +5616,7 @@ body:has(.dir-peek--open:not(.dir-peek--wide)) .fab-submit-wrap {
   min-width: 0;
   margin: 0;
   padding: 0.6rem 0 0.6rem 2.2rem;
-  border-left: 3px solid var(--fn-color, transparent);
+  border-left: 3px solid transparent;
 }
 
 /* A fixed column against the right edge: the shot takes whatever width the notes leave. */
@@ -5827,7 +5827,7 @@ body:has(.dir-peek--open:not(.dir-peek--wide)) .fab-submit-wrap {
     gap: 0;
   }
   .dir-sc-shot {
-    border-left: 3px solid var(--fn-color, transparent);
+    border-left: 3px solid transparent;
   }
   .dir-sc-body {
     flex-basis: 100%;
@@ -5931,23 +5931,6 @@ body:has(.dir-peek--open:not(.dir-peek--wide)) .fab-submit-wrap {
 }
 
 /* A role is named in the same color language as its dramatic function on the direction map. */
-.dir-role {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--fn-soft, var(--bg-elevated));
-  color: var(--text-primary);
-  border: 1px solid var(--fn-color, var(--border));
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-.dir-role--seq {
-  --fn-color: var(--border-strong);
-  --fn-soft: var(--bg-panel);
-}
-
 /* A coverage shot's frame is its opening one — set under the frame, never boxed as a second camera. */
 .dir-coverage {
   display: block;
@@ -6136,8 +6119,7 @@ body:has(.dir-peek--open:not(.dir-peek--wide)) .fab-submit-wrap {
   white-space: nowrap;
 }
 
-/* Direction map — the direction as a picture: a duration-proportional pacing strip
-   colored by each role's dramatic function, with the arc those functions trace above it. */
+/* Direction map — the direction as a picture: a duration-proportional pacing strip. */
 .direction-map {
   --sm-label-w: 76px;
   position: relative;
@@ -6154,34 +6136,6 @@ body:has(.dir-peek--open:not(.dir-peek--wide)) .fab-submit-wrap {
   overflow: hidden;
 }
 
-/* The five dramatic functions share one color language across the legend, the arc
-   dots, and the strip segments. */
-.direction-fn--ground {
-  --fn-color: #8a93a6;
-  --fn-soft: rgba(138, 147, 166, 0.16);
-}
-
-.direction-fn--build {
-  --fn-color: var(--accent-hover);
-  --fn-soft: rgba(110, 98, 245, 0.18);
-}
-
-.direction-fn--turn {
-  --fn-color: var(--orange);
-  --fn-soft: rgba(245, 158, 75, 0.18);
-}
-
-.direction-fn--payoff {
-  --fn-color: var(--green);
-  --fn-soft: rgba(48, 201, 142, 0.18);
-}
-
-.direction-fn--settle {
-  --fn-color: #4fb8c9;
-  --fn-soft: rgba(79, 184, 201, 0.16);
-}
-
-/* Wraps: a legend that overflows takes the strip's own scroll region with it. */
 .direction-map-header {
   display: flex;
   flex-wrap: wrap;
@@ -6202,29 +6156,6 @@ body:has(.dir-peek--open:not(.dir-peek--wide)) .fab-submit-wrap {
   font-size: 0.72rem;
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
-}
-
-.direction-map-legend {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem 0.6rem;
-  margin-left: auto;
-}
-
-.direction-map-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.66rem;
-  color: var(--text-muted);
-}
-
-.direction-map-legend-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--fn-color);
 }
 
 /* The zoomable track: every row is one time-proportional lane behind a sticky label gutter, the
@@ -6333,30 +6264,6 @@ body:has(.dir-peek--open:not(.dir-peek--wide)) .fab-submit-wrap {
   font-weight: 700;
 }
 
-.direction-map-seq-role {
-  color: var(--text-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.direction-map-arc {
-  display: block;
-}
-
-.direction-map-arc-line {
-  fill: none;
-  stroke: var(--border-strong);
-  stroke-width: 2;
-  vector-effect: non-scaling-stroke;
-}
-
-.direction-map-arc-dot {
-  fill: var(--fn-color);
-  stroke: var(--bg-elevated);
-  stroke-width: 2;
-  vector-effect: non-scaling-stroke;
-}
-
 .direction-map-track {
   position: relative;
   height: 42px;
@@ -6368,14 +6275,6 @@ body:has(.dir-peek--open:not(.dir-peek--wide)) .fab-submit-wrap {
   border-radius: 0 0 6px 6px;
 }
 
-/* An aside takes no function color — it is not on the arc the track draws, so it reads as a gap in
-   the run of shots rather than as one of them. */
-.direction-map-shot--aside {
-  --fn-color: var(--border);
-  --fn-soft: var(--bg-panel);
-  opacity: 0.6;
-}
-
 .direction-map-shot {
   position: absolute;
   top: 0;
@@ -6385,9 +6284,9 @@ body:has(.dir-peek--open:not(.dir-peek--wide)) .fab-submit-wrap {
   align-items: flex-start;
   gap: 1px;
   padding: 5px 7px 4px;
-  background: var(--fn-soft);
+  background: rgba(110, 98, 245, 0.18);
   border: 1px solid transparent;
-  border-top: 2px solid var(--fn-color);
+  border-top: 2px solid var(--accent-hover);
   border-radius: 6px;
   color: var(--text-primary);
   text-align: left;
@@ -6398,16 +6297,22 @@ body:has(.dir-peek--open:not(.dir-peek--wide)) .fab-submit-wrap {
     background 0.15s;
 }
 
+/* An aside reads as a gap in the run of shots rather than as one of them. */
+.direction-map-shot--aside {
+  background: var(--bg-panel);
+  border-top-color: var(--border);
+  opacity: 0.6;
+}
+
 .direction-map-shot:hover {
-  border-color: var(--fn-color);
+  border-color: var(--accent-hover);
 }
 
 .direction-map-shot--focused {
-  border-color: var(--fn-color);
-  outline: 1px solid var(--fn-color);
+  border-color: var(--accent-hover);
+  outline: 1px solid var(--accent-hover);
 }
 
-/* A shot's identity reads as one line — "01 method" — not as two stacked labels. */
 .direction-map-shot-head {
   display: flex;
   align-items: baseline;

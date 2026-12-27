@@ -201,12 +201,10 @@ describe("commentSubjectAddresses", () => {
         lang: "en",
       },
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
             id: "01",
-            role: "hero",
             action: "she opens the door",
             setup: "front",
             duration: 5,

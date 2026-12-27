@@ -46,13 +46,11 @@ const songDirection = () =>
     },
     lyrics: [{ label: "chorus", singer: "konte", lines: ["Hit the light", "Watch me move"] }],
     sequence: {
-      lens: "mini-drama",
       pleasure: "cute",
       shots: [
-        { id: "01", role: "ordinary", action: "a", setup: "front", beats: 4, lineup: [] },
+        { id: "01", action: "a", setup: "front", beats: 4, lineup: [] },
         {
           id: "02",
-          role: "hero",
           action: "b",
           setup: "front",
           beats: 4,
@@ -234,11 +232,8 @@ describe("an overlay's context", () => {
       defineDirection({
         ...directionDefaults,
         sequence: {
-          lens: "mini-drama",
           pleasure: "cute",
-          shots: [
-            { id: "01", role: "ordinary", action: "a", setup: "front", duration: 2, lineup: [] },
-          ],
+          shots: [{ id: "01", action: "a", setup: "front", duration: 2, lineup: [] }],
         },
       }),
       {
@@ -485,11 +480,8 @@ describe("the overlay's classes", () => {
       defineDirection({
         ...directionDefaults,
         sequence: {
-          lens: "mini-drama",
           pleasure: "cute",
-          shots: [
-            { id: "01", role: "ordinary", action: "a", setup: "front", duration: 2, lineup: [] },
-          ],
+          shots: [{ id: "01", action: "a", setup: "front", duration: 2, lineup: [] }],
         },
       }),
       {

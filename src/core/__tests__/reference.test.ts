@@ -368,7 +368,7 @@ describe("reference canvas", () => {
     props: {
       katana: { name: "the katana", promptDepiction: "katana", description: "a plain blade" },
     },
-    sequence: { lens: "mini-drama", pleasure: "cute", shots: [] },
+    sequence: { pleasure: "cute", shots: [] },
   });
 
   const sizesOf = (assets: Record<string, unknown>) =>
@@ -410,7 +410,7 @@ describe("reference canvas", () => {
         ...directionDefaults.policy,
         format: { fps: 24, size: { megapixels: 0.589824, delivery: { width: 576, height: 1024 } } },
       },
-      sequence: { lens: "mini-drama", pleasure: "cute", shots: [] },
+      sequence: { pleasure: "cute", shots: [] },
     });
 
     const def = defineReference(portrait, {
@@ -432,7 +432,7 @@ describe("reference canvas", () => {
         ...directionDefaults.policy,
         format: { fps: 24, size: { megapixels: 0.589824, delivery: { width: 576, height: 1024 } } },
       },
-      sequence: { lens: "mini-drama", pleasure: "cute", shots: [] },
+      sequence: { pleasure: "cute", shots: [] },
     });
 
     const def = defineReference(portrait, {

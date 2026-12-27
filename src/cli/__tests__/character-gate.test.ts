@@ -25,7 +25,6 @@ function directionWith(ids: string[], unframed: string[] = []): Direction {
       [...ids, ...unframed].map((id) => [id, { name: id, description: "d" }]),
     ),
     sequence: {
-      lens: "test",
       pleasure: "delight",
       shots: ids.length > 0 ? [{ id: "01", action: "a", setup: "s", lineup: ids }] : [],
     },
@@ -124,7 +123,7 @@ describe("unsatisfiedVoices", () => {
         extra: { name: "extra", description: "d", promptDepiction: "extra" },
       },
       narrator: { id: "narratorVoice", description: "v" },
-      sequence: { lens: "test", pleasure: "delight", shots: [] },
+      sequence: { pleasure: "delight", shots: [] },
     } as unknown as Direction;
   }
 
@@ -191,15 +190,13 @@ describe("the spend gate's voice scope", () => {
         },
         policy: { format: { fps: 24, size: { megapixels: 0.001024, delivery: { width: 32, height: 32 } } }, lang: "en" },
         sequence: {
-          lens: "mini-drama",
           pleasure: "cute",
           shots: [
-            { id: "01", role: "ordinary", action: "A calm room", setup: "near", duration: 3 , lineup: [] },
-            { id: "02", role: "disruption", action: "The door slams", setup: "wide", duration: 2 , lineup: [] },
-            { id: "03", role: "pressure", action: "The clock ticks on", setup: "near", duration: 3 , lineup: [] },
+            { id: "01", action: "A calm room", setup: "near", duration: 3 , lineup: [] },
+            { id: "02", action: "The door slams", setup: "wide", duration: 2 , lineup: [] },
+            { id: "03", action: "The clock ticks on", setup: "near", duration: 3 , lineup: [] },
             {
               id: "04",
-              role: "hero",
               action: "Hero opens the door",
               setup: "thing",
               duration: 4,

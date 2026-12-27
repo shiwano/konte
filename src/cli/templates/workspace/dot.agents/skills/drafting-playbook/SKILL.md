@@ -19,7 +19,7 @@ Ask which of four inputs they have:
 - Concept — a script/shot list (honor it; map onto konte's shape with minimal restructuring) or a vague idea (then you propose).
 - Material — their own media to put _in_ the video (footage, character/product/logo image, BGM/SE). Separate "already have" from "to generate".
 - Source — the story itself comes from an existing work (a novel, a comic, a play or film script); it stands in for the concept. A script written for this video is a concept. → `konte video new <name> --template blank`, then `scenario-guide`'s adaptation.md.
-- Reference — a link/video/image shown as "make it like this" → direction, not material to include. Ask _what_ to emulate (form, tone, pacing, palette, framing, motion, subtitles).
+- Reference — a link/video/image shown as "make it like this" → direction, not material to include. Ask _what_ to emulate (structure, tone, pacing, palette, framing, motion, subtitles).
 
 ## 3. Hear what they picture — before any pitch
 
@@ -30,7 +30,6 @@ Ask which of four inputs they have:
 The lines:
 
 - Why, and where it plays — the purpose (a laugh among friends, a portfolio piece, a product's feed) and the surface (a feed thumbed with the sound off, a screen watched sitting down). The two set the runtime, what the first second must do, and whether on-screen text carries the piece.
-- The form — offer the four, a reference's form as the first guess: a story (someone wants something, events follow), persuasion (a claim and its reasons — a promo, an explainer), a process (one subject made or changed), a mood (a motif).
 - The picture in their head — ask openly what they see, then go deeper into whatever they mention first (a figure, a light, a pace), never across a checklist. Write it back as they told it and let them correct you.
 - Which way this piece goes, and which way it must not — this piece, never taste in general or AI video at large. For a work they name, ask _which thing_ in it — a rhythm, a face, a palette, the shape of a joke. Ask the refused side as a direction the piece could plausibly take, e.g. "cute, or unsettling?". The refused side is the first draft of `outOfScope`.
 - What is fixed — runtime, a song to cut to, a character or product that must appear, the language, a deadline, a spend ceiling.
@@ -43,14 +42,14 @@ Your picks go into the treatment (step 6). Ask nothing here.
 
 - `konte adapter list` — it lists only configured backends. One backend → it. Several → recommend by cost (ggen local, no cost per take, needs a GPU; ggen on Runpod, billed per Pod hour; FAL cloud, pay-per-use, ready now) and look (a matching model on a backend, or a custom workflow needed).
 - None configured, the look needs a backend that isn't, or it prints a `! ggen…` warning → `config-guide`, then back here.
-- Pick the model from `konte adapter list --backend <kind>`'s leans, never from memory. Its guide answers the cull's model-reach question. A model the human names for every piece goes into `HOUSE_RULES.md`.
+- Pick the model from `konte adapter list --backend <kind>`'s leans, never from memory. Its guide answers whether a pitch is in the model's reach. A model the human names for every piece goes into `HOUSE_RULES.md`.
 - Delivery resolution, never `megapixels` — default 720p (`1280×720`, `720×1280` vertical) at `megapixels: 0.9`, no upscale. A higher one the brief asks for adds an upscale job per video layer at export, on an upscaler the chosen backend has (`authoring-guide`'s delivery.md); the treatment says so.
 - Missing something (e.g. a ComfyUI workflow)? Flag now → `konte-comfy-workflow`.
 
 ## 5. Pitch and pick
 
-- Read `scenario-guide` first — a vague concept is pitched under its cull. A brought script or shot list (step 2) is never re-pitched; a source's story isn't either — offer two or three adaptation approaches at most (faithful, one viewpoint).
-- Present each pitch with its cull answers — the human picks or blends.
+- Read `scenario-guide` first. A brought script or shot list (step 2) is never re-pitched; a source's story isn't either — offer two or three adaptation approaches at most (faithful, one viewpoint).
+- Present the pitches — the human picks or blends.
 
 ## 6. Agree the treatment — the gate before any file
 
@@ -67,7 +66,7 @@ Nothing is written to disk until the human has said yes to the treatment, in so 
 - New piece → `konte video new <name> --template blank` (a source's exists since step 2), then copy the material already in hand to its `assets/files/`.
 - A piece derived from an existing one → `konte video copy <src> <dest> --through <stage>` — `--through direction` to revise the direction.
 - Cut to a song → [song-first.md](references/song-first.md) before writing any shot.
-- Write `direction.ts` — the `brief` is step 6's treatment (its hook is `hook`, step 3's refused direction is `outOfScope`); add rosters, `policy` and `sequence: { lens, pleasure, shots }`; clear `konte status`'s direction findings (fix or waive), then make `direction-guide`'s three passes.
+- Write `direction.ts` — the `brief` is step 6's treatment (its hook is `hook`, step 3's refused direction is `outOfScope`); add rosters, `policy` and `sequence: { pleasure, shots }`; clear `konte status`'s direction findings (fix or waive), then make `direction-guide`'s three passes.
 
 ## 8. Critique the cut
 

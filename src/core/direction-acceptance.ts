@@ -20,6 +20,7 @@ import { isAsideShot } from "./dsl/shot-kind.js";
 import { type ArcShot, directionHasShots, shotFrames } from "./direction-frames.js";
 import { type ShotWaiver, type WaiverCoverage, directionShotWaivers } from "./direction.js";
 import { directionHash, directionPartHashes } from "./direction-hash.js";
+import { carryLensEraAcceptance } from "./lens-era-acceptance.js";
 import type { DirectionAcceptance } from "./types/index.js";
 
 // Reading the human's verdict on the direction out of state. Acceptance is per PART (one entry per
@@ -162,6 +163,8 @@ export function directionAcceptanceView(
   acceptance: DirectionAcceptance | null,
   coverage?: WaiverCoverage,
 ): DirectionAcceptanceView {
+  // SUNSET(0.7.0): accepts hashed with lens and role
+  acceptance = carryLensEraAcceptance(direction, acceptance);
   const live = signableParts(direction, coverage);
   const parts = new Map<string, DirectionPartStatus>();
   const blocking: DirectionAcceptanceView["blocking"] = [];
@@ -331,6 +334,8 @@ export function applyDirectionSectionDecisions(
   now: Date = new Date(),
   coverage?: WaiverCoverage,
 ): DirectionAcceptance {
+  // SUNSET(0.7.0): accepts hashed with lens and role
+  acceptance = carryLensEraAcceptance(direction, acceptance);
   const live = signableParts(direction, coverage);
   const acceptedAt = now.toISOString();
   const parts: DirectionAcceptance["parts"] = {};
@@ -382,6 +387,8 @@ export function applyDirectionPartDecisions(
   now: Date = new Date(),
   coverage?: WaiverCoverage,
 ): { acceptance: DirectionAcceptance; accepted: string[]; revoked: string[] } {
+  // SUNSET(0.7.0): accepts hashed with lens and role
+  acceptance = carryLensEraAcceptance(direction, acceptance);
   const live = signableParts(direction, coverage);
   const parts = { ...(acceptance?.parts ?? {}) };
   const acceptedAt = now.toISOString();
@@ -634,6 +641,8 @@ function restampDirectionParts(
   now: Date,
   coverage: WaiverCoverage | undefined,
 ): { acceptance: DirectionAcceptance | null; restamped: string[] } {
+  // SUNSET(0.7.0): accepts hashed with lens and role
+  acceptance = carryLensEraAcceptance(direction, acceptance) ?? acceptance;
   const live = signableParts(direction, coverage);
   const parts = { ...acceptance.parts };
   const acceptedAt = now.toISOString();

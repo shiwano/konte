@@ -133,16 +133,13 @@ export type DirectionPartContent =
   | {
       kind: "sequence";
       id: string | null;
-      role: string | null;
       synopsis: string | null;
-      lens: string;
       pleasure: Pleasure;
       children: readonly string[];
     }
   | {
       kind: "shot";
       id: string;
-      role: string;
       // The frame this shot is taken from. Its size and place are the setup's own part to show and to
       // age out, so they are not copied in here — a reader resolves them through the roster.
       setup: string;
@@ -168,7 +165,6 @@ export type DirectionPartContent =
   | {
       kind: "graphic";
       id: string;
-      role: string;
       duration: number | null;
       beats: number | null;
       action: string;
@@ -177,7 +173,7 @@ export type DirectionPartContent =
       cutin: DirectionCutinContent | null;
     }
   // A shot that occupies the clock without being a shot of the arc — a title card, an eyecatch, an
-  // OP. It shows what it is and how long it runs; the arc's columns (role, frame, action, lines) are
+  // OP. It shows what it is and how long it runs; the arc's columns (frame, action, lines) are
   // absent, not blank.
   | {
       kind: "aside";
@@ -238,7 +234,7 @@ function projectShotShape(shot: Shot): unknown {
   // character's voice is not folded into the character's hash. Re-describing one frame must not
   // re-block every shot on it.
   //
-  // An aside has neither a role nor a setup, but it holds a span, and inserting or moving one
+  // An aside has no setup, but it holds a span, and inserting or moving one
   // re-shapes the piece. So its `kind` and span ride here and its label does not.
   if (isAsideShot(shot)) {
     return { id: shot.id, kind: "aside", ...projectSpan(shot) };
@@ -250,11 +246,10 @@ function projectShotShape(shot: Shot): unknown {
     ? { cutin: { setup: shot.cutin.setup, join: shot.cutin.join ?? null } }
     : {};
   if (isGraphicShot(shot)) {
-    return { id: shot.id, kind: "graphic", role: shot.role, ...projectSpan(shot), ...cutin };
+    return { id: shot.id, kind: "graphic", ...projectSpan(shot), ...cutin };
   }
   return {
     id: shot.id,
-    role: shot.role,
     setup: shot.setup,
     ...projectSpan(shot),
     // The boundary into this shot rides with the shape too: whether the cut before it is there at
@@ -348,22 +343,13 @@ function projectSetupShape(setups: Record<string, Setup> | undefined): unknown[]
   return projectRoster(setups, (s) => ({ location: s.location, framing: s.framing }));
 }
 
-// A custom lens is a `LensSpec` the author wrote: rewriting its `roles` changes the arc every shot
-// is placed on, even though `direction.lens` still names the same thing. Sorted by name — a lens
-// registry is a lookup table, not an ordered list.
-function projectLenses(lenses: readonly { name: string }[] | undefined): unknown[] {
-  return [...(lenses ?? [])].sort((a, b) => a.name.localeCompare(b.name));
-}
-
-// A node's shape (no prose): its lens, aimed-for feeling, and its body's shapes. A child
-// node's `id`/`role` are structural (they place it in its parent's arc), but its `synopsis` is prose
-// and rides with the node's own part. An act's aimed-for feeling is structural, like the piece's own:
+// A node's shape (no prose): its aimed-for feeling, and its body's shapes. A child node's `id` is
+// structural, but its `synopsis` is prose and rides with the node's own part. An act's aimed-for
+// feeling is structural, like the piece's own:
 // retargeting one act from `scary` to `emotional` is a change to the shape a human signed off on.
 function projectNodeShape(node: DirectionNode): unknown {
   return {
     id: node.id ?? null,
-    role: node.role ?? null,
-    lens: node.lens,
     pleasure: node.pleasure,
     ...(Array.isArray(node.shots)
       ? { shots: node.shots.map(projectShotShape) }
@@ -398,11 +384,7 @@ function projectLyrics(lyrics: DirectionLyrics | undefined): unknown {
   }));
 }
 
-// The arc's shape: the characters it can draw on, the lens definitions its nodes are placed on, and the
-// tree itself. `lenses` rides here rather than in a part of its own — a custom lens is not a thing a
-// reviewer takes a position on, it is the ruler every shot's role is measured against, so rewriting
-// its roles changes the shape of the arc the sequence map shows while `node.lens` still names the same
-// thing.
+// The shape of the tree, and the rosters it can draw on.
 //
 // This is the "shape the sequence map shows" the reviewer reads at the top of the Flow & Shots box.
 function projectShape(direction: Direction): unknown {
@@ -411,7 +393,6 @@ function projectShape(direction: Direction): unknown {
     props: Object.keys(direction.props ?? {}).sort(),
     locations: Object.keys(direction.locations ?? {}).sort(),
     setups: projectSetupShape(direction.setups),
-    lenses: projectLenses(direction.lenses),
     sequence: projectNodeShape(direction.sequence),
   };
 }
@@ -428,9 +409,7 @@ export function directionParts(direction: Direction): Map<string, DirectionPart>
   put(formatDirectionSequenceAddress(DIRECTION_ROOT_PATH), projectShape(direction), {
     kind: "sequence",
     id: null,
-    role: null,
     synopsis: null,
-    lens: direction.sequence.lens,
     pleasure: direction.sequence.pleasure,
     children: nodeChildIds(direction.sequence).map((id) => id ?? ""),
   });
@@ -512,8 +491,6 @@ export function directionParts(direction: Direction): Map<string, DirectionPart>
           formatDirectionSequenceAddress(path),
           {
             id: c.id,
-            role: c.role ?? null,
-            lens: c.lens,
             pleasure: c.pleasure,
             synopsis: c.synopsis ?? null,
             children,
@@ -521,9 +498,7 @@ export function directionParts(direction: Direction): Map<string, DirectionPart>
           {
             kind: "sequence",
             id: c.id,
-            role: c.role ?? null,
             synopsis: c.synopsis ?? null,
-            lens: c.lens,
             pleasure: c.pleasure,
             children: children.map((id) => id ?? ""),
           },
@@ -681,7 +656,6 @@ function shotContent(
     return {
       kind: "graphic",
       id: s.id,
-      role: s.role,
       ...span,
       action: s.action,
       script: s.script ?? [],
@@ -692,7 +666,6 @@ function shotContent(
   return {
     kind: "shot",
     id: s.id,
-    role: s.role,
     setup: s.setup,
     ...span,
     action: s.action,

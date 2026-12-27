@@ -5,13 +5,12 @@ import { directionPartHashes } from "../direction-hash.js";
 import { directionPartContents } from "../direction-parts.js";
 import type { AsideShot, Direction, NarrativeShot, Setup } from "../dsl/direction.js";
 
-// A four-shot mini-drama with a title card between the first and second shots: the shape every case
+// Four shots with a title card between the first and second shots: the shape every case
 // below varies. The arc must read as if the card were not there, and the coverage must not.
 // Every shot is on one setup, so each boundary inside the run has to say what it is; the opening
 // shot has no boundary before it, and a jump is legal at any of them (the card's included).
-const shot = (id: string, role: string, duration = 3): NarrativeShot => ({
+const shot = (id: string, duration = 3): NarrativeShot => ({
   id,
-  role,
   action: `shot ${id}`,
   setup: "front",
   duration,
@@ -60,32 +59,17 @@ function direction(shots: Array<NarrativeShot | AsideShot>): Direction {
       format: { fps: 24, size: { megapixels: 0.52224, delivery: { width: 960, height: 544 } } },
       lang: "en",
     },
-    sequence: { lens: "mini-drama", pleasure: "cute", shots },
+    sequence: { pleasure: "cute", shots },
   };
 }
 
-const narrative = [
-  shot("01", "ordinary", 4),
-  shot("02", "disruption", 3),
-  shot("03", "pressure", 2),
-  shot("04", "hero", 5),
-];
+const narrative = [shot("01", 4), shot("02", 3), shot("03", 2), shot("04", 5)];
 const withCard = [narrative[0]!, aside("card", "title card", 60), ...narrative.slice(1)];
 
 describe("an aside shot", () => {
   it("raises no arc finding of its own", () => {
     const { active } = checkDirection(direction(withCard));
-    // `lens-role-mismatch` is what a role-less shot would earn if the arc engine saw it at all.
-    expect(active.map((f) => f.code)).not.toContain("lens-role-mismatch");
     expect(active.map((f) => f.code)).not.toContain("empty-synopsis");
-  });
-
-  it("stays out of the pacing denominator", () => {
-    // "ordinary" holds 4 of the 14 narrative seconds (29%), under its 40% budget. Counted with the
-    // 60-second card it would be 4 of 74 — a different number, from a runtime the story never uses.
-    const withoutCard = checkDirection(direction(narrative)).active.map((f) => f.code);
-    const withIt = checkDirection(direction(withCard)).active.map((f) => f.code);
-    expect(withIt).toEqual(withoutCard);
   });
 
   it("is rejected with an empty label", () => {

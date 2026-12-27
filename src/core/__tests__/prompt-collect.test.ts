@@ -115,14 +115,12 @@ describe("prompt collection", () => {
     const direction = defineDirection({
       ...directionDefaults,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
             id: "01",
             duration: 2,
             setup: "front",
-            role: "hero",
             action: "she refuses",
             script: [{ narration: "I don't want to." }],
             lineup: [],
@@ -173,14 +171,12 @@ describe("prompt collection", () => {
     const direction = defineDirection({
       ...directionDefaults,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
             id: "01",
             duration: 2,
             setup: "front",
-            role: "hero",
             action: "she refuses",
             script: [{ narration: "I don't want to." }],
             lineup: [],

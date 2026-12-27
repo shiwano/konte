@@ -66,9 +66,8 @@ const direction = defineDirection({
   policy: { format: { fps: 30, size: { megapixels: 0.589824, delivery: { width: 1024, height: 576 } } }, lang: "en" },
   waivers: { "location-unreferenced_studio": "fixture has no reference stage exposing it" },
   sequence: {
-    lens: "mini-drama",
     pleasure: "cute",
-    shots: [{ id: "01", role: "hero", action: "test shot", setup: "front", duration: 5 , lineup: [] }],
+    shots: [{ id: "01", action: "test shot", setup: "front", duration: 5 , lineup: [] }],
   },
 });
 
@@ -101,7 +100,7 @@ export default defineVideo(direction, {
 // Two shots, the second built on the first's take (`shot("01")`), and both rendered. That split is
 // what lets a consumer of `motion` be stale without the accepted shot's own build refusing over it
 // (a shot's composition demands every asset of that shot be ready).
-export const TEST_VIDEO_CHAINED_SHOTS_TSX = `import { Composition, Video, defineComfyAsset, defineVideo, defineLens, asset, defineDirection } from "konte";
+export const TEST_VIDEO_CHAINED_SHOTS_TSX = `import { Composition, Video, defineComfyAsset, defineVideo, asset, defineDirection } from "konte";
 
 const direction = defineDirection({
   brief: { logline: "test" },
@@ -111,14 +110,12 @@ const direction = defineDirection({
     front: { name: "the front angle", description: "straight on, eye level", location: "studio", framing: "medium", view: "front", holds: ["studioMark"] },
   },
   policy: { format: { fps: 30, size: { megapixels: 0.589824, delivery: { width: 1024, height: 576 } } }, lang: "en" },
-  lenses: [defineLens({ name: "two-beat", payoff: "second", roles: [{ role: "first" }, { role: "second" }] })],
   waivers: { "location-unreferenced_studio": "fixture has no reference stage exposing it" },
   sequence: {
-    lens: "two-beat",
     pleasure: "cute",
     shots: [
-      { id: "01", role: "first", action: "test shot", setup: "front", duration: 5 , lineup: [] },
-      { id: "02", role: "second", action: "second shot", setup: "front", duration: 5 , lineup: [] },
+      { id: "01", action: "test shot", setup: "front", duration: 5 , lineup: [] },
+      { id: "02", action: "second shot", setup: "front", duration: 5 , lineup: [] },
     ],
   },
 });
@@ -164,9 +161,8 @@ const direction = defineDirection({
   policy: { format: { fps: 30, size: { megapixels: 0.589824, delivery: { width: 1024, height: 576 } } }, lang: "en" },
   waivers: { "location-unreferenced_studio": "fixture has no reference stage exposing it" },
   sequence: {
-    lens: "mini-drama",
     pleasure: "cute",
-    shots: [{ id: "01", role: "hero", action: "test shot", setup: "front", duration: 5 , lineup: [] }],
+    shots: [{ id: "01", action: "test shot", setup: "front", duration: 5 , lineup: [] }],
   },
 });
 
@@ -208,9 +204,8 @@ const direction = defineDirection({
   policy: { format: { fps: 30, size: { megapixels: 0.589824, delivery: { width: 1024, height: 576 } } }, lang: "en" },
   waivers: { "location-unreferenced_studio": "fixture has no reference stage exposing it" },
   sequence: {
-    lens: "mini-drama",
     pleasure: "cute",
-    shots: [{ id: "01", role: "hero", action: "test shot", setup: "front", duration: 5 , lineup: [] }],
+    shots: [{ id: "01", action: "test shot", setup: "front", duration: 5 , lineup: [] }],
   },
 });
 
@@ -255,9 +250,8 @@ const direction = defineDirection({
   policy: { format: { fps: 30, size: { megapixels: 0.589824, delivery: { width: 1024, height: 576 } } }, lang: "en" },
   waivers: { "location-unreferenced_studio": "fixture has no reference stage exposing it" },
   sequence: {
-    lens: "mini-drama",
     pleasure: "cute",
-    shots: [{ id: "01", role: "hero", action: "test shot", setup: "front", duration: 5 , lineup: [] }],
+    shots: [{ id: "01", action: "test shot", setup: "front", duration: 5 , lineup: [] }],
   },
 });
 
@@ -307,11 +301,10 @@ const direction = defineDirection({
   policy: { format: { fps: 30, size: { megapixels: 0.589824, delivery: { width: 1024, height: 576 } } }, lang: "en" },
   waivers: { "location-unreferenced_studio": "fixture has no reference stage exposing it" },
   sequence: {
-    lens: "mini-drama",
     pleasure: "cute",
     shots: [
-      { id: "01", role: "hero", action: "test shot", setup: "front", duration: 5 , lineup: [] },
-      { id: "02", role: "hero", action: "later shot", setup: "detail", duration: 4 , lineup: [] },
+      { id: "01", action: "test shot", setup: "front", duration: 5 , lineup: [] },
+      { id: "02", action: "later shot", setup: "detail", duration: 4 , lineup: [] },
     ],
   },
 });
@@ -350,11 +343,10 @@ const direction = defineDirection({
   policy: { format: { fps: 30, size: { megapixels: 0.589824, delivery: { width: 1024, height: 576 } } }, lang: "en" },
   waivers: { "location-unreferenced_studio": "fixture has no reference stage exposing it" },
   sequence: {
-    lens: "mini-drama",
     pleasure: "cute",
     shots: [
-      { id: "01", role: "hero", action: "test shot", setup: "front", duration: 5 , lineup: [] },
-      { id: "02", role: "hero", action: "later shot", setup: "detail", duration: 4 , lineup: [] },
+      { id: "01", action: "test shot", setup: "front", duration: 5 , lineup: [] },
+      { id: "02", action: "later shot", setup: "detail", duration: 4 , lineup: [] },
     ],
   },
 });
@@ -394,11 +386,10 @@ const direction = defineDirection({
   policy: { format: { fps: 30, size: { megapixels: 0.589824, delivery: { width: 1024, height: 576 } } }, lang: "en" },
   waivers: { "location-unreferenced_studio": "fixture has no reference stage exposing it" },
   sequence: {
-    lens: "mini-drama",
     pleasure: "cute",
     shots: [
-      { id: "01", role: "hero", action: "test shot", setup: "front", duration: 5 , lineup: [] },
-      { id: "02", role: "hero", action: "later shot", setup: "detail", duration: 4 , lineup: [] },
+      { id: "01", action: "test shot", setup: "front", duration: 5 , lineup: [] },
+      { id: "02", action: "later shot", setup: "detail", duration: 4 , lineup: [] },
     ],
   },
 });
@@ -425,9 +416,8 @@ const direction = defineDirection({
   policy: { format: { fps: 30, size: { megapixels: 0.589824, delivery: { width: 1024, height: 576 } } }, lang: "en" },
   waivers: { "location-unreferenced_studio": "fixture has no reference stage exposing it" },
   sequence: {
-    lens: "mini-drama",
     pleasure: "cute",
-    shots: [{ id: "01", role: "hero", action: "test shot", setup: "front", duration: 5 , lineup: [] }],
+    shots: [{ id: "01", action: "test shot", setup: "front", duration: 5 , lineup: [] }],
   },
 });
 
@@ -498,9 +488,8 @@ const direction = defineDirection({
   policy: { format: { fps: 30, size: { megapixels: 0.589824, delivery: { width: 1024, height: 576 } } }, lang: "en" },
   waivers: { "location-unreferenced_studio": "fixture has no reference stage exposing it" },
   sequence: {
-    lens: "mini-drama",
     pleasure: "cute",
-    shots: [{ id: "01", role: "hero", action: "test shot", setup: "front", duration: 5 , lineup: [] }],
+    shots: [{ id: "01", action: "test shot", setup: "front", duration: 5 , lineup: [] }],
   },
 });
 
@@ -536,9 +525,8 @@ const direction = defineDirection({
   policy: { format: { fps: 30, size: { megapixels: 0.589824, delivery: { width: 1024, height: 576 } } }, lang: "en" },
   waivers: { "location-unreferenced_studio": "fixture has no reference stage exposing it" },
   sequence: {
-    lens: "mini-drama",
     pleasure: "cute",
-    shots: [{ id: "01", role: "hero", action: "test shot", setup: "front", duration: 5 , lineup: [] }],
+    shots: [{ id: "01", action: "test shot", setup: "front", duration: 5 , lineup: [] }],
   },
 });
 
@@ -659,15 +647,10 @@ export default defineDirection({
     "location-unreferenced_studio": "fixture has no reference stage exposing it",
     "setup-unconsumed_front": "fixture board is anchored on nothing",
     "plate-unlaid_front": "fixture board is anchored on nothing",
-    "missing-role_ordinary": "single-shot fixture",
-    "missing-role_disruption": "single-shot fixture",
-    "missing-role_pressure": "single-shot fixture",
-    "unearned-payoff_hero": "single-shot fixture",
   },
   sequence: {
-    lens: "mini-drama",
     pleasure: "cute",
-    shots: [{ id: "01", role: "hero", action: "test shot", setup: "front", duration: 5 , lineup: [] }],
+    shots: [{ id: "01", action: "test shot", setup: "front", duration: 5 , lineup: [] }],
   },
 });
 `;

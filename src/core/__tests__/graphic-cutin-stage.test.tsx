@@ -53,19 +53,17 @@ const direction = defineDirection({
     nazuna: { name: "Nazuna", promptDepiction: "girl in a maid apron", description: "presenter" },
   },
   sequence: {
-    lens: "mini-drama",
     pleasure: "cute",
     shots: [
-      { id: "01", role: "ordinary", action: "she sits", setup: "front", duration: 4, lineup: [] },
+      { id: "01", action: "she sits", setup: "front", duration: 4, lineup: [] },
       {
         kind: "graphic",
         id: "02",
-        role: "disruption",
         action: "the dashboard opens",
         duration: 4,
         cutin: { setup: "front", lineup: ["nazuna"] },
       },
-      { kind: "graphic", id: "03", role: "pressure", action: "a toast pops", duration: 2 },
+      { kind: "graphic", id: "03", action: "a toast pops", duration: 2 },
     ],
   },
 });
@@ -575,11 +573,10 @@ describe("the kind constraint", () => {
     defineDirection({
       ...directionDefaults,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           // @ts-expect-error — a graphic shot has no camera of its own.
-          { kind: "graphic", id: "01", role: "ordinary", action: "a", duration: 2, setup: "front" },
+          { kind: "graphic", id: "01", action: "a", duration: 2, setup: "front" },
           // @ts-expect-error — an aside is outside the arc, so nothing is wiped in over it.
           {
             kind: "aside",

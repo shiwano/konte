@@ -18,7 +18,6 @@ const shots = (coverage: boolean) =>
   [
     {
       id: "01",
-      role: "ordinary",
       action: "They clash. She lands.",
       setup: "front",
       duration: 6,
@@ -29,7 +28,7 @@ const shots = (coverage: boolean) =>
 
 const direction = defineDirection({
   ...directionDefaults,
-  sequence: { lens: "mini-drama", pleasure: "cute", shots: shots(true) },
+  sequence: { pleasure: "cute", shots: shots(true) },
 });
 
 describe("a coverage shot on the board", () => {
@@ -65,7 +64,7 @@ describe("a coverage shot's part", () => {
   const of = (coverage: boolean) =>
     directionPartHashes({
       ...directionDefaults,
-      sequence: { lens: "mini-drama", pleasure: "cute", shots: shots(coverage) },
+      sequence: { pleasure: "cute", shots: shots(coverage) },
     } as unknown as Direction);
 
   it("moves the shot and the sequence when a shot becomes coverage", () => {

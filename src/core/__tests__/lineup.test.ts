@@ -42,7 +42,6 @@ function direction(opts: {
   waivers?: Record<string, string>;
 }): Direction {
   const node: DirectionNode = {
-    lens: "mini-drama",
     pleasure: "cute",
     shots: opts.shots,
   };
@@ -113,7 +112,6 @@ const noStage: StagingStageState = {
 const shot = (id: string, setup: string, extra: Partial<NarrativeShot> = {}): NarrativeShot =>
   ({
     id,
-    role: "ordinary",
     action: "a shot",
     setup,
     duration: 3,
@@ -927,11 +925,8 @@ describe("a lineup the type layer cannot read", () => {
       ane: { name: "the sister", description: "the elder sister", promptDepiction: "ane" },
     },
     sequence: {
-      lens: "mini-drama",
       pleasure: "cute",
-      shots: [
-        { id: "01", role: "ordinary", action: "a shot", setup: "front", duration: 3, lineup: cast },
-      ],
+      shots: [{ id: "01", action: "a shot", setup: "front", duration: 3, lineup: cast }],
     },
   });
 
@@ -961,7 +956,7 @@ describe("lineup structure errors", () => {
   });
 
   it("rejects a shot that says nothing about its frame at all", () => {
-    const bare = { id: "01", role: "ordinary", action: "a shot", setup: "deck", duration: 3 };
+    const bare = { id: "01", action: "a shot", setup: "deck", duration: 3 };
     const dir = direction({ shots: [bare as unknown as NarrativeShot] });
     expect(errorCodes(dir)).toContain("lineup-missing");
   });
@@ -1060,7 +1055,6 @@ describe("frameReturns", () => {
     ({
       kind: "graphic",
       id,
-      role: "ordinary",
       action: "a card",
       duration: 2,
     }) as unknown as NarrativeShot;

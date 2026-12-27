@@ -10,7 +10,7 @@
 ## Where music enters and leaves
 
 - Skip this section on a piece cut to a song.
-- Enter on a turn, never at frame zero by default — the lens's turn (`disruption` / `violation` / `solution`) or the first shot of a build; opening on ambience alone makes the entrance an event.
+- Enter on a turn or the first shot of a build, never at frame zero by default; opening on ambience alone makes the entrance an event.
 - Change on the hinge — the payoff gets its own cue or a lift (a second bed, a stronger section via `mediaStart`).
 - Resolve on the last cut or after it — a bed stopping mid-phrase on the last frame reads as a broken file; `fadeOut` a second or more, or end it on the last cut and let ambience carry the final image.
 - Silence is a cue — pulling every bed out for a moment (before the hit, on the reveal) lands harder than any swell. Once per piece.

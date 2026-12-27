@@ -39,14 +39,12 @@ const direction = defineDirection({
     },
   },
   sequence: {
-    lens: "mini-drama",
     pleasure: "cute",
     shots: [
-      { id: "01", role: "ordinary", action: "x", setup: "front", duration: 2, lineup: [] },
-      { id: "02", role: "ordinary", action: "x", setup: "chairMedium", duration: 2, lineup: [] },
+      { id: "01", action: "x", setup: "front", duration: 2, lineup: [] },
+      { id: "02", action: "x", setup: "chairMedium", duration: 2, lineup: [] },
       {
         id: "03",
-        role: "ordinary",
         action: "x",
         setup: "chairMedium",
         duration: 2,
@@ -55,7 +53,6 @@ const direction = defineDirection({
       },
       {
         id: "04",
-        role: "ordinary",
         action: "x",
         setup: "chairMedium",
         duration: 2,
@@ -140,11 +137,8 @@ describe("findUnheldLandmarks", () => {
         },
       },
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
-        shots: [
-          { id: "01", role: "ordinary", action: "x", setup: "front", duration: 2, lineup: [] },
-        ],
+        shots: [{ id: "01", action: "x", setup: "front", duration: 2, lineup: [] }],
       },
     }) as unknown as Direction;
     expect(

@@ -224,7 +224,7 @@ describe("probe contact-sheet video with subtitles", () => {
 describe("probe contact-sheet animatic with a graphic shot", () => {
   async function setup(): Promise<string> {
     const projectDir = await initWithCrossStageVideo();
-    const graphic = `{ kind: "graphic", id: "02", role: "hero", action: "a toast pops", duration: 2 }`;
+    const graphic = `{ kind: "graphic", id: "02", action: "a toast pops", duration: 2 }`;
     const board = `.nextGraphicShot("02", () => <Composition><div>toast</div></Composition>)`;
     for (const [file, end] of [
       ["animatic.tsx", "}) }),\n});"],

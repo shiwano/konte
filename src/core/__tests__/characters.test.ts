@@ -12,7 +12,7 @@ describe("castReferenceAddresses", () => {
         hero: { name: "Hero", description: "the lead", promptDepiction: "hero" },
         rival: { name: "Rival", description: "the foil", promptDepiction: "rival" },
       },
-      sequence: { lens: "test", pleasure: "delight", shots: [] },
+      sequence: { pleasure: "delight", shots: [] },
     } as unknown as Direction;
 
     expect(castReferenceAddresses(direction)).toEqual(["reference:hero", "reference:rival"]);
@@ -32,7 +32,7 @@ describe("castReferenceAddresses", () => {
         mute: { name: "Mute", description: "silent", promptDepiction: "mute" },
       },
       narrator: { id: "narratorVoice", description: "v" },
-      sequence: { lens: "test", pleasure: "delight", shots: [] },
+      sequence: { pleasure: "delight", shots: [] },
     } as unknown as Direction;
 
     expect(castReferenceAddresses(direction)).toEqual([
@@ -45,7 +45,7 @@ describe("castReferenceAddresses", () => {
 
   it("returns an empty list when no characters are declared", () => {
     const direction = {
-      sequence: { lens: "test", pleasure: "delight", shots: [] },
+      sequence: { pleasure: "delight", shots: [] },
     } as unknown as Direction;
     expect(castReferenceAddresses(direction)).toEqual([]);
   });
@@ -59,9 +59,8 @@ describe("loadCastReferenceAddresses", () => {
       `export default {
         characters: { hero: { name: "Hero", description: "d", promptDepiction: "hero", } },
         sequence: {
-          lens: "test",
           pleasure: "delight",
-          shots: [{ id: "01", role: "beat", action: "s", duration: 2 }],
+          shots: [{ id: "01", action: "s", duration: 2 }],
         },
       };`,
     );

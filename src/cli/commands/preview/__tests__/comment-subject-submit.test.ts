@@ -29,10 +29,9 @@ export default defineDirection({
   },
   policy: { format: { fps: 30, size: { megapixels: 0.589824, delivery: { width: 1024, height: 576 } } }, lang: "en" },
   sequence: {
-    lens: "mini-drama",
     pleasure: "cute",
     shots: [
-      { id: "01", role: "hero", action: "she opens the door", setup: "front", duration: 5 },
+      { id: "01", action: "she opens the door", setup: "front", duration: 5 },
     ],
   },
 });

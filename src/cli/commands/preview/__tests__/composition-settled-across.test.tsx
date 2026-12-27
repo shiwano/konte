@@ -48,9 +48,8 @@ const still = defineComfyAsset({
 const direction = defineDirection({
   ...directionDefaults,
   sequence: {
-    lens: "mini-drama",
     pleasure: "cute",
-    shots: [{ kind: "graphic", id: "01", role: "hero", action: "the title card", duration: 2 }],
+    shots: [{ kind: "graphic", id: "01", action: "the title card", duration: 2 }],
   },
 });
 
@@ -501,12 +500,10 @@ describe("a narrative shot both stages build from files alone", () => {
   const narrative = defineDirection({
     ...directionDefaults,
     sequence: {
-      lens: "mini-drama",
       pleasure: "cute",
       shots: [
         {
           id: "01",
-          role: "hero",
           action: "the screen lights up",
           setup: "front",
           lineup: [],

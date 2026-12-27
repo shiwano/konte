@@ -4,7 +4,6 @@ import { formatMotionIntent, shotBoundaries } from "../motion-intent.js";
 
 const shot = (id: string, setup: string, extra: Record<string, unknown> = {}) => ({
   id,
-  role: "ordinary",
   action: `shot ${id}`,
   duration: 2,
   setup,
@@ -56,7 +55,7 @@ describe("shotBoundaries", () => {
     const boundaries = shotBoundaries(
       direction([
         shot("01", "wide"),
-        { kind: "graphic", id: "02", role: "ordinary", action: "a card", duration: 2 },
+        { kind: "graphic", id: "02", action: "a card", duration: 2 },
         shot("03", "street"),
       ]),
     );

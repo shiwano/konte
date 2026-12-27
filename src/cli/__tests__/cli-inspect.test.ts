@@ -583,7 +583,6 @@ describe("inspect command (direction scope)", () => {
     expect(stdout).toContain("Section: shots");
     expect(stdout).toContain("Acceptance: unaccepted");
     expect(stdout).toContain("Shot: 01");
-    expect(stdout).toContain("Role:     method");
     // The shot's on-screen text, printed under the action it belongs to.
     expect(stdout).toContain("Telop:");
     expect(stdout).toContain("Animatic it.");
@@ -860,7 +859,7 @@ describe("inspect command (shot scope)", () => {
 
   it("prints the shot's direction facts and its telop", async () => {
     const { stdout } = await run(["inspect", "video:shot.01"], projectDir);
-    expect(stdout).toContain("Role: method");
+    expect(stdout).toContain("Shot\n");
     expect(stdout).toContain("Setup:    deskWide");
     expect(stdout).toContain("Framing:  wide");
     expect(stdout).toContain("Location: studio");
@@ -873,7 +872,7 @@ describe("inspect command (shot scope)", () => {
     await fs.writeFile(path.join(projectDir, "animatic.tsx"), TEST_EMPTY_ANIMATIC_TSX, "utf-8");
     await fs.rm(path.join(projectDir, "direction.ts"));
     const { stdout } = await run(["inspect", "video:shot.01"], projectDir);
-    expect(stdout).not.toContain("Role:");
+    expect(stdout).not.toContain("Setup:");
   });
 
   it("fails for non-existent shot", async () => {

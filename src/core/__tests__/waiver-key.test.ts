@@ -3,16 +3,15 @@ import { defineDirection } from "../dsl/index.js";
 import { directionDefaults } from "./helpers/direction.js";
 
 const sequence = {
-  lens: "mini-drama",
   pleasure: "cute",
-  shots: [{ id: "01", role: "ordinary", action: "a", duration: 2, setup: "front", lineup: [] }],
+  shots: [{ id: "01", action: "a", duration: 2, setup: "front", lineup: [] }],
 } as const;
 
 describe("a waiver key", () => {
   it("takes a waivable code, bare or with a subject", () => {
     defineDirection({
       ...directionDefaults,
-      waivers: { "no-payoff": "a loop", "multi-sentence-action_01": "a quiet shot" },
+      waivers: { "fonts-undeclared": "no text", "multi-sentence-action_01": "a quiet shot" },
       sequence,
     });
   });

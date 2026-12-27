@@ -8,19 +8,15 @@ import type { JobRecord } from "../../../core/types/index.js";
 import { initWorkspace, run } from "../../__tests__/harness.js";
 import { EMPTY_REFERENCE_TSX } from "../../__tests__/fixture-video.js";
 
-const VIDEO_TSX = `import { Composition, Video, defineComfyAsset, defineVideo, asset, defineDirection, defineLens } from "konte";
+const VIDEO_TSX = `import { Composition, Video, defineComfyAsset, defineVideo, asset, defineDirection } from "konte";
 
 const direction = defineDirection({
   brief: { logline: "test" },
   characters: {},
   policy: { format: { fps: 30, size: { megapixels: 0.589824, delivery: { width: 1024, height: 576 } } }, lang: "en" },
-  // A fixture direction is one shot with no arc to check: no built-in lens declares a function-less
-  // beat, so it brings its own container lens rather than staging a whole mini-drama.
-  lenses: [defineLens({ name: "one-beat", payoff: "beat", roles: [{ role: "beat" }] })],
   sequence: {
-    lens: "one-beat",
     pleasure: "cute",
-    shots: [{ id: "01", role: "beat", action: "test shot", duration: 5 }],
+    shots: [{ id: "01", action: "test shot", duration: 5 }],
   },
 });
 

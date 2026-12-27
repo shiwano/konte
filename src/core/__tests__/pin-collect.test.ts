@@ -362,12 +362,10 @@ describe("listVideoShotPins windows", () => {
         ...directionDefaults,
         policy: { ...directionDefaults.policy, format: FORMAT },
         sequence: {
-          lens: "mini-drama",
           pleasure: "cute",
           shots: [
             {
               id: "01",
-              role: "ordinary",
               action: "she waits",
               setup: "front",
               duration: 2.5,
@@ -375,7 +373,6 @@ describe("listVideoShotPins windows", () => {
             },
             {
               id: "02",
-              role: "disruption",
               action: "she turns",
               setup: "front",
               join: "continuous",
@@ -401,13 +398,11 @@ describe("listVideoShotPins windows", () => {
         ...directionDefaults,
         policy: { ...directionDefaults.policy, format: FORMAT },
         sequence: {
-          lens: "mini-drama",
           pleasure: "cute",
           shots: [
             {
               id: "01",
               kind: "graphic",
-              role: "ordinary",
               action: "the screen",
               duration: 2.5,
               cutin: wipe(),
@@ -415,7 +410,6 @@ describe("listVideoShotPins windows", () => {
             {
               id: "02",
               kind: "graphic",
-              role: "disruption",
               action: "the next screen",
               duration: 2.5,
               cutin: wipe("continuous"),

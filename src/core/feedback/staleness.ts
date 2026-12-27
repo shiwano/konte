@@ -37,6 +37,9 @@ export interface FeedbackStaleContext {
   // direction comment's subject staleness is left unevaluated — a caller that cannot load
   // direction.ts must not report every comment as stale.
   subjectHashes?: ReadonlyMap<string, string>;
+  // SUNSET(0.7.0): the hashes an unmoved part had while it named a lens and role
+  // (`lensEraSubjectHashes`).
+  lensEraHashes?: ReadonlyMap<string, ReadonlySet<string>>;
   // Current live definition hash per materialized-leaf address (composition / stem). Omit the map
   // entirely and a leaf comment's definition-hash staleness is left unevaluated — a reader that
   // cannot resolve live hashes must not report every leaf comment as stale. When the map is
@@ -108,7 +111,12 @@ export function feedbackStaleness(
 
   if (entry.subjectHash !== undefined) {
     if (!ctx.subjectHashes) unevaluated = true;
-    else if (ctx.subjectHashes.get(address) !== entry.subjectHash) return "stale";
+    else if (
+      ctx.subjectHashes.get(address) !== entry.subjectHash &&
+      !ctx.lensEraHashes?.get(address)?.has(entry.subjectHash)
+    ) {
+      return "stale";
+    }
   }
   const leafHashes = Object.entries(entry.displayedDefinitionHashes ?? {});
   if (leafHashes.length > 0 && !ctx.definitionHashes) unevaluated = true;

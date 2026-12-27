@@ -62,7 +62,7 @@ const direction = defineDirection({
       holds: [],
     },
   },
-  sequence: { lens: "mini-drama", pleasure: "cute", shots: [] },
+  sequence: { pleasure: "cute", shots: [] },
 });
 
 const reference = defineReference(direction, {
@@ -279,9 +279,8 @@ describe("view-unnamed", () => {
     },
     setups: directionDefaults.setups,
     sequence: {
-      lens: "mini-drama",
       pleasure: "cute",
-      shots: [{ id: "01", role: "ordinary", action: "a", setup: "front", duration: 3, lineup: [] }],
+      shots: [{ id: "01", action: "a", setup: "front", duration: 3, lineup: [] }],
     },
   });
   const drawn = (master: string | null, back: string) =>

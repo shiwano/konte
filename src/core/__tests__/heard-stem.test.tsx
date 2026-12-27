@@ -98,12 +98,10 @@ const directionWith = (script: readonly ScriptLine[], shape: ShotShape = {}) =>
     },
     narrator: { id: "narratorVoice", description: "a calm, low read" },
     sequence: {
-      lens: "mini-drama",
       pleasure: "cute",
       shots: [
         {
           id: "01",
-          role: "ordinary",
           action: "the sister asks for a sweet",
           setup: "front",
           duration: 3,

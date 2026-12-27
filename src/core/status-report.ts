@@ -1,3 +1,4 @@
+import { lensEraSubjectHashes } from "./lens-era-acceptance.js";
 import { withMovedTakes } from "./export-takes.js";
 import { existsSync } from "node:fs";
 import { starvedRenditions } from "./rendition-starved.js";
@@ -1181,6 +1182,8 @@ async function standingFeedbackAddresses(opts: {
   // direction has moved since. `undefined` when direction.ts would not load, which leaves the
   // axis unevaluated rather than reporting every comment stale.
   const subjectHashes = direction ? directionPartHashes(direction) : undefined;
+  // SUNSET(0.7.0): comments written against a lens or role
+  const lensEraHashes = direction ? lensEraSubjectHashes(direction) : undefined;
   const reviewTimes = await readReviewTimes(videoRoot);
   for (const { address, entry } of await listAllFeedback(videoRoot)) {
     if (feedbackAddresses.has(address)) continue;
@@ -1189,6 +1192,7 @@ async function standingFeedbackAddresses(opts: {
     const staleness = feedbackStaleness(entry, address, state, {
       definitionHashes,
       subjectHashes,
+      lensEraHashes,
       view: opts.readView,
       reviewTimes,
     });

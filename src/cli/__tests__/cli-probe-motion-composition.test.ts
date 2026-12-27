@@ -124,11 +124,10 @@ export default defineDirection({
   setups: {},
   policy: { format: { fps: 30, size: { megapixels: 0.589824, delivery: { width: 1024, height: 576 } } }, lang: "en" },
   sequence: {
-    lens: "mini-drama",
     pleasure: "cute",
     shots: [
-      { kind: "graphic", id: "01", role: "ordinary", action: "the title card", duration: 2 },
-      { kind: "graphic", id: "02", role: "hero", action: "the tea pours", duration: 2 },
+      { kind: "graphic", id: "01", action: "the title card", duration: 2 },
+      { kind: "graphic", id: "02", action: "the tea pours", duration: 2 },
     ],
   },
 });

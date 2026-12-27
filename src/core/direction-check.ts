@@ -1,9 +1,5 @@
-// The generic arc types and their checker. Deliberately free of any DSL/runtime import so the
-// doctor, the generate gate, and unit tests can pull it in standalone. `checkArc` is the single
-// engine reused at every scale of the arc tree (a run of shots, a run of sequences, a run of runs);
-// it is generic over `Role`. A role is a plain string scoped to its lens — each lens declares its
-// own roles and each carries the dramatic `fn` the theory checks read, so there is no global role
-// vocabulary or function map; the engine reads `fn` off the matched role.
+// The direction's checkers. Deliberately free of any DSL/runtime import so the doctor, the generate
+// gate, and unit tests can pull it in standalone.
 
 import { formatCompositionAddress, formatPlateAddress, formatShotAddress } from "./address.js";
 import { formatSeconds, formatSecondsRange } from "./format-duration.js";
@@ -14,52 +10,11 @@ import type { DirectionFindingCode } from "./direction-findings.js";
 import type { PanelLane, ShotJoin } from "./types/definition.js";
 import { parseViewName, type View } from "./view.js";
 
-/**
- * The dramatic function a role performs — the five-stage skeleton the classical arc schemas share
- * (Freytag's pyramid, three-act, kishōtenketsu): ground establishes a state, turn breaks it, build
- * escalates it, payoff lands the climax, settle lets it ring.
- */
-export type RoleFunction = "ground" | "turn" | "build" | "payoff" | "settle";
-
-export type ArcItem<Role extends string> = {
-  id: string;
-  role: Role;
-  // The item's descriptive prose — a shot's `action` at leaf scale, a sequence's `synopsis` at
-  // branch scale. The engine is scale-generic, so it holds one field; the caller names it per scale
-  // via `CheckArcOptions.textLabel` when a finding message must speak the author's own word.
-  synopsis: string;
-  duration?: number;
-};
-
-export type LensRole<Role extends string> = {
-  role: Role;
-  // The dramatic function this role performs in *this* lens — the five-stage skeleton the classical
-  // arc schemas share (ground establishes a state, turn breaks it, build escalates, payoff lands the
-  // climax, settle lets it ring). It is what lets the engine check theory ("a climax must be earned")
-  // generically. Omit it for a container role — a role with no `fn` is exempt from every function
-  // check. No built-in lens does: a lens of function-less roles is a lens with no rules.
-  fn?: RoleFunction;
-  required?: boolean;
-  minConsecutive?: number;
-  // Share of the arc's total duration this role must hold, as a fraction in [0, 1] — the act-ratio
-  // guard at sequence scale: a setup act eating the runtime (`maxShare`), a climax reduced to a
-  // sliver (`minShare`) — but usable at either scale.
-  minShare?: number;
-  maxShare?: number;
-};
-
-export type LensSpec<Role extends string> = {
-  name: string;
-  roles: LensRole<Role>[];
-  payoff: Role;
-};
-
 type DirectionFindingFields = {
-  // role / shot id / id-range, depending on the code; omitted for no-payoff.
+  // shot id / id-range / roster id, depending on the code.
   subject?: string;
   // The field path of the arc node the finding fired on — `["sequence"]` at the root, one
   // `["sequences", <id>]` pair deeper per level (the same path its review address is built from).
-  // The engine itself is path-blind; the caller that walks the tree stamps it.
   path?: readonly string[];
   // What a waiver of it lets through under the one key, where that can grow without the key moving.
   covers?: readonly string[];
@@ -78,180 +33,6 @@ export type DirectionFinding =
       code: Exclude<DirectionFindingCode, AcceptJudgedCode>;
       judgedBy?: never;
     });
-
-export type CheckArcOptions = {
-  // The scale's item word woven into messages ("shot" for a run of shots, "sequence" for a run of
-  // sequences) so the same engine reads naturally at every scale — the finding *codes* stay identical.
-  noun?: string;
-  // The author's word for an item's descriptive prose, woven into the empty-text message: "action"
-  // at leaf scale, "synopsis" at branch scale. Defaults to "synopsis".
-  textLabel?: string;
-};
-
-// The one generic arc checker. Reports findings; it never throws and never decides severity — the
-// caller (doctor reports / generate gate) owns waivers and abort policy.
-export function checkArc<Role extends string>(
-  lens: LensSpec<Role>,
-  items: ArcItem<Role>[],
-  options: CheckArcOptions = {},
-): DirectionFinding[] {
-  const { noun = "shot", textLabel = "synopsis" } = options;
-  const findings: DirectionFinding[] = [];
-
-  const roleIndex = new Map<string, number>();
-  lens.roles.forEach((b, i) => roleIndex.set(b.role, i));
-  const declByRole = new Map<string, LensRole<Role>>();
-  for (const b of lens.roles) declByRole.set(b.role, b);
-  // A role's dramatic function is declared on the lens (a role outside the lens has none — exempt).
-  const fnOf = (role: string): RoleFunction | undefined => declByRole.get(role)?.fn;
-  const presentRoles = new Set<string>(items.map((it) => it.role));
-
-  for (const decl of lens.roles) {
-    if (decl.required === false) continue;
-    if (!presentRoles.has(decl.role)) {
-      findings.push({
-        code: "missing-role",
-        subject: decl.role,
-        ...say("missingRole", { lens: lens.name, role: decl.role, noun }),
-      });
-    }
-  }
-
-  if (!presentRoles.has(lens.payoff)) {
-    findings.push({
-      code: "no-payoff",
-      ...say("noPayoff", { lens: lens.name, payoff: lens.payoff, noun }),
-    });
-  }
-
-  for (const it of items) {
-    if (!roleIndex.has(it.role)) {
-      findings.push({
-        code: "lens-role-mismatch",
-        subject: it.id,
-        ...say("lensRoleMismatch", { noun, id: it.id, role: it.role, lens: lens.name }),
-      });
-    }
-  }
-
-  // Walk the in-lens items tracking the highest role seen; a later item with a lower role index
-  // means the earlier later-placed role appeared ahead of schedule (e.g. "release before pressure").
-  let maxIdx = -1;
-  let maxRole: string | null = null;
-  const reportedOutOfOrder = new Set<string>();
-  for (const it of items) {
-    const idx = roleIndex.get(it.role);
-    if (idx === undefined) continue;
-    if (idx < maxIdx && maxRole !== null) {
-      if (!reportedOutOfOrder.has(maxRole)) {
-        reportedOutOfOrder.add(maxRole);
-        findings.push({
-          code: "role-out-of-order",
-          subject: maxRole,
-          ...say("roleOutOfOrder", { early: maxRole, late: it.role }),
-        });
-      }
-    } else if (idx > maxIdx) {
-      maxIdx = idx;
-      maxRole = it.role;
-    }
-  }
-
-  // A role that only lands once when its lens wants it to build (a comedy escalation, a process
-  // montage) is hollow. Measured on the role's longest run — an absent required role is already
-  // `missing-role`, so only under-repeated *present* roles fire here.
-  const longestRun = new Map<string, number>();
-  for (let i = 0; i < items.length; ) {
-    const role = items[i]!.role;
-    let j = i + 1;
-    while (j < items.length && items[j]!.role === role) j++;
-    longestRun.set(role, Math.max(longestRun.get(role) ?? 0, j - i));
-    i = j;
-  }
-  for (const decl of lens.roles) {
-    if (decl.minConsecutive === undefined || !presentRoles.has(decl.role)) continue;
-    const run = longestRun.get(decl.role) ?? 0;
-    if (run < decl.minConsecutive) {
-      findings.push({
-        code: "too-few-consecutive",
-        subject: decl.role,
-        ...say("tooFewConsecutive", { role: decl.role, min: decl.minConsecutive, run }),
-      });
-    }
-  }
-
-  for (const it of items) {
-    if (it.synopsis.trim() === "") {
-      findings.push({
-        code: "empty-synopsis",
-        subject: it.id,
-        ...say("emptySynopsis", { noun, id: it.id, textLabel }),
-      });
-    }
-  }
-
-  // A climax must be earned (rising action precedes it — Freytag, McKee's progressive
-  // complications): the declared payoff cannot land before at least one grounding, turning, or
-  // building item. This is what makes a degenerate one-role lens — or a direction that opens on
-  // its climax — visible instead of silently passing; a deliberate cold-open waives it.
-  const payoffIdx = items.findIndex((it) => it.role === lens.payoff);
-  if (payoffIdx !== -1 && fnOf(lens.payoff) === "payoff") {
-    const earned = items.slice(0, payoffIdx).some((it) => {
-      const fn = fnOf(it.role);
-      return fn === "ground" || fn === "turn" || fn === "build";
-    });
-    if (!earned) {
-      findings.push({
-        code: "unearned-payoff",
-        subject: lens.payoff,
-        ...say("unearnedPayoff", { noun, id: items[payoffIdx]!.id, payoff: lens.payoff }),
-      });
-    }
-  }
-
-  // Act-ratio pacing: each role's share of the arc's total duration against its min/maxShare.
-  // Relative, so it reads the *shape* of the arc independent of overall length — a setup act that
-  // swallows the runtime, a climax that never gets room. Runs only when every item has a duration
-  // (a direction always does) and the total is positive, so an empty or duration-less arc stays silent.
-  if (items.length > 0 && items.every((it) => it.duration !== undefined)) {
-    const total = items.reduce((sum, it) => sum + (it.duration ?? 0), 0);
-    if (total > 0) {
-      const roleDuration = new Map<string, number>();
-      for (const it of items) {
-        roleDuration.set(it.role, (roleDuration.get(it.role) ?? 0) + (it.duration ?? 0));
-      }
-      const pct = (share: number) => Math.round(share * 100);
-      for (const decl of lens.roles) {
-        if (!presentRoles.has(decl.role)) continue;
-        const share = (roleDuration.get(decl.role) ?? 0) / total;
-        if (decl.maxShare !== undefined && share > decl.maxShare) {
-          findings.push({
-            code: "role-overweight",
-            subject: decl.role,
-            ...say("roleOverweight", {
-              role: decl.role,
-              share: pct(share),
-              budget: pct(decl.maxShare),
-            }),
-          });
-        }
-        if (decl.minShare !== undefined && share < decl.minShare) {
-          findings.push({
-            code: "role-underweight",
-            subject: decl.role,
-            ...say("roleUnderweight", {
-              role: decl.role,
-              share: pct(share),
-              min: pct(decl.minShare),
-            }),
-          });
-        }
-      }
-    }
-  }
-
-  return findings;
-}
 
 // A declared entity anchored to a reference asset — the shared shape of a character and a prop.
 // Minimal structural form (not the DSL `Character`/`Prop`) so this engine stays DSL-free: `id` is the
@@ -313,8 +94,7 @@ export type AnimaticSetupState = {
 };
 type CharacterRef = AnchoredEntityRef;
 
-// The anchored-entity checks — a distinct pass from the arc engine because they cross-reference the
-// reference stage, which `checkArc` does not see. Two exact-match findings (the first waivable via
+// The anchored-entity checks, which cross-reference the reference stage. Two exact-match findings (the first waivable via
 // `direction.waivers`, the second fixed):
 //   - <noun>-unreferenced: a declared entity with no matching reference asset to anchor on.
 //   - unused-<noun>: a declared entity no shot declares it uses — drift between the roster and the

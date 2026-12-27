@@ -141,12 +141,10 @@ describe("findAllUnmetPrerequisites — animatic panel movement", () => {
     const longTake = defineDirection({
       ...directionDefaults,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
             id: "01",
-            role: "ordinary",
             action: "she waits",
             setup: "front",
             duration: 5,
@@ -154,7 +152,6 @@ describe("findAllUnmetPrerequisites — animatic panel movement", () => {
           },
           {
             id: "02",
-            role: "disruption",
             action: "she turns",
             setup: "front",
             join: "continuous",

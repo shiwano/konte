@@ -90,14 +90,13 @@ function direction(shots: readonly Shot[]): Direction {
       format: { fps: 24, size: { megapixels: 0.5, delivery: { width: 1024, height: 576 } } },
       lang: "en",
     },
-    sequence: { lens: "mini-drama", pleasure: "cute", shots: [...shots] },
+    sequence: { pleasure: "cute", shots: [...shots] },
   };
 }
 
 const shot = (id: string, setup: string, extra: Partial<NarrativeShot> = {}): Shot =>
   ({
     id,
-    role: "ordinary",
     action: "a shot",
     setup,
     duration: 3,
@@ -108,7 +107,6 @@ const aside = (id: string): Shot => ({ kind: "aside", id, label: "eyecatch", dur
 const graphic = (id: string): Shot => ({
   kind: "graphic",
   id,
-  role: "ordinary",
   action: "a card",
   duration: 2,
 });

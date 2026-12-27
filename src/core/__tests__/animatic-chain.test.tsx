@@ -28,11 +28,10 @@ const imageComfy = defineComfyAsset({
 const direction = defineDirection({
   ...directionDefaults,
   sequence: {
-    lens: "mini-drama",
     pleasure: "cute",
     shots: [
-      { id: "01", role: "ordinary", action: "a", setup: "front", duration: 3, lineup: [] },
-      { id: "02", role: "hero", action: "b", setup: "front", duration: 3, lineup: [] },
+      { id: "01", action: "a", setup: "front", duration: 3, lineup: [] },
+      { id: "02", action: "b", setup: "front", duration: 3, lineup: [] },
     ],
   },
 });

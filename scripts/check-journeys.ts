@@ -179,12 +179,10 @@ const VIDEO_FILES = [
   `${SKILLS}/layout-guide/SKILL.md`,
   `${SKILLS}/production-guide/SKILL.md`,
   `${SKILLS}/scenario-guide/SKILL.md`,
-  `${SKILLS}/scenario-guide/references/story.md`,
   `${SKILLS}/direction-guide/SKILL.md`,
   `${SKILLS}/direction-guide/references/rosters.md`,
   `${SKILLS}/direction-guide/references/camera.md`,
   `${SKILLS}/direction-guide/references/lineup.md`,
-  `${SKILLS}/direction-guide/references/lenses.md`,
   `${SKILLS}/direction-guide/references/skeleton.md`,
   `${SKILLS}/direction-guide/references/cut-idioms.md`,
   `${SKILLS}/direction-guide/references/long-form.md`,
@@ -246,13 +244,6 @@ const SHIPPED_JOURNEYS = [
     files: [...VIDEO_FILES, `${SKILLS}/scenario-guide/references/adaptation.md`],
   },
   {
-    name: "persuasion",
-    budget: 36_000,
-    files: VIDEO_FILES.map((file) =>
-      file.endsWith("/story.md") ? `${SKILLS}/scenario-guide/references/persuasion.md` : file,
-    ),
-  },
-  {
     name: "music-video",
     budget: 37_700,
     files: [
@@ -263,7 +254,6 @@ const SHIPPED_JOURNEYS = [
       `${SKILLS}/layout-guide/SKILL.md`,
       `${SKILLS}/production-guide/SKILL.md`,
       `${SKILLS}/scenario-guide/SKILL.md`,
-      `${SKILLS}/scenario-guide/references/mood.md`,
       `${SKILLS}/scenario-guide/references/song.md`,
       `${SKILLS}/drafting-playbook/references/song-first.md`,
       `${SKILLS}/direction-guide/references/song.md`,
@@ -272,7 +262,6 @@ const SHIPPED_JOURNEYS = [
       `${SKILLS}/direction-guide/references/rosters.md`,
       `${SKILLS}/direction-guide/references/camera.md`,
       `${SKILLS}/direction-guide/references/lineup.md`,
-      `${SKILLS}/direction-guide/references/lenses.md`,
       `${SKILLS}/direction-guide/references/skeleton.md`,
       `${SKILLS}/direction-guide/references/cut-idioms.md`,
       `${SKILLS}/direction-guide/references/long-form.md`,

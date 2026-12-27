@@ -27,7 +27,6 @@ const characters = {
 };
 const shot = {
   id: "01",
-  role: "ordinary",
   action: "crow passes cat over the desk",
   setup: "front",
   duration: 2,
@@ -37,7 +36,7 @@ const shot = {
 const entry = defineDirection({
   ...directionDefaults,
   characters,
-  sequence: { lens: "mini-drama", pleasure: "cute", shots: [shot] },
+  sequence: { pleasure: "cute", shots: [shot] },
 });
 const direction = entry as unknown as Direction;
 const noStage: StagingStageState = {
@@ -124,7 +123,6 @@ describe("props", () => {
       characters,
       props,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [{ ...shot, props: ["bun"], cutin: { setup: "front", lineup: [], props: [] } }],
       },
@@ -132,14 +130,13 @@ describe("props", () => {
     defineDirection({
       ...directionDefaults,
       characters,
-      sequence: { lens: "mini-drama", pleasure: "cute", shots: [shot] },
+      sequence: { pleasure: "cute", shots: [shot] },
     });
     defineDirection({
       ...directionDefaults,
       characters,
       props,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         // @ts-expect-error the frame states no props
         shots: [shot],
@@ -150,7 +147,6 @@ describe("props", () => {
       characters,
       props,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
@@ -169,7 +165,6 @@ describe("props", () => {
       characters,
       props,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
@@ -189,7 +184,6 @@ describe("passing", () => {
       ...directionDefaults,
       characters,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
@@ -204,7 +198,6 @@ describe("passing", () => {
       ...directionDefaults,
       characters,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
@@ -220,7 +213,6 @@ describe("passing", () => {
       ...directionDefaults,
       characters,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {

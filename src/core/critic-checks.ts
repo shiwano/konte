@@ -93,7 +93,6 @@ export const CRITICS: readonly Critic[] = [
         code: "weak-payoff",
         checks:
           "The payoff doesn't land, or the final image does not carry `brief.audience`'s takeaway.",
-        machine: ["no-payoff", "unearned-payoff"],
       },
       {
         code: "unrostered-recurrence",

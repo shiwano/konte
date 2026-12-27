@@ -1,7 +1,6 @@
-import type { BuiltinLens, Pleasure } from "../lenses.js";
+import type { Pleasure } from "../pleasure.js";
 import type { ScriptLine } from "../types/script.js";
 import type { ShotJoin } from "../types/definition.js";
-import type { LensSpec } from "../direction-check.js";
 import type { WaivableCode } from "../direction-findings.js";
 import type { DirectionShotTuple } from "./animatic-builders.js";
 import type {
@@ -20,12 +19,11 @@ import type { ValidatedIdentifier } from "./validate-identifier.js";
 
 // `const` inference produces readonly tuples, which are NOT assignable to the mutable arrays of
 // `Direction` — so `<const D extends Direction>` would reject every literal. Constrain to a
-// structural shape whose arrays are `readonly` instead: it still type-checks `role` and the span,
+// structural shape whose arrays are `readonly` instead: it still type-checks the span,
 // but never widens the inferred literal ids. Which span a shot owes is `ConstrainSpan`'s.
 type NarrativeShotShape = {
   id: string;
   kind?: "shot";
-  role: string;
   action: string;
   setup: string;
   duration?: number;
@@ -57,7 +55,6 @@ type CutinShape = {
 type GraphicShotShape = {
   id: string;
   kind: "graphic";
-  role: string;
   action: string;
   duration?: number;
   beats?: number;
@@ -84,18 +81,16 @@ type AsideShotShape = {
 type ShotShape = NarrativeShotShape | GraphicShotShape | AsideShotShape;
 type NodeBodyShape = { shots: readonly ShotShape[] } | { sequences: readonly ChildNodeShape[] };
 type NodeCommonShape = {
-  lens: string;
   pleasure: Pleasure;
   waivers?: DirectionViolation<"konte: a waiver belongs in the direction's top-level `waivers`, not on a sequence">;
 };
-// A child node is an item in its parent's arc, so it carries `id`/`role`/`synopsis`; the recursion
+// A child node carries `id`/`synopsis`; the recursion
 // bottoms out at a leaf (a body of `shots`).
 type ChildNodeShape = NodeCommonShape & {
   id: string;
-  role: string;
   synopsis: string;
 } & NodeBodyShape;
-// The root node has no parent, so no `id`/`role`/`synopsis`; its `pleasure` is the piece's own.
+// The root node has no parent, so no `id`/`synopsis`; its `pleasure` is the piece's own.
 type RootNodeShape = NodeCommonShape & NodeBodyShape;
 
 export type DirectionInput = {
@@ -105,7 +100,6 @@ export type DirectionInput = {
   locations: Record<string, Location>;
   setups: Record<string, Setup>;
   narrator?: Voice;
-  lenses?: readonly LensSpec<string>[];
   policy: DirectionPolicy;
   lyrics?: DirectionLyrics;
   waivers?: Record<string, string>;
@@ -151,45 +145,6 @@ type ConstrainLineup<L, Subjects extends string> = {
 // already says. Branded in the `lineupTo` position, the way `HoldsRequired` brands `holds`. A
 // widened tuple on either side passes through — two `readonly string[]`s are mutually assignable,
 // and a computed order has no literal to blame — and `lineup-vacuous` receives it.
-// The names a direction's own `lenses` declares. `resolveLens` prefers one of these over the built-in
-// of the same name, and `defineLens` widens its name to `string` — which could be any built-in's.
-type DeclaredLensNameOf<D> = D extends { lenses: readonly (infer L)[] }
-  ? L extends { name: infer N }
-    ? N
-    : never
-  : never;
-// The roles a node's lens declares, read off the built-in registry's literals. A name a declared lens
-// could shadow, a name no built-in has, and a widened name all answer `string` — the pass-through a
-// widened id takes, with `lens-role-mismatch` as the receiver.
-type LensRolesOf<Name, Declared> = string extends Name
-  ? string
-  : [Declared] extends [never]
-    ? BuiltinLensRolesOf<Name>
-    : [Name] extends [Declared]
-      ? string
-      : BuiltinLensRolesOf<Name>;
-type BuiltinLensRolesOf<Name> =
-  Extract<BuiltinLens, { name: Name }> extends infer L
-    ? [L] extends [never]
-      ? string
-      : L extends { roles: infer B extends readonly { role: string }[] }
-        ? B[number]["role"]
-        : string
-    : string;
-// An item's `role` against the roles its parent's lens declares, blamed at the role itself. A node
-// carrying none (the root, an aside) has nothing to blame.
-type ConstrainRole<Item, Roles extends string> = Item extends { role: infer R }
-  ? string extends R
-    ? unknown
-    : string extends Roles
-      ? unknown
-      : [R] extends [Roles]
-        ? unknown
-        : {
-            role: DirectionViolation<`konte: "${R & string}" is not a role this node's lens declares`>;
-          }
-  : unknown;
-
 // An array whose contents the type does not know — `string[]`, `readonly ScriptLine[]` — rather than a
 // tuple. Read off `length`, which a tuple carries as a literal: a `readonly T[]` guard alone misses a
 // mutable `T[]`, since a readonly array is not assignable to a mutable one.
@@ -469,7 +424,6 @@ type ConstrainShotIds<
   Arr,
   Subjects extends string,
   PropIds extends string,
-  Roles extends string,
   Shots,
   Clocked extends boolean,
 > = {
@@ -481,7 +435,6 @@ type ConstrainShotIds<
       : ConstrainFrameProps<Arr[K], PropIds>) &
     ConstrainSpan<Arr[K], Clocked> &
     ConstrainAction<Arr[K]> &
-    ConstrainRole<Arr[K], Roles> &
     ConstrainJoin<Arr[K], Shots> &
     ConstrainCutinJoin<Arr[K], Shots> &
     ConstrainCoverage<Arr[K]> &
@@ -500,7 +453,6 @@ type ConstrainNodeIds<
   N,
   Subjects extends string,
   PropIds extends string,
-  Lenses,
   Shots,
   Clocked extends boolean,
 > = N &
@@ -508,43 +460,22 @@ type ConstrainNodeIds<
   ConstrainSynopsis<N> &
   (N extends { shots: infer S }
     ? {
-        shots: ConstrainShotIds<
-          S,
-          Subjects,
-          PropIds,
-          LensRolesOf<LensNameOf<N>, Lenses>,
-          Shots,
-          Clocked
-        >;
+        shots: ConstrainShotIds<S, Subjects, PropIds, Shots, Clocked>;
       }
     : unknown) &
   (N extends { sequences: infer Q }
     ? {
-        sequences: ConstrainSequenceIds<
-          Q,
-          Subjects,
-          PropIds,
-          Lenses,
-          LensRolesOf<LensNameOf<N>, Lenses>,
-          Shots,
-          Clocked
-        >;
+        sequences: ConstrainSequenceIds<Q, Subjects, PropIds, Shots, Clocked>;
       }
     : unknown);
-type LensNameOf<N> = N extends { lens: infer L } ? L : string;
-// A child node is an item in its PARENT's arc, so its own `role` is blamed against the parent's
-// lens while it recurses carrying its own.
 type ConstrainSequenceIds<
   Arr,
   Subjects extends string,
   PropIds extends string,
-  Lenses,
-  ParentRoles extends string,
   Shots,
   Clocked extends boolean,
 > = {
-  [K in keyof Arr]: ConstrainNodeIds<Arr[K], Subjects, PropIds, Lenses, Shots, Clocked> &
-    ConstrainRole<Arr[K], ParentRoles>;
+  [K in keyof Arr]: ConstrainNodeIds<Arr[K], Subjects, PropIds, Shots, Clocked>;
 };
 // A cast voice's `id` is an address part like any other, but it sits in a value rather than a key, so
 // it is blamed at its own position instead of through `ConstrainRosterIds`.
@@ -744,7 +675,6 @@ export type ConstrainIds<D extends DirectionInput> = {
     D["sequence"],
     SubjectIdOf<D>,
     PropIdOf<D>,
-    DeclaredLensNameOf<D>,
     DirectionShotTuple<D>,
     ClockedOf<D>
   >;

@@ -5,15 +5,9 @@ const ASSET_NAME = "a-z, A-Z, 0-9, -, _";
 const VIEW_LIST = VIEWS.map((v) => `"${v}"`).join(", ");
 
 export const DIRECTION_ERROR_REMEDY: Record<DirectionErrorCode, string> = {
-  "direction-missing": "declare the video's direction (lens + shots) in `direction.ts`",
+  "direction-missing": "declare the video's direction (brief + shots) in `direction.ts`",
   "empty-direction": "declare at least one shot",
   "duplicate-id": "give every sequence and shot its own id",
-  "unknown-lens": "name a built-in lens or one declared in `lenses`",
-  "payoff-not-in-roles": "set the lens's `payoff` to one of its roles",
-  "payoff-function-mismatch": "set the lens's `payoff` to a payoff-function role",
-  "empty-roles": "declare at least one role on the lens",
-  "invalid-share":
-    "set `minShare` / `maxShare` to fractions in [0, 1], `minShare` no greater than `maxShare`",
   "character-invalid-id": `rename the character to a valid asset name (${ASSET_NAME})`,
   "character-empty-name": "give the character a non-empty `name`",
   "character-empty-description": "give the character a non-empty `description`",

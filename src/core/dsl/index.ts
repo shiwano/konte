@@ -178,7 +178,6 @@ export type { Identifier } from "./validate-identifier.js";
 export {
   defineDirection,
   deriveShotHinges,
-  defineLens,
   type Direction,
   type DirectionEntry,
   type DirectionNode,
@@ -204,10 +203,6 @@ export {
   type AsideShot,
   type ScriptLine,
   type ShotIdOf,
-  type ArcItem,
-  type LensRole,
-  type RoleFunction,
-  type LensSpec,
   type DirectionFinding,
   type DirectionFindingCode,
 } from "./direction.js";
@@ -227,8 +222,6 @@ export {
   type SourcePanel,
   type SourcePanelText,
 } from "./source.js";
-export { checkArc } from "../direction-check.js";
-export { BUILTIN_LENSES, findBuiltinLens } from "../lenses.js";
 
 import { modelAdapters } from "./adapters/models.js";
 import { nameBuiltInAdapters } from "./adapter.js";

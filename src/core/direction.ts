@@ -1,8 +1,7 @@
-// The direction check. Sits on top of the arc engine (`direction-check.ts`): it resolves a loaded
-// `Direction` to its lens(es), runs the generic `checkArc`, then folds in `direction.waivers` to split
-// findings into active (unwaived) and waived, and flags stale waivers (a waiver whose finding has
-// gone). `directionFindings` hands the result to the finding registry, whose gates and `status` act
-// on it.
+// The direction check: runs every checker over a loaded `Direction`, then folds in
+// `direction.waivers` to split findings into active (unwaived) and waived, and flags stale waivers
+// (a waiver whose finding has gone). `directionFindings` hands the result to the finding registry,
+// whose gates and `status` act on it.
 
 import {
   DIRECTION_ROOT_PATH,
@@ -16,10 +15,8 @@ import {
   type AnchoredEntityRef,
   type SetupRef,
   type AnimaticSetupState,
-  type ArcItem,
   type CharacterVoiceRef,
   type DirectionFinding,
-  type LensSpec,
   type LineupShot,
   type PanelSlots,
   type PanelReach,
@@ -36,7 +33,6 @@ import {
   checkJoinPins,
   checkKeyPins,
   type HoldsSetupRef,
-  checkArc,
   checkCharacterVoices,
   checkCharacters,
   checkLocations,
@@ -72,7 +68,6 @@ import {
 } from "./direction-frames.js";
 import {
   lyricSingerIds,
-  resolveLens,
   validateDirectionStructure,
   type DirectionStructureError,
 } from "./direction-structure.js";
@@ -83,7 +78,7 @@ import {
   type Landmark,
   type Setup,
 } from "./dsl/direction.js";
-import { placeDirectionLyrics, readDirectionTimeline, shotSpan } from "./dsl/direction-timeline.js";
+import { placeDirectionLyrics, readDirectionTimeline } from "./dsl/direction-timeline.js";
 import { isAsideShot, isGraphicShot } from "./dsl/shot-kind.js";
 import { isView, viewAssetName } from "./view.js";
 import { songAnalysisOf } from "./song-reading.js";
@@ -877,118 +872,27 @@ export function frameReturns(direction: Direction): FrameReturn[] {
   return out;
 }
 
-// One node of the arc tree the checker walks. A leaf carries shot `items`; an internal node carries
-// child `nodes` and appears as an item in its parent's arc (`item`). The walk is generic over depth:
-// `buildArcTree` produces a depth-1 (flat) or depth-2 (sequenced) tree today, but duration
-// derivation and the arc check both recurse — so nesting the DSL deeper later (an act
-// of acts, toward true long-form) changes only the builder below, not the engine. `lens` is optional
-// so an unresolved lens name (a structural error reported elsewhere) skips that node's own arc while
-// its children are still checked.
-type ArcNode = {
-  item?: { id: string; role: string; synopsis: string };
-  lens?: LensSpec<string>;
-  noun: string;
-  path: readonly string[];
-  items?: ArcItem<string>[];
-  nodes?: ArcNode[];
-};
-
-// A node's total duration: a leaf sums its shots, an internal node sums its children (recursively),
-// so an act-ratio share reads the true shape at every scale. It sums `items`, so an aside's span is
-// outside it at every scale.
-function nodeDuration(node: ArcNode): number {
-  if (node.items) return node.items.reduce((sum, s) => sum + (s.duration ?? 0), 0);
-  return (node.nodes ?? []).reduce((sum, n) => sum + nodeDuration(n), 0);
-}
-
-// Normalize a loaded direction's node tree into the arc tree. A leaf node (`shots`) → a leaf arc
-// checked against its lens. A branch node
-// (`sequences`) → an internal arc over one child per sub-node, checked against its lens. The
-// recursion is depth-agnostic, so an act of acts just nests one level deeper. Only a *child* node
-// carries an `item` (its place in its parent's arc).
-function buildArcNode(
-  node: DirectionNode,
-  lenses: readonly LensSpec<string>[] | undefined,
-  // The song, so a shot's span is counted in the unit it was written in.
-  song: string | undefined,
-  // The node's field path in direction.ts — the same path its review addresses are built from.
-  path: readonly string[],
-  isRoot: boolean,
-): ArcNode {
-  const lens = resolveLens(node.lens, lenses);
-  const item = isRoot
-    ? undefined
-    : { id: node.id ?? "", role: node.role ?? "", synopsis: node.synopsis ?? "" };
-  if (Array.isArray(node.shots)) {
-    const items: ArcItem<string>[] = node.shots
-      .filter((s) => !isAsideShot(s))
-      .map((s) => ({
-        id: s.id,
-        role: s.role,
-        synopsis: s.action,
-        duration: shotSpan(s, song),
-      }));
-    return { item, lens, noun: "shot", path, items };
-  }
-  return {
-    item,
-    lens,
-    noun: "sequence",
-    path,
-    nodes: (node.sequences ?? []).map((child) =>
-      buildArcNode(child, lenses, song, directionChildNodePath(path, child.id ?? ""), false),
-    ),
-  };
-}
-
-function buildArcTree(direction: Direction): ArcNode {
-  return buildArcNode(
-    direction.sequence,
-    direction.lenses,
-    direction.policy?.song,
-    DIRECTION_ROOT_PATH,
-    true,
-  );
-}
-
-// Walk the tree depth-first, checking each node that has a resolvable lens. An internal node checks
-// its children as arc items with derived durations (so pacing reads each scale); a leaf checks its
-// shots. A node's own findings come before its children's (meta arc before the per-sequence shot
-// arcs).
-function walkArcTree(node: ArcNode, out: DirectionFinding[]): void {
-  if (node.lens) {
-    const items: ArcItem<string>[] =
-      node.items ??
-      (node.nodes ?? []).map((child) => ({
-        id: child.item?.id ?? "",
-        role: child.item?.role ?? "",
-        synopsis: child.item?.synopsis ?? "",
-        duration: nodeDuration(child),
-      }));
-    const findings = checkArc(node.lens, items, {
-      noun: node.noun,
-      // A leaf's shot text is a shot's `action`; a branch's is a sequence's `synopsis`.
-      textLabel: node.noun === "shot" ? "action" : "synopsis",
-    }).map((f) => {
-      const subject = f.subject;
-      const nodeId = node.item?.id;
-      return {
-        ...f,
-        subject:
-          nodeId !== undefined && directionFindingSpec(f.code).nodeScoped
-            ? subject
-              ? `${nodeId}.${subject}`
-              : nodeId
-            : subject,
-        path: node.path,
-      };
+// The prose every item owes: a shot its `action`, a child sequence its `synopsis`. A node's own items
+// come before its children's.
+function checkProse(node: DirectionNode, path: readonly string[], out: DirectionFinding[]): void {
+  const empty = (noun: "shot" | "sequence", id: string, textLabel: string) =>
+    out.push({
+      code: "empty-synopsis",
+      subject: id,
+      path,
+      ...say("emptySynopsis", { noun, id, textLabel }),
     });
-    out.push(...findings);
+  for (const s of node.shots ?? []) {
+    if (!isAsideShot(s) && s.action.trim() === "") empty("shot", s.id, "action");
   }
-  for (const child of node.nodes ?? []) walkArcTree(child, out);
+  const children = node.sequences ?? [];
+  for (const c of children) {
+    if ((c.synopsis ?? "").trim() === "") empty("sequence", c.id ?? "", "synopsis");
+  }
+  for (const c of children) checkProse(c, directionChildNodePath(path, c.id ?? ""), out);
 }
 
-// Run the arc checks and fold in waivers. Stale-waiver detection is scoped to the classes actually
+// Run the checks and fold in waivers. Stale-waiver detection is scoped to the classes actually
 // evaluated, so a pass that could not read a stage never flags that stage's waivers stale.
 export function checkDirection(
   direction: Direction,
@@ -1034,15 +938,8 @@ export function checkDirection(
   // waiver of it may be called stale.
   if (options.stagingStage !== undefined && poolRead) evaluatedClasses.add("staging");
 
-  // The arc findings: walk the arc tree, checking each node that has a resolvable lens — a leaf's
-  // shot arc, or a branch's arc over its children (recursively). The engine recurses, so the tree,
-  // not this function, decides depth.
   const findings: DirectionFinding[] = [];
-  // A direction with no shots yet is one being written after its song: `empty-direction` says so,
-  // and an arc of nothing would only list every role as missing.
-  if (directionHasShots(direction)) {
-    walkArcTree(buildArcTree(direction), findings);
-  }
+  checkProse(direction.sequence, DIRECTION_ROOT_PATH, findings);
 
   if (evaluatedClasses.has("characters")) {
     // A singer is on screen singing whatever the actions say; singing needs no cast voice. A

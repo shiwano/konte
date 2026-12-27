@@ -18933,6 +18933,36 @@ export interface AnimaticShotRef extends ShotHandle {
 export interface AnimaticRef {
   shot(id: string): AnimaticShotRef;
 }
+/**
+ * The emotional reward a video aims for. Every node names one, root and child alike.
+ */
+export type Pleasure =
+  | "cute"
+  | "funny"
+  | "cool"
+  | "beautiful"
+  | "scary"
+  | "satisfying"
+  | "surprising"
+  | "emotional"
+  | "mysterious"
+  | "awe";
+export type CanvasSize = {
+  width: number;
+  height: number;
+};
+/**
+ * The authored half of `policy.format.size`: what ships, and what it may cost to get there.
+ */
+export type CanvasBudget = {
+  megapixels: number;
+  delivery: CanvasSize;
+};
+/**
+ * A reference sheet's shape: a character is portrait, a location is a master, and a prop is squared,
+ * as is anything outside the rosters.
+ */
+export type ReferenceShape = "portrait" | "square" | "master";
 /** A finding's message as its dictionary key and parts. */
 export type FindingText = {
   key: string;
@@ -18955,6 +18985,56 @@ export type FindingTraits = {
   onset: "always" | "after-direction-accepted" | "after-take";
   signsOff: boolean;
 };
+/**
+ * The code this check reports.
+ *   - pin-unanchored: the pinned image is a reference sheet or a plate.
+ */
+export type PinFindingCode = "pin-unanchored";
+export type PinSubject = "sheet" | "plate";
+export type PinFinding = {
+  code: PinFindingCode;
+  source: string;
+  subject: PinSubject;
+  sites: readonly {
+    address: string;
+    input: string;
+    pin: "start" | "end";
+  }[];
+};
+declare const PROMPT_FINDING_CODES: readonly [
+  "prompt-negation",
+  "prompt-not-yet",
+  "prompt-double-negative",
+];
+export type PromptFindingCode = (typeof PROMPT_FINDING_CODES)[number];
+export type PromptFinding = {
+  code: PromptFindingCode;
+  phrase: string;
+  addresses: readonly string[];
+};
+export type OtherJudgedCode =
+  | "prompt-negation"
+  | "prompt-not-yet"
+  | "prompt-double-negative"
+  | "landmark-unheld"
+  | "stem-unmouthed";
+export type AcceptJudgedCode = DirectionJudgedCode | OtherJudgedCode;
+export type DirectionFindingFields = {
+  subject?: string;
+  path?: readonly string[];
+  covers?: readonly string[];
+  message: string;
+  text?: FindingText;
+};
+export type DirectionFinding =
+  | (DirectionFindingFields & {
+      code: Extract<DirectionFindingCode, AcceptJudgedCode>;
+      judgedBy: readonly string[];
+    })
+  | (DirectionFindingFields & {
+      code: Exclude<DirectionFindingCode, AcceptJudgedCode>;
+      judgedBy?: never;
+    });
 export type DirectionFindingClass =
   | "arc"
   | "pacing"
@@ -18974,20 +19054,11 @@ export type DirectionFindingSpec<Clears extends "fix" | "waive", SignsOff extend
   waiverScope: "shot" | "setup" | null;
   fixStage: "direction" | "reference" | "animatic" | "video";
   remedy: string;
-  nodeScoped?: true;
   awaitsShots?: true;
   part?: (subject: string) => string;
 };
 declare const DIRECTION_FINDINGS: {
-  "missing-role": DirectionFindingSpec<"waive", false>;
-  "no-payoff": DirectionFindingSpec<"waive", false>;
-  "role-out-of-order": DirectionFindingSpec<"waive", false>;
-  "lens-role-mismatch": DirectionFindingSpec<"fix", false>;
-  "too-few-consecutive": DirectionFindingSpec<"waive", false>;
   "empty-synopsis": DirectionFindingSpec<"fix", false>;
-  "unearned-payoff": DirectionFindingSpec<"waive", false>;
-  "role-overweight": DirectionFindingSpec<"waive", false>;
-  "role-underweight": DirectionFindingSpec<"waive", false>;
   "character-unreferenced": DirectionFindingSpec<"waive", false>;
   "unused-character": DirectionFindingSpec<"fix", false>;
   "character-voice-missing": DirectionFindingSpec<"waive", false>;
@@ -19049,363 +19120,9 @@ export type WaivableCode = {
 export type DirectionJudgedCode = {
   [K in DirectionFindingCode]: DirectionFindings[K]["traits"]["signsOff"] extends true ? K : never;
 }[DirectionFindingCode];
-/**
- * The code this check reports.
- *   - pin-unanchored: the pinned image is a reference sheet or a plate.
- */
-export type PinFindingCode = "pin-unanchored";
-export type PinSubject = "sheet" | "plate";
-export type PinFinding = {
-  code: PinFindingCode;
-  source: string;
-  subject: PinSubject;
-  sites: readonly {
-    address: string;
-    input: string;
-    pin: "start" | "end";
-  }[];
-};
-declare const PROMPT_FINDING_CODES: readonly [
-  "prompt-negation",
-  "prompt-not-yet",
-  "prompt-double-negative",
-];
-export type PromptFindingCode = (typeof PROMPT_FINDING_CODES)[number];
-export type PromptFinding = {
-  code: PromptFindingCode;
-  phrase: string;
-  addresses: readonly string[];
-};
-export type OtherJudgedCode =
-  | "prompt-negation"
-  | "prompt-not-yet"
-  | "prompt-double-negative"
-  | "landmark-unheld"
-  | "stem-unmouthed";
-export type AcceptJudgedCode = DirectionJudgedCode | OtherJudgedCode;
-/**
- * The dramatic function a role performs — the five-stage skeleton the classical arc schemas share
- * (Freytag's pyramid, three-act, kishōtenketsu): ground establishes a state, turn breaks it, build
- * escalates it, payoff lands the climax, settle lets it ring.
- */
-export type RoleFunction = "ground" | "turn" | "build" | "payoff" | "settle";
-export type ArcItem<Role extends string> = {
-  id: string;
-  role: Role;
-  synopsis: string;
-  duration?: number;
-};
-export type LensRole<Role extends string> = {
-  role: Role;
-  fn?: RoleFunction;
-  required?: boolean;
-  minConsecutive?: number;
-  minShare?: number;
-  maxShare?: number;
-};
-export type LensSpec<Role extends string> = {
-  name: string;
-  roles: LensRole<Role>[];
-  payoff: Role;
-};
-export type DirectionFindingFields = {
-  subject?: string;
-  path?: readonly string[];
-  covers?: readonly string[];
-  message: string;
-  text?: FindingText;
-};
-export type DirectionFinding =
-  | (DirectionFindingFields & {
-      code: Extract<DirectionFindingCode, AcceptJudgedCode>;
-      judgedBy: readonly string[];
-    })
-  | (DirectionFindingFields & {
-      code: Exclude<DirectionFindingCode, AcceptJudgedCode>;
-      judgedBy?: never;
-    });
-export type CheckArcOptions = {
-  noun?: string;
-  textLabel?: string;
-};
-export declare function checkArc<Role extends string>(
-  lens: LensSpec<Role>,
-  items: ArcItem<Role>[],
-  options?: CheckArcOptions,
-): DirectionFinding[];
-/**
- * The emotional reward a video aims for — orthogonal to the lens (structure): a `mini-drama` can be
- * `cute` or `scary`. Every node names one, root and child alike.
- */
-export type Pleasure =
-  | "cute"
-  | "funny"
-  | "cool"
-  | "beautiful"
-  | "scary"
-  | "satisfying"
-  | "surprising"
-  | "emotional"
-  | "mysterious"
-  | "awe";
-/**
- * The built-in lenses. Each names its `roles` and the dramatic `fn` each performs in this lens, so
- * the engine checks theory ("a climax must be earned") off the role itself. A role with no `fn` is a
- * container, exempt from the function checks — no built-in declares one; a project opts out of the
- * arc engine in its own `defineLens`. Share budgets are act-ratio guards — a grounding role past ~40%
- * of the runtime is front-loaded, a settling role past ~25% outstays the climax it is meant to let
- * ring. Both are waivable pacing findings, never targets. A lens over shots and a lens over sequences
- * live in one registry: any node names any lens, and the checker only flags a role its lens does not
- * declare (a waivable `lens-role-mismatch`).
- */
-export declare const BUILTIN_LENSES: readonly [
-  {
-    readonly name: "mini-drama";
-    readonly payoff: "hero";
-    readonly roles: [
-      {
-        readonly role: "ordinary";
-        readonly fn: "ground";
-        readonly maxShare: 0.4;
-      },
-      {
-        readonly role: "disruption";
-        readonly fn: "turn";
-      },
-      {
-        readonly role: "pressure";
-        readonly fn: "build";
-      },
-      {
-        readonly role: "hero";
-        readonly fn: "payoff";
-      },
-      {
-        readonly role: "release";
-        readonly fn: "settle";
-        readonly required: false;
-        readonly maxShare: 0.25;
-      },
-    ];
-  },
-  {
-    readonly name: "comedy";
-    readonly payoff: "button";
-    readonly roles: [
-      {
-        readonly role: "setup";
-        readonly fn: "ground";
-      },
-      {
-        readonly role: "violation";
-        readonly fn: "turn";
-      },
-      {
-        readonly role: "escalation";
-        readonly fn: "build";
-        readonly required: false;
-      },
-      {
-        readonly role: "button";
-        readonly fn: "payoff";
-      },
-    ];
-  },
-  {
-    readonly name: "satisfying-process";
-    readonly payoff: "completion";
-    readonly roles: [
-      {
-        readonly role: "before";
-        readonly fn: "ground";
-        readonly maxShare: 0.4;
-      },
-      {
-        readonly role: "method";
-        readonly fn: "build";
-      },
-      {
-        readonly role: "rhythm";
-        readonly fn: "build";
-        readonly minConsecutive: 2;
-      },
-      {
-        readonly role: "completion";
-        readonly fn: "payoff";
-      },
-      {
-        readonly role: "after-glow";
-        readonly fn: "settle";
-        readonly required: false;
-        readonly maxShare: 0.25;
-      },
-    ];
-  },
-  {
-    readonly name: "mood-piece";
-    readonly payoff: "peak";
-    readonly roles: [
-      {
-        readonly role: "atmosphere";
-        readonly fn: "ground";
-      },
-      {
-        readonly role: "motif";
-        readonly fn: "build";
-      },
-      {
-        readonly role: "variation";
-        readonly fn: "build";
-      },
-      {
-        readonly role: "peak";
-        readonly fn: "payoff";
-      },
-      {
-        readonly role: "fade";
-        readonly fn: "settle";
-        readonly required: false;
-        readonly maxShare: 0.25;
-      },
-    ];
-  },
-  {
-    readonly name: "transformation";
-    readonly payoff: "reveal";
-    readonly roles: [
-      {
-        readonly role: "before";
-        readonly fn: "ground";
-        readonly maxShare: 0.4;
-      },
-      {
-        readonly role: "process";
-        readonly fn: "build";
-        readonly minConsecutive: 2;
-      },
-      {
-        readonly role: "reveal";
-        readonly fn: "payoff";
-      },
-      {
-        readonly role: "after-glow";
-        readonly fn: "settle";
-        readonly required: false;
-        readonly maxShare: 0.25;
-      },
-    ];
-  },
-  {
-    readonly name: "product-demo";
-    readonly payoff: "result";
-    readonly roles: [
-      {
-        readonly role: "problem";
-        readonly fn: "ground";
-        readonly maxShare: 0.4;
-      },
-      {
-        readonly role: "solution";
-        readonly fn: "turn";
-      },
-      {
-        readonly role: "demonstration";
-        readonly fn: "build";
-      },
-      {
-        readonly role: "result";
-        readonly fn: "payoff";
-      },
-      {
-        readonly role: "call-to-action";
-        readonly fn: "settle";
-        readonly required: false;
-        readonly maxShare: 0.2;
-      },
-    ];
-  },
-  {
-    readonly name: "kishotenketsu";
-    readonly payoff: "ketsu";
-    readonly roles: [
-      {
-        readonly role: "ki";
-        readonly fn: "ground";
-        readonly maxShare: 0.4;
-      },
-      {
-        readonly role: "sho";
-        readonly fn: "build";
-      },
-      {
-        readonly role: "ten";
-        readonly fn: "turn";
-      },
-      {
-        readonly role: "ketsu";
-        readonly fn: "payoff";
-      },
-    ];
-  },
-  {
-    readonly name: "three-act";
-    readonly payoff: "climax-act";
-    readonly roles: [
-      {
-        readonly role: "setup-act";
-        readonly fn: "ground";
-        readonly maxShare: 0.4;
-      },
-      {
-        readonly role: "confrontation-act";
-        readonly fn: "build";
-      },
-      {
-        readonly role: "climax-act";
-        readonly fn: "payoff";
-        readonly minShare: 0.15;
-      },
-      {
-        readonly role: "resolution-act";
-        readonly fn: "settle";
-        readonly required: false;
-      },
-    ];
-  },
-];
-/**
- * One built-in lens, with its name and role literals intact — what the type layer reads to pin a
- * node's `role` to the lens it names. A `defineLens` spec widens to `LensSpec<string>`, so a custom
- * lens is not in this union and its roles fall through to `lens-role-mismatch`.
- */
-export type BuiltinLens = (typeof BUILTIN_LENSES)[number];
-export declare function findBuiltinLens(name: string): LensSpec<string> | undefined;
-export type LensSpecInput = {
-  name: string;
-  payoff: string;
-  roles: readonly LensRole<string>[];
-};
-export declare function defineLens(spec: LensSpecInput): LensSpec<string>;
-export type CanvasSize = {
-  width: number;
-  height: number;
-};
-/**
- * The authored half of `policy.format.size`: what ships, and what it may cost to get there.
- */
-export type CanvasBudget = {
-  megapixels: number;
-  delivery: CanvasSize;
-};
-/**
- * A reference sheet's shape: a character is portrait, a location is a master, and a prop is squared,
- * as is anything outside the rosters.
- */
-export type ReferenceShape = "portrait" | "square" | "master";
 export type NarrativeShotShape = {
   id: string;
   kind?: "shot";
-  role: string;
   action: string;
   setup: string;
   duration?: number;
@@ -19431,7 +19148,6 @@ export type CutinShape = {
 export type GraphicShotShape = {
   id: string;
   kind: "graphic";
-  role: string;
   action: string;
   duration?: number;
   beats?: number;
@@ -19464,13 +19180,11 @@ export type NodeBodyShape =
       sequences: readonly ChildNodeShape[];
     };
 export type NodeCommonShape = {
-  lens: string;
   pleasure: Pleasure;
   waivers?: DirectionViolation<"konte: a waiver belongs in the direction's top-level `waivers`, not on a sequence">;
 };
 export type ChildNodeShape = NodeCommonShape & {
   id: string;
-  role: string;
   synopsis: string;
 } & NodeBodyShape;
 export type RootNodeShape = NodeCommonShape & NodeBodyShape;
@@ -19481,7 +19195,6 @@ export type DirectionInput = {
   locations: Record<string, Location$1>;
   setups: Record<string, Setup>;
   narrator?: Voice;
-  lenses?: readonly LensSpec<string>[];
   policy: DirectionPolicy;
   lyrics?: DirectionLyrics;
   waivers?: Record<string, string>;
@@ -19505,52 +19218,6 @@ export type ConstrainLineup<L, Subjects extends string> = {
         ? LineupSubjectViolation<L[K]>
         : never;
 };
-export type DeclaredLensNameOf<D> = D extends {
-  lenses: readonly (infer L)[];
-}
-  ? L extends {
-      name: infer N;
-    }
-    ? N
-    : never
-  : never;
-export type LensRolesOf<Name, Declared> = string extends Name
-  ? string
-  : [Declared] extends [never]
-    ? BuiltinLensRolesOf<Name>
-    : [Name] extends [Declared]
-      ? string
-      : BuiltinLensRolesOf<Name>;
-export type BuiltinLensRolesOf<Name> =
-  Extract<
-    BuiltinLens,
-    {
-      name: Name;
-    }
-  > extends infer L
-    ? [L] extends [never]
-      ? string
-      : L extends {
-            roles: infer B extends readonly {
-              role: string;
-            }[];
-          }
-        ? B[number]["role"]
-        : string
-    : string;
-export type ConstrainRole<Item, Roles extends string> = Item extends {
-  role: infer R;
-}
-  ? string extends R
-    ? unknown
-    : string extends Roles
-      ? unknown
-      : [R] extends [Roles]
-        ? unknown
-        : {
-            role: DirectionViolation<`konte: "${R & string}" is not a role this node's lens declares`>;
-          }
-  : unknown;
 export type IsWidenedArray<A> = A extends readonly unknown[]
   ? number extends A["length"]
     ? true
@@ -19870,7 +19537,6 @@ export type ConstrainShotIds<
   Arr,
   Subjects extends string,
   PropIds extends string,
-  Roles extends string,
   Shots,
   Clocked extends boolean,
 > = {
@@ -19890,7 +19556,6 @@ export type ConstrainShotIds<
       : ConstrainFrameProps<Arr[K], PropIds>) &
     ConstrainSpan<Arr[K], Clocked> &
     ConstrainAction<Arr[K]> &
-    ConstrainRole<Arr[K], Roles> &
     ConstrainJoin<Arr[K], Shots> &
     ConstrainCutinJoin<Arr[K], Shots> &
     ConstrainCoverage<Arr[K]> &
@@ -19908,7 +19573,6 @@ export type ConstrainNodeIds<
   N,
   Subjects extends string,
   PropIds extends string,
-  Lenses,
   Shots,
   Clocked extends boolean,
 > = N &
@@ -19924,47 +19588,24 @@ export type ConstrainNodeIds<
     shots: infer S;
   }
     ? {
-        shots: ConstrainShotIds<
-          S,
-          Subjects,
-          PropIds,
-          LensRolesOf<LensNameOf<N>, Lenses>,
-          Shots,
-          Clocked
-        >;
+        shots: ConstrainShotIds<S, Subjects, PropIds, Shots, Clocked>;
       }
     : unknown) &
   (N extends {
     sequences: infer Q;
   }
     ? {
-        sequences: ConstrainSequenceIds<
-          Q,
-          Subjects,
-          PropIds,
-          Lenses,
-          LensRolesOf<LensNameOf<N>, Lenses>,
-          Shots,
-          Clocked
-        >;
+        sequences: ConstrainSequenceIds<Q, Subjects, PropIds, Shots, Clocked>;
       }
     : unknown);
-export type LensNameOf<N> = N extends {
-  lens: infer L;
-}
-  ? L
-  : string;
 export type ConstrainSequenceIds<
   Arr,
   Subjects extends string,
   PropIds extends string,
-  Lenses,
-  ParentRoles extends string,
   Shots,
   Clocked extends boolean,
 > = {
-  [K in keyof Arr]: ConstrainNodeIds<Arr[K], Subjects, PropIds, Lenses, Shots, Clocked> &
-    ConstrainRole<Arr[K], ParentRoles>;
+  [K in keyof Arr]: ConstrainNodeIds<Arr[K], Subjects, PropIds, Shots, Clocked>;
 };
 export type ConstrainVoiceId<V> = V extends {
   id: infer I extends string;
@@ -20195,7 +19836,6 @@ export type ConstrainIds<D extends DirectionInput> = {
     D["sequence"],
     SubjectIdOf<D>,
     PropIdOf<D>,
-    DeclaredLensNameOf<D>,
     DirectionShotTuple<D>,
     ClockedOf<D>
   >;
@@ -20402,7 +20042,8 @@ export type DirectionPolicy = {
   fonts?: readonly string[];
   song?: string;
 };
-export type NarrativeShot = Omit<ArcItem<string>, "synopsis" | "duration"> & {
+export type NarrativeShot = {
+  id: string;
   kind?: "shot";
   action: string;
   setup: string;
@@ -20444,9 +20085,7 @@ export type AsideShot = {
 export type Shot = NarrativeShot | GraphicShot | AsideShot;
 export type DirectionNode = {
   id?: string;
-  role?: string;
   synopsis?: string;
-  lens: string;
   pleasure: Pleasure;
   shots?: Shot[];
   sequences?: DirectionNode[];
@@ -20471,7 +20110,6 @@ export type Direction = {
   locations: Record<string, Location$1>;
   setups: Record<string, Setup>;
   narrator?: Voice;
-  lenses?: LensSpec<string>[];
   policy: DirectionPolicy;
   lyrics?: DirectionLyrics;
   waivers?: Record<string, string>;

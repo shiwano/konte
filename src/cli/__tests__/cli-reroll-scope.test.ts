@@ -109,8 +109,7 @@ describe("reroll command", () => {
     ]);
   });
 
-  // A minimal single-shot direction whose lens `before` beats are waived, so the direction gate
-  // passes without any characters — enough to exercise the cross-stage (video→animatic) pin.
+  // A minimal single-shot direction, whose gate passes without any characters — enough to exercise the cross-stage (video→animatic) pin.
   const CROSS_DIRECTION_TS = `import { defineDirection } from "konte";
 
 export default defineDirection({
@@ -122,17 +121,12 @@ export default defineDirection({
   },
   policy: { format: { fps: 30, size: { megapixels: 0.589824, delivery: { width: 1024, height: 576 } } }, lang: "en" },
   waivers: {
-    "missing-role_ordinary": "single-shot offline fixture",
-    "missing-role_disruption": "single-shot offline fixture",
-    "missing-role_pressure": "single-shot offline fixture",
-    "unearned-payoff_hero": "single-shot offline fixture",
     "location-unreferenced_studio": "single-shot offline fixture has no reference stage",
     "setup-unconsumed_front": "fixture board is anchored on nothing",
   },
   sequence: {
-    lens: "mini-drama",
     pleasure: "cute",
-    shots: [{ id: "01", role: "hero", action: "the hero beat", setup: "front", duration: 3 , lineup: [] }],
+    shots: [{ id: "01", action: "the hero beat", setup: "front", duration: 3 , lineup: [] }],
   },
 });
 `;

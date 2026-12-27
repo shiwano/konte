@@ -22,7 +22,6 @@ describe("passing stage", () => {
     const video = { shots: [], topLevelAssets: {} } as unknown as VideoDefinition;
     const shot = {
       id: "01",
-      role: "ordinary",
       action: "a crow crosses",
       setup: "front",
       duration: 2,
@@ -30,7 +29,7 @@ describe("passing stage", () => {
     };
     const direction = {
       ...directionDefaults,
-      sequence: { lens: "mini-drama", pleasure: "cute", shots: [shot] },
+      sequence: { pleasure: "cute", shots: [shot] },
     } as Direction;
     const staging = (d: Direction) => stagingStageState(d, board, video, null);
     expect(staging(direction).videoPassers).toBeUndefined();
@@ -53,12 +52,10 @@ describe("motion intent lanes", () => {
         close: { ...directionDefaults.setups.front!, framing: "insert", holds: [] },
       },
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
             id: "01",
-            role: "ordinary",
             action: "crow crosses the desk",
             duration: 2,
             setup: "front",

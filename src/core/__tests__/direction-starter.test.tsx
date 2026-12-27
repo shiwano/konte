@@ -7,7 +7,6 @@ import {
   asset,
   defineDirection,
   defineAnimatic,
-  defineLens,
   Panel,
 } from "../dsl/index.js";
 import type { ShotHandle } from "../dsl/builders.js";
@@ -50,7 +49,7 @@ describe("defineDirection", () => {
     defineDirection({
       ...directionDefaults,
       policy: { ...directionDefaults.policy, lang },
-      sequence: { lens: "mini-drama", pleasure: "cute", shots: [] },
+      sequence: { pleasure: "cute", shots: [] },
     });
 
   it("accepts a declared language", () => {
@@ -67,7 +66,7 @@ describe("defineDirection", () => {
         ...directionDefaults,
         // @ts-expect-error -- intentionally passing a language name rather than a declared tag
         policy: { ...directionDefaults.policy, lang: "Japanese" },
-        sequence: { lens: "mini-drama", pleasure: "cute", shots: [] },
+        sequence: { pleasure: "cute", shots: [] },
       }),
     ).toThrow("Invalid `policy.lang`");
     for (const lang of ["ja_JP", "en-", ""]) {
@@ -79,12 +78,10 @@ describe("defineDirection", () => {
     const direction = defineDirection({
       ...directionDefaults,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
             id: "01",
-            role: "ordinary",
             action: "calm open",
             setup: "front",
             duration: 3,
@@ -92,7 +89,6 @@ describe("defineDirection", () => {
           },
           {
             id: "02",
-            role: "hero",
             action: "the payoff",
             setup: "front",
             duration: 5,
@@ -125,12 +121,10 @@ describe("defineDirection", () => {
     const direction = defineDirection({
       ...directionDefaults,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
             id: "01",
-            role: "ordinary",
             action: "calm",
             setup: "front",
             duration: 7,
@@ -158,12 +152,10 @@ describe("defineDirection", () => {
     const direction = defineDirection({
       ...directionDefaults,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
             id: "01",
-            role: "ordinary",
             action: "calm",
             setup: "front",
             duration: 7,
@@ -192,12 +184,10 @@ describe("defineDirection", () => {
     const direction = defineDirection({
       ...directionDefaults,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
             id: "01",
-            role: "ordinary",
             action: "calm",
             setup: "front",
             duration: 7,
@@ -246,19 +236,17 @@ describe("defineDirection", () => {
         },
       },
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
             id: "01",
-            role: "ordinary",
             action: "calm",
             setup: "front",
             duration: 3,
             lineup: ["ane", "imouto"],
             lineupTo: ["imouto", "ane"],
           },
-          { id: "02", role: "ordinary", action: "calm", setup: "front", duration: 3, lineup: [] },
+          { id: "02", action: "calm", setup: "front", duration: 3, lineup: [] },
         ],
       },
     });
@@ -300,12 +288,10 @@ describe("defineDirection", () => {
       },
       props: { ame: { name: "the sweet", promptDepiction: "sweet", description: "a sweet" } },
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
             id: "01",
-            role: "ordinary",
             action: "calm",
             setup: "front",
             duration: 3,
@@ -337,11 +323,8 @@ describe("defineDirection", () => {
         },
       },
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
-        shots: [
-          { id: "01", role: "ordinary", action: "calm", setup: "front", duration: 3, lineup: [] },
-        ],
+        shots: [{ id: "01", action: "calm", setup: "front", duration: 3, lineup: [] }],
       },
       setups: {
         front: {
@@ -368,11 +351,8 @@ describe("defineDirection", () => {
       views: { front: { holds: ["desk"] }, back: { holds: ["lamp"] } },
     } as const;
     const sequence = {
-      lens: "mini-drama",
       pleasure: "cute",
-      shots: [
-        { id: "01", role: "ordinary", action: "calm", setup: "front", duration: 3, lineup: [] },
-      ],
+      shots: [{ id: "01", action: "calm", setup: "front", duration: 3, lineup: [] }],
     } as const;
     const front = {
       name: "the front angle",
@@ -494,11 +474,8 @@ describe("defineDirection", () => {
         },
       },
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
-        shots: [
-          { id: "01", role: "ordinary", action: "calm", setup: "front", duration: 3, lineup: [] },
-        ],
+        shots: [{ id: "01", action: "calm", setup: "front", duration: 3, lineup: [] }],
       },
       setups: {
         front: {
@@ -518,11 +495,8 @@ describe("defineDirection", () => {
     defineDirection({
       ...directionDefaults,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
-        shots: [
-          { id: "01", role: "ordinary", action: "calm", setup: "front", duration: 3, lineup: [] },
-        ],
+        shots: [{ id: "01", action: "calm", setup: "front", duration: 3, lineup: [] }],
       },
       setups: {
         front: {
@@ -545,11 +519,8 @@ describe("defineDirection", () => {
     defineDirection({
       ...directionDefaults,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
-        shots: [
-          { id: "01", role: "ordinary", action: "calm", setup: "front", duration: 3, lineup: [] },
-        ],
+        shots: [{ id: "01", action: "calm", setup: "front", duration: 3, lineup: [] }],
       },
       setups: {
         front: {
@@ -579,14 +550,13 @@ describe("defineDirection", () => {
     },
   } as const;
   const onSetup = <TId extends string, TSetup extends string>(id: TId, setup: TSetup) =>
-    ({ id, role: "ordinary", action: "calm", setup, duration: 3, lineup: [] }) as const;
+    ({ id, action: "calm", setup, duration: 3, lineup: [] }) as const;
 
   it("accepts a `continuous` shot on the setup of the shot before it", () => {
     defineDirection({
       ...directionDefaults,
       setups: twoSetups,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [onSetup("01", "front"), { ...onSetup("02", "front"), join: "continuous" }],
       },
@@ -598,7 +568,6 @@ describe("defineDirection", () => {
       ...directionDefaults,
       setups: twoSetups,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           onSetup("01", "front"),
@@ -614,7 +583,6 @@ describe("defineDirection", () => {
       ...directionDefaults,
       setups: twoSetups,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         // @ts-expect-error nothing before it to run on from
         shots: [{ ...onSetup("01", "front"), join: "continuous" }],
@@ -627,14 +595,11 @@ describe("defineDirection", () => {
       ...directionDefaults,
       setups: twoSetups,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         sequences: [
           {
             id: "a",
-            role: "ordinary",
             synopsis: "before",
-            lens: "mini-drama",
             pleasure: "cute",
             shots: [
               onSetup("01", "front"),
@@ -643,9 +608,7 @@ describe("defineDirection", () => {
           },
           {
             id: "b",
-            role: "disruption",
             synopsis: "after",
-            lens: "mini-drama",
             pleasure: "cute",
             // @ts-expect-error a take does not run through an aside
             shots: [{ ...onSetup("02", "front"), join: "continuous" }],
@@ -660,7 +623,6 @@ describe("defineDirection", () => {
       ...directionDefaults,
       setups: twoSetups,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           onSetup("01", "front"),
@@ -682,7 +644,6 @@ describe("defineDirection", () => {
       ...directionDefaults,
       setups: twoSetups,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           { ...onSetup("01", "front"), coverage: true },
@@ -698,7 +659,6 @@ describe("defineDirection", () => {
       ...directionDefaults,
       setups: twoSetups,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           { ...onSetup("01", "front"), coverage: true },
@@ -714,7 +674,6 @@ describe("defineDirection", () => {
       ...directionDefaults,
       setups: twoSetups,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         // @ts-expect-error its end is not on the board
         shots: [{ ...onSetup("01", "front"), coverage: true, lineupTo: ["hero"] }],
@@ -727,7 +686,6 @@ describe("defineDirection", () => {
       ...directionDefaults,
       setups: twoSetups,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           // @ts-expect-error it cuts inside its own take
@@ -741,11 +699,8 @@ describe("defineDirection", () => {
   // and its place and size read back out. A one-shot sequence throughout: these are type assertions,
   // and the runtime `within-*` errors have their own cases.
   const oneShotSequence = {
-    lens: "mini-drama",
     pleasure: "cute",
-    shots: [
-      { id: "01", role: "ordinary", action: "calm", setup: "front", duration: 3, lineup: [] },
-    ],
+    shots: [{ id: "01", action: "calm", setup: "front", duration: 3, lineup: [] }],
   } as const;
 
   it("refuses a `within` naming no declared setup", () => {
@@ -909,12 +864,10 @@ describe("defineDirection", () => {
     const direction = defineDirection({
       ...directionDefaults,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
             id: "01",
-            role: "ordinary",
             action: "calm",
             setup: "detail",
             duration: 7,
@@ -952,12 +905,10 @@ describe("defineDirection", () => {
     const direction = defineDirection({
       ...directionDefaults,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
             id: "01",
-            role: "ordinary",
             action: "calm",
             setup: "establishing",
             duration: 4,
@@ -1001,11 +952,8 @@ describe("defineDirection", () => {
     const direction = defineDirection({
       ...directionDefaults,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
-        shots: [
-          { id: "01", role: "ordinary", action: "calm", setup: "nosuch", duration: 4, lineup: [] },
-        ],
+        shots: [{ id: "01", action: "calm", setup: "nosuch", duration: 4, lineup: [] }],
       },
     });
 
@@ -1023,12 +971,10 @@ describe("defineDirection", () => {
     const direction = defineDirection({
       ...directionDefaults,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
             id: "01",
-            role: "ordinary",
             action: "calm",
             setup: "front",
             duration: 4,
@@ -1053,12 +999,10 @@ describe("defineDirection", () => {
     const direction = defineDirection({
       ...directionDefaults,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
             id: "01",
-            role: "ordinary",
             action: "calm",
             setup: "front",
             duration: 3,
@@ -1066,7 +1010,6 @@ describe("defineDirection", () => {
           },
           {
             id: "02",
-            role: "hero",
             action: "the payoff",
             setup: "front",
             duration: 5,
@@ -1097,19 +1040,15 @@ describe("defineDirection", () => {
     const direction = defineDirection({
       ...directionDefaults,
       sequence: {
-        lens: "three-act",
         pleasure: "mysterious",
         sequences: [
           {
             id: "act1",
-            role: "setup-act",
-            lens: "mood-piece",
             pleasure: "mysterious",
             synopsis: "open",
             shots: [
               {
                 id: "01",
-                role: "atmosphere",
                 action: "x",
                 setup: "front",
                 duration: 2,
@@ -1119,14 +1058,11 @@ describe("defineDirection", () => {
           },
           {
             id: "act2",
-            role: "climax-act",
-            lens: "mini-drama",
             pleasure: "cute",
             synopsis: "peak",
             shots: [
               {
                 id: "02",
-                role: "hero",
                 action: "y",
                 setup: "front",
                 duration: 6,
@@ -1157,12 +1093,10 @@ describe("defineDirection", () => {
     const direction = defineDirection({
       ...directionDefaults,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
             id: "01",
-            role: "ordinary",
             action: "calm",
             setup: "front",
             duration: 3,
@@ -1184,12 +1118,10 @@ describe("defineDirection", () => {
     const direction = defineDirection({
       ...directionDefaults,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
             id: "01",
-            role: "ordinary",
             action: "calm",
             setup: "front",
             duration: 3,
@@ -1246,13 +1178,13 @@ describe("defineDirection", () => {
             voice: { id: "bad:id", description: "v" },
           },
         },
-        sequence: { lens: "mini-drama", pleasure: "cute", shots: [] },
+        sequence: { pleasure: "cute", shots: [] },
       });
       defineDirection({
         ...directionDefaults,
         // @ts-expect-error "bad:id" is not a valid asset name
         narrator: { id: "bad:id", description: "v" },
-        sequence: { lens: "mini-drama", pleasure: "cute", shots: [] },
+        sequence: { pleasure: "cute", shots: [] },
       });
       defineDirection({
         ...directionDefaults,
@@ -1265,7 +1197,7 @@ describe("defineDirection", () => {
           },
         },
         narrator: { id: "narrator-voice", description: "v" },
-        sequence: { lens: "mini-drama", pleasure: "cute", shots: [] },
+        sequence: { pleasure: "cute", shots: [] },
       });
     };
     void _voiceIdIsTyped;
@@ -1278,21 +1210,19 @@ describe("defineDirection", () => {
       defineDirection({
         ...directionDefaults,
         sequence: {
-          lens: "mini-drama",
           pleasure: "cute",
           shots: [
             // @ts-expect-error "wide-angle" is not a Framing token
-            { id: "01", role: "ordinary", action: "x", framing: "wide-angle", duration: 3 },
+            { id: "01", action: "x", framing: "wide-angle", duration: 3 },
           ],
         },
       });
       defineDirection({
         ...directionDefaults,
         sequence: {
-          lens: "mini-drama",
           pleasure: "cute",
           // @ts-expect-error framing is required on every shot
-          shots: [{ id: "01", role: "ordinary", action: "x", duration: 3 }],
+          shots: [{ id: "01", action: "x", duration: 3 }],
         },
       });
     };
@@ -1306,7 +1236,7 @@ describe("defineDirection", () => {
         ...directionDefaults,
         // @ts-expect-error `speech` is not a policy field
         policy: { ...directionDefaults.policy, speech: "free" },
-        sequence: { lens: "mini-drama", pleasure: "cute", shots: [] },
+        sequence: { pleasure: "cute", shots: [] },
       });
       defineDirection({
         ...directionDefaults,
@@ -1321,18 +1251,16 @@ describe("defineDirection", () => {
             hold: ["desk"],
           },
         },
-        sequence: { lens: "mini-drama", pleasure: "cute", shots: [] },
+        sequence: { pleasure: "cute", shots: [] },
       });
       defineDirection({
         ...directionDefaults,
         sequence: {
-          lens: "mini-drama",
           pleasure: "cute",
           shots: [
-            { id: "01", role: "ordinary", action: "x", setup: "front", duration: 3, lineup: [] },
+            { id: "01", action: "x", setup: "front", duration: 3, lineup: [] },
             {
               id: "02",
-              role: "ordinary",
               action: "y",
               setup: "front",
               duration: 3,
@@ -1359,11 +1287,10 @@ describe("the shot a direction declares", () => {
     defineDirection({
       ...directionDefaults,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
-          { id: "01", role: "ordinary", action: "calm", setup: "front", duration: 2.5, lineup: [] },
-          { id: "02", role: "hero", action: "loud", setup: "front", duration: 3, lineup: [] },
+          { id: "01", action: "calm", setup: "front", duration: 2.5, lineup: [] },
+          { id: "02", action: "loud", setup: "front", duration: 3, lineup: [] },
         ],
       },
     });
@@ -1373,12 +1300,10 @@ describe("the shot a direction declares", () => {
     defineDirection({
       ...directionDefaults,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
             id: "01",
-            role: "ordinary",
             action: "calm",
             setup: "front",
             // @ts-expect-error -- 2.25s lands no whole frame at every legal fps
@@ -1394,12 +1319,10 @@ describe("the shot a direction declares", () => {
     defineDirection({
       ...directionDefaults,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
             id: "01",
-            role: "ordinary",
             // @ts-expect-error -- the one sentence the shot lands cannot be empty
             action: "",
             setup: "front",
@@ -1415,20 +1338,16 @@ describe("the shot a direction declares", () => {
     defineDirection({
       ...directionDefaults,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         sequences: [
           {
             id: "act1",
-            role: "ordinary",
             // @ts-expect-error -- a child node's own summary cannot be empty
             synopsis: "",
-            lens: "mini-drama",
             pleasure: "cute",
             shots: [
               {
                 id: "01",
-                role: "ordinary",
                 action: "calm",
                 setup: "front",
                 duration: 3,
@@ -1453,12 +1372,10 @@ describe("the shot a direction declares", () => {
         },
       },
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
             id: "01",
-            role: "ordinary",
             action: "calm",
             setup: "front",
             duration: 3,
@@ -1468,33 +1385,11 @@ describe("the shot a direction declares", () => {
           },
           {
             id: "02",
-            role: "hero",
             action: "loud",
             setup: "front",
             duration: 3,
             lineup: ["ane", "imouto"],
             lineupTo: ["imouto", "ane"],
-          },
-        ],
-      },
-    });
-  });
-
-  it("pins a role to the beats its node's lens declares", () => {
-    defineDirection({
-      ...directionDefaults,
-      sequence: {
-        lens: "mini-drama",
-        pleasure: "cute",
-        shots: [
-          {
-            id: "01",
-            // @ts-expect-error -- "button" is a comedy role, and this node's lens is mini-drama
-            role: "button",
-            action: "calm",
-            setup: "front",
-            duration: 3,
-            lineup: [],
           },
         ],
       },
@@ -1515,66 +1410,15 @@ describe("the shot a direction declares", () => {
         },
       },
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
             id: "01",
-            role: "ordinary",
             action: "calm",
             setup: "front",
             duration: 3,
             lineup: opening,
             lineupTo: closing,
-          },
-        ],
-      },
-    });
-  });
-
-  // `resolveLens` prefers a direction's own lens over the built-in of the same name, so a role that lens
-  // declares is legal even where the built-in would reject it.
-  it("lets a role through when a custom lens shadows the built-in of that name", () => {
-    defineDirection({
-      ...directionDefaults,
-      lenses: [
-        defineLens({ name: "mini-drama", payoff: "peak", roles: [{ role: "peak", fn: "payoff" }] }),
-      ],
-      sequence: {
-        lens: "mini-drama",
-        pleasure: "cute",
-        shots: [
-          { id: "01", role: "peak", action: "calm", setup: "front", duration: 3, lineup: [] },
-        ],
-      },
-    });
-  });
-
-  // A child node is an item in its PARENT's arc, so its role answers to the parent's lens while its
-  // own shots answer to its own.
-  it("reads a child node's role against the parent's lens and its shots against its own", () => {
-    defineDirection({
-      ...directionDefaults,
-      sequence: {
-        lens: "three-act",
-        pleasure: "cute",
-        sequences: [
-          {
-            id: "act1",
-            role: "setup-act",
-            synopsis: "the sister asks",
-            lens: "comedy",
-            pleasure: "funny",
-            shots: [
-              {
-                id: "01",
-                role: "setup",
-                action: "calm",
-                setup: "front",
-                duration: 3,
-                lineup: [],
-              },
-            ],
           },
         ],
       },
@@ -1587,12 +1431,10 @@ describe("video shot", () => {
     defineDirection({
       ...directionDefaults,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
             id: "01",
-            role: "ordinary",
             action: "calm open",
             setup: "front",
             duration: 3,
@@ -1600,7 +1442,6 @@ describe("video shot", () => {
           },
           {
             id: "02",
-            role: "hero",
             action: "the payoff",
             setup: "front",
             duration: 5,
@@ -1659,12 +1500,10 @@ describe("video shot", () => {
     const direction = defineDirection({
       ...directionDefaults,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
             id: "01",
-            role: "ordinary",
             action: "calm open",
             setup: "front",
             duration: 3,
@@ -1672,7 +1511,6 @@ describe("video shot", () => {
           },
           {
             id: "02",
-            role: "pressure",
             action: "not yet",
             setup: "front",
             duration: 4,
@@ -1680,7 +1518,6 @@ describe("video shot", () => {
           },
           {
             id: "03",
-            role: "hero",
             action: "the payoff",
             setup: "front",
             duration: 5,
@@ -1711,12 +1548,10 @@ describe("video shot", () => {
     const direction = defineDirection({
       ...directionDefaults,
       sequence: {
-        lens: "mini-drama",
         pleasure: "cute",
         shots: [
           {
             id: "01",
-            role: "ordinary",
             action: "calm open",
             setup: "front",
             duration: 3,
@@ -1724,13 +1559,12 @@ describe("video shot", () => {
           },
           {
             id: "02",
-            role: "pressure",
             action: "the turn",
             setup: "front",
             duration: 4,
             lineup: [],
           },
-          { id: "03", role: "hero", action: "the payoff", setup: "front", duration: 5, lineup: [] },
+          { id: "03", action: "the payoff", setup: "front", duration: 5, lineup: [] },
         ],
       },
     });

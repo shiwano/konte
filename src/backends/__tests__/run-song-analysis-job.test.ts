@@ -58,7 +58,7 @@ async function writeClickTrack(file: string, seconds: number): Promise<void> {
 const direction = {
   ...directionDefaults,
   policy: { ...directionDefaults.policy, song: "song" },
-  sequence: { lens: "mini-drama", pleasure: "cute", shots: [] },
+  sequence: { pleasure: "cute", shots: [] },
 } as Direction;
 
 let videoRoot: string;

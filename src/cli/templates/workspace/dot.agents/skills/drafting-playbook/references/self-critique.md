@@ -24,5 +24,5 @@ Done = every finding below fixed, or kept on purpose with its reason in a `--not
 ## How to look
 
 - Re-open `direction.ts` and read the shots in order, as written — never from memory.
-- Report a shot only when it is formally valid and still weak as a cut — `framing`, `duration`, lens `role`, roster ids and the pacing lines are the direction check's.
+- Report a shot only when it is formally valid and still weak as a cut — `framing`, `duration`, roster ids and the pacing lines are the direction check's.
 - What the human already accepted is settled (`konte inspect direction`) — where settled and unsettled work clash, the finding lands on the unsettled side.

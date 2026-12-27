@@ -566,16 +566,12 @@ export default defineDirection({
     "location-unreferenced_studio": "fixture has no reference stage exposing it",
     "setup-unconsumed_front": "fixture board is anchored on nothing",
     "setup-unconsumed_detail": "fixture board is anchored on nothing",
-    "missing-role_disruption": "two-shot fixture",
-    "missing-role_pressure": "two-shot fixture",
-    "role-overweight_ordinary": "two-shot fixture",
   },
   sequence: {
-    lens: "mini-drama",
     pleasure: "cute",
     shots: [
-      { id: "01", role: "ordinary", action: "shot one", setup: "front", duration: 3 , lineup: [] },
-      { id: "02", role: "hero", action: "shot two", setup: "detail", duration: 3 , lineup: [] },
+      { id: "01", action: "shot one", setup: "front", duration: 3 , lineup: [] },
+      { id: "02", action: "shot two", setup: "detail", duration: 3 , lineup: [] },
     ],
   },
 });

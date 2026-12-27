@@ -27,12 +27,10 @@ const videoComfy = defineComfyAsset({
 const direction = defineDirection({
   ...directionDefaults,
   sequence: {
-    lens: "mini-drama",
     pleasure: "cute",
     shots: [
       {
         id: "01",
-        role: "ordinary",
         action: "the cat wakes",
         setup: "front",
         duration: 4,

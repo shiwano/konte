@@ -42,10 +42,6 @@ type DirectionFindingSpec<Clears extends "fix" | "waive", SignsOff extends boole
   fixStage: "direction" | "reference" | "animatic" | "video";
   // What clears every finding of the code, printed once over its findings.
   remedy: string;
-  // Its subject is a role of the node's own lens, or none: two sequences on one lens both fire
-  // `missing-role_disruption`, so below the root the subject is qualified with the node's id
-  // (`missing-role_theft.disruption`, `no-payoff_theft`).
-  nodeScoped?: true;
   // A roster entry no shot uses: before any shot is written it is only not reached yet.
   awaitsShots?: true;
   // The direction part a finding to fix sits on, from its subject; absent, the shot, frame of one
@@ -58,91 +54,15 @@ const spec = <Clears extends "fix" | "waive", SignsOff extends boolean>(
 ) => s;
 
 // Fixed contract, like KonteErrorCode: doctor / waiver keys / scripts branch on these codes. The
-// same codes are reused at both scales — the subject (role / id / range) distinguishes instances.
+// same codes are reused at both scales — the subject (id / range) distinguishes instances.
 // Listed in the order FINDINGS.md lists them.
 const DIRECTION_FINDINGS = {
-  "missing-role": spec({
-    traits: waive("stage+downstream"),
-    class: "arc",
-    waiverScope: null,
-    fixStage: "direction",
-    nodeScoped: true,
-    remedy:
-      "give the role to an item of the arc, or waive it by its key where the arc goes without it",
-  }),
-  "no-payoff": spec({
-    traits: waive("stage+downstream"),
-    class: "arc",
-    waiverScope: null,
-    fixStage: "direction",
-    nodeScoped: true,
-    remedy:
-      "mark an item of the arc with the lens's payoff role, or waive it by its key where the arc " +
-      "has no payoff",
-  }),
-  "role-out-of-order": spec({
-    traits: waive("stage+downstream"),
-    class: "arc",
-    waiverScope: null,
-    fixStage: "direction",
-    nodeScoped: true,
-    remedy:
-      "reorder the arc's items to the lens's role order, or waive it by its key where the order " +
-      "is meant",
-  }),
-  "lens-role-mismatch": spec({
-    traits: fixDirection,
-    class: "arc",
-    waiverScope: null,
-    fixStage: "direction",
-    remedy: "give the item a role its lens declares, or change the lens",
-  }),
-  "too-few-consecutive": spec({
-    traits: waive("stage+downstream"),
-    class: "arc",
-    waiverScope: null,
-    fixStage: "direction",
-    nodeScoped: true,
-    remedy:
-      "extend the role's longest run of consecutive items to the lens's minimum, or waive it by its " +
-      "key where the role lands once",
-  }),
   "empty-synopsis": spec({
     traits: fixDirection,
     class: "arc",
     waiverScope: null,
     fixStage: "direction",
     remedy: "write the item's action or synopsis",
-  }),
-  "unearned-payoff": spec({
-    traits: waive("stage+downstream"),
-    class: "arc",
-    waiverScope: null,
-    fixStage: "direction",
-    nodeScoped: true,
-    remedy:
-      "place an item that grounds, turns or builds before the payoff, or waive it by its key where " +
-      "the arc is meant to open on its payoff",
-  }),
-  "role-overweight": spec({
-    traits: waive("stage+downstream"),
-    class: "pacing",
-    waiverScope: null,
-    fixStage: "direction",
-    nodeScoped: true,
-    remedy:
-      "shorten the role's items or lengthen the others' to bring its share within the lens's " +
-      "budget, or waive it by its key",
-  }),
-  "role-underweight": spec({
-    traits: waive("stage+downstream"),
-    class: "pacing",
-    waiverScope: null,
-    fixStage: "direction",
-    nodeScoped: true,
-    remedy:
-      "lengthen the role's items or shorten the others' to bring its share up to the lens's " +
-      "minimum, or waive it by its key",
   }),
   "character-unreferenced": spec({
     traits: waive("downstream", ROSTER),
@@ -707,10 +627,10 @@ export function reportableDirectionFindings<F extends { code: DirectionFindingCo
     (f) => DIRECTION_FINDINGS[f.code].traits.onset !== "after-direction-accepted",
   );
 }
-// The waiver key that cancels a finding: `<code>` for subject-less findings (no-payoff) or
-// `<code>_<subject>` for an instance (missing-role_disruption, lens-role-mismatch_08). No finding
+// The waiver key that cancels a finding: `<code>` for subject-less findings or
+// `<code>_<subject>` for an instance (character-unreferenced_mia, empty-synopsis_08). No finding
 // code contains an underscore (they are all hyphenated), so the first one splits the key back apart
-// however the subject (role / shot id / id-range / stage) is spelled — and the key stays a single
+// however the subject (shot id / id-range / stage) is spelled — and the key stays a single
 // segment of its review address (`waivers.<key>`), where a `:` would need escaping and a
 // `-` would be indistinguishable from the hyphens inside a code.
 const WAIVER_KEY_SEPARATOR = "_";

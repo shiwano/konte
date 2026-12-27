@@ -1,4 +1,4 @@
-import { defineDirection, defineLens } from "konte";
+import { defineDirection } from "konte";
 
 export default defineDirection({
   brief: {
@@ -21,16 +21,6 @@ export default defineDirection({
     lang: "en-US",
     fonts: ["Inter", "Noto Sans JP"],
   },
-  lenses: [
-    defineLens({
-      name: "two-act",
-      payoff: "resolve",
-      roles: [
-        { role: "provoke", fn: "ground", maxShare: 0.8 },
-        { role: "resolve", fn: "payoff" },
-      ],
-    }),
-  ],
   characters: {
     cook: {
       name: "the cook",
@@ -133,19 +123,15 @@ export default defineDirection({
     },
   },
   sequence: {
-    lens: "two-act",
     pleasure: "funny",
     sequences: [
       {
         id: "act1",
-        role: "provoke",
         synopsis: "Breakfast burns and the rival notices.",
-        lens: "mini-drama",
         pleasure: "funny",
         shots: [
           {
             id: "01",
-            role: "ordinary",
             action: "The cook flips eggs at the stove.",
             setup: "kitchenWide",
             duration: 3,
@@ -156,7 +142,6 @@ export default defineDirection({
           },
           {
             id: "02",
-            role: "disruption",
             action: "The rival walks in and sniffs the air.",
             setup: "kitchenWide",
             join: "continuous",
@@ -168,7 +153,6 @@ export default defineDirection({
           },
           {
             id: "03",
-            role: "pressure",
             action: "Smoke rises off the pan and the neighbours shout.",
             setup: "kitchenMedium",
             duration: 2,
@@ -187,7 +171,6 @@ export default defineDirection({
           {
             kind: "graphic",
             id: "04",
-            role: "pressure",
             action: "A recipe card fills the screen.",
             duration: 2,
             script: [{ narration: "Step one: watch the pan." }],
@@ -195,7 +178,6 @@ export default defineDirection({
           },
           {
             id: "05",
-            role: "hero",
             action: "The cook plates the eggs, triumphant.",
             setup: "kitchenClose",
             join: "jump-forward",
@@ -207,14 +189,11 @@ export default defineDirection({
       },
       {
         id: "act2",
-        role: "resolve",
         synopsis: "It turns out the rival burnt the toast last week.",
-        lens: "comedy",
         pleasure: "funny",
         shots: [
           {
             id: "06",
-            role: "setup",
             action: "Last week, the rival burns toast in the yard.",
             setup: "yardWide",
             join: "jump-back",
@@ -224,7 +203,6 @@ export default defineDirection({
           },
           {
             id: "07",
-            role: "violation",
             action: "The cook catches her at it.",
             setup: "yardWide",
             join: "continuous",
@@ -235,7 +213,6 @@ export default defineDirection({
           },
           {
             id: "08",
-            role: "button",
             action: "Back in the kitchen, the rival hands the cook a fresh pan.",
             setup: "kitchenMedium",
             join: "jump-forward",

@@ -12,7 +12,7 @@ How an animatic/video/reference accept carries its sign-off sideways into the di
 - A roster entry reworded under an already-accepted image makes nothing stale, so the next accept of a shot declaring it re-signs it; one no later accept reaches stays `stale` and holds no spend.
 - R1 — a part with no prior sign-off is stamped only once `acceptance.whole != null`. Before that, the reference stage (exempt from the direction gate) can accept a character image before anyone opens `konte preview direction`; after, a shot added mid-production is settled by the panel and the shot that realize it.
 - R1 keys on the address, so reusing a cut shot's id inherits that id's sign-off.
-- Unguarded: an arc claim hidden inside an unchanged sequence — a rewritten `role` or `lens`, which no frame shows — since those re-shape the findings the spend gate reads. An un-accept revokes no cascaded part.
+- Unguarded: an arc claim hidden inside an unchanged sequence — a rewritten `pleasure`, which no frame shows. An un-accept revokes no cascaded part.
 - A cascade write with an empty `restamped` can still be a change (an orphan swept): `cascadeDirection*Accepts` persists on record identity, never on `restamped.length`.
 
 ## Reference cascade
